@@ -2170,6 +2170,10 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - URL Render verificada: `https://church-system-s7hp.onrender.com/health` responde `200 {"status":"ok"}`.
 - URL Render `/` y `/app/` responden `200` con assets frontend.
 - El dominio `churchsystem.com.ar` no fue cambiado definitivamente: el tunnel Cloudflare antiguo permanece aislado como rollback hasta completar el custom-domain de Render y verificar DNS.
+- Recuperación completada desde el Mac viejo `Valentins-MacBook-Pro.local` el 2026-12-11: SSH con usuario `Valentin` autorizado por clave, proyecto real `/Users/Valentin/Churchsystem`, frontend reconstruido y backend actualizado al commit canonico.
+- El backend nuevo quedó activo en el Mac viejo sobre `127.0.0.1:4000` con LaunchAgent `com.churchsystem.backend`, `/health` local `200 {"status":"ok"}`.
+- Cloudflare Tunnel `church-system` conserva el DNS y las rutas, y `https://churchsystem.com.ar/health` volvió a `200 {"status":"ok"}`; `/app/` también responde `200`.
+- Se eliminó el LaunchAgent stale que apuntaba a `/Desktop/church-system-alpha`; el backend ahora apunta a `/Users/Valentin/Churchsystem`.
 - Se probó temporalmente el CNAME raíz hacia `church-system-s7hp.onrender.com` y Cloudflare respondió `403 DNS points to prohibited IP` porque el dominio todavía no estaba registrado como custom-domain en Render.
 - Se revirtió inmediatamente el registro raíz al Tunnel `church-system`; la zona volvió a su configuración segura anterior.
 - El plan Render `free` dejó el servicio Live, pero no quedó disponible una ruta visible de custom domains en la UI revisada. El siguiente requisito operativo es registrar el dominio desde Render o pasar el servicio a `starter` para un cutover estable con custom-domain TLS.
