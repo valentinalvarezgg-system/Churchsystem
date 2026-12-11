@@ -20,7 +20,6 @@ const REQUIRED_SERVICE_FIELDS = [
   ['name', 'church-system'],
   ['runtime', 'node'],
   ['region', 'ohio'],
-  ['plan', 'starter'],
   ['rootDir', 'backend'],
   ['startCommand', 'node src/server.js'],
   ['healthCheckPath', '/health'],
@@ -124,6 +123,10 @@ for (const [field, expected] of REQUIRED_SERVICE_FIELDS) {
   if (actual === expected) ok(`${field}=${expected}`)
   else error(`Campo ${field} inválido o faltante`, `esperado=${expected}, actual=${actual || '(faltante)'}`)
 }
+
+const plan = fields.get('plan')
+if (plan === 'free' || plan === 'starter') ok(`plan=${plan}`)
+else error('Campo plan inválido o faltante', `esperado=free o starter, actual=${plan || '(faltante)'}`)
 
 if (!fields.get('buildCommand')?.includes('pnpm@9.15.5')) {
   error('buildCommand no fija pnpm@9.15.5')
