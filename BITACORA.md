@@ -2162,3 +2162,9 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - Auditoría de launch backend: `ok=true`, 0 rutas candidatas desprotegidas, 0 warnings críticos.
 - Se eliminó del backend el origen CORS obsoleto `http://192.168.1.102:*`, que no correspondía a esta red.
 - El CLI local de Neon perdió temporalmente API auth; no se aplicaron migraciones ni datos hasta reautorizar.
+
+**Bloqueo GitHub externo**
+- El commit local `1d3b79d` quedó creado y validado.
+- El push fue rechazado: el repo remoto `valentinalvarezgg-system/Churchsystem.git` no concede permiso de push a `Tano99ARG`.
+- Para continuar desde GitHub hay que invitar `Tano99ARG` como collaborator con permiso Write o cambiar `origin` a un repositorio administrado por la cuenta con acceso.
+- La página de settings no fue visible desde el navegador actual porque el usuario autorizado no posee acceso a esa repo privada.
