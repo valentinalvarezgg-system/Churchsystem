@@ -5,7 +5,7 @@ services:
     region: ohio
     plan: free
     rootDir: backend
-    buildCommand: npx -y pnpm@9.15.5 --dir ../frontend install --force --frozen-lockfile --prod=false && npx -y pnpm@9.15.5 --dir ../frontend build && npx -y pnpm@9.15.5 --dir backend install --force --frozen-lockfile --prod=false
+    buildCommand: npx -y pnpm@9.15.5 --dir ../frontend install --force --frozen-lockfile --prod=false && npx -y pnpm@9.15.5 --dir ../frontend build && cd ../backend && npx -y pnpm@9.15.5 install --force --frozen-lockfile --prod=false
     startCommand: node src/server.js
     healthCheckPath: /health
     autoDeployTrigger: commit
