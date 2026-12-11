@@ -2165,6 +2165,11 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - Tenant inicial `Iglesia Principal` configurado: `pais=AR`, `divisa=ARS`, `idioma=es`.
 - No se creó un usuario administrador productivo con contraseña predefinida.
 - Deploy Render temporal configurado en plan `free` por decisión operativa del usuario; no se solicitó ni cargó una tarjeta.
+- Render Blueprint `church-system-production` creado y conectado al repo `Tano99ARG/iglesia-sistema`, branch `master`.
+- Deploy final Live en Render: `srv-dce46ke7bikc73fo5er0`, commit `78df564`.
+- URL Render verificada: `https://church-system-s7hp.onrender.com/health` responde `200 {"status":"ok"}`.
+- URL Render `/` y `/app/` responden `200` con assets frontend.
+- El dominio `churchsystem.com.ar` no fue cambiado todavía: el tunnel Cloudflare antiguo permanece aislado hasta completar el custom-domain de Render y verificar DNS.
 
 **Bloqueo GitHub externo**
 - El commit local `1d3b79d` quedó creado y validado.
