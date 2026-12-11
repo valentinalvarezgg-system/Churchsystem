@@ -2174,3 +2174,4 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - No se hizo merge automático para evitar borrar backend, Prisma, frontend actual o archivos de operación.
 - `master` queda como branch canonico y operativo.
 - `main` debe conservarse como snapshot histórico y sus funcionalidades se portarán mediante diffs/PR pequeños.
+- El repositorio viejo `valentinalvarezgg-system/Churchsystem` fue conservado en archives dentro de `Tano99ARG/iglesia-sistema`: `archive/old-churchsystem-master`, `archive/old-claude-code-review`, `archive/old-cloudflare-workers`, `archive/old-codex-payments` y `archive/main-2026-12-11`.
