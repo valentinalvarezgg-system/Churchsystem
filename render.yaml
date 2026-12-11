@@ -3,7 +3,7 @@ services:
     name: church-system
     runtime: node
     region: ohio
-    plan: starter
+    plan: free
     rootDir: backend
     buildCommand: npm install -g pnpm@9.15.5 && (pnpm store prune || true) && cd ../frontend && pnpm install --force --frozen-lockfile --prod=false && pnpm build && cd ../backend && pnpm install --force --frozen-lockfile --prod=false
     preDeployCommand: pnpm exec prisma migrate deploy

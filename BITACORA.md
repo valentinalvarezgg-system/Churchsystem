@@ -2164,6 +2164,7 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - Database nueva completada con 29 tablas públicas y las 11 migraciones Prisma marcadas como aplicadas.
 - Tenant inicial `Iglesia Principal` configurado: `pais=AR`, `divisa=ARS`, `idioma=es`.
 - No se creó un usuario administrador productivo con contraseña predefinida.
+- Deploy Render temporal configurado en plan `free` por decisión operativa del usuario; no se solicitó ni cargó una tarjeta.
 
 **Bloqueo GitHub externo**
 - El commit local `1d3b79d` quedó creado y validado.
