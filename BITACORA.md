@@ -2121,3 +2121,44 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 
 ### Versiones
 - Bump `3.0.0 → 3.0.1` en los 4 lugares (root/backend/frontend `package.json` + `README.md`).
+
+---
+
+## Recuperación de producción — Cloudflare + Tunnel — 2026-12-11
+
+**Resultado confirmado**
+- Se recuperó el acceso al account original de Cloudflare: `Valentin.alvarez.gg@icloud.com`.
+- La zona `churchsystem.com.ar` pertenece a la cuenta original y está activa.
+- DNS contiene un registro Tunnel para `@` y `*` apuntando al nombre `church-system`.
+- El túnel `church-system` está Healthy, con dos réplicas activas y tipo `cloudflared` sobre macOS.
+- Ambas réplicas comparten IP pública `101.56.194.236` y fueron reportadas como activas hace 2 horas.
+- La ruta publicada confirma: `churchsystem.com.ar` → `http://localhost:4000`.
+- El backend actual de esta Mac responde localmente `GET /health → 200 {"status":"ok"}` en el puerto 4000.
+- El dominio sigue respondiendo `503 {"status":"error"}`: el origen publicado no coincide actualmente con el backend sano local o usa una configuración/DB distinta.
+- No hay proceso `cloudflared` visible en esta Mac ni ejecutable instalado en el entorno actual.
+
+**Identificador confirmado**
+- Account zone: `b15b6c008414901b0c155332f1fe42e2`.
+- Tunnel ID: `a9f7b437-f08c-4058-85a2-99eed4731336`.
+- Tunnel name: `church-system`.
+
+**Diagnóstico abierto**
+- Debemos confirmar qué host activa las dos réplicas. Las réplicas muestran `darwin_amd64`, pero no pueden asumirse como este mismo Mac hasta verificar el proceso local/cloudflared.
+- El siguiente paso es localizar el host real que ejecuta el token del túnel o instalar/arrancar cloudflared aquí con el token, sin exponerlo ni imprimirlo.
+
+## Reconstrucción segura — 2026-12-11
+
+**Decisión**
+- Este Mac es nuevo y no conserva el entorno productivo; no se confía ni se reutiliza el tunnel anterior como origen estable.
+- Se crea una infraestructura nueva separada del túnel viejo, sin copiar datos QA/test ni credenciales locales.
+- Argentina mantiene prioridad operativa; no se habilitan Europa, Stripe ni GDPR en esta fase.
+
+**Avances**
+- Nuevo proyecto Neon creado: `mute-cell-85491379` / `church-system-production`, región `aws-sa-east-1`, PostgreSQL 18.7.
+- Branch y database confirmadas: branch `br-divine-mouse-b6fcljr6`, database `churchsystem`, rol propietario sin exposición de secretos.
+- La database nueva está alcanzable y no contiene tablas de usuario.
+- Frontend producción reconstruido exitosamente con Vite; 1669 módulos transformados.
+- Blueprint Render validado: 0 errores / 0 advertencias.
+- Auditoría de launch backend: `ok=true`, 0 rutas candidatas desprotegidas, 0 warnings críticos.
+- Se eliminó del backend el origen CORS obsoleto `http://192.168.1.102:*`, que no correspondía a esta red.
+- El CLI local de Neon perdió temporalmente API auth; no se aplicaron migraciones ni datos hasta reautorizar.
