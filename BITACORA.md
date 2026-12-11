@@ -2165,6 +2165,6 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 
 **Bloqueo GitHub externo**
 - El commit local `1d3b79d` quedó creado y validado.
-- El push fue rechazado: el repo remoto `valentinalvarezgg-system/Churchsystem.git` no concede permiso de push a `Tano99ARG`.
-- Para continuar desde GitHub hay que invitar `Tano99ARG` como collaborator con permiso Write o cambiar `origin` a un repositorio administrado por la cuenta con acceso.
-- La página de settings no fue visible desde el navegador actual porque el usuario autorizado no posee acceso a esa repo privada.
+- El push fue rechazado originalmente por el repo remoto `valentinalvarezgg-system/Churchsystem.git`, que no concedía permiso de push a `Tano99ARG`.
+- Se creó y quedó configurado el remoto correcto `git@github.com:Tano99ARG/iglesia-sistema.git`.
+- El branch `master` fue publicado exitosamente en `Tano99ARG/iglesia-sistema` el 2026-12-11.
