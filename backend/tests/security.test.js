@@ -130,6 +130,11 @@ test('eventos.js: soporta recurrencias DAILY/WEEKLY/MONTHLY/YEARLY', () => {
 })
 
 // ── Test 7: PDF con logo en Reportes ──────────────────────────
+test('config.js: tenant Argentina tiene pais/divisa/idioma whitelist', () => {
+  const codigo = leerArchivo('routes/config.js')
+  assert.ok(codigo.includes("'pais', 'divisa', 'idioma'"), 'Debe permitir pais/divisa/idioma por tenant')
+})
+
 test('Reportes.jsx: PDF incluye logo y footer', () => {
   const codigo = readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'pages', 'Reportes.jsx'), 'utf8')
   assert.ok(codigo.includes('logoUrl'), 'Debe incluir logoUrl')

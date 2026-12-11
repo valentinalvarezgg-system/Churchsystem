@@ -12,6 +12,7 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 
 const ALLOWED = [
   'nombre_iglesia', 'direccion', 'telefono_iglesia', 'email_iglesia', 'pastor_nombre', 'sitio_web',
+  'pais', 'divisa', 'idioma',
   'cultos_dias', 'cultos_turnos', 'culto_duracion', 'culto_capacidad',
   'twilio_sid', 'twilio_token', 'twilio_from',
   'wa_provider', 'wa_phone_number_id', 'wa_business_account_id', 'wa_access_token', 'wa_verify_token', 'wa_status', 'wa_display_phone_number', 'wa_verified_name',
