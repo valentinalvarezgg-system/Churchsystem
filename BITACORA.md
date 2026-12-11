@@ -2156,12 +2156,14 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 **Avances**
 - Nuevo proyecto Neon creado: `mute-cell-85491379` / `church-system-production`, región `aws-sa-east-1`, PostgreSQL 18.7.
 - Branch y database confirmadas: branch `br-divine-mouse-b6fcljr6`, database `churchsystem`, rol propietario sin exposición de secretos.
-- La database nueva está alcanzable y no contiene tablas de usuario.
 - Frontend producción reconstruido exitosamente con Vite; 1669 módulos transformados.
 - Blueprint Render validado: 0 errores / 0 advertencias.
 - Auditoría de launch backend: `ok=true`, 0 rutas candidatas desprotegidas, 0 warnings críticos.
 - Se eliminó del backend el origen CORS obsoleto `http://192.168.1.102:*`, que no correspondía a esta red.
-- El CLI local de Neon perdió temporalmente API auth; no se aplicaron migraciones ni datos hasta reautorizar.
+- El CLI local de Neon perdió temporalmente API auth; se realizaron las migraciones por Neon SQL sin imprimir ni persistir la connection string.
+- Database nueva completada con 29 tablas públicas y las 11 migraciones Prisma marcadas como aplicadas.
+- Tenant inicial `Iglesia Principal` configurado: `pais=AR`, `divisa=ARS`, `idioma=es`.
+- No se creó un usuario administrador productivo con contraseña predefinida.
 
 **Bloqueo GitHub externo**
 - El commit local `1d3b79d` quedó creado y validado.
