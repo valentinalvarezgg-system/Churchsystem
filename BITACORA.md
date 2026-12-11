@@ -2169,7 +2169,10 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - Deploy final Live en Render: `srv-dce46ke7bikc73fo5er0`, commit `78df564`.
 - URL Render verificada: `https://church-system-s7hp.onrender.com/health` responde `200 {"status":"ok"}`.
 - URL Render `/` y `/app/` responden `200` con assets frontend.
-- El dominio `churchsystem.com.ar` no fue cambiado todavía: el tunnel Cloudflare antiguo permanece aislado hasta completar el custom-domain de Render y verificar DNS.
+- El dominio `churchsystem.com.ar` no fue cambiado definitivamente: el tunnel Cloudflare antiguo permanece aislado como rollback hasta completar el custom-domain de Render y verificar DNS.
+- Se probó temporalmente el CNAME raíz hacia `church-system-s7hp.onrender.com` y Cloudflare respondió `403 DNS points to prohibited IP` porque el dominio todavía no estaba registrado como custom-domain en Render.
+- Se revirtió inmediatamente el registro raíz al Tunnel `church-system`; la zona volvió a su configuración segura anterior.
+- El plan Render `free` dejó el servicio Live, pero no quedó disponible una ruta visible de custom domains en la UI revisada. El siguiente requisito operativo es registrar el dominio desde Render o pasar el servicio a `starter` para un cutover estable con custom-domain TLS.
 
 **Bloqueo GitHub externo**
 - El commit local `1d3b79d` quedó creado y validado.
