@@ -5,11 +5,13 @@ services:
     region: ohio
     plan: free
     rootDir: backend
-    buildCommand: npm install -g pnpm@9.15.5 && (pnpm store prune || true) && cd ../frontend && pnpm install --force --frozen-lockfile --prod=false && pnpm build && cd ../backend && pnpm install --force --frozen-lockfile --prod=false
+    buildCommand: npx -y pnpm@9.15.5 --dir ../frontend install --force --frozen-lockfile --prod=false && npx -y pnpm@9.15.5 --dir ../frontend build && npx -y pnpm@9.15.5 --dir backend install --force --frozen-lockfile --prod=false
     startCommand: node src/server.js
     healthCheckPath: /health
     autoDeployTrigger: commit
     envVars:
+      - key: NODE_VERSION
+        value: 20.20.2
       - key: NODE_ENV
         value: production
       - key: LOG_LEVEL
