@@ -1,6 +1,60 @@
 # BITÁCORA — Church System
 ---
 
+## Piloto visual macOS Tahoe en Login y Registro — 2026-12-12
+
+**Estado actual:** se inició un rediseño visual en una rama separada, sin alterar rutas, autenticación, OAuth ni backend.
+
+### Cambios aplicados
+- `frontend/src/pages/Login.jsx`: fondo con gradientes profundos, card translúcida, inputs de 48 px, botón primario con microinteracciones y animación de entrada móvil.
+- `frontend/src/pages/Registro.jsx`: se alineó la base visual a la misma paleta, profundidad y bordes del piloto.
+- `frontend/dist`: no se incluyó en este piloto para evitar publicar un build no aprobado.
+
+### Verificación
+- `pnpm --dir frontend build` → OK.
+- `/app/login` y `/app/registro` locales respondieron HTTP `200` mientras Vite estuvo activo en el puerto `5174`.
+- El trabajo sigue pendiente de revisión visual antes de publicar en producción.
+
+---
+
+## Monitor de disponibilidad hasta recuperar HTTP 200 — 2026-12-12
+
+**Estado actual:** quedó activo un monitor externo de OpenCode que revisa cada 5 minutos `https://churchsystem.com.ar/` y `/health`. Al confirmar HTML público HTTP 200 y `{"status":"ok"}` en health (incluye consulta a PostgreSQL), envía una notificación a esta sesión y se detiene automáticamente.
+
+### Evidencia inicial
+- Homepage pública → HTTP `502`.
+- `/health` → HTTP `502`.
+- Automatización OpenCode `aut_26783de570016QTy59azz65Nof` creada; estado `active`, intervalo de 5 minutos.
+
+### Alcance
+- La alerta confirma página pública, backend y conexión a base de datos.
+- No ejecuta el smoke autenticado de todos los módulos: el monitor no tiene credenciales QA. No interpretar la alerta como una verificación exhaustiva de todas las funcionalidades.
+- Notificación enviada a la sesión actual de OpenCode; no es una push al teléfono ni un email.
+
+---
+
+## Diagnóstico de HTTP 502 y recuperación de Cloudflare Tunnel — 2026-12-12
+
+**Estado actual:** el dominio volvió a responder con estabilidad en las comprobaciones públicas después de rotar el token del túnel. No se cambió el DNS: la recuperación parece venir de la sesión del túnel, aunque no se pudo volver al dashboard para confirmar que las réplicas antiguas quedaron eliminadas. El servicio alternativo Render también está sano y ya tiene el dominio personalizado agregado, pero aún no se verificó por DNS.
+
+### Evidencia
+- Logs live de Cloudflare identificaron dos réplicas antiguas (`Valentins-MacBook-Pro.local`, IP privada `192.168.5.249`) que fallaban al conectar con el origen; el conector actual es `MacBook-Pro-di-Valentin.local`.
+- Antes de rotar el token, desconectar réplicas antiguas no persistía: volvían a registrarse.
+- El token del túnel **ya fue rotado en Cloudflare**. El proceso local `cloudflared` sigue conectado, pero su LaunchAgent aún conserva el token anterior; actualizarlo antes de reiniciar la Mac o el conector.
+- `https://churchsystem.com.ar/`, `/health` y `/app/login` → `200` en 5 rondas consecutivas (15/15 respuestas).
+- La UI React de login se renderiza correctamente. No se ejecutó el smoke autenticado de todos los módulos por falta de credenciales QA disponibles.
+- `https://church-system-s7hp.onrender.com` (hostname real de Render) responde `200` en `/health`, `/` y `/app/login`; el hostname `church-system.onrender.com` usado previamente era incorrecto.
+- Render tiene agregado `churchsystem.com.ar`, pero su verificación sigue pendiente. Los CNAME indicados son `@` y `www` → `church-system-s7hp.onrender.com`, inicialmente DNS-only. No se modificaron registros DNS.
+- La sesión Cloudflare del propietario expiró durante el trabajo; el MCP conectado corresponde a otra cuenta. No se pudo confirmar el estado final de las réplicas en el dashboard.
+
+### Seguimiento
+- Confirmar que el dominio se mantenga en `200` y que las réplicas antiguas no vuelvan a fallar.
+- Reautenticar Cloudflare para actualizar el token en el LaunchAgent y limpiar las réplicas antiguas. No reiniciar `cloudflared` hasta cargar el token nuevo.
+- Si el túnel vuelve a fallar, usar Render como origen: verificar `churchsystem.com.ar` y TLS; Cloudflare recomienda SSL/TLS **Full**, CNAME `@`/`www` en DNS-only inicialmente, y no mantener registros `AAAA`.
+- No copiar tokens en logs, chat ni Git.
+
+---
+
 ## i18n en Configuracion: traducción completa es/pt/en — 2026-09-27
 
 **Estado actual:** `frontend/src/pages/Configuracion.jsx` ya no tiene texto hardcodeado en español. Todas las cadenas visibles al usuario pasan por `makeI18n` con soporte completo es/pt/en.

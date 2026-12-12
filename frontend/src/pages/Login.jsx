@@ -7,34 +7,35 @@ import { APP_VERSION_LABEL } from '../version.js'
 import BrandLogo from '../components/BrandLogo.jsx'
 
 const S = {
-  bg: { minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center',
-    background:'#0A0E1A', padding:'20px', position:'relative', overflow:'hidden',
-    fontFamily:"'Inter', 'Sora', sans-serif" },
-  orb1: { position:'fixed', width:500, height:500, borderRadius:'50%',
-    background:'#6B5CFF', filter:'blur(120px)', opacity:.1,
-    top:-150, right:-100, pointerEvents:'none' },
-  orb2: { position:'fixed', width:350, height:350, borderRadius:'50%',
-    background:'#06B6D4', filter:'blur(120px)', opacity:.08,
-    bottom:'10%', left:-80, pointerEvents:'none' },
-  card: { position:'relative', width:'100%', maxWidth:420,
-    background:'rgba(30,41,59,0.85)', backdropFilter:'blur(24px)',
-    borderRadius:24, padding:'44px 40px',
-    border:'1px solid rgba(255,255,255,0.09)',
-    boxShadow:'0 30px 60px -12px rgba(0,0,0,0.6)' },
+  bg: { minHeight:'100dvh', display:'flex', alignItems:'center', justifyContent:'center',
+    background:'radial-gradient(circle at 50% -20%, rgba(139,124,255,.24), transparent 36%), radial-gradient(circle at 12% 82%, rgba(59,130,246,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden',
+    fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif", isolation:'isolate' },
+  orb1: { position:'fixed', width:560, height:560, borderRadius:'50%',
+    background:'radial-gradient(circle, rgba(139,124,255,.22), rgba(109,93,251,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78,
+    top:-260, right:-150, pointerEvents:'none' },
+  orb2: { position:'fixed', width:420, height:420, borderRadius:'50%',
+    background:'radial-gradient(circle, rgba(96,165,250,.12), rgba(96,165,250,.02) 58%, transparent 70%)', filter:'blur(20px)', opacity:.7,
+    bottom:-220, left:-180, pointerEvents:'none' },
+  card: { position:'relative', width:'100%', maxWidth:430,
+    background:'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))', backdropFilter:'blur(32px) saturate(145%)', WebkitBackdropFilter:'blur(32px) saturate(145%)',
+    borderRadius:28, padding:'36px',
+    border:'1px solid rgba(255,255,255,.12)',
+    boxShadow:'0 28px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07)' },
   logoWrap: { textAlign:'center', marginBottom:32 },
-  h1: { fontSize:26, fontWeight:800, color:'#F1F5F9', margin:'0 0 4px',
-    fontFamily:"'Sora', sans-serif" },
-  sub: { fontSize:13, color:'#64748B' },
-  label: { display:'block', fontSize:11, fontWeight:700, color:'#94A3B8',
-    marginBottom:6, textTransform:'uppercase', letterSpacing:'0.8px' },
-  input: { width:'100%', padding:'13px 14px', fontSize:14,
-    background:'rgba(15,23,42,0.7)', border:'1.5px solid rgba(255,255,255,0.08)',
-    borderRadius:12, color:'#F1F5F9', outline:'none', transition:'border-color .2s',
-    boxSizing:'border-box', fontFamily:'inherit' },
-  btnPrimary: { width:'100%', padding:'14px', fontSize:15, fontWeight:700,
-    background:'linear-gradient(135deg,#6B5CFF,#4845D2)',
-    color:'white', border:'none', borderRadius:12,
-    cursor:'pointer', transition:'all .2s', letterSpacing:.3 },
+  h1: { fontSize:25, fontWeight:750, color:'#F7F8FC', margin:'0 0 5px',
+    fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif", letterSpacing:'-.55px' },
+  sub: { fontSize:13, color:'#A8AFBF', lineHeight:1.45 },
+  label: { display:'block', fontSize:12, fontWeight:650, color:'#C5CAD7',
+    marginBottom:7, letterSpacing:'-.05px' },
+  input: { width:'100%', minHeight:48, padding:'12px 14px', fontSize:16,
+    background:'rgba(8,11,20,.56)', border:'1px solid rgba(255,255,255,.105)',
+    borderRadius:14, color:'#F7F8FC', outline:'none', transition:'border-color .18s, background .18s, box-shadow .18s',
+    boxSizing:'border-box', fontFamily:'inherit', boxShadow:'inset 0 1px 2px rgba(0,0,0,.16)' },
+  btnPrimary: { width:'100%', minHeight:48, padding:'13px', fontSize:15, fontWeight:700,
+    background:'linear-gradient(135deg,#7C6BFF 0%,#6253E7 100%)',
+    color:'white', border:'1px solid rgba(255,255,255,.16)', borderRadius:14,
+    cursor:'pointer', transition:'transform .16s, filter .16s, box-shadow .16s', letterSpacing:'-.1px',
+    boxShadow:'0 10px 24px rgba(91,75,220,.28), inset 0 1px 0 rgba(255,255,255,.18)' },
   btnContent: { display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8 },
   btnSpinner: {
     width: 14, height: 14, borderRadius: '50%',
@@ -45,9 +46,9 @@ const S = {
   divLine: { flex:1, height:1, background:'rgba(255,255,255,0.07)' },
   divText: { fontSize:12, color:'#475569', fontWeight:500 },
   oauthGrid: { display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:28 },
-  oauthBtn: { padding:'11px 10px',
-    background:'rgba(15,23,42,0.6)', border:'1.5px solid rgba(255,255,255,0.08)',
-    borderRadius:12, color:'#F1F5F9', fontSize:14, fontWeight:600,
+  oauthBtn: { minHeight:46, padding:'11px 10px',
+    background:'rgba(255,255,255,.055)', border:'1px solid rgba(255,255,255,.105)',
+    borderRadius:14, color:'#F7F8FC', fontSize:14, fontWeight:650,
     cursor:'pointer', transition:'all .2s', display:'flex',
     alignItems:'center', justifyContent:'center', gap:8, fontFamily:'inherit' },
   link: { color:'#7C6FFF', fontWeight:600, textDecoration:'none' },
@@ -230,12 +231,12 @@ export default function Login() {
   function handleApple()  { window.location.href = `${API_BASE}/oauth/apple?${oauthQuery()}` }
 
   return (
-    <div style={S.bg}>
-      <style>{'@keyframes csSpin{to{transform:rotate(360deg)}}'}</style>
+    <div className="cs-login-bg" style={{...S.bg, animation:'csEnter .45s cubic-bezier(.2,.75,.25,1) both'}}>
+      <style>{'@keyframes csSpin{to{transform:rotate(360deg)}}@keyframes csEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:520px){.cs-login-card{padding:28px 20px!important;border-radius:24px!important}.cs-login-bg{align-items:flex-start!important;padding-top:max(24px,env(safe-area-inset-top))!important}}'}</style>
       <div style={S.orb1} />
       <div style={S.orb2} />
 
-      <div style={S.card}>
+      <div className="cs-login-card" style={{...S.card, animation:'csEnter .5s cubic-bezier(.2,.75,.25,1) .04s both'}}>
         {/* Logo */}
         <div style={S.logoWrap}>
           <div style={{ display:'flex', justifyContent:'center', marginBottom:14 }}>
@@ -317,7 +318,11 @@ export default function Login() {
             </div>
           </div>
           <button type="submit" disabled={loading}
-            style={{...S.btnPrimary, opacity: loading ? .7 : 1}}>
+            style={{...S.btnPrimary, opacity: loading ? .72 : 1}}
+            onMouseEnter={e=>{ if(!loading){ e.currentTarget.style.filter='brightness(1.07)'; e.currentTarget.style.transform='translateY(-1px)' } }}
+            onMouseLeave={e=>{ e.currentTarget.style.filter=''; e.currentTarget.style.transform='' }}
+            onMouseDown={e=>{ if(!loading) e.currentTarget.style.transform='scale(.985)' }}
+            onMouseUp={e=>{ if(!loading) e.currentTarget.style.transform='' }}>
             <span style={S.btnContent}>
               {loading && <span style={S.btnSpinner} />}
               <span>{loading ? t('submitting') : t('submit')}</span>

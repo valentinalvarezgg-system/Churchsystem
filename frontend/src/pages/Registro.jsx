@@ -112,10 +112,10 @@ const DEFAULT_PLAN_KEYS = COMMERCIAL_PLAN_ORDER
 
 // ── Estilos base ──────────────────────────────────────────────────────────────
 const c = {
-  bg:     '#0A0E1A',
-  surf:   'rgba(30,41,59,0.88)',
-  border: 'rgba(255,255,255,0.09)',
-  input:  'rgba(15,23,42,0.7)',
+  bg:     'radial-gradient(circle at 50% -20%, rgba(139,124,255,.22), transparent 36%), radial-gradient(circle at 12% 82%, rgba(59,130,246,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)',
+  surf:   'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))',
+  border: 'rgba(255,255,255,.105)',
+  input:  'rgba(8,11,20,.56)',
   text:   '#F1F5F9',
   text2:  '#CBD5E1',
   muted:  '#64748B',
@@ -126,9 +126,9 @@ const c = {
 }
 
 const inp = {
-  width:'100%', padding:'12px 14px', fontSize:14,
-  background:c.input, border:`1.5px solid ${c.border}`,
-  borderRadius:12, color:c.text, outline:'none',
+  width:'100%', minHeight:48, padding:'12px 14px', fontSize:16,
+  background:c.input, border:`1px solid ${c.border}`,
+  borderRadius:14, color:c.text, outline:'none',
   transition:'border-color .2s', boxSizing:'border-box',
   fontFamily:'inherit',
 }
