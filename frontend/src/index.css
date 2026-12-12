@@ -42,18 +42,18 @@
   --shadow-sm:  0 2px 8px rgba(15,23,42,0.06);
   --shadow-md:  0 8px 24px rgba(15,23,42,0.08);
   --shadow-lg:  0 16px 48px rgba(15,23,42,0.10);
-  --shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,.025);
   --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.08);
   --shadow-glow: 0 0 0 3px var(--primary-glow);
   --shadow-btn: 0 6px 20px rgba(109,74,255,0.25);
 
-  /* ── Forma y transición ────────────────────────────────── */
-  --r:       12px;
+  /* ── Forma y transición — Tahoe inspired ─────────────────── */
+  --r:       14px;
   --r-sm:    8px;
   --r-input: 14px;
-  --r-lg:    16px;
+  --r-lg:    18px;
   --r-xl:    20px;
-  --r-2xl:   24px;
+  --r-2xl:   28px;
   --t:    all 0.15s cubic-bezier(.4,0,.2,1);
 
   /* ── Tipografía ────────────────────────────────────────── */
@@ -2421,4 +2421,41 @@ img, video, iframe { max-width: 100%; }
 .btn-apple img {
   width:           20px;
   height:          20px;
+}
+
+/* ── Tahoe global — stili condivisi su tutte le pagine ──────────── */
+:root {
+  --transition-base: all 0.12s cubic-bezier(.4,0,.2,1);
+}
+
+/* Sidebar globale */
+.sidebar {
+  transition: var(--transition-base);
+}
+
+/* Card globale */
+.card {
+  transition: box-shadow var(--t), transform var(--t);
+}
+
+/* Bottoni globali */
+.btn {
+  transition: var(--transition-base), border-color var(--t), box-shadow var(--t);
+}
+.btn:hover { box-shadow: var(--shadow-card-hover); }
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Modali globali */
+.modal {
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+}
+.modal-header, .modal-footer { border-color: var(--border); }
+
+/* Nav mobile */
+.bottom-nav { display: flex; }
+
+@media (max-width: 767px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
 }
