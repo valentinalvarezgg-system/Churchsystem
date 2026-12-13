@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import BannerNotificaciones from './components/BannerNotificaciones.jsx'
 import BannerTrial from './components/BannerTrial.jsx'
@@ -120,6 +120,9 @@ export default function App() {
   const { mostrarWizard, setMostrarWizard, checkeado } = useSetupCheck()
   const user = getUser()
   const isLoggedIn = !!user
+  const location = useLocation()
+  // El wizard no tapa /billing: desde ahí se confirma la facturación que el wizard pide.
+  const wizardVisible = mostrarWizard && !location.pathname.includes('/billing')
 
   useEffect(() => {
     if (user) syncContextFromUser(user)
@@ -127,12 +130,16 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      {checkeado && mostrarWizard && (
+      {checkeado && wizardVisible && (
         <SetupWizard onCompleto={() => { localStorage.removeItem('church_force_setup'); setMostrarWizard(false) }} />
       )}
 
-      {isLoggedIn && !mostrarWizard && <BannerNotificaciones />}
-      {isLoggedIn && !mostrarWizard && <BannerTrial />}
+      {isLoggedIn && !wizardVisible && (
+        <div style={{ marginLeft: 'var(--sidebar-w)', maxWidth: 'calc(100vw - var(--sidebar-w))' }}>
+          <BannerNotificaciones />
+          <BannerTrial />
+        </div>
+      )}
 
       <Suspense fallback={<PageSpinner />}>
         <Routes>

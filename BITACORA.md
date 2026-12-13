@@ -1,6 +1,32 @@
 # BITÁCORA — Church System
 ---
 
+## Visual: wizard, banner trial y popup de notificaciones — 2026-12-13
+
+**Estado actual:** corregidos los errores visuales reportados en `/app/billing` y el paso 5 del wizard de configuración inicial, en este repo y en la copia de producción `~/.local/church-system`.
+
+### Causa raíz (evidencia)
+- **Popup de notificaciones bloqueado en «Activando…»:** `BannerNotificaciones` desestructuraba `{ estado, activar }` de `useNotificaciones()`, pero el hook expone `{ permiso, suscrito, suscribir, soportado }` (como ya usan Menu y BtnNotificaciones). `activar` era `undefined`: el click lanzaba TypeError sin catch y el spinner quedaba para siempre; además el banner se mostraba aunque ya estuviera suscrito o sin soporte.
+- **Banner trial cortado arriba/a la izquierda:** `BannerTrial` se renderiza en `App` fuera del layout, a ancho completo desde x=0, y la sidebar fija lo tapaba; el texto asomaba recortado.
+- **Wizard tapando `/billing`:** el gate de setup (`useSetupCheck`) es global y no miraba la ruta; al navegar a facturación con el onboarding sin confirmar, el overlay del wizard volvía a aparecer sobre Billing (la confirmación que el propio wizard pide).
+- **Paso 5 del wizard:** los botones rápidos usaban texto como falso icono (`Totales`, `OK`, `Sistema` en un span de 18px) y el aviso mostraba la clave cruda del plan (`CHURCH_1000`).
+
+### Cambios aplicados
+- `BannerNotificaciones`: usa la API real del hook (`permiso/suscrito/suscribir/soportado`), no se muestra si ya está suscrito, sin soporte o con permiso denegado; `handleActivar` con try/finally (el spinner siempre se apaga). Posición: toast abajo a la derecha en vez de modal centrado arriba que tapaba el título.
+- `App.jsx`: los banners van envueltos con `marginLeft: var(--sidebar-w)` (se adapta a móvil donde la variable vale 0); el wizard no se muestra en rutas `/billing`.
+- `SetupWizard.jsx`: botones rápidos con iconos Lucide reales (`Users`, `Groups`, `Attendance`, `Settings`) y nombre visible del plan vía `getCommercialPlanUi(...).name` (en producción: Esencial/Iglesia/Red).
+- Service worker: caché `church-system-v5` → `v6` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `node --test backend/tests/*.test.js` → 15/15 OK; `pnpm --dir frontend build` → OK en ambas copias; `BrowserRouter` en `main.jsx` confirma que `useLocation` en `App` es válido.
+- Producción local: `/health` 200 tras el rebuild (sin reinicio de backend: cambio solo de frontend estático).
+
+### Pendiente
+- MercadoPago queda en standby por decisión de Valentín: siguen las credenciales TEST (guard 503 de la entrada anterior) hasta cargar las de producción.
+- Sincronizar el catálogo comercial nuevo del 2026-12-12 en `backend/src/lib/billing.js` de este repo (vive en producción y en la landing).
+
+---
+
 ## Checkout Billing: deduplicación Planes fuera, guard de credenciales TEST — 2026-12-13
 
 **Estado actual:** a pedido de Valentín se eliminó la página **Planes** (archivo, rutas y entrada de menú) y quedó **Billing** como única página de planes/checkout. Diagnosticado por qué fallaba el checkout en ambas.

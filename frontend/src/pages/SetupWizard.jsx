@@ -505,7 +505,7 @@ export default function SetupWizard({ onCompleto }) {
                     fontSize: 13,
                     lineHeight: 1.6,
                   }}>
-                    Siguiente paso recomendado: revisar facturación y checkout para dejar listo el plan <strong style={{ color: 'white' }}>{selectedOnboardingPlan}</strong>.
+                    Siguiente paso recomendado: revisar facturación y checkout para dejar listo el plan <strong style={{ color: 'white' }}>{getCommercialPlanUi(selectedOnboardingPlan, user?.idioma || 'es').name}</strong>.
                   </div>
                 )}
                 <div style={{
@@ -513,11 +513,11 @@ export default function SetupWizard({ onCompleto }) {
                   marginBottom: 8,
                 }}>
                   {[
-                    ['Totales', 'Agregar personas', '/personas'],
-                    ['⊞', 'Crear grupos', '/grupos'],
-                    ['OK', 'Registrar un culto', '/asistencia'],
-                    ['Sistema', 'Más configuración', '/configuracion'],
-                  ].map(([icon, label, path]) => (
+                    [Icons.Users, 'Agregar personas', '/personas'],
+                    [Icons.Groups, 'Crear grupos', '/grupos'],
+                    [Icons.Attendance, 'Registrar un culto', '/asistencia'],
+                    [Icons.Settings, 'Más configuración', '/configuracion'],
+                  ].map(([Icon, label, path]) => (
                     <button key={path}
                       onClick={() => { onCompleto?.(); navigate(path) }}
                       style={{
@@ -530,7 +530,7 @@ export default function SetupWizard({ onCompleto }) {
                       }}
                       onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
-                      <span style={{ fontSize: 18 }}>{icon}</span> {label}
+                      <span style={{ display: 'inline-flex', flexShrink: 0 }}><Icon size={18} color="#fff" /></span> {label}
                     </button>
                   ))}
                 </div>

@@ -2,28 +2,30 @@ import { useState, useEffect } from 'react'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
 
 export default function BannerNotificaciones() {
-  const { estado, activar } = useNotificaciones()
+  const { permiso, suscrito, suscribir, soportado } = useNotificaciones()
   const [visible, setVisible] = useState(false)
   const [activando, setActivando] = useState(false)
 
   useEffect(() => {
-    if (estado === 'sin-soporte' || estado === 'denegado' || estado === 'activo') return
+    if (!soportado || permiso === 'denied' || suscrito) return
     const yaRespondio = localStorage.getItem('notif-respuesta')
     if (!yaRespondio) {
       const t = setTimeout(() => setVisible(true), 3000)
       return () => clearTimeout(t)
     }
-  }, [estado])
+  }, [soportado, permiso, suscrito])
 
   if (!visible) return null
 
   async function handleActivar() {
     setActivando(true)
-    const ok = await activar()
-    if (ok) {
-      localStorage.setItem('notif-respuesta', 'si')
-      setVisible(false)
-    } else {
+    try {
+      const ok = await suscribir()
+      if (ok) {
+        localStorage.setItem('notif-respuesta', 'si')
+        setVisible(false)
+      }
+    } finally {
       setActivando(false)
     }
   }
@@ -36,12 +38,11 @@ export default function BannerNotificaciones() {
   return (
     <div className="cs-notif-banner" style={{
       position: 'fixed',
-      top: 80,
-      left: '50%',
-      transform: 'translateX(-50%)',
+      bottom: 20,
+      right: 20,
       zIndex: 9998,
       maxWidth: 420,
-      width: 'calc(100% - 32px)',
+      width: 'min(420px, calc(100vw - 32px))',
       background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
       backdropFilter: 'blur(12px) saturate(180%)',
       WebkitBackdropFilter: 'blur(12px) saturate(180%)',
@@ -130,8 +131,8 @@ export default function BannerNotificaciones() {
       </button>
       <style>{`
         @keyframes slideDown {
-          from { opacity: 0; transform: translate(-50%, -20px); }
-          to { opacity: 1; transform: translate(-50%, 0); }
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
         }
         [data-theme="dark"] .cs-notif-banner {
           background: rgba(20, 23, 32, 0.85) !important;
