@@ -88,10 +88,10 @@ const MSG_I18N = {
 const TIPOS = ['WHATSAPP', 'EMAIL']
 
 const PLANTILLAS_DEFAULT = [
-  { id: 'd1', nombre: 'Bienvenida', tipo: 'WHATSAPP', contenido: 'Hola {nombre}! <Icons.Users /> Bienvenido/a a nuestra comunidad. Es un placer tenerte con nosotros. ¡Que Dios te bendiga!' },
+  { id: 'd1', nombre: 'Bienvenida', tipo: 'WHATSAPP', contenido: 'Hola {nombre}! Bienvenido/a a nuestra comunidad. Es un placer tenerte con nosotros. ¡Que Dios te bendiga!' },
   { id: 'd2', nombre: 'Recordatorio culto', tipo: 'WHATSAPP', contenido: 'Hola {nombre}! Te recordamos que este domingo tenemos culto. Te esperamos!' },
   { id: 'd3', nombre: 'Seguimiento', tipo: 'WHATSAPP', contenido: 'Hola {nombre}! ¿Cómo estás? Te contactamos desde la iglesia para saber cómo te encontrás. Estamos orando por vos' },
-  { id: 'd4', nombre: 'Cumpleaños', tipo: 'WHATSAPP', contenido: ' Feliz cumpleaños {nombre}! Que Dios te colme de bendiciones en este nuevo año de vida. Te queremos mucho! ' },
+  { id: 'd4', nombre: 'Cumpleaños', tipo: 'WHATSAPP', contenido: 'Feliz cumpleaños {nombre}! Que Dios te colme de bendiciones en este nuevo año de vida. Te queremos mucho!' },
 ]
 
 // ── Segmentador avanzado (#16) ───────────────────────────────
@@ -478,9 +478,9 @@ export default function Mensajes() {
   const twOk  = config.twilio_configurado
   const emlOk = config.email_configurado
 
-  const badgeColor = (tipo) => tipo === 'WHATSAPP'
-    ? { background: '#dcfce7', color: 'var(--c-success)' }
-    : { background: 'var(--c-info-bg)', color: 'var(--c-info)' }
+  const badgeColor = (ok) => ok
+    ? { background: 'var(--c-success-bg)', color: 'var(--c-success)' }
+    : { background: 'var(--c-warning-bg)', color: 'var(--c-warning)' }
 
   return (
     <div className="layout"><Menu />
@@ -489,10 +489,10 @@ export default function Mensajes() {
           <div>
             <h1 className="page-title"><Icons.Messages /> {t('title')}</h1>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3, display: 'flex', gap: 10 }}>
-              <span style={{ ...badgeColor('WHATSAPP'), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
+              <span style={{ ...badgeColor(twOk), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
                 WhatsApp {twOk ? 'OK' : `Advertencia ${t('notConfigured')}`}
               </span>
-              <span style={{ ...badgeColor('EMAIL'), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
+              <span style={{ ...badgeColor(emlOk), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
                 Email {emlOk ? 'OK' : `Advertencia ${t('notConfigured')}`}
               </span>
             </p>

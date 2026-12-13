@@ -23,6 +23,27 @@
 
 ---
 
+## Mensajería: plantilla Bienvenida con JSX literal y badge WhatsApp engañoso — 2026-12-14
+
+**Estado actual:** corregidos los errores de `/app/mensajes` reportados por Valentín, en repo y producción.
+
+### Causa raíz (evidencia)
+- La plantilla por defecto «Bienvenida» tenía el texto `Hola {nombre}! <Icons.Users /> Bienvenido/a…`: markup JSX dentro de un string de contenido. Se veía tal cual en «Plantillas rápidas» y, peor, **se enviaba así al destinatario** si se usaba la plantilla. Auditado todo el frontend: es el único literal con `<Icons.` dentro de un string (el resto son usos JSX correctos; los falsos positivos del escaneo eran cierres de etiquetas).
+- El badge de estado de WhatsApp se pintaba siempre verde (`#dcfce7` hardcodeado): el color dependía del canal, no del estado, así que «Advertencia sin configurar» se mostraba en verde de OK. La plantilla «Cumpleaños» además empezaba con un espacio.
+
+### Cambios aplicados
+- `Mensajes.jsx`: contenido de Bienvenida sin el literal (frase limpia) y Cumpleaños sin espacio inicial/final. Badges por estado real: verde `--c-success-bg` si configurado, ámbar `--c-warning-bg` si no (ya no hay hex hardcodeado ni color por canal).
+- Service worker: caché `church-system-v16` → `v17` en ambas copias. `dist` regenerada en repo y producción (0 literales `<Icons.` en el chunk de Mensajes); payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; escaneo de strings con `<Icons.` sin hallazgos reales; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- WhatsApp sigue sin configurar en producción (badge ámbar correcto): cargar credenciales Meta para enviar de verdad.
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Ministerio detalle: tabs sin emojis y KPIs compactos — 2026-12-14
 
 **Estado actual:** corregidos los errores visuales de `/app/ministerios/:id` reportados por Valentín, en repo y producción.
