@@ -107,6 +107,7 @@ const allowedOrigins = [
   'http://localhost:3000',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:3000',
+  'https://church-system-s7hp.onrender.com',
   ...originEnv,
 ]
 
@@ -117,7 +118,9 @@ app.use(cors({
     if (!origin) return cb(null, true)
     if (allowedOrigins.includes(origin)) return cb(null, true)
     logger.warn({ origin }, 'CORS origin rejected')
-    return cb(new Error('Origen no permitido por CORS'))
+    const error = new Error('Origen no permitido por CORS')
+    error.code = 'CORS_ORIGIN_REJECTED'
+    return cb(error)
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],

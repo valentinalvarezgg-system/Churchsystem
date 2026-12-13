@@ -4,7 +4,7 @@
  *
  * Uso:
  *   pnpm render:diagnose
- *   RENDER_EXTERNAL_URL=https://church-system.onrender.com pnpm render:diagnose
+ *   RENDER_EXTERNAL_URL=https://church-system-s7hp.onrender.com pnpm render:diagnose
  *
  * No imprime secretos. Intenta distinguir entre:
  *   - servicio inexistente / dormido / sin deploy
@@ -17,7 +17,7 @@ import dns from 'node:dns/promises'
 import https from 'node:https'
 import { spawnSync } from 'node:child_process'
 
-const renderUrl = (process.env.RENDER_EXTERNAL_URL || 'https://church-system.onrender.com').replace(/\/$/, '')
+const renderUrl = (process.env.RENDER_EXTERNAL_URL || 'https://church-system-s7hp.onrender.com').replace(/\/$/, '')
 const hostname = new URL(renderUrl).hostname
 const insecureAgent = new https.Agent({ rejectUnauthorized: false })
 

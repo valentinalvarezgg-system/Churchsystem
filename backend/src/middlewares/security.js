@@ -57,6 +57,9 @@ export function errorHandler(err, req, res, _next) {
     },
     'Unhandled error'
   )
+  if (err.code === 'CORS_ORIGIN_REJECTED') {
+    return res.status(403).json({ error: 'Origen no permitido por CORS' })
+  }
   if (err.message?.includes('UNIQUE constraint') || err.message?.includes('duplicate key')) {
     return res.status(409).json({ error: 'Ya existe un registro con esos datos' })
   }

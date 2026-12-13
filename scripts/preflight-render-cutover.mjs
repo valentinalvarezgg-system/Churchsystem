@@ -4,7 +4,7 @@
  *
  * Uso:
  *   pnpm cutover:preflight
- *   RENDER_EXTERNAL_URL=https://church-system.onrender.com pnpm cutover:preflight
+ *   RENDER_EXTERNAL_URL=https://church-system-s7hp.onrender.com pnpm cutover:preflight
  *
  * No usa ni imprime secretos. Valida:
  *   - producción actual sigue viva
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const PROD_URL = (process.env.PROD_URL || 'https://churchsystem.com.ar').replace(/\/$/, '')
-const RENDER_URL = (process.env.RENDER_EXTERNAL_URL || 'https://church-system.onrender.com').replace(/\/$/, '')
+const RENDER_URL = (process.env.RENDER_EXTERNAL_URL || 'https://church-system-s7hp.onrender.com').replace(/\/$/, '')
 const DIST_INDEX = path.join(ROOT, 'frontend/dist/index.html')
 const RENDER_YAML = path.join(ROOT, 'render.yaml')
 const insecureAgent = new https.Agent({ rejectUnauthorized: false })
@@ -140,7 +140,7 @@ function checkLocalArtifacts() {
     warn('render.yaml no parece tener build hardening completo')
   }
 
-  if (renderYaml.includes('https://church-system.onrender.com') || renderYaml.includes('RENDER_EXTERNAL_URL')) {
+  if (renderYaml.includes('https://church-system-s7hp.onrender.com') || renderYaml.includes('RENDER_EXTERNAL_URL')) {
     ok('render.yaml contempla origen Render candidato/pre-DNS')
   } else {
     warn('render.yaml no lista origen Render candidato en ALLOWED_ORIGINS')

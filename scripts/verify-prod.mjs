@@ -21,7 +21,7 @@ const args = new Set(process.argv.slice(2))
 const requireRender = args.has('--require-render')
 const prodUrl = (process.env.PROD_URL || 'https://churchsystem.com.ar').replace(/\/$/, '')
 const prodHostname = new URL(prodUrl).hostname
-const renderUrl = (process.env.RENDER_EXTERNAL_URL || 'https://church-system.onrender.com').replace(/\/$/, '')
+const renderUrl = (process.env.RENDER_EXTERNAL_URL || 'https://church-system-s7hp.onrender.com').replace(/\/$/, '')
 const cloudflaredConfig = path.join(os.homedir(), '.cloudflared/config.yml')
 const insecureAgent = new https.Agent({ rejectUnauthorized: false })
 
