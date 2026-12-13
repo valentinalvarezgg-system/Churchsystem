@@ -23,6 +23,30 @@
 
 ---
 
+## Reportes: input de mes troncado, KPIs dispersas y Congregación vacía — 2026-12-14
+
+**Estado actual:** corregidos los errores visuales de `/app/reportes` reportados por Valentín, en repo y producción.
+
+### Causa raíz (evidencia)
+- El input `type=month` medía 130–140px: el texto localizado («diciembre 2026») más el indicador del selector no entran y el año quedaba cortado bajo el icono. El subtítulo además mostraba el valor crudo `2026-12`.
+- Las tarjetas KPI usaban `.stat-card` tal cual (padding grande, número de 30px arriba, etiqueta chica abajo con icono de 18px pegado): se veían enormes y vacías, ocupaban la mitad del ancho útil y la fila quedaba cortada a la izquierda (grid `auto-fill` con tarjetas grandes). La tarjeta Visitantes no tenía icono y la de Seguimientos usaba el glifo `≡` como falso icono.
+- La card «Congregación» mapeaba `r.personas` sin estado vacío: con datos en cero quedaba el título solo en una tarjeta ancha vacía, indistinguible de un error de carga.
+
+### Cambios aplicados
+- `Reportes.jsx`: input de mes a 175px (desktop) / 160px (teléfono); subtítulo mensual con formato localizado (`diciembre de 2026`) derivado de `church_lang` (en este componente no existía variable `lang`: se agregó desde localStorage, igual que detecta `makeI18n`).
+- KPIs en fila compacta: tile de icono a la izquierda (color por tarjeta), número de 24px y leyenda, padding 12×16, grilla `auto-fit minmax(200px,1fr)` con tope de 900px. Iconos agregados donde faltaban: Visitantes (`UserPlus`) y Seguimientos (`History`, reemplaza el glifo `≡`).
+- «Congregación» con estado vacío explícito («Sin datos para este período.», claves i18n es/pt/en nuevas `sinDatos`).
+- Service worker: caché `church-system-v17` → `v18` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Mensajería: plantilla Bienvenida con JSX literal y badge WhatsApp engañoso — 2026-12-14
 
 **Estado actual:** corregidos los errores de `/app/mensajes` reportados por Valentín, en repo y producción.

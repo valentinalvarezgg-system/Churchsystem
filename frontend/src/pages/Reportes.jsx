@@ -26,7 +26,7 @@ const REP_I18N = {
     seguimientosRealizados: 'Seguimientos realizados',
     congregacion: 'Congregación',
     asistenciaMes: 'Asistencia del mes',
-    sinCultos: 'Sin cultos en el período',
+    sinCultos: 'Sin cultos en el período', sinDatos: 'Sin datos para este período.',
     sinNuevasPersonas: 'Sin nuevas personas en el período',
     imprimir: 'Imprimir',
     excel: 'Excel',
@@ -65,7 +65,7 @@ const REP_I18N = {
     seguimientosRealizados: 'Acompanhamentos realizados',
     congregacion: 'Congregação',
     asistenciaMes: 'Assistência do mês',
-    sinCultos: 'Sem cultos no período',
+    sinCultos: 'Sem cultos no período', sinDatos: 'Sem dados para este período.',
     sinNuevasPersonas: 'Sem novas pessoas no período',
     imprimir: 'Imprimir',
     excel: 'Excel',
@@ -104,7 +104,7 @@ const REP_I18N = {
     seguimientosRealizados: 'Follow-ups completed',
     congregacion: 'Congregation',
     asistenciaMes: 'Monthly attendance',
-    sinCultos: 'No services in the period',
+    sinCultos: 'No services in the period', sinDatos: 'No data for this period.',
     sinNuevasPersonas: 'No new people in the period',
     imprimir: 'Print',
     excel: 'Excel',
@@ -141,6 +141,7 @@ const PERIODOS = [
 
 export default function Reportes() {
   const t = makeI18n(REP_I18N)
+  const lang = (localStorage.getItem('church_lang') || 'es').slice(0, 2)
   const navigate  = useNavigate()
   const { isPhone } = useOrientation()
   const [tipo, setTipo]     = useState('semanal')
@@ -245,7 +246,7 @@ export default function Reportes() {
                   {t(l)}
                 </button>
               ))}
-              {tipo === 'mensual' && <input name="mes" type="month" className="input" value={mes} onChange={e=>setMes(e.target.value)} style={{width:130,flexShrink:0}}/>}
+              {tipo === 'mensual' && <input name="mes" type="month" className="input" value={mes} onChange={e=>setMes(e.target.value)} style={{width:160,flexShrink:0}}/>}
               {tipo === 'general' && <select className="input" value={periodo} onChange={e=>setPeriodo(e.target.value)} style={{width:130,flexShrink:0}}>{PERIODOS.map(([k,label])=><option key={k} value={k}>{t(label)}</option>)}</select>}
               {r && <button className="btn btn-ghost btn-sm" style={{flexShrink:0}} onClick={exportarExcel}><Icons.Reports /> {t('excel')}</button>}
             </div>
@@ -257,13 +258,13 @@ export default function Reportes() {
               <h1 className="page-title"><Icons.Reports /> {t('title')}</h1>
               <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
                 {tipo === 'mensual'
-                  ? `${t('month')} ${mes}`
+                  ? new Date(mes + '-02T00:00:00').toLocaleDateString(lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en-US' : 'es-AR', { month: 'long', year: 'numeric' })
                   : `${r?.periodo?.label || (tipo === 'general' ? t('periodo') : t('week'))} ${r?.periodo?.desde || '...'} → ${r?.periodo?.hasta || '...'}`}
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {tipo === 'mensual' && (
-                <input name="mes" type="month" className="input" value={mes} onChange={e => setMes(e.target.value)} style={{ width: 140 }} />
+                <input name="mes" type="month" className="input" value={mes} onChange={e => setMes(e.target.value)} style={{ width: 175 }} />
               )}
               {tipo === 'general' && (
                 <select className="input" value={periodo} onChange={e => setPeriodo(e.target.value)} style={{ width: 160 }}>
@@ -296,27 +297,42 @@ export default function Reportes() {
           <div id="reporte-contenido">
 
             {/* Stats cards */}
-            <div className="stats-grid" style={{ marginBottom: 20 }}>
-              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer' }}>
-                <div className="stat-val">{r.totales?.personas || totalPersonas}</div>
-                <div className="stat-lbl"><Icons.Users /> {t('personas')}</div>
+            <div className="stats-grid" style={{ marginBottom: 20, gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', maxWidth: 900 }}>
+              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--primary-soft)', flexShrink: 0 }}><Icons.Users size={18} color="var(--primary)" /></span>
+                <div>
+                  <div className="stat-val" style={{ fontSize: 24, marginBottom: 0 }}>{r.totales?.personas || totalPersonas}</div>
+                  <div className="stat-lbl">{t('personas')}</div>
+                </div>
               </div>
-              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer' }}>
-                <div className="stat-val" style={{ color: 'var(--c-success)' }}>{r.totales?.activos || 0}</div>
-                <div className="stat-lbl"><Icons.Attendance /> {t('activos')}</div>
+              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-success-bg)', flexShrink: 0 }}><Icons.Attendance size={18} color="var(--c-success)" /></span>
+                <div>
+                  <div className="stat-val" style={{ color: 'var(--c-success)', fontSize: 24, marginBottom: 0 }}>{r.totales?.activos || 0}</div>
+                  <div className="stat-lbl">{t('activos')}</div>
+                </div>
               </div>
-              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer' }}>
-                <div className="stat-val" style={{ color: 'var(--c-warning)' }}>{r.totales?.visitantes || 0}</div>
-                <div className="stat-lbl">{t('visitantes')}</div>
+              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-warning-bg)', flexShrink: 0 }}><Icons.UserPlus size={18} color="var(--c-warning)" /></span>
+                <div>
+                  <div className="stat-val" style={{ color: 'var(--c-warning)', fontSize: 24, marginBottom: 0 }}>{r.totales?.visitantes || 0}</div>
+                  <div className="stat-lbl">{t('visitantes')}</div>
+                </div>
               </div>
-              <div className="stat-card" onClick={() => navigate('/grupos')}>
-                <div className="stat-val" style={{ color: 'var(--c-info)' }}>{r.totales?.grupos || 0}</div>
-                <div className="stat-lbl"><Icons.Groups /> {t('grupos')}</div>
+              <div className="stat-card" onClick={() => navigate('/grupos')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-info-bg)', flexShrink: 0 }}><Icons.Groups size={18} color="var(--c-info)" /></span>
+                <div>
+                  <div className="stat-val" style={{ color: 'var(--c-info)', fontSize: 24, marginBottom: 0 }}>{r.totales?.grupos || 0}</div>
+                  <div className="stat-lbl">{t('grupos')}</div>
+                </div>
               </div>
               {tipo !== 'mensual' && (
-                <div className="stat-card">
-                  <div className="stat-val" style={{ color: 'var(--c-purple)' }}>{r.seguimientos?.reduce((a, b) => a + Number(b.qty), 0) || 0}</div>
-                  <div className="stat-lbl">≡ {t('seguimientos')}</div>
+                <div className="stat-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-purple-bg)', flexShrink: 0 }}><Icons.History size={18} color="var(--c-purple)" /></span>
+                  <div>
+                    <div className="stat-val" style={{ color: 'var(--c-purple)', fontSize: 24, marginBottom: 0 }}>{r.seguimientos?.reduce((a, b) => a + Number(b.qty), 0) || 0}</div>
+                    <div className="stat-lbl">{t('seguimientos')}</div>
+                  </div>
                 </div>
               )}
             </div>
@@ -388,6 +404,7 @@ export default function Reportes() {
                 {/* Congregación */}
                 <div className="card">
                   <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 14 }}><Icons.Users /> {t('congregacion')}</h3>
+                  {(r.personas || []).length === 0 && <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>{t('sinDatos')}</p>}
                   {(r.personas || []).map((p, i) => {
                     const total = (r.personas || []).reduce((a, b) => a + Number(b.total), 0)
                     const p2 = total > 0 ? Math.round(Number(p.total) / total * 100) : 0
