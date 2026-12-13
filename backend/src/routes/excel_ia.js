@@ -46,7 +46,24 @@ function detectarFormato(headers) {
   return 'estandar'
 }
 
-function buildMapeo(headers) {
+const normHeader = (h) => String(h ?? '')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/\s+/g, ' ')
+  .trim()
+
+function sniffCampo(values) {
+  const vals = values.filter(v => !isEmpty(v)).map(v => String(v).trim())
+  if (vals.length < 3) return null
+  const emailPct = vals.filter(v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)).length / vals.length
+  if (emailPct >= 0.6) return 'email'
+  const telOk = vals.filter(v => /^\d{8,15}$/.test(cleanTel(v))).length
+  if (telOk / vals.length >= 0.6) return 'telefono'
+  return null
+}
+
+function buildMapeo(headers, allHeaders = headers, sampleRows = []) {
   const mapeo = {}
   const usados = new Set()
   const asignar = (h, target) => {
@@ -56,18 +73,43 @@ function buildMapeo(headers) {
     mapeo[h] = target
   }
   headers.forEach(h => {
-    const hl = String(h).toLowerCase().trim()
-    if (hl === 'n°' || hl === '#' || hl === 'n')                         { asignar(h, '__num');     return }
-    if (hl === 'miembro')                                                  { asignar(h, '__miembro'); return }
-    if (hl.includes('apellido'))                                           { asignar(h, 'apellido');  return }
-    if (hl === 'nombre')                                                   { asignar(h, 'nombre');    return }
-    if (hl.includes('contacto') || hl === 'tel' || hl.includes('telef')) { asignar(h, 'telefono');  return }
-    if (hl === 'p' || hl === 'est' || hl === 'presente')                  { asignar(h, '__asist');   return }
-    if (hl === 'lider' || hl === 'líder')                                  { asignar(h, '__lider');   return }
-    if (hl === 'área' || hl === 'area')                                    { asignar(h, '__area');    return }
-    if (hl.includes('comentario') || hl.includes('obs'))                  { asignar(h, 'notas');     return }
+    const hl = normHeader(h)
+    if (['n°', 'nº', '#', 'n', 'no', 'num', 'numero'].includes(hl))                 { asignar(h, '__num');            return }
+    if (hl === 'miembro' || hl === 'nombre completo' || hl === 'nombre y apellido' || hl === 'apellido y nombre' || hl === 'nombre apellido') {
+      asignar(h, '__miembro'); return
+    }
+    if (hl === 'email' || hl === 'e-mail' || hl === 'mail' || hl.includes('correo')) { asignar(h, 'email');           return }
+    if (hl.includes('apellido'))                                           { asignar(h, 'apellido');         return }
+    if (hl === 'nombre' || hl === 'nombres')                               { asignar(h, 'nombre');           return }
+    if (hl.includes('telefono') || hl === 'tel' || hl.includes('celular') || hl.includes('movil') || hl.includes('whatsapp')) {
+      asignar(h, 'telefono'); return
+    }
+    if (hl.includes('nacimiento') || hl.includes('cumple'))                { asignar(h, 'fechaNacimiento');  return }
+    if (hl.includes('bautizado') && hl.includes('agua'))                   { asignar(h, 'bautizadoAgua');    return }
+    if (hl.includes('bautizado') && hl.includes('espiritu'))               { asignar(h, 'bautizadoEspiritu'); return }
+    if (hl.includes('espiritual'))                                         { asignar(h, 'estadoEspiritual'); return }
+    if (hl === 'estado')                                                   { asignar(h, 'estado');           return }
+    if (hl === 'culto' || hl.includes('culto dia'))                        { asignar(h, 'cultoDia');         return }
+    if (hl === 'p' || hl === 'presente' || hl === 'asistencia' || hl === 'asistio') { asignar(h, '__asist');  return }
+    if (hl === 'lider' || hl.includes('lider'))                            { asignar(h, '__lider');          return }
+    if (hl === 'area' || hl === 'grupo' || hl.includes('grupo'))           { asignar(h, '__area');           return }
+    if (hl.includes('comentario') || hl.includes('observacion') || hl.includes('nota')) { asignar(h, 'notas'); return }
+    if (hl.includes('ocupacion') || hl.includes('profesion') || hl === 'trabajo') { asignar(h, 'ocupacion'); return }
     mapeo[h] = null
   })
+
+  // Segunda pasada por contenido para columnas no reconocidas por título
+  // (ej. "Contacto" con emails adentro, o encabezados genéricos).
+  headers.forEach(h => {
+    if (mapeo[h]) return
+    const idx = allHeaders.indexOf(h)
+    if (idx < 0) return
+    const values = sampleRows.map(r => r[idx])
+    let guess = sniffCampo(values)
+    if (!guess && normHeader(h).includes('contacto')) guess = 'telefono'
+    if (guess) asignar(h, guess)
+  })
+
   return mapeo
 }
 
@@ -101,13 +143,14 @@ router.post('/analizar', requireAuth, async (req, res) => {
     const allHeaders = raw[headerIdx].map(h => String(h ?? '').trim())
     const headers = allHeaders.filter(h => h && !VACIO_RE.test(h))
     const formato = detectarFormato(headers)
-    const mapeo = buildMapeo(headers)
 
     const dataRows = raw.slice(headerIdx + 1).filter(row => {
       if (!row.some(v => v !== null && v !== '')) return false
       const vals = row.map(v => cleanStr(v))
       return vals.some(v => v.length > 1 && !VACIO_RE.test(v) && !/^\d+$/.test(v))
     })
+
+    const mapeo = buildMapeo(headers, allHeaders, dataRows.slice(0, 25))
 
     const muestra = dataRows.slice(0, 5).map(row => {
       const obj = {}
@@ -138,6 +181,19 @@ router.post('/analizar', requireAuth, async (req, res) => {
     res.status(400).json({ error: 'Error procesando archivo: ' + e.message })
   }
 })
+
+async function linkGrupoPorNombre(iglesiaId, personaId, areaNombre) {
+  if (!areaNombre || !personaId) return
+  try {
+    const g = await pgOne(
+      'SELECT "id" FROM "Grupo" WHERE "iglesiaId"=$1 AND lower("nombre")=lower($2) LIMIT 1',
+      [iglesiaId, String(areaNombre).trim()],
+    )
+    if (g?.id) {
+      await pgExec('UPDATE "Persona" SET "grupoId"=$1, "updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$2', [g.id, personaId])
+    }
+  } catch { /* área sin grupo cargado: no bloquear la importación */ }
+}
 
 router.post('/importar', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
@@ -276,6 +332,7 @@ router.post('/importar', requireAuth, async (req, res) => {
               [...Object.values(campos), existe.id, iglesiaId]
             )
           }
+          await linkGrupoPorNombre(iglesiaId, existe.id, persona._area)
           actualizados++
           detalles.push({ accion: 'actualizado', nombre: `${persona.nombre} ${persona.apellido}` })
           continue
@@ -284,10 +341,11 @@ router.post('/importar', requireAuth, async (req, res) => {
 
       try {
         const { _area, ...campos } = persona
-        await pgExec(
+        const creada = await pgOne(
           `INSERT INTO "Persona"
-            ("iglesiaId","nombre","apellido","email","telefono","fechaNacimiento","cultoDia","estado","asignadoAUserId","createdAt","updatedAt")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+            ("iglesiaId","nombre","apellido","email","telefono","fechaNacimiento","cultoDia","estado","asignadoAUserId","notas","ocupacion","estadoEspiritual","bautizadoAgua","bautizadoEspiritu","createdAt","updatedAt")
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+           RETURNING "id"`,
           [
             iglesiaId,
             campos.nombre || '',
@@ -298,8 +356,14 @@ router.post('/importar', requireAuth, async (req, res) => {
             campos.cultoDia || '',
             campos.estado || 'ACTIVO',
             Number(req.user.id),
+            campos.notas || '',
+            campos.ocupacion || '',
+            campos.estadoEspiritual || 'NUEVO_CREYENTE',
+            !!campos.bautizadoAgua,
+            !!campos.bautizadoEspiritu,
           ]
         )
+        await linkGrupoPorNombre(iglesiaId, creada?.id, persona._area)
         importados++
         detalles.push({ accion: 'creado', nombre: `${persona.nombre} ${persona.apellido}` })
       } catch (e) {

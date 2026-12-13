@@ -16,6 +16,11 @@ const CAMPOS_SISTEMA = [
   { key:'bautizadoEspiritu', label:'Bautizado espíritu' },
   { key:'notas',             label:'Notas' },
   { key:'ocupacion',         label:'Ocupación' },
+  { key:'__area',            label:'Grupo/Área' },
+  { key:'__lider',           label:'Líder (no se importa)' },
+  { key:'__asist',           label:'Asistencia (P)' },
+  { key:'__num',             label:'N° de fila' },
+  { key:'__miembro',         label:'Nombre completo' },
   { key:null,                label:'— Ignorar' },
 ]
 
@@ -154,13 +159,13 @@ export default function ExcelIA() {
                   <p style={{fontSize:12,color:'var(--text-muted)',marginBottom:16}}>Verificá que cada columna esté bien mapeada. Podés cambiar lo que detectó la IA.</p>
                   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
                     {analisis.columnas?.map(col=>(
-                      <div key={col} style={{display:'flex',gap:10,alignItems:'center',padding:'10px 12px',borderRadius:8,border:'1px solid var(--border)'}}>
-                        <div style={{flex:1}}>
+                      <div key={col} style={{display:'flex',flexDirection:'column',gap:6,padding:'10px 12px',borderRadius:8,border:'1px solid var(--border)'}}>
+                        <div>
                           <div style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3,marginBottom:2}}>Excel</div>
-                          <div style={{fontSize:14,fontWeight:600}}>{col}</div>
+                          <div style={{fontSize:14,fontWeight:600,wordBreak:'break-word'}}>{col}</div>
                           {analisis.muestra?.[0]?.[col]&&<div style={{fontSize:11,color:'var(--text-muted)',marginTop:2}}>Ej: "{String(analisis.muestra[0][col]).slice(0,25)}"</div>}
                         </div>
-                        <span style={{fontSize:18,color:'var(--text-faint)'}}>→</span>
+                        <span style={{fontSize:16,color:'var(--text-faint)',textAlign:'center'}}>↓</span>
                         <div style={{flex:1}}>
                           <div style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3,marginBottom:2}}>Sistema</div>
                           <select name="select_154" value={mapeo[col]||''} onChange={e=>setMapeo(m=>({...m,[col]:e.target.value||null}))}

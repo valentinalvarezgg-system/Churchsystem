@@ -181,6 +181,29 @@
 
 ---
 
+## Excel IA: reconocimiento de columnas alineado y por contenido — 2026-12-14
+
+**Estado actual:** el mapeo automático de Excel con IA asigna bien los campos en archivos reales (planilla de asistencia y archivos genéricos), en repo y producción.
+
+### Causa raíz (evidencia)
+Con el header ya detectado (entrada anterior), el mapeo seguía saliendo mal en la pantalla de revisión: `P → Estado`, `LIDER → Nombre`, `ÁREA → Ocupación`. La causa era una desalineación front/back: `buildMapeo` devuelve códigos internos (`__num`, `__asist`, `__lider`, `__area`, `__miembro`) que **no existían** entre las opciones del `<select>` del front, así que el navegador mostraba otra opción — y al importar, esos valores terminaban escritos en campos equivocados (el líder como nombre, la asistencia como estado). Además: la comparación de encabezados era case/acento-sensible con pocos sinónimos, sin unicidad garantizada más allá del primer duplicado, y el `INSERT` de personas ignoraba campos mapeables (`notas`, `ocupacion`, `estadoEspiritual`, bautizados) y descartaba `_area` sin enlazar el grupo.
+
+### Cambios aplicados
+- Backend (`excel_ia.js`): `buildMapeo` con normalización (minúsculas, sin diacríticos, espacios colapsados) y reglas ampliadas — `miembro`/`nombre completo` → `__miembro`; email/correo antes que contacto; celular/móvil/whatsapp → teléfono; nacimiento/cumple → `fechaNacimiento`; bautizado agua/espíritu; `estado` exacto; culto; `p/presente/asistencia` → `__asist`; `lider` → `__lider`; `area/grupo` → `__area`; comentario/observación/nota → `notas`; ocupación/profesión/trabajo → `ocupacion`. Segunda pasada por **contenido** (muestra de 25 filas): columnas no reconocidas por título se sugieren como `email` o `telefono` si ≥60% de los valores calza el patrón. Asignación uno-a-uno mantenida.
+- Importación: el `INSERT` ahora incluye `notas`, `ocupacion`, `estadoEspiritual` y bautizados, y `persona._area` se enlaza al `Grupo` existente del mismo nombre en la iglesia (actualizar también en modo duplicados-actualizar) vía `linkGrupoPorNombre`. Sin grupo coincidente no se crea nada ni se bloquea la importación.
+- Frontend (`ExcelIA.jsx`): `CAMPOS_SISTEMA` suma las opciones internas con etiquetas legibles (`Grupo/Área`, `Líder (no se importa)`, `Asistencia (P)`, `N° de fila`, `Nombre completo`) alineadas 1:1 con los códigos del back; la card de mapeo pasa a columna (Excel arriba, Sistema abajo a todo el ancho) para que las etiquetas no se truncquen (`Teléfonc…`, `Ocupac…`) y los nombres largos de columna no se corten a la mitad.
+- Service worker: caché `church-system-v21` → `v22` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist desde `alpha`, `excel_ia.js` desde producción).
+
+### Verificación
+- Contra servidor real con token diagnóstico: planilla de asistencia exacta → columnas y mapeo correctos uno a uno; archivo genérico con encabezados anónimos (`Columna 1..4`, valores email/teléfono) → `email`/`telefono` sugeridos por contenido. Mismo resultado en `alpha` (:4100) y producción (:4000).
+- `node --check` backend OK; `node --test backend/tests/*.test.js` → 15/15 OK; build frontend OK en ambas copias; producción `/health` 200 tras reinicio launchd.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Ministerio detalle: tabs sin emojis y KPIs compactos — 2026-12-14
 
 **Estado actual:** corregidos los errores visuales de `/app/ministerios/:id` reportados por Valentín, en repo y producción.
