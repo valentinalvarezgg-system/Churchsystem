@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Church System Local · Configuración inicial</title>
+<style>
+  :root{
+    --bg:#080A11; --panel:rgba(25,29,43,.78); --panel-2:rgba(18,21,33,.82);
+    --stroke:rgba(255,255,255,.09); --stroke-strong:rgba(255,255,255,.14);
+    --text:#F5F6FA; --muted:#A7AFC2; --muted2:#737D93;
+    --accent:#7C6BFF; --accent-2:#6253E7; --ok:#34D399; --warn:#FBBF24; --bad:#F87171;
+    --radius:22px; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0; min-height:100dvh; color:var(--text); background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(60% 50% at 50% -12%, rgba(124,107,255,.24), transparent 62%),
+      radial-gradient(42% 38% at 8% 88%, rgba(59,130,246,.10), transparent 70%),
+      radial-gradient(38% 34% at 100% 70%, rgba(124,107,255,.08), transparent 70%),
+      linear-gradient(150deg,#080A11 0%,#10131F 55%,#080A11 100%);
+  }
+  button{font:inherit}
+  .page{min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:clamp(16px,3vw,34px)}
+  .shell{
+    width:100%; max-width:1060px; display:grid; grid-template-columns:280px minmax(0,1fr);
+    background:var(--panel); border:1px solid var(--stroke); border-radius:26px; overflow:hidden;
+    box-shadow:0 40px 110px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(28px) saturate(140%); -webkit-backdrop-filter:blur(28px) saturate(140%);
+  }
+  /* ---------- lateral ---------- */
+  .aside{
+    padding:34px 28px; border-right:1px solid var(--stroke);
+    background:linear-gradient(180deg, rgba(124,107,255,.07), rgba(124,107,255,0) 38%);
+    display:flex; flex-direction:column; gap:34px;
+  }
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand-mark{
+    width:42px; height:42px; border-radius:13px; display:grid; place-items:center; flex:0 0 42px;
+    background:linear-gradient(145deg,#8B7BFF,#5B4BE0); border:1px solid rgba(255,255,255,.2);
+    box-shadow:0 10px 26px rgba(91,75,220,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .brand-mark svg{width:22px;height:22px;color:#fff}
+  .brand-name{font-size:15px; font-weight:750; letter-spacing:-.2px}
+  .brand-sub{font-size:11px; color:var(--muted2); margin-top:2px}
+  .steps{display:flex; flex-direction:column; gap:6px}
+  .step{
+    display:flex; gap:12px; align-items:flex-start; padding:11px 12px; border-radius:13px;
+    border:1px solid transparent; transition:.18s;
+  }
+  .step.active{background:rgba(124,107,255,.12); border-color:rgba(124,107,255,.24)}
+  .step.done .dot{background:rgba(52,211,153,.14); border-color:rgba(52,211,153,.4); color:var(--ok)}
+  .dot{
+    width:26px; height:26px; border-radius:50%; display:grid; place-items:center; flex:0 0 26px;
+    border:1px solid var(--stroke-strong); background:rgba(255,255,255,.03);
+    font-size:11px; font-weight:750; color:var(--muted2);
+  }
+  .step.active .dot{background:linear-gradient(145deg,#8B7BFF,#5B4BE0); border-color:transparent; color:#fff; box-shadow:0 6px 16px rgba(91,75,220,.3)}
+  .dot svg{width:12px;height:12px}
+  .step-title{font-size:12.5px; font-weight:700; color:#D9DDE8; line-height:1.25}
+  .step-sub{font-size:10.5px; color:var(--muted2); margin-top:2px}
+  .aside-foot{margin-top:auto; font-size:10.5px; line-height:1.55; color:var(--muted2)}
+  .aside-foot b{color:#B9C0D2; font-weight:650}
+  /* ---------- contenido ---------- */
+  .main{padding:30px clamp(24px,4vw,44px) 26px; display:flex; flex-direction:column; min-height:600px}
+  .screen{flex:1; display:none; flex-direction:column; animation:fade .24s ease}
+  .screen.on{display:flex}
+  @keyframes fade{from{opacity:0; transform:translateY(5px)} to{opacity:1; transform:none}}
+  .eyebrow{
+    font-size:9.5px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+    color:#A79DFF; margin:0 0 10px;
+  }
+  h1{
+    margin:0 0 10px; font-size:clamp(25px,3.2vw,32px); line-height:1.13; letter-spacing:-.8px;
+    font-weight:800; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  }
+  .lede{margin:0 0 20px; color:var(--muted); font-size:14px; line-height:1.55; max-width:560px}
+  .form{display:grid; grid-template-columns:1fr 1fr; gap:12px 14px}
+  .field{display:flex; flex-direction:column; min-width:0}
+  .field.full{grid-column:1 / -1}
+  label{font-size:11.5px; font-weight:650; color:#C6CBD8; margin-bottom:6px; letter-spacing:-.05px}
+  .input{
+    width:100%; min-height:44px; padding:11px 13px; border-radius:12px; color:var(--text);
+    background:rgba(7,10,18,.58); border:1px solid rgba(255,255,255,.11);
+    outline:none; font-size:14px; transition:border-color .16s, background .16s, box-shadow .16s;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.18);
+  }
+  .input::placeholder{color:#5B6478}
+  .input:focus{border-color:rgba(124,107,255,.65); background:rgba(7,10,18,.8); box-shadow:0 0 0 3px rgba(124,107,255,.12)}
+  .input.bad{border-color:rgba(248,113,113,.65)}
+  .pass-wrap{position:relative}
+  .pass-wrap .input{padding-right:44px}
+  .eye{
+    position:absolute; right:7px; top:50%; transform:translateY(-50%); width:32px; height:32px;
+    display:grid; place-items:center; border:0; border-radius:9px; background:transparent; color:#7C859B; cursor:pointer;
+  }
+  .eye:hover{background:rgba(255,255,255,.06); color:#C6CBD8}
+  .eye svg{width:17px;height:17px}
+  .field-err{display:none; font-size:10.5px; color:#FCA5A5; margin-top:5px}
+  .field-err.on{display:block}
+  .strength{display:flex; align-items:center; gap:8px; margin-top:7px; grid-column:1 / -1}
+  .bars{display:flex; gap:4px; flex:1; max-width:180px}
+  .bar{height:4px; flex:1; border-radius:99px; background:rgba(255,255,255,.1); transition:.2s}
+  .bar.on1{background:#F87171}.bar.on2{background:#FBBF24}.bar.on3{background:#A3E635}.bar.on4{background:#34D399}
+  .strength-txt{font-size:10px; color:var(--muted2); white-space:nowrap}
+  .detected{
+    display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:3px; padding:11px 13px;
+    border-radius:11px; background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.055);
+    font-size:10.5px; color:var(--muted2); grid-column:1 / -1;
+  }
+  .detected b{color:#B9C0D2; font-weight:650}
+  .actions{display:flex; align-items:center; gap:12px; margin-top:26px}
+  .spacer{flex:1}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
+    padding:12px 22px; border-radius:13px; font-size:13.5px; font-weight:750; letter-spacing:-.1px;
+    cursor:pointer; border:1px solid transparent; transition:transform .16s, filter .16s, background .16s;
+    font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{
+    background:linear-gradient(135deg,#7C6BFF 0%,#6253E7 100%); color:#fff;
+    border-color:rgba(255,255,255,.16); box-shadow:0 10px 24px rgba(91,75,220,.3), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-primary:disabled{opacity:.55; cursor:default; filter:none}
+  .btn-ghost{background:rgba(255,255,255,.045); color:#C9CFDD; border-color:rgba(255,255,255,.1)}
+  .btn-ghost:hover{background:rgba(255,255,255,.075)}
+  .btn-link{background:none; border:0; color:#A79DFF; font-size:11.5px; font-weight:700; cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:2px}
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;display:none}
+  .busy .spinner{display:block}
+  .busy .btn-label{opacity:.85}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .banner{
+    display:none; gap:10px; padding:12px 14px; border-radius:12px; font-size:12px; line-height:1.5;
+    margin-bottom:16px; border:1px solid;
+  }
+  .banner.on{display:flex}
+  .banner.bad{background:rgba(248,113,113,.08); border-color:rgba(248,113,113,.28); color:#FECACA}
+  .banner.info{background:rgba(124,107,255,.08); border-color:rgba(124,107,255,.24); color:#D6D1FF}
+  /* ---------- pasos 2 y 3 ---------- */
+  .choice{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px}
+  .choice-card{
+    text-align:left; padding:14px 15px; border-radius:15px; background:rgba(255,255,255,.028);
+    border:1px solid rgba(255,255,255,.08); color:inherit; cursor:pointer; transition:.18s; position:relative;
+  }
+  .choice-card:hover{background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.15)}
+  .choice-card.sel{background:rgba(124,107,255,.1); border-color:rgba(124,107,255,.55); box-shadow:0 0 0 3px rgba(124,107,255,.1)}
+  .choice-ico{
+    width:32px; height:32px; border-radius:10px; display:grid; place-items:center; margin-bottom:8px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); color:#B9C0D2;
+  }
+  .choice-card.sel .choice-ico{background:rgba(124,107,255,.2); border-color:rgba(124,107,255,.35); color:#CFC9FF}
+  .choice-ico svg{width:18px;height:18px}
+  .choice-title{font-size:13.5px; font-weight:750; margin-bottom:5px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .choice-desc{font-size:11.5px; line-height:1.45; color:var(--muted)}
+  .tag{
+    font-size:8.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase;
+    padding:3px 7px; border-radius:99px; background:rgba(124,107,255,.18);
+    border:1px solid rgba(124,107,255,.32); color:#CFC9FF;
+  }
+  .url-box{
+    display:flex; align-items:center; gap:10px; margin-top:2px; padding:13px 14px;
+    border-radius:13px; background:rgba(52,211,153,.06); border:1px solid rgba(52,211,153,.22);
+  }
+  .url-box .u-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:0 0 32px;background:rgba(52,211,153,.13);color:var(--ok)}
+  .url-box .u-ico svg{width:16px;height:16px}
+  .url-box .u-label{font-size:9.5px; text-transform:uppercase; letter-spacing:.7px; color:#8FA99F; font-weight:750}
+  .url-box code{font-family:var(--mono); font-size:12px; color:#D5F5E9; display:block; margin-top:2px; word-break:break-all}
+  .url-box button{
+    margin-left:auto; flex:0 0 auto; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    color:#C9CFDD; border-radius:9px; padding:7px 10px; font-size:10.5px; font-weight:700; cursor:pointer;
+  }
+  .callout{
+    display:flex; gap:11px; padding:11px 13px; border-radius:13px; margin-top:10px;
+    font-size:11.5px; line-height:1.5; border:1px solid;
+  }
+  .callout svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px}
+  .callout.warn{background:rgba(251,191,36,.06); border-color:rgba(251,191,36,.24); color:#FBD77E}
+  .callout b{color:#FFE9AE}
+  .callout.info{background:rgba(124,107,255,.06); border-color:rgba(124,107,255,.2); color:#D6D1FF}
+  .callout.info b{color:#EDEAFF}
+  .done-hero{text-align:center; padding:10px 0 4px}
+  .done-ico{
+    width:74px; height:74px; margin:0 auto 18px; border-radius:50%; display:grid; place-items:center;
+    background:radial-gradient(circle at 35% 30%, rgba(52,211,153,.3), rgba(52,211,153,.08));
+    border:1px solid rgba(52,211,153,.35); box-shadow:0 0 50px rgba(52,211,153,.14);
+  }
+  .done-ico svg{width:34px;height:34px;color:#6EE7B7}
+  .done-hero h1{margin-bottom:8px}
+  .done-hero .lede{margin:0 auto 2px; max-width:440px}
+  .summary{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px;
+  }
+  .sum-item{padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.026); border:1px solid rgba(255,255,255,.06)}
+  .sum-item .k{font-size:9px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted2); font-weight:750}
+  .sum-item .v{font-size:12.5px; font-weight:700; margin-top:4px; color:#E4E7F0; word-break:break-word}
+  .sum-item.full{grid-column:1 / -1}
+  .next-card{
+    margin-top:16px; padding:15px; border-radius:14px;
+    background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.07);
+  }
+  .next-card h3{margin:0 0 4px; font-size:12.5px; font-weight:750; display:flex; align-items:center; gap:8px}
+  .next-card h3 svg{width:15px;height:15px;color:#A79DFF}
+  .next-card p{margin:0; font-size:11px; line-height:1.5; color:var(--muted2)}
+  .next-card .url-box{margin-top:10px}
+  .foot{display:flex; align-items:center; gap:12px; margin-top:24px; padding-top:16px; border-top:1px solid rgba(255,255,255,.06)}
+  .foot-note{font-size:10.5px; color:var(--muted2); line-height:1.4}
+  .dots{display:flex; gap:6px; margin-left:auto}
+  .pdot{width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.16)}
+  .pdot.on{background:#8B7BFF; width:18px; border-radius:99px}
+  .fatal{display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; flex:1; gap:12px}
+  .fatal.on{display:flex}
+  .fatal h1{font-size:24px}
+  .fatal p{color:var(--muted); font-size:13px; line-height:1.55; max-width:420px; margin:0}
+  @media (max-width:860px){
+    .shell{grid-template-columns:1fr; max-width:620px}
+    .aside{padding:22px 24px; border-right:0; border-bottom:1px solid var(--stroke); gap:16px}
+    .steps{display:none}
+    .aside-foot{display:none}
+    .main{min-height:0; padding:26px 22px 24px}
+  }
+  @media (max-width:560px){
+    .page{padding:0}
+    .shell{border-radius:0; border:0; min-height:100dvh}
+    .form{grid-template-columns:1fr}
+    .field.full,.strength,.detected{grid-column:auto}
+    .choice{grid-template-columns:1fr}
+    .summary{grid-template-columns:1fr}
+    .sum-item.full{grid-column:auto}
+    .actions{flex-wrap:wrap}
+    .actions .btn-primary{width:100%; order:2}
+    .foot{margin-top:20px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="shell">
+    <aside class="aside">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M7 7h10M5 22V11l7-5 7 5v11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Church System</div>
+          <div class="brand-sub">Edición local · Configuración</div>
+        </div>
+      </div>
+
+      <nav class="steps" aria-label="Pasos de configuración">
+        <div class="step active" data-step="1">
+          <span class="dot">1</span>
+          <div><div class="step-title">Cuenta y iglesia</div><div class="step-sub">2 minutos</div></div>
+        </div>
+        <div class="step" data-step="2">
+          <span class="dot">2</span>
+          <div><div class="step-title">Cómo se usa</div><div class="step-sub">Una decisión</div></div>
+        </div>
+        <div class="step" data-step="3">
+          <span class="dot">3</span>
+          <div><div class="step-title">Listo</div><div class="step-sub">Entrás directo</div></div>
+        </div>
+      </nav>
+
+      <div class="aside-foot">
+        <b>No hay usuario ni contraseña por defecto.</b><br>
+        Esta pantalla aparece una sola vez, en la primera puesta en marcha del equipo.
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- error fatal de conexión -->
+      <section class="fatal" id="fatal">
+        <div class="done-ico" style="background:radial-gradient(circle at 35% 30%, rgba(248,113,113,.25), rgba(248,113,113,.06)); border-color:rgba(248,113,113,.35)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        </div>
+        <h1>No se pudo conectar</h1>
+        <p id="fatalMsg">El servicio local todavía no respondió. Esperá unos segundos y volvé a intentar.</p>
+        <div class="actions" style="margin-top:6px">
+          <button class="btn btn-primary" onclick="location.reload()">Reintentar</button>
+        </div>
+      </section>
+
+      <!-- PASO 1 -->
+      <section class="screen on" id="s1">
+        <p class="eyebrow">Paso 1 de 3 · Cuenta</p>
+        <h1>Tu cuenta de administrador</h1>
+        <p class="lede">Es la llave de este equipo y de las copias de seguridad. Elegí una contraseña que solo vos conozcas.</p>
+
+        <div class="banner bad" id="b1" role="alert"></div>
+
+        <form class="form" id="form1" novalidate>
+          <div class="field full">
+            <label for="nombreIglesia">Nombre de la iglesia</label>
+            <input class="input" id="nombreIglesia" name="nombreIglesia" placeholder="Iglesia Centro" maxlength="80" autocomplete="organization" required>
+            <div class="field-err" id="e-iglesia">Escribí el nombre de la iglesia.</div>
+          </div>
+
+          <div class="field">
+            <label for="nombre">Tu nombre</label>
+            <input class="input" id="nombre" name="nombre" placeholder="Ana Pérez" maxlength="80" autocomplete="name" required>
+            <div class="field-err" id="e-nombre">Escribí tu nombre.</div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" placeholder="ana@iglesia.com" maxlength="120" autocomplete="email" inputmode="email" required>
+            <div class="field-err" id="e-email">Revisá el email: no parece válido.</div>
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <div class="pass-wrap">
+              <input class="input" id="password" name="password" type="password" placeholder="Frase larga y fácil" minlength="10" autocomplete="new-password" required>
+              <button type="button" class="eye" id="eye" aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="field-err" id="e-password">Usá al menos 10 caracteres.</div>
+          </div>
+
+          <div class="field">
+            <label for="password2">Repetir contraseña</label>
+            <input class="input" id="password2" name="password2" type="password" placeholder="Otra vez, para confirmar" autocomplete="new-password" required>
+            <div class="field-err" id="e-password2">Las contraseñas no coinciden.</div>
+          </div>
+
+          <div class="strength" aria-live="polite">
+            <div class="bars"><span class="bar" id="b1"></span><span class="bar" id="b2"></span><span class="bar" id="b3"></span><span class="bar" id="b4"></span></div>
+            <div class="strength-txt" id="strengthTxt">Frase larga = más segura</div>
+          </div>
+
+          <div class="detected">
+            <span>Idioma detectado: <b>Español</b></span>
+            <span>Zona horaria: <b id="tz">America/Argentina/Buenos_Aires</b></span>
+          </div>
+        </form>
+
+        <div class="actions">
+          <div class="foot-note">Podés cambiar estos datos después, dentro de Configuración.</div>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" id="btn1" type="button">Continuar</button>
+        </div>
+        <div class="foot">
+          <span class="foot-note">Los datos quedan solamente en esta computadora.</span>
+          <div class="dots"><span class="pdot on"></span><span class="pdot"></span><span class="pdot"></span></div>
+        </div>
+      </section>
+
+      <!-- PASO 2 -->
+      <section class="screen" id="s2">
+        <p class="eyebrow">Paso 2 de 3 · Modo de uso</p>
+        <h1>¿Cómo van a usar Church System?</h1>
+        <p class="lede">Esta es la única decisión importante. Más adelante se puede cambiar si la iglesia empieza a usar teléfonos o tablets.</p>
+
+        <div class="banner bad" id="b2" role="alert"></div>
+
+        <div class="choice" role="group" aria-label="Modo de uso">
+          <button type="button" class="choice-card" data-mode="solo_equipo" aria-pressed="false">
+            <span class="choice-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+            <div class="choice-title">Solo este equipo</div>
+            <div class="choice-desc">Todo queda en esta computadora. Nadie más se conecta. Es la opción más privada.</div>
+          </button>
+
+          <button type="button" class="choice-card sel" data-mode="equipo_y_dispositivos" aria-pressed="true">
+            <span class="choice-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="14" height="10" rx="2"/><rect x="16" y="9" width="6" height="11" rx="1.6"/><path d="M6 18h6"/></svg></span>
+            <div class="choice-title">Este equipo + dispositivos <span class="tag">Recomendado</span></div>
+            <div class="choice-desc">Los teléfonos y tablets de la iglesia entran por la WiFi. Los datos siguen acá.</div>
+          </button>
+        </div>
+
+        <div id="urlWrap">
+          <div class="url-box" id="urlBox">
+            <span class="u-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.5a7 7 0 0 1 7-7h.5M19 11.5a7 7 0 0 1-7 7h-.5"/><path d="m8.5 15.5 7-7"/></svg></span>
+            <div>
+              <div class="u-label">Dirección para los otros dispositivos</div>
+              <code id="urlText">Se detecta al conectar la WiFi</code>
+            </div>
+            <button type="button" id="copyBtn" style="display:none">copiar</button>
+          </div>
+        </div>
+
+        <div class="callout warn" id="serverCallout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <div id="serverCalloutText"><b>Este equipo es el servidor.</b> Tiene que quedar encendido y conectado a la WiFi de la iglesia cuando los demás lo usen. Si se apaga, los dispositivos no pueden entrar — los datos no se pierden.</div>
+        </div>
+
+        <div class="callout info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div>No se abre ninguna puerta del router ni se envía nada a internet. Todo pasa por la red de la iglesia.</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" id="back2">Atrás</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" id="btn2" type="button">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Crear iglesia y entrar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PASO 3 -->
+      <section class="screen" id="s3">
+        <div class="done-hero">
+          <div class="done-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+          </div>
+          <h1>Church System está listo</h1>
+          <p class="lede">La cuenta quedó creada y ya podés entrar. Los dispositivos de la iglesia pueden conectarse cuando quieras.</p>
+        </div>
+
+        <div class="summary">
+          <div class="sum-item">
+            <div class="k">Iglesia</div>
+            <div class="v" id="sumChurch">—</div>
+          </div>
+          <div class="sum-item">
+            <div class="k">Administrador</div>
+            <div class="v" id="sumEmail">—</div>
+          </div>
+          <div class="sum-item full">
+            <div class="k">Modo de uso</div>
+            <div class="v" id="sumMode">—</div>
+          </div>
+        </div>
+
+        <div class="next-card" id="deviceCard">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Teléfonos y tablets</h3>
+          <p>Abrí esta dirección en el navegador del dispositivo. No hace falta instalar nada.</p>
+          <div class="url-box">
+            <span class="u-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.5a7 7 0 0 1 7-7h.5M19 11.5a7 7 0 0 1-7 7h-.5"/><path d="m8.5 15.5 7-7"/></svg></span>
+            <div><div class="u-label">Dirección de la iglesia</div><code id="urlText2">—</code></div>
+            <button type="button" id="copyBtn2">copiar</button>
+          </div>
+        </div>
+
+        <div class="callout info" style="margin-top:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg>
+          <div>Dentro de la app vas a poder activar las <b>copias de seguridad automáticas</b> y revisar la salud del servidor.</div>
+        </div>
+
+        <div class="actions">
+          <div class="spacer"></div>
+          <button class="btn btn-primary" id="btn3" type="button">Entrar ahora</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s)
+  const $$ = s => [...document.querySelectorAll(s)]
+  const state = {
+    step: 1,
+    mode: 'equipo_y_dispositivos',
+    appUrl: null,
+    urls: [],
+    busy: false,
+    result: null,
+  }
+
+  // ---------- utilidades ----------
+  const setBanner = (id, message) => {
+    const el = $(id)
+    if (!el) return
+    el.textContent = message || ''
+    el.classList.toggle('on', Boolean(message))
+  }
+  const showErr = (id, on) => { const el = $('#' + id); if (el) el.classList.toggle('on', on) }
+  const markBad = (id, on) => { const el = $('#' + id); if (el) el.classList.toggle('bad', on) }
+  const setStep = step => {
+    state.step = step
+    $$('.screen').forEach((el, i) => el.classList.toggle('on', i + 1 === step))
+    $$('.step').forEach(el => {
+      const n = Number(el.dataset.step)
+      el.classList.toggle('active', n === step)
+      el.classList.toggle('done', n < step)
+      const dot = el.querySelector('.dot')
+      if (n < step) dot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg>'
+    })
+    const h = $(`#s${step} h1`)
+    if (h) h.setAttribute('tabindex', '-1')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // ---------- estado del servidor ----------
+  async function loadStatus () {
+    try {
+      const res = await fetch('/api/setup/status', { headers: { Accept: 'application/json' } })
+      if (!res.ok) throw new Error('status')
+      const data = await res.json()
+      state.appUrl = data.appUrl || null
+      state.urls = Array.isArray(data.urls) ? data.urls : []
+      if (!data.needsSetup) {
+        // Ya está configurado: no mostramos el formulario de creación.
+        $('#s1').classList.remove('on')
+        $('#s2').classList.remove('on')
+        $('#s3').innerHTML = `
+          <div class="done-hero" style="margin-top:40px">
+            <div class="done-ico" style="background:radial-gradient(circle at 35% 30%, rgba(124,107,255,.28), rgba(124,107,255,.06)); border-color:rgba(124,107,255,.35)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#CFC9FF" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <h1>Este equipo ya está configurado</h1>
+            <p class="lede">La cuenta de administrador ya existe. Entrá con tu email y contraseña.</p>
+            <div class="actions" style="justify-content:center">
+              <a class="btn btn-primary" href="/app/" style="text-decoration:none">Ir a Church System</a>
+            </div>
+          </div>`
+        $('#s3').classList.add('on')
+        $$('.step').forEach(el => el.classList.add('done'))
+        return
+      }
+      // Primera vez: completar la dirección de red si el servidor la conoce.
+      if (state.appUrl) {
+        $('#urlText').textContent = state.appUrl
+        const copy = $('#copyBtn')
+        copy.style.display = 'inline-flex'
+        copy.onclick = () => copyText(state.appUrl, copy)
+      } else {
+        $('#urlText').textContent = 'Conectá la WiFi y volvé a abrir esta pantalla'
+      }
+    } catch {
+      $('#s1').classList.remove('on')
+      $('#s2').classList.remove('on')
+      $('#s3').classList.remove('on')
+      $('#fatal').classList.add('on')
+    }
+  }
+
+  async function copyText (text, btn) {
+    if (!text) return
+    try {
+      await navigator.clipboard.writeText(text)
+      const old = btn.textContent
+      btn.textContent = 'copiado'
+      setTimeout(() => { btn.textContent = old }, 1400)
+    } catch {
+      const range = document.createRange()
+      const node = document.createElement('textarea')
+      node.value = text
+      document.body.appendChild(node)
+      node.select()
+      try { document.execCommand('copy') } catch {}
+      node.remove()
+    }
+  }
+
+  // ---------- validación ----------
+  const emailOk = value => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value || '').trim())
+
+  function validateStep1 () {
+    const iglesia = $('#nombreIglesia').value.trim()
+    const nombre = $('#nombre').value.trim()
+    const email = $('#email').value.trim()
+    const pass = $('#password').value
+    const pass2 = $('#password2').value
+    let ok = true
+    const set = (id, bad) => { showErr(id, bad); if (bad) ok = false }
+    set('e-iglesia', iglesia.length < 2); markBad('nombreIglesia', iglesia.length < 2)
+    set('e-nombre', nombre.length < 2); markBad('nombre', nombre.length < 2)
+    set('e-email', !emailOk(email)); markBad('email', !emailOk(email))
+    set('e-password', pass.length < 10); markBad('password', pass.length < 10)
+    set('e-password2', pass !== pass2 || !pass2); markBad('password2', pass !== pass2 || !pass2)
+    return ok
+  }
+
+  function strength (value) {
+    let score = 0
+    if (value.length >= 10) score++
+    if (value.length >= 16) score++
+    if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++
+    if (/\d/.test(value) || /[^A-Za-z0-9]/.test(value)) score++
+    const labels = ['Muy débil', 'Débil', 'Media', 'Fuerte', 'Muy fuerte']
+    const colors = ['', 'on1', 'on2', 'on3', 'on4']
+    $$('.bar').forEach((bar, i) => {
+      bar.className = 'bar' + (i < score ? ' ' + colors[score] : '')
+    })
+    $('#strengthTxt').textContent = value ? labels[score] : 'Frase larga = más segura'
+  }
+
+  // ---------- eventos ----------
+  $('#password').addEventListener('input', e => strength(e.target.value))
+  $('#eye').addEventListener('click', () => {
+    const input = $('#password')
+    const show = input.type === 'password'
+    input.type = show ? 'text' : 'password'
+    $('#eye').setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña')
+  })
+
+  // Enter avanza desde el paso 1.
+  $('#form1').addEventListener('submit', e => e.preventDefault())
+  $('#form1').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#btn1').click() }
+  })
+  $$('#form1 .input').forEach(input => input.addEventListener('input', () => {
+    input.classList.remove('bad')
+  }))
+
+  $('#btn1').addEventListener('click', () => {
+    setBanner('#b1', '')
+    if (!validateStep1()) {
+      setBanner('#b1', 'Revisá los campos marcados para continuar.')
+      return
+    }
+    setStep(2)
+  })
+
+  $('#back2').addEventListener('click', () => setStep(1))
+
+  $$('.choice-card').forEach(card => card.addEventListener('click', () => {
+    state.mode = card.dataset.mode
+    $$('.choice-card').forEach(c => {
+      const sel = c === card
+      c.classList.toggle('sel', sel)
+      c.setAttribute('aria-pressed', String(sel))
+    })
+    $('#urlWrap').style.display = state.mode === 'equipo_y_dispositivos' ? '' : 'none'
+    $('#deviceCard').style.display = state.mode === 'equipo_y_dispositivos' ? '' : 'none'
+    const copy = $('#serverCalloutText')
+    if (copy) {
+      copy.innerHTML = state.mode === 'equipo_y_dispositivos'
+        ? '<b>Este equipo es el servidor.</b> Tiene que quedar encendido y conectado a la WiFi de la iglesia cuando los demás lo usen. Si se apaga, los dispositivos no pueden entrar — los datos no se pierden.'
+        : '<b>Solo este equipo.</b> Nadie más se conecta y no hace falta WiFi. Si más adelante querés que los teléfonos entren, se puede ampliar la configuración.'
+    }
+  }))
+
+  $('#btn2').addEventListener('click', async () => {
+    if (state.busy) return
+    setBanner('#b2', '')
+    if (!validateStep1()) { setStep(1); setBanner('#b1', 'Revisá los campos marcados para continuar.'); return }
+    state.busy = true
+    const btn = $('#btn2')
+    btn.classList.add('busy')
+    btn.disabled = true
+    btn.querySelector('.btn-label').textContent = 'Creando…'
+    try {
+      const res = await fetch('/api/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          nombreIglesia: $('#nombreIglesia').value.trim(),
+          nombre: $('#nombre').value.trim(),
+          email: $('#email').value.trim().toLowerCase(),
+          password: $('#password').value,
+          modo: state.mode,
+          idioma: (navigator.language || 'es').slice(0, 2),
+          pais: 'AR',
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'No se pudo crear la cuenta.')
+      state.result = data
+      if (data.token && data.user) {
+        try {
+          localStorage.setItem('token', data.token)
+          localStorage.setItem('user', JSON.stringify(data.user))
+          localStorage.setItem('church_lang', 'es')
+          localStorage.setItem('church_country', 'AR')
+          localStorage.setItem('church_currency', 'ARS')
+        } catch {}
+      }
+      if (data.appUrl) {
+        state.appUrl = data.appUrl
+        $('#urlText2').textContent = data.appUrl
+      } else if (state.appUrl) {
+        $('#urlText2').textContent = state.appUrl
+      } else {
+        $('#urlText2').textContent = 'Abrí la app en esta computadora para ver la dirección'
+      }
+      $('#sumChurch').textContent = $('#nombreIglesia').value.trim()
+      $('#sumEmail').textContent = $('#email').value.trim().toLowerCase()
+      $('#sumMode').textContent = state.mode === 'equipo_y_dispositivos'
+        ? 'Este equipo + dispositivos por WiFi'
+        : 'Solo este equipo'
+      if (state.mode === 'solo_equipo') $('#deviceCard').style.display = 'none'
+      setStep(3)
+    } catch (error) {
+      setBanner('#b2', error.message || 'No se pudo crear la cuenta. Intentá de nuevo.')
+    } finally {
+      state.busy = false
+      btn.classList.remove('busy')
+      btn.disabled = false
+      btn.querySelector('.btn-label').textContent = 'Crear iglesia y entrar'
+    }
+  })
+
+  $('#btn3').addEventListener('click', () => { window.location.href = '/app/' })
+  $('#copyBtn2').addEventListener('click', () => copyText($('#urlText2').textContent, $('#copyBtn2')))
+
+  // ---------- inicio ----------
+  try { $('#tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' } catch {}
+  loadStatus()
+})()
+</script>
+</body>
+</html>

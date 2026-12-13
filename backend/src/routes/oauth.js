@@ -49,6 +49,44 @@ function safeFrontUrl(req) {
   return normalized
 }
 
+// ── Edición local: Google con PKCE sobre loopback ────────────────────────────
+// El cliente OAuth es de tipo "Desktop app" (público, sin secreto): el
+// intercambio usa code_verifier y el redirect_uri es siempre loopback, porque
+// Google no acepta redirects a IP privadas de LAN. El verifier se guarda en
+// memoria del proceso local unos minutos, ligado al nonce del state.
+function isLocalEdition() {
+  return process.env.CHURCH_LOCAL_EDITION === '1'
+}
+
+function localLoopbackBase() {
+  return `http://127.0.0.1:${process.env.PORT || 4000}`
+}
+
+const pkceVerifiers = new Map()
+
+function prunePkceVerifiers() {
+  const now = Date.now()
+  for (const [key, entry] of pkceVerifiers) {
+    if (entry.expiresAt < now) pkceVerifiers.delete(key)
+  }
+}
+
+function createPkcePair(nonce) {
+  const verifier = crypto.randomBytes(32).toString('base64url')
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url')
+  prunePkceVerifiers()
+  pkceVerifiers.set(String(nonce), { verifier, expiresAt: Date.now() + 10 * 60 * 1000 })
+  return challenge
+}
+
+function consumePkceVerifier(nonce) {
+  if (!nonce) return null
+  const entry = pkceVerifiers.get(String(nonce))
+  pkceVerifiers.delete(String(nonce))
+  if (!entry || entry.expiresAt < Date.now()) return null
+  return entry.verifier
+}
+
 function decodeJwtPayload(token = '') {
   try {
     const payload = token.split('.')[1]
@@ -65,6 +103,7 @@ function signedOAuthState(req, provider = 'google') {
   const currency = String(req.query.currency || countryInfo.currency || 'USD').toUpperCase()
   return jwt.sign({
     purpose: 'oauth-signup',
+    nonce: crypto.randomUUID(),
     provider,
     plan,
     country: countryInfo.code,
@@ -210,11 +249,13 @@ async function findOrCreateOAuthUser({ provider, providerId, email, nombre = '',
 
 // ── Google OAuth ─────────────────────────────────────────────────────────────
 router.get('/google', (req, res) => {
+  const local = isLocalEdition()
   const clientId = process.env.GOOGLE_CLIENT_ID
-  const front = safeFrontUrl(req)
-  const base = safeBaseUrl(req)
+  const front = local ? localLoopbackBase() : safeFrontUrl(req)
+  const base = local ? localLoopbackBase() : safeBaseUrl(req)
   if (!clientId || !front || !base) return res.redirect(`${resolveFrontUrl(req)}/app/login?error=oauth_not_configured`)
 
+  const state = signedOAuthState(req, 'google')
   const redirectUri = `${base}/oauth/google/callback`
   const params = new URLSearchParams({
     client_id:     clientId,
@@ -223,8 +264,13 @@ router.get('/google', (req, res) => {
     scope:         'openid email profile',
     access_type:   'offline',
     prompt:        'select_account',
-    state:         signedOAuthState(req, 'google'),
+    state,
   })
+  if (local) {
+    const nonce = decodeJwtPayload(state)?.nonce
+    params.set('code_challenge', createPkcePair(nonce))
+    params.set('code_challenge_method', 'S256')
+  }
   res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`)
 })
 
@@ -270,8 +316,9 @@ router.get('/google/drive/callback', async (req, res) => {
 
 router.get('/google/callback', async (req, res) => {
   const { code, state } = req.query
-  const front = safeFrontUrl(req) || resolveFrontUrl(req)
-  const base = safeBaseUrl(req)
+  const local = isLocalEdition()
+  const front = local ? localLoopbackBase() : (safeFrontUrl(req) || resolveFrontUrl(req))
+  const base = local ? localLoopbackBase() : safeBaseUrl(req)
   if (!code) return res.redirect(`${front}/app/login?error=no_code`)
 
   try {
@@ -280,11 +327,19 @@ router.get('/google/callback', async (req, res) => {
     const redirectUri  = base ? `${base}/oauth/google/callback` : null
     if (!clientId || !clientSecret || !redirectUri) return res.redirect(`${front}/app/login?error=oauth_not_configured`)
 
-    // Intercambiar code por tokens
+    // Intercambiar code por tokens. En edición local el cliente es Desktop
+    // app + PKCE: Google exige client_secret en el intercambio igual (el
+    // secret de un cliente Desktop no es confidencial por diseño de Google;
+    // la protección real es el code_verifier monouso y el redirect loopback).
+    const exchangeBody = local
+      ? { code, client_id: clientId, client_secret: clientSecret, code_verifier: consumePkceVerifier(decodeJwtPayload(state)?.nonce), redirect_uri: redirectUri, grant_type: 'authorization_code' }
+      : { code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: 'authorization_code' }
+    if (local && !exchangeBody.code_verifier) return res.redirect(`${front}/app/login?error=oauth_session_expired`)
+
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ code, client_id:clientId, client_secret:clientSecret, redirect_uri:redirectUri, grant_type:'authorization_code' }),
+      body: new URLSearchParams(exchangeBody),
     })
     const tokens = await tokenRes.json()
     if (!tokens.access_token) {
@@ -299,15 +354,34 @@ router.get('/google/callback', async (req, res) => {
     const info = await infoRes.json()
     if (!info.email) return res.redirect(`${front}/app/login?error=oauth_failed`)
 
-    const { user, createdNow } = await findOrCreateOAuthUser({
-      provider: 'google',
-      providerId: info.id,
-      email: info.email,
-      nombre: info.name || info.given_name || '',
-      emailVerified: true,
-      context: readOAuthState(state),
-      frontUrl: front,
-    })
+    let user
+    let createdNow
+    if (local) {
+      // Edición local de un solo tenant: Google solo entra en cuentas que
+      // ya existen (creadas desde el setup o por el administrador). Nunca
+      // crea iglesias ni administradores nuevos desde el callback.
+      user = await pgOne('SELECT * FROM "User" WHERE "oauth_provider"=$1 AND "oauth_id"=$2 LIMIT 1', ['google', String(info.id)])
+      if (!user) user = await pgOne('SELECT * FROM "User" WHERE lower("email")=lower($1) LIMIT 1', [info.email])
+      if (!user) return res.redirect(`${front}/app/login?error=oauth_not_registered_local`)
+      if (String(user.oauth_provider || '') !== 'google' || String(user.oauth_id || '') !== String(info.id)) {
+        await pgExec(
+          'UPDATE "User" SET "emailVerificado"=$1, "oauth_provider"=$2, "oauth_id"=$3, "updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$4',
+          [true, 'google', String(info.id), user.id]
+        )
+        user = await pgOne('SELECT * FROM "User" WHERE "id"=$1 LIMIT 1', [user.id])
+      }
+      createdNow = false
+    } else {
+      ;({ user, createdNow } = await findOrCreateOAuthUser({
+        provider: 'google',
+        providerId: info.id,
+        email: info.email,
+        nombre: info.name || info.given_name || '',
+        emailVerified: true,
+        context: readOAuthState(state),
+        frontUrl: front,
+      }))
+    }
 
     if (!user.activo) return res.redirect(`${front}/app/login?error=account_disabled`)
 

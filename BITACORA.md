@@ -38,6 +38,51 @@
 
 ---
 
+## Edición local: primera puesta en marcha real sin credenciales por defecto — 2026-12-13
+
+**Estado actual:** la edición local ya no arranca con un administrador precreado. En el primer inicio, la app abre `/setup`, crea la iglesia y la cuenta de administrador, y deja la sesión iniciada. Es el mismo backend que la versión web, diferenciado por `CHURCH_LOCAL_EDITION=1`; no se bifurcó el código.
+
+### Cambios aplicados
+- `backend/src/lib/pg.js`: helper `pgTx` para ejecutar transacciones con un cliente dedicado.
+- `backend/src/routes/setup.js`: `GET /api/setup/status` y `POST /api/setup`. Valida iglesia, nombre, email y contraseña (mínimo 10 caracteres), usa un advisory lock para evitar dos administradores simultáneos, crea `Iglesia`, rol `PASTOR_GENERAL` si falta, usuario con contraseña bcrypt y configuración inicial. Devuelve sesión y token para auto-login.
+- `backend/src/server.js`: monta `/api/setup`, omite `seedAdmin()` en edición local, sirve `/setup`, redirige `/app*` HTML a `/setup` mientras no haya usuarios, redirige `/setup` a `/app/` cuando ya está configurado y manda `/` a `/app/` en edición local.
+- `backend/src/lib/local-network.js`: distingue loopback e interfaces locales, y detecta cabeceras de túnel/proxy (`CF-Connecting-IP`, `X-Forwarded-For`, `X-Real-IP`).
+- `backend/src/server.js` + `backend/src/routes/setup.js`: el `POST /api/setup` solo se acepta desde la computadora principal. Si el modo es `solo_equipo`, el resto de la LAN y los túneles reciben `403`; al reiniciar se lee `modo_uso` desde `Configuracion`. El modo `equipo_y_dispositivos` deja pasar la LAN.
+- `backend/src/server.js`: en edición local se bloquea el registro público (`POST /registro/crear` y `POST /auth/registro` → `404`) y `/registro` redirige a `/app/`. Las cuentas adicionales deben crearse desde la administración de la iglesia.
+- `backend/public/setup.html`: configuración inicial en español de 3 pasos (cuenta e iglesia → modo de uso y dirección LAN → listo), con validación en vivo, opción “solo este equipo” / “equipo + dispositivos por WiFi” y auto-login al terminar.
+- `local-edition/template/app/backend/launcher.mjs` y las tres copias de `payload`: se eliminaron el admin por defecto (`admin@iglesia.com` / `admin123`), `seedLocalConfig`, las credenciales Google hardcodeadas y el banner que las imprimía. El launcher abre `/app/` y detecta la configuración pendiente.
+- `local-edition/desktop/main.mjs` y `desktop/package.json`: se eliminaron el client ID/secret de Google y el empaquetado de `.env`.
+- `local-edition/desktop/main.mjs` (2026-12-13, post-test en otra computadora): `preferredPort()` llamaba a `getFreePort()`, que no existía. Si el puerto preferido (4000/55432) estaba ocupado y no había variable de entorno, la app DMG moría con `getFreePort is not defined` (caso real: la 4000 ocupada por el backend local). Se implementó `getFreePort()` (listen en puerto 0 y lectura del puerto asignado). Los ZIP portátiles no incluyen el main de Electron y no fueron tocados.
+- Google OAuth en edición local (2026-12-13): cliente público **Desktop app + PKCE** central (sin `client_secret` en el paquete, solo Client ID público; cero configuración por iglesia). `backend/src/routes/oauth.js`: en local, `/google` genera `code_challenge` S256, usa siempre `redirect_uri` loopback `http://127.0.0.1:{PORT}/oauth/google/callback` y guarda el `code_verifier` en memoria (10 min, un solo uso, ligado al `nonce` del state JWT); el callback intercambia con `code_verifier`, solo entra en cuentas **ya existentes** (nunca crea iglesias/admins; si no existe → `error=oauth_not_registered_local`, con mensaje nuevo en `frontend/src/utils/i18n-auth.js` es/pt/en) y vuelve a `127.0.0.1:{PORT}/app/login?oauth=1`. `backend/src/routes/config.js`: sin cambios (`oauthGoogleConfigured` sigue exigiendo ID+secret por env; en edición local el launcher Desktop los provee). SaaS sin cambios de flujo.
+- `local-edition/desktop/main.mjs`: pasa `GOOGLE_CLIENT_ID` (env o constante embebida) al backend e intercepta la navegación a `accounts.google.com` (main frame y popups) abriéndola en el **navegador del sistema** (Google bloquea OAuth en webviews). `template/app/backend/launcher.mjs` (y payloads): `DEFAULT_GOOGLE_CLIENT_ID` sobrescribible por env.
+- **OAuth local cerrado (2026-12-13)**: el Client ID aportado resultó ser un cliente Desktop (Google acepta loopback en cualquier puerto y rechaza el callback de producción: `redirect_uri_mismatch`). Probado contra el endpoint real: sin secret Google responde `invalid_request: client_secret is missing` aun con PKCE, así que el intercambio local envía `client_secret`. El usuario rotó el secret de ese cliente Desktop (el anterior circuló en builds viejos; este cliente no lo usa el SaaS) y el nuevo valor quedó embebido solo en `GOOGLE_CLIENT_SECRET_EMBEDDED`/`DEFAULT_GOOGLE_CLIENT_SECRET` (nunca en esta bitácora). DMG arm64/x64 y ZIP reconstruidos; copias de `pacchetti-test/` actualizadas con el paso de test Google en los 4 `00-LEGGIMI-prima.txt`. El login Google requiere internet en la computadora principal y solo funciona desde su navegador (loopback); desde teléfonos/tablets el acceso sigue siendo email/password. Falta únicamente el click-test final con una cuenta Google real del usuario.
+- `local-edition/template/README.txt` y los README de los tres payloads: explican la primera puesta en marcha, la dirección LAN, la ausencia de credenciales por defecto, la limitación de HTTP sin certificado y que el backup automático todavía no está activo.
+- Se eliminaron los `.env` con el secreto real y los artefactos viejos de `dist/installers` que todavía contenían credenciales.
+
+### Verificación
+- Base limpia: `/app/` → `302 /setup`; setup inválido → `400`; setup válido → `201`; segundo setup → `409`; `/setup` → `302 /app/`; login con la cuenta creada → `200`.
+- Configuración cruda verificada: `setup_completado` y `onboarding_billing_confirmed` guardados como `"1"` (string JSON), `suscripcion_activa` como `1`, `suscripcion_vence` como `2099-12-31`.
+- `billing-estado` devuelve `suscActiva=true` y `efectivePlan=PRO`; el dashboard carga sin wizard duplicado ni banner de prueba.
+- Probados los dos modos de uso, los mensajes de validación y el auto-login en navegador real.
+- Setup desde un origen externo simulado (`CF-Connecting-IP`) → `403`. Con `solo_equipo`, `/app/`, `/config` y `/auth/login` externos → `403`; con `equipo_y_dispositivos` → `200`. El modo persiste después de reiniciar.
+- `/registro` → `302 /app/`; `POST /registro/crear` y `POST /auth/registro` → `404` en edición local; el setup sigue respondiendo `201`.
+- DMG x64 reconstruido y probado de punta a punta con datos limpios: la app arranca, `/app/` → `302 /setup`, `POST /api/setup` → `201`, `/setup` → `302 /app/`, login con la cuenta creada → `200` (`PASTOR_GENERAL`).
+- ZIPs (macOS Apple Silicon, macOS Intel, Windows x64) y DMGs (x64 y arm64) reconstruidos desde los payloads actualizados; `SHA256SUMS.txt` verificado con `shasum -c` → los 5 artefactos OK. En los 5: secreto Google `0`, `admin@iglesia.com`/`admin123` en README `0`, con `setup.html`, `local-network.js` y bloqueo de registro presentes. Grep final del secreto en `church-system-alpha` y en `local-edition` (texto) → sin coincidencias.
+- Nota sobre `admin123` en el alpha: queda en `backend/src/server.js` solo dentro de `seedAdmin()`, que retorna antes en edición local y también en `production`; en `env.js`/`auth.js` es un valor inseguro bloqueado, no una credencial activa.
+- El DMG arm64 no se pudo ejecutar en esta Mac (host x86_64: `bad CPU type`); se verificó su payload (node arm64, `setup.html`, bloqueo de registro, sin secreto). Falta el smoke test en una Mac Apple Silicon real.
+- Limpieza final: procesos de prueba detenidos, puertos `4105–4110`/`55445–55450` libres y directorios temporales de prueba eliminados.
+- Creados los 4 paquetes de test para otros equipos en `local-edition/pacchetti-test/` (DMG arm64, DMG Intel, ZIP portátiles macOS con ambas arquitecturas, ZIP Windows x64), cada uno con installer, `00-LEGGIMI-prima.txt`, `SHA256SUMS.txt` verificado dentro de cada carpeta y `scheda-risultati.txt`.
+- Fix `getFreePort`: DMG arm64 y x64 reconstruidos (definición presente en ambos `app.asar`); probado el DMG x64 con 4000 ocupada por el backend local y 55432 ocupada adrede, sin variables de puerto: la app eligió una puerto libre (49570), `/health` 200, `/setup` cargó, setup → `201`, login → `200`. Copias de `pacchetti-test/01` y `/02` actualizadas y `SHA256SUMS.txt` (dist + 4 carpetas) reverificado OK. Los hashes de los ZIP no cambiaron.
+- OAuth local PKCE: sintassi OK en alpha/template/3 payloads/desktop, `pnpm build` frontend OK y dist sincronizada (mensaje `oauth_not_registered_local` presente en el bundle). Con ID fittizio: redirect a Google con `code_challenge` S256 y callback con código falso → `invalid_client`. Con ID+secret reales embebidos (sin variables de entorno): template y DMG x64 → redirect loopback correcto y callback con código falso → Google responde `invalid_grant: Malformed auth code` (autenticación de cliente aceptada; ya no `client_secret is missing`), con vuelta a `127.0.0.1:{puerto}/app/login?error=no_token`. DMG x64 además eligió puerto libre (50411) con la 4000 ocupada. Verificación de hashes: `shasum -c` OK en `dist` y en las 4 carpetas de `pacchetti-test/`.
+
+### Pendiente / seguridad
+- El secreto `GOCSPX-…` había quedado en artefactos de build viejos (no en el código actual). Los DMG/ZIP ya fueron reconstruidos sin el secreto, pero igual hay que **rotar el client secret de Google OAuth** en Google Cloud antes de redistribuir, porque el valor viejo circuló. Los instaladores viejos se retiraron de `dist`.
+- El emparejamiento/revocación de dispositivos del prototipo todavía no está conectado al backend: hoy el control real es el modo `solo_equipo` / `equipo_y_dispositivos`.
+- El backup automático cifrado y la prueba de restauración siguen pendientes; el README ya no promete que estén disponibles.
+- Falta una pantalla dentro de la app para cambiar el modo de uso sin editar la base o reinstalar.
+
+---
+
 ## Piloto visual macOS Tahoe en Login y Registro — 2026-12-12
 
 **Estado actual:** se inició un rediseño visual en una rama separada, sin alterar rutas, autenticación, OAuth ni backend.
@@ -2281,3 +2326,17 @@ En Cloudflare DNS para `churchsystem.com.ar`:
 - `master` queda como branch canonico y operativo.
 - `main` debe conservarse como snapshot histórico y sus funcionalidades se portarán mediante diffs/PR pequeños.
 - El repositorio viejo `valentinalvarezgg-system/Churchsystem` fue conservado en archives dentro de `Tano99ARG/iglesia-sistema`: `archive/old-churchsystem-master`, `archive/old-claude-code-review`, `archive/old-cloudflare-workers`, `archive/old-codex-payments` y `archive/main-2026-12-11`.
+
+## Rediseño visual global Tahoe — 2026-12-12
+
+**Estado actual:** merge completado en `master` con overrides CSS compartidos para el sistema macOS Tahoe.
+
+### Cambios aplicados
+- `frontend/src/index.css`: se añadieron variables CSS compartidas para radio, sombras, superficie y transiciones con estilo Tahoe inspirado. Estos tokens se propagan a todas las páginas (sidebar, card, botón, modal).
+- `BITACORA.md`: documentado el merge y los cambios de diseño.
+- `master`: actualizado con el pilot de login/registro y los estilos globales.
+
+### Verificación
+- `pnpm --dir frontend build` → OK.
+- Build y push a GitHub completados.
+- El diseño Tahoe ahora se aplica de forma consistente en todo el frontend sin modificar la lógica o las rutas.

@@ -9,6 +9,7 @@ import helmet from 'helmet'
 import bcrypt from 'bcryptjs'
 import logger, { httpLogger } from './lib/logger.js'
 import { pgOne } from './lib/pg.js'
+import { isLocalRequest } from './lib/local-network.js'
 import { requireLaunchEnvironment } from './lib/env.js'
 import { sanitizeBody, securityLogger, errorHandler } from './middlewares/security.js'
 import { tenantMiddleware } from './middlewares/tenant.js'
@@ -65,6 +66,7 @@ import whatsappRouter from './routes/whatsapp.js'
 import invitacionesRouter from './routes/invitaciones.js'
 import sesionesRouter from './routes/sesiones.js'
 import inventarioRouter from './routes/inventario.js'
+import setupRouter from './routes/setup.js'
 import { createRequire } from 'node:module'
 
 // Parche Express 4: propaga errores async a next() automáticamente.
@@ -83,6 +85,7 @@ _Layer.prototype.handle_request = function asyncCatch(req, res, next) {
 
 const app = express()
 const PORT = process.env.PORT || 4000
+const isLocalEdition = process.env.CHURCH_LOCAL_EDITION === '1'
 const launchEnv = requireLaunchEnvironment()
 for (const warning of launchEnv.warnings) logger.warn({ warning }, 'Launch environment warning')
 const LEGAL_HIDE_FINANZAS_ORACION = (() => {
@@ -133,6 +136,43 @@ app.disable('x-powered-by')
 app.use(httpLogger())
 app.use(sanitizeBody)
 app.use(securityLogger)
+
+if (isLocalEdition) {
+  // El primer administrador solo puede crearse desde la computadora principal.
+  // Así nadie en la LAN puede tomar el control antes de que la iglesia configure
+  // su cuenta.
+  app.use('/api/setup', (req, res, next) => {
+    if (req.method === 'POST' && !isLocalRequest(req)) {
+      return res.status(403).json({ error: 'Configurá la iglesia desde la computadora principal.' })
+    }
+    next()
+  })
+
+  // La edición local no permite registro público: la única cuenta inicial se
+  // crea desde /setup y las demás las administra la iglesia.
+  app.post(['/registro/crear', '/auth/registro'], (_req, res) => {
+    return res.status(404).json({ error: 'Ruta no encontrada' })
+  })
+  app.get('/registro', (_req, res) => res.redirect('/app/'))
+
+  // Modo "solo este equipo": el servidor sigue escuchando en la LAN para que
+  // la propia computadora pueda entrar por su IP, pero rechaza otros equipos.
+  app.use((req, res, next) => {
+    if (process.env.CHURCH_USAGE_MODE !== 'solo_equipo') return next()
+    if (isLocalRequest(req)) return next()
+    if (String(req.headers.accept || '').includes('text/html')) {
+      return res.status(403).type('html').send(
+        '<!doctype html><meta charset="utf-8"><title>Church System</title>' +
+        '<div style="font-family:-apple-system,system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 24px;color:#1f2937">' +
+        '<h1 style="font-size:24px">Esta instalación está configurada para un solo equipo</h1>' +
+        '<p style="line-height:1.6">Para entrar desde este teléfono o tablet, cambiá el modo de uso a «Este equipo + dispositivos» desde la computadora principal.</p>' +
+        '</div>'
+      )
+    }
+    return res.status(403).json({ error: 'Esta instalación está configurada para usarse solo en la computadora principal.' })
+  })
+}
+
 app.use(tenantMiddleware)
 
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 500, message: { error: 'Demasiadas solicitudes.' } }))
@@ -166,6 +206,7 @@ try { if (!fs.existsSync(fotosDir)) fs.mkdirSync(fotosDir, { recursive: true }) 
 app.use('/fotos', express.static(fotosDir))
 
 app.use('/auth', authRouter)
+app.use('/api/setup', setupRouter)
 app.use('/personas', personasRouter)
 app.use('/grupos', gruposRouter)
 app.use('/users', usersRouter)
@@ -250,6 +291,43 @@ function staticOpts() {
   }
 }
 
+const setupFile = path.join(process.cwd(), 'public', 'setup.html')
+const setupPageEnabled = isLocalEdition || process.env.NODE_ENV !== 'production'
+const wantsHtmlDocument = req => req.method === 'GET' && String(req.headers.accept || '').includes('text/html')
+
+async function setupPending () {
+  const row = await pgOne('SELECT COUNT(*)::int AS n FROM "User" WHERE "deletedAt" IS NULL')
+  return Number(row?.n || 0) === 0
+}
+
+// Página de configuración inicial (solo edición local o desarrollo).
+app.get(['/setup', '/setup/'], async (_req, res, next) => {
+  if (!setupPageEnabled) return next()
+  try {
+    if (isLocalEdition && !await setupPending()) return res.redirect('/app/')
+    if (!fs.existsSync(setupFile)) return res.redirect('/app/')
+    noCache(res)
+    return res.sendFile(setupFile)
+  } catch {
+    return next()
+  }
+})
+
+// En la edición local, si todavía no existe ningún usuario, la app redirige
+// a la configuración inicial en lugar de mostrar un login sin credenciales.
+app.get(['/app', '/app/*'], async (req, res, next) => {
+  if (!isLocalEdition || !wantsHtmlDocument(req)) return next()
+  try {
+    if (await setupPending()) return res.redirect('/setup')
+  } catch {}
+  return next()
+})
+
+// La edición local no muestra la landing comercial: la raíz es la aplicación.
+if (isLocalEdition) {
+  app.get('/', (_req, res) => res.redirect('/app/'))
+}
+
 if (fs.existsSync(landingFile)) {
   app.get('/', (_req, res) => { noCache(res); res.sendFile(landingFile) })
   app.get('/registro', (_req, res) => {
@@ -278,7 +356,33 @@ if (fs.existsSync(distDir)) {
 app.use((_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }))
 app.use(errorHandler)
 
+// Lee el modo de uso guardado en la configuración inicial. El launcher usa
+// CHURCH_LOCAL_EDITION=1 y el setup guarda `modo_uso` en Configuracion.
+async function loadLocalUsageMode() {
+  if (!isLocalEdition) return
+  try {
+    const row = await pgOne(
+      `SELECT "valor" FROM "Configuracion"
+        WHERE "clave"=$1 AND "iglesiaId" IS NOT NULL
+        ORDER BY "createdAt" DESC LIMIT 1`,
+      ['modo_uso']
+    )
+    const valor = String(row?.valor || '').replace(/^"|"$/g, '')
+    if (valor === 'solo_equipo' || valor === 'equipo_y_dispositivos') {
+      process.env.CHURCH_USAGE_MODE = valor
+    }
+  } catch (err) {
+    logger.warn({ err: err.message }, 'No se pudo leer el modo de uso local')
+  }
+}
+
 async function seedAdmin() {
+  // La edición local no crea usuarios por defecto: el primer administrador
+  // se crea desde /setup con una contraseña elegida por la iglesia.
+  if (process.env.CHURCH_LOCAL_EDITION === '1') {
+    logger.info('Seed admin omitido: la edición local usa configuración inicial')
+    return
+  }
   if (process.env.NODE_ENV === 'production') {
     logger.info('Seed admin omitido en production')
     return
@@ -502,7 +606,9 @@ function startListening() {
 // Ejecutar seeds al arrancar. Si fallan (ej: DB aún no disponible), arrancar igual.
 // Un error en seed NO debe impedir que app.listen() se llame — de lo contrario
 // el proceso queda vivo pero sin escuchar en el puerto, causando un 502 permanente.
-seedAdmin()
+loadLocalUsageMode()
+  .catch(err => logger.error({ err: err.message }, 'Modo de uso local (non-fatal)'))
+  .then(() => seedAdmin())
   .catch(err => logger.error({ err: err.message }, 'Seed error (non-fatal) — arrancando igual'))
   .finally(() => startListening())
 

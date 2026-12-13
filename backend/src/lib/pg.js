@@ -73,4 +73,21 @@ export async function pgExec(text, params = []) {
   return { rowCount: result.rowCount }
 }
 
+// Transacción explícita para operaciones que deben ser atómicas y necesitan
+// varias consultas (por ejemplo, la configuración inicial de la edición local).
+export async function pgTx(task) {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const result = await task(client)
+    await client.query('COMMIT')
+    return result
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
 
