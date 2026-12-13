@@ -76,9 +76,9 @@ router.get('/', requireAuth, async (req, res) => {
     `SELECT e.*,u."nombre" as "autorNombre"
      FROM "Evento" e
      LEFT JOIN "User" u ON e."userId"=u."id"
-     WHERE e."iglesiaId"=$1 AND e."fecha" <= $3 AND e."deletedAt" IS NULL
+     WHERE e."iglesiaId"=$1 AND e."fecha" <= $2 AND e."deletedAt" IS NULL
      ORDER BY e."fecha" ASC, e."hora" ASC`,
-    [iglesiaId, desde, hasta]
+    [iglesiaId, hasta]
   )
   const data = dataRaw.map(normalizeEventoFechas)
 

@@ -75,12 +75,28 @@ import { createRequire } from 'node:module'
 const _cjsRequire = createRequire(import.meta.url)
 const _Layer = _cjsRequire('express/lib/router/layer')
 const _origHandle = _Layer.prototype.handle_request
+// Ojo: _origHandle NO devuelve la promise del handler (ret siempre undefined),
+// así que el catch hay que engancharlo envolviendo this.handle antes de despachar.
 _Layer.prototype.handle_request = function asyncCatch(req, res, next) {
-  try {
-    const ret = _origHandle.call(this, req, res, next)
-    if (ret && typeof ret.catch === 'function') ret.catch(next)
-    return ret
-  } catch (err) { next(err) }
+  const origHandler = this.handle
+  if (typeof origHandler === 'function' && origHandler.length <= 3) {
+    this.handle = function wrappedHandler(...args) {
+      try {
+        const ret = origHandler.apply(this, args)
+        if (ret && typeof ret.catch === 'function') ret.catch(args[2])
+        return ret
+      } catch (err) {
+        args[2](err)
+        return undefined
+      }
+    }
+    try {
+      return _origHandle.call(this, req, res, next)
+    } finally {
+      this.handle = origHandler
+    }
+  }
+  return _origHandle.call(this, req, res, next)
 }
 
 const app = express()

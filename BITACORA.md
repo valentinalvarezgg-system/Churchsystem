@@ -1,6 +1,30 @@
 # BITÁCORA — Church System
 ---
 
+## Calendario colgado: query con $2 saltado + patch async roto — 2026-12-13
+
+**Estado actual:** `/eventos?desde=…` ya no cuelga la página del Calendario. Corregidos en repo y producción. La página ahora muestra el mes (vacío de verdad: la iglesia no tiene eventos cargados) con su botón Reintentar ante cualquier timeout.
+
+### Causa raíz (evidencia, en cadena)
+1. La query de `GET /eventos` usaba `$1` y `$3` salteando `$2` (el array de parámetros incluía `desde` sin usar): Postgres la rechaza con `42P18 could not determine data type of parameter $2` en **toda** llamada. Auditado el resto del backend: es el único SQL con parámetros salteados.
+2. El parche anti-colgaduras de Express 4 en `server.js` no funcionaba: intentaba enganchar `.catch(next)` al retorno de `Layer.handle_request`, pero el original **no devuelve** la promise del handler (`ret` siempre `undefined`). El rejection quedaba «Unhandled promise rejection — proceso continúa» en el log y la respuesta nunca se enviaba: el fetch del navegador quedaba pendiente hasta el timeout (antes: para siempre; ahora: 12s con mensaje y Reintentar).
+3. Lock/DB descartados con evidencia: durante el hang no había locks sobre `Evento` ni queries activas, y la misma query corrida suelta respondía al instante.
+
+### Cambios aplicados
+- `backend/src/routes/eventos.js`: parámetros renumerados a `$1/$2` (`[iglesiaId, hasta]`; el filtro `desde` ya se aplica al expandir).
+- `backend/src/server.js`: el parche async ahora envuelve `this.handle` del layer antes de despachar (restaurándolo en `finally`), engancha el `.catch(next)` a la promise real del handler y deja intactos los error-handlers (length ≥ 4). Esto corrige la clase completa: cualquier handler async que lance sin try/catch ahora responde 500 vía `errorHandler` en vez de colgar.
+- Mismos cambios en la copia de producción `~/.local/church-system` (backend reiniciado vía launchd) y archivos sincronizados a template/payloads desktop.
+
+### Verificación
+- Reproducido antes/después con token diagnóstico de 5 min contra el servidor real: antes `TimeoutError >15000ms`; después `GET /eventos?desde=2026-12-01&hasta=2026-12-31 → 200 en 62-64ms` y `/eventos/proximos → 200`.
+- `node --check` OK; `node --test backend/tests/*.test.js` → 15/15 OK; producción `/health` 200.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Wizard de setup reaparecía en cada recarga completa (flag local pegado) — 2026-12-13
 
 **Estado actual:** el wizard de configuración inicial ya no reaparece en cada Cmd+Shift+R para iglesias con setup completo, en repo y producción.
