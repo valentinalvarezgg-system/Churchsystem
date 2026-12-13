@@ -23,6 +23,26 @@
 
 ---
 
+## Vista Lista del Calendario: fuera navegación de meses y columna duplicada — 2026-12-13
+
+**Estado actual:** corregida la presentación de la vista Lista en `/app/calendario?vista=lista`, en repo y producción.
+
+### Causa raíz (evidencia)
+Al fusionar Eventos en Calendario, la vista Lista heredó controles de la vista Mes que no aplican: la navegación «Anterior / Diciembre 2026 / Siguiente» seguía visible (no afecta a la lista, que carga por rango 90 días/todos/pasados), el subtítulo decía «0 eventos este mes» aunque la lista muestra próximos, la columna derecha (Próximos eventos + Tipos) duplicaba en pantalla lo que la lista ya muestra y ocupaba ~40% del ancho, el toggle Mes era solo el glifo `▦` sin texto, y el estado vacío era un icono diminuto con una línea suelta en un océano vacío.
+
+### Cambios aplicados
+- `Calendario.jsx`: la navegación de meses solo se renderiza en vista Mes; en Lista la grilla pasa a una columna (`1fr`) y la columna derecha se oculta (sigue en vista Mes); subtítulo dinámico por vista («eventos en la lista» / «eventos este mes»); toggle con etiquetas de texto Mes/Lista; estado vacío de la lista con icono de 40px, título y descripción de ayuda además del CTA.
+- Service worker: caché `church-system-v14` → `v15` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Eventos absorbida por Calendario: una sola página — 2026-12-13
 
 **Estado actual:** a pedido de Valentín, Calendario y Eventos quedan en una sola página: **`/calendario`**. La ruta `/eventos` redirige a `/calendario?vista=lista` y la entrada «Eventos» salió del menú. Sin pérdida de funciones.

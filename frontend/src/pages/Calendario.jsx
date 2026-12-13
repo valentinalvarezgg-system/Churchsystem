@@ -282,12 +282,14 @@ export default function Calendario() {
           <div>
             <h1 className="page-title"><Icons.Calendar /> Calendario</h1>
             <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>
-              {eventos.length} eventos este mes
+              {view === 'lista'
+                ? `${listaEventos.length} eventos en la lista`
+                : `${eventos.length} eventos este mes`}
             </p>
           </div>
           <div style={{ display:'flex', gap:8 }}>
             <div style={{ display:'flex', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)', overflowX:'auto' }}>
-              {[['mes','▦'],['lista','Lista']].map(([k,ic]) => (
+              {[['mes','Mes'],['lista','Lista']].map(([k,ic]) => (
                 <button key={k} onClick={() => setView(k)}
                   style={{
                     padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
@@ -312,10 +314,12 @@ export default function Calendario() {
           </div>
         </div>
 
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:16, alignItems:'start' }}>
+        <div style={{ display:'grid', gridTemplateColumns: view === 'lista' ? '1fr' : 'repeat(auto-fit,minmax(280px,1fr))', gap:16, alignItems:'start' }}>
 
           {/* Columna izquierda — calendario o lista */}
           <div>
+            {view === 'mes' && (
+              <>
             {/* Navegación de mes */}
             <div style={{
               display:'flex', alignItems:'center', justifyContent:'space-between',
@@ -334,6 +338,8 @@ export default function Calendario() {
               <button className="btn btn-ghost btn-sm" onClick={() => navMes(1)}>Siguiente →</button>
             </div>
 
+              </>
+            )}
             {loading && <div className="empty"><p>Cargando...</p></div>}
             {!loading && error && (
               <div className="alert alert-error" style={{margin:'0 0 12px',alignItems:'center'}}>
@@ -431,8 +437,9 @@ export default function Calendario() {
                   <div className="empty"><div className="spinner-sm" /></div>
                 ) : listaEventos.length === 0 ? (
                   <div className="empty">
-                    <div className="empty-icon"><Icons.Calendar /></div>
-                    <p>{filtro==='proximos' ? 'Sin eventos próximos' : 'Sin eventos'}</p>
+                    <div className="empty-icon"><Icons.Calendar size={40} /></div>
+                    <h3>{filtro==='proximos' ? 'Sin eventos próximos' : 'Sin eventos'}</h3>
+                    <p>{canEdit ? 'Creá el primer evento y va a aparecer acá, en el calendario y en el feed de tu calendario personal.' : 'Cuando haya eventos, van a aparecer acá.'}</p>
                     {canEdit && <button className="btn btn-primary" onClick={() => openNew()}>Crear primer evento</button>}
                   </div>
                 ) : (
@@ -509,7 +516,7 @@ export default function Calendario() {
           </div>
 
           {/* Columna derecha — próximos eventos */}
-          <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+          <div style={{ display: view === 'lista' ? 'none' : 'flex', flexDirection:'column', gap:12 }}>
             <div className="card">
               <h3 style={{ fontSize:13, fontWeight:700, marginBottom:14, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)' }}>
                 Próximos eventos
