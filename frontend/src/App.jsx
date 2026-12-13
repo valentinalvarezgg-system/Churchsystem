@@ -49,6 +49,7 @@ const Liderazgo        = lazy(() => import('./pages/Liderazgo.jsx'))
 const MapaGrupos       = lazy(() => import('./pages/MapaGrupos.jsx'))
 const PortalMiembro    = lazy(() => import('./pages/PortalMiembro.jsx'))
 const Billing           = lazy(() => import('./pages/Billing.jsx'))
+const Checkout          = lazy(() => import('./pages/Checkout.jsx'))
 const RecuperarPassword = lazy(() => import('./pages/RecuperarPassword.jsx'))
 const Ministerios       = lazy(() => import('./pages/Ministerios.jsx'))
 const MinisterioDetalle = lazy(() => import('./pages/MinisterioDetalle.jsx'))
@@ -202,6 +203,8 @@ export default function App() {
           <Route path="/portal/*"      element={<PortalMiembro />} />
           <Route path="/analytics"    element={<ProtectedRoute roles={APP_ROLES}   element={<Analytics />} />} />
           <Route path="/billing"      element={<ProtectedRoute roles={ADMIN_ROLES} element={<Billing />} />} />
+          <Route path="/checkout"     element={<ProtectedRoute roles={ADMIN_ROLES} element={<Checkout />} />} />
+          <Route path="/app/checkout" element={<Navigate to="/checkout" replace />} />
           <Route path="/app/billing"  element={<Navigate to="/billing" replace />} />
           <Route path="/planes"       element={<Navigate to="/billing" replace />} />
           <Route path="/app/planes"   element={<Navigate to="/billing" replace />} />

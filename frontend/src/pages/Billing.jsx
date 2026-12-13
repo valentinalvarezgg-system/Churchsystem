@@ -129,35 +129,17 @@ export default function Billing() {
     if (searchParams.get('pago') === 'ok') {
       toast.success('Checkout iniciado. Tu plan se actualizará cuando el proveedor confirme el cobro.')
     }
+    if (searchParams.get('pago') === 'error' || searchParams.get('pago') === 'pendiente') {
+      toast.error('El pago quedó pendiente o fue rechazado. Podés reintentarlo cuando quieras.')
+    }
     if (searchParams.get('onboarding') === '1') {
       toast.success('Configuración inicial lista. Revisá facturación para dejar preparado el plan comercial de tu iglesia.')
     }
   }, [cargar, searchParams])
 
-  async function suscribir(planKey) {
-    setLoadingPlan(planKey)
-    const platform = MERCADOPAGO_COUNTRIES.has(country) ? 'mercadopago' : 'paypal'
-    try {
-      const data = await apiFetch('/subscriptions/create', {
-        method: 'POST',
-        body: JSON.stringify({
-          plan: planKey,
-          planName: planKey,
-          platform,
-          frequency: 'mensual',
-        }),
-      })
-      const checkoutUrl = data?.checkoutUrl || data?.checkout_url || data?.init_point || data?.initPoint || data?.approveUrl || data?.approvalUrl
-      if (checkoutUrl) {
-        window.location.href = checkoutUrl
-        return
-      }
-      toast.error('No se pudo iniciar el checkout.')
-    } catch (err) {
-      toast.error(err?.message || 'Error al crear la suscripción')
-    } finally {
-      setLoadingPlan(null)
-    }
+  // La elección de método y el pago viven en /checkout (una sola pantalla).
+  function suscribir(planKey) {
+    navigate(`/checkout?plan=${encodeURIComponent(planKey)}`)
   }
 
   if (!estado) {
@@ -267,7 +249,7 @@ export default function Billing() {
               {enTrial ? 'Elegí el plan que quedará activo cuando termine el trial' : 'Elegí el plan comercial de tu iglesia'}
             </h3>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 18 }}>
-              El checkout usa {MERCADOPAGO_COUNTRIES.has(country) ? 'Mercado Pago' : 'PayPal'} según tu país/configuración actual.
+              Podés pagar con Mercado Pago, PayPal, Stripe o transferencia — elegís el método en el checkout.
             </p>
 
             {groupedPlans.map(group => (

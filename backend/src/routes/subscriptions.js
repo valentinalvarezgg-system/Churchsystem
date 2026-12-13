@@ -944,6 +944,26 @@ router.get('/subscriptions/billing-estado', requireAuth, async (req, res) => {
   res.json(await getBillingEstadoSummary(iglesiaId))
 })
 
+// ── GET /subscriptions/metodos — métodos de pago configurados (sin secretos) ──
+// Lo usa la página Checkout para mostrar solo métodos utilizables.
+router.get('/subscriptions/metodos', requireAuth, async (req, res) => {
+  res.json({
+    mercadopago: {
+      configured: !!MP_ACCESS_TOKEN,
+      testMode: MP_ACCESS_TOKEN.startsWith('TEST-'),
+    },
+    paypal: {
+      configured: !!(PAYPAL_CLIENT_ID && PAYPAL_CLIENT_SECRET),
+      testMode: PAYPAL_ENV !== 'live',
+    },
+    stripe: {
+      configured: !!process.env.STRIPE_SECRET_KEY,
+      testMode: false,
+    },
+    transferencia: { configured: true, testMode: false },
+  })
+})
+
 // ── GET /subscriptions/onboarding-progreso ───────────────────────
 router.get('/subscriptions/onboarding-progreso', requireAuth, async (req, res) => {
   const iglesiaId = req.user.iglesiaId

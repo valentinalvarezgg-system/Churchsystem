@@ -1,6 +1,26 @@
 # BITÁCORA — Church System
 ---
 
+## Checkout dedicado: elegir plan lleva a una página con métodos de pago — 2026-12-13
+
+**Estado actual:** a pedido de Valentín, al elegir un plan en Billing ahora se abre la página **`/checkout?plan=…`** con resumen del pedido y elección de método de pago, en vez de saltar directo al proveedor. MercadoPago sigue en standby (credenciales TEST): la página lo muestra como «Modo de prueba».
+
+### Cambios aplicados
+- Nueva `frontend/src/pages/Checkout.jsx`: resumen (plan, precio/mes, personas/WhatsApp incluidos, trial hasta, nota de renovación/cancelación), radio-cards de método (Mercado Pago, PayPal, Stripe, Transferencia) con estado configurado/no configurado y badge de modo de prueba, código promocional opcional, errores inline en la página (alert con tokens `--c-danger*`) y panel de datos bancarios al confirmar por transferencia. Unifica en un solo lugar las llamadas que ya existían en Configuración (`/subscriptions/create`, `/paypal/crear-orden`, `/stripe/crear-sesion`, `/transferencia/solicitar`), con la URL de redirección normalizada por método.
+- `Billing.jsx`: los botones de plan ya no llaman al proveedor: navegan a `/checkout?plan=…`. Nuevo toast para `?pago=error|pendiente`.
+- Backend: `GET /subscriptions/metodos` (auth) devuelve `configured`/`testMode` por método sin exponer secretos (MP TEST- como testMode, PayPal según credenciales y entorno, Stripe según `STRIPE_SECRET_KEY`, transferencia disponible).
+- Ruta `/checkout` (ADMIN_ROLES) + alias `/app/checkout`. Service worker v7 → v8.
+- Mismos cambios en la copia de producción `~/.local/church-system` (dist regenerada, backend reiniciado vía launchd): `/health` 200 y `/subscriptions/metodos` responde 401 sin auth (ruta registrada). Payloads desktop sincronizados (dist desde `alpha`, `subscriptions.js` desde producción).
+
+### Verificación
+- `node --test backend/tests/*.test.js` → 15/15 OK; `node --check` backend OK; `pnpm --dir frontend build` → OK en ambas copias (chunk `Checkout` presente en dist).
+
+### Pendiente
+- Cargar credenciales vivas de MercadoPago (y PayPal/Stripe si se quieren ofrecer) para que los métodos pasen de «no configurado»/«modo de prueba» a cobrables.
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Backend de producción era un proceso huérfano: los fixes no estaban vivos — 2026-12-13
 
 **Estado actual:** el servidor que atendía `churchsystem.com.ar` (vía túnel) era un proceso `node src/server.js` lanzado el sábado 2026-12-12 13:06, ajeno al job de launchd. Por eso los cambios de backend de hoy (guard de credenciales TEST y `/plan/me` trial-aware) existían en disco pero **no estaban corriendo**: al hacer checkout igual llegaba a MercadoPago y MP respondía «Invalid request data». Proceso reemplazado por el job de launchd; producción sana con el código actual.
