@@ -193,9 +193,16 @@ export default function Reportes() {
     if (!c) return
     const w = window.open('', '_blank')
     if (!w) return
-    const logoUrl = 'https://churchsystem.com.ar/logo.png'
+    const logoUrl = `${window.location.origin}/app/logo-light.svg`
+    // El contenido copiado usa clases de la app (.stats-grid, .stat-card, .card…):
+    // sin esos CSS en la ventana de impresión todo se apila en bloque.
+    const cssLinks = [...document.querySelectorAll('link[rel="stylesheet"]')]
+      .map(l => `<link rel="stylesheet" href="${l.href}">`)
+      .join('')
     w.document.write(`<!DOCTYPE html><html><head><title>${t('title')}</title>
-    <style>body{font-family:-apple-system,sans-serif;padding:24px;color:#0f172a}
+    ${cssLinks}
+    <style>body{font-family:-apple-system,sans-serif;padding:24px;color:#0f172a;background:#fff}
+    .stat-card,.card{break-inside:avoid}
     .header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #2563eb}
     .header img{height:40px;width:auto}
     .header-text h1{font-size:22px;font-weight:800;margin:0}

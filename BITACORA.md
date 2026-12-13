@@ -23,6 +23,27 @@
 
 ---
 
+## Impresión de Reportes: salía sin los CSS de la app — 2026-12-14
+
+**Estado actual:** corregida la vista de impresión de Reportes (`Imprimir` y PDF en modo general), en repo y producción.
+
+### Causa raíz (evidencia)
+- `imprimirReporte()` copia el `innerHTML` de `#reporte-contenido` —que usa clases de la app (`.stats-grid`, `.stat-card`, `.stat-val`, `.card`, badges) — en una ventana nueva cuyo `<style>` solo definía `.stats/.stat/.val/.lbl` (nombres que el markup copiado no usa). Sin esos CSS, cada stat-card caía como bloque a ancho completo: las estadísticas se apilaban una por línea con huecos enormes, tal como se veía en el reporte impreso.
+- El logo del encabezado apuntaba a `/logo.png`, archivo inexistente (el público es `logo-light.svg`): quedaba oculto por el `onerror`.
+
+### Cambios aplicados
+- `Reportes.jsx`: la ventana de impresión ahora incluye los `<link rel="stylesheet">` presentes en el documento principal (CSS compilado de la app, variables light por defecto al no existir `[data-theme=dark]` ahí), más overrides de impresión (fondo blanco, `break-inside: avoid` en cards). Logo del header desde `/app/logo-light.svg` del propio origen.
+- Service worker: caché `church-system-v18` → `v19` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`. Backend sin cambios.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias (el chunk de Reportes contiene la recolección de stylesheets); producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Reportes: input de mes troncado, KPIs dispersas y Congregación vacía — 2026-12-14
 
 **Estado actual:** corregidos los errores visuales de `/app/reportes` reportados por Valentín, en repo y producción.
