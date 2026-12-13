@@ -328,13 +328,14 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
     const dom = new Date(lunes); dom.setDate(lunes.getDate() + 6)
     desde = lunes.toISOString().slice(0, 10)
     hasta = dom.toISOString().slice(0, 10)
-    titulo = `Reporte semanal — ${desde} al ${hasta}`
+    const fmtDia = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })
+    titulo = `Reporte semanal — ${fmtDia(desde)} al ${fmtDia(hasta)}`
   } else {
     const m = mes || new Date().toISOString().slice(0, 7)
     const [y, mo] = m.split('-').map(Number)
     desde = `${m}-01`
     hasta = new Date(y, mo, 0).toISOString().slice(0, 10)
-    titulo = `Reporte mensual — ${m}`
+    titulo = `Reporte mensual — ${new Date(y, mo - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })}`
   }
 
   const [nuevasPersonas, cultos, seguimientos, finanzas, totalPersonasRow] = await Promise.all([
@@ -401,8 +402,8 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
     const cards = [
       ['Nuevas personas', String(nuevasPersonas.length)],
       ['Cultos realizados', String(cultos.length)],
-      ['Asistencia prom.', `${pctAsist}%`],
-      ['Ofrendas', totalOfrendas > 0 ? `$${Number(totalOfrendas).toLocaleString('es-AR')}` : '—'],
+      ['Asistencia promedio', `${pctAsist}%`],
+      ['Ofrendas', totalOfrendas > 0 ? `$${Number(totalOfrendas).toLocaleString('es-AR')}` : '$0'],
     ]
     const cardW = (w - 36) / 4
     cards.forEach(([label, value], i) => {
@@ -429,11 +430,12 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
         })
         y += 18
       }
-      drawRow(headers.map(h => h.label), true, '#F1F5F9')
       if (!rows.length) {
-        doc.fillColor('#94A3B8').font('Helvetica').fontSize(11).text('Sin registros en este período', x0, y + 4)
-        y += 22
+        doc.fillColor('#94A3B8').font('Helvetica').fontSize(11).text('Sin registros en este período', x0, y + 2)
+        y += 36
+        return
       }
+      drawRow(headers.map(h => h.label), true, '#F1F5F9')
       rows.forEach(r => drawRow(r))
       y += 14
     }
@@ -446,7 +448,7 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
       { label: 'Culto', w: 200 }, { label: 'Fecha', w: 95 }, { label: 'Presentes', w: 80 }, { label: 'Total', w: 60 }, { label: '%', w: 80 },
     ], cultos.map(c => {
       const p = c.total > 0 ? Math.round(c.presentes / c.total * 100) : 0
-      return [c.nombre || '—', String(c.fecha).slice(0, 10), String(c.presentes), String(c.total), `${p}%`]
+      return [c.nombre || '—', new Date(String(c.fecha).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-AR'), String(c.presentes), String(c.total), `${p}%`]
     }))
 
     if (seguimientos.length > 0) {
@@ -464,9 +466,9 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
       ])
     }
 
-    if (y > 760) { doc.addPage(); y = 40 }
+    if (y > 740) doc.addPage()
     doc.fillColor('#94A3B8').font('Helvetica').fontSize(9)
-      .text(`Church System — Generado el ${new Date().toLocaleString('es-AR')}`, x0, y + 10, { width: w, align: 'center' })
+      .text(`Church System — Generado el ${new Date().toLocaleString('es-AR')}`, x0, 782, { width: w, align: 'center' })
     doc.end()
     return
   }

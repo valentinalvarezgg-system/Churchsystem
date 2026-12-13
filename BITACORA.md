@@ -23,6 +23,28 @@
 
 ---
 
+## PDF de Reportes: terminaciones del documento — 2026-12-14
+
+**Estado actual:** pulido visual del PDF generado por `?format=pdf`, en repo y producción. El contenido/datos no cambian.
+
+### Causa raíz (evidencia)
+- El título mostraba el rango en ISO crudo (`2026-12-13 al 2026-12-19`) mientras la fecha de generación iba localizada (14/12/2026): formatos mezclados.
+- Las secciones sin filas dibujaban la fila de encabezados de tabla y debajo «Sin registros…», duplicando ruido en reportes vacíos.
+- La tarjeta Ofrendas en cero mostraba `—`, que se lee como un guión flotante ambiguo; la etiqueta era «Asistencia prom.» abreviada.
+- El footer se dibujaba en `y+10` tras la última sección: flotaba a mitad de página con todo el resto en blanco; al llevarlo a 792pt quedaba fuera del margen inferior y pdfkit lo pasaba a una segunda página sola.
+
+### Cambios aplicados
+- `backend/src/routes/export.js` (rama `format=pdf`): fechas del título y de cultos localizadas (`13 de dic de 2026`, `14/12/2026`); secciones vacías sin fila de encabezados (título + mensaje); Ofrendas en cero como `$0`; etiqueta «Asistencia promedio»; footer fijo en `y=782` dentro del margen (verificado: PDF de exactamente 1 página).
+- Sincronizado a producción `~/.local` (reinicio launchd) y a los 4 payloads desktop (mismo `export.js`; `pdfkit` ya estaba instalado en todos).
+
+### Verificación
+- Render de la primera página a PNG (sips) en alpha: header, tarjetas, secciones vacías limpias y footer al pie, 1 sola página. Endpoint en vivo (alpha :4100 y producción :4000): 200 `application/pdf`, magic `%PDF-` en semanal y mensual.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Botón PDF descargaba un Excel (y sin formato PDF) — 2026-12-14
 
 **Estado actual:** el botón **PDF** de Reportes ahora descarga un PDF real (`reporte-semanal.pdf` / `reporte-mensual.pdf`), en repo y producción. Antes descargaba un `.xlsx`.
