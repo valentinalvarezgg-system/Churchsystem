@@ -32,6 +32,7 @@ export const Icons = {
   Settings:     (p) => <Settings          {...size} {...p} />,
   Shield:       (p) => <ShieldCheck       {...size} {...p} />,
   History:      (p) => <Clock             {...size} {...p} />,
+  Clock:        (p) => <Clock             {...size} {...p} />,
   Ticket:       (p) => <Ticket            {...size} {...p} />,
   CheckIn:      (p) => <Lock              {...size} {...p} />,
   Prayer:       (p) => <HandHeart         {...size} {...p} />,

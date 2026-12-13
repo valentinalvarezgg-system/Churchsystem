@@ -1,6 +1,31 @@
 # BITÁCORA — Church System
 ---
 
+## Configuración: layout, iconos faltantes y contraste — 2026-12-13
+
+**Estado actual:** corregidos los errores visuales de `/app/configuracion` reportados por Valentín, en repo y producción.
+
+### Causa raíz (evidencia)
+- La grilla era `repeat(auto-fit,minmax(220px,1fr))`: con 2 ítems, cada columna ocupaba ~la mitad — la nav de secciones quedaba enorme y vacía contra el formulario.
+- `Icons.Clock` no existía en `Icons.jsx` (el componente Lucide `Clock` estaba importado pero solo mapeado como `History`): la sección Seguimiento (y el ítem «sin seguimiento» de Alertas) se renderizaban sin icono, desalineados. Auditadas el resto de referencias `Icons.*` y `MinIcons.*` en todo el front: no quedan nombres sin definir (salvo el falso positivo del import `Icons.jsx`).
+- El header del panel renderizaba `{secActiva?.icon}` como hijo directo: una función como hijo de React se ignora (verificado con renderToString en React 18.3.1: span vacío + warning), así que el icono del título no aparecía.
+- La sección activa de la nav usaba `color: var(--surface)` sobre `--primary` (mismo contraste roto que la tab de Mi perfil en dark).
+- Los botones de documentos legales usaban el glifo `▤` como icono: en la práctica un cuadradito difícil de leer.
+
+### Cambios aplicados
+- `Icons.jsx`: agregada la entrada `Clock`.
+- `Configuracion.jsx`: grilla `280px 1fr` en desktop (1fr en teléfono) y nav fija con `position: sticky`; sección activa con texto blanco; header del panel renderiza el icono como componente (`<secActiva.icon size={22} color="var(--primary)" />`); documentos legales con `Icons.FileText`.
+- Service worker: caché `church-system-v9` → `v10` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; audit de iconos sin referencias rotas; producción `/health` 200 (solo frontend estático, sin reinicio de backend).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Mi perfil: estadísticas, layout y pestaña activa ilegibles — 2026-12-13
 
 **Estado actual:** corregidos los errores visuales de `/app/mi-perfil` reportados por Valentín, en repo y producción.

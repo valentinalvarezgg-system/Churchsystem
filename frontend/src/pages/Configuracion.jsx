@@ -1147,11 +1147,11 @@ export default function Configuracion() {
           </nav>
         )}
 
-        <div className="settings-shell" style={{display:'grid',gridTemplateColumns: isPhone ? '1fr' : 'repeat(auto-fit,minmax(220px,1fr))',gap:16,alignItems:'start'}}>
+        <div className="settings-shell" style={{display:'grid',gridTemplateColumns: isPhone ? '1fr' : '280px 1fr',gap:16,alignItems:'start'}}>
 
           {/* ── TABLET / DESKTOP: sidebar ────────────────────────── */}
           {!isPhone && (
-            <nav className="card settings-nav" style={{padding:6}}>
+            <nav className="card settings-nav" style={{padding:6,position:'sticky',top:16,alignSelf:'start'}}>
               {categorias.map(cat => {
                 const open = !collapsed[cat.key]
                 return (
@@ -1167,7 +1167,7 @@ export default function Configuracion() {
                       const active = sec === s.key
                       return (
                         <button key={s.key} onClick={() => { setSec(s.key); setMsg(null) }}
-                          style={{width:'100%',padding:'8px 10px 8px 28px',border:'none',borderRadius:'var(--r)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:9,marginBottom:1,background:active?'var(--primary)':'transparent',color:active?'var(--surface)':'var(--text)'}}>
+                          style={{width:'100%',padding:'8px 10px 8px 28px',border:'none',borderRadius:'var(--r)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:9,marginBottom:1,background:active?'var(--primary)':'transparent',color:active?'#fff':'var(--text)'}}>
                           <span style={{fontSize:13,flexShrink:0,display:'flex',alignItems:'center'}}>{typeof s.icon === 'function' ? <s.icon size={14} /> : s.icon}</span>
                           <div style={{flex:1,minWidth:0}}>
                             <div style={{fontSize:13,fontWeight:active?600:450,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.label}</div>
@@ -1187,7 +1187,7 @@ export default function Configuracion() {
           <form className="settings-form" onSubmit={handleSave}>
             <div className="card settings-panel">
               <div className="settings-panel-header" style={{display:'flex',alignItems:'center',gap:12,marginBottom:24,paddingBottom:16,borderBottom:'1px solid var(--border)'}}>
-                <span style={{fontSize:22}}>{secActiva?.icon}</span>
+                <span style={{display:'inline-flex',alignItems:'center'}}>{typeof secActiva?.icon === 'function' ? <secActiva.icon size={22} color="var(--primary)" /> : secActiva?.icon}</span>
                 <div><h2 style={{fontSize:16,fontWeight:700,margin:0}}>{secActiva?.label}</h2><p style={{fontSize:12,color:'var(--text-muted)',margin:0}}>{secActiva?.desc}</p></div>
               </div>
 
@@ -1649,7 +1649,7 @@ export default function Configuracion() {
                 gap:8,fontSize:13,fontWeight:600,color:'var(--text)',transition:'border-color .15s'}}
               onMouseEnter={e=>e.currentTarget.style.borderColor='var(--primary)'}
               onMouseLeave={e=>e.currentTarget.style.borderColor='var(--border)'}>
-              <span style={{color:'var(--primary)'}}>▤</span>{item.label}
+              <span style={{display:'inline-flex',alignItems:'center',flexShrink:0}}><Icons.FileText size={16} color="var(--primary)" /></span>{item.label}
             </a>
           ))}
         </div>
