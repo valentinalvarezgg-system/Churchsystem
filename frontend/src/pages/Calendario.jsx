@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Icons from '../components/Icons.jsx'
 import Menu from '../components/Menu.jsx'
 import { apiFetch, getUser } from '../services/api.js'
@@ -9,12 +10,94 @@ const TIPOS  = ['CULTO','REUNION','EVENTO','CAPACITACION','RETIRO','OTRO']
 const TCOLOR = { CULTO:'#2563EB', REUNION:'#7C3AED', EVENTO:'#059669', CAPACITACION:'#D97706', RETIRO:'#DB2777', OTRO:'#64748B' }
 const DIAS   = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
 const MESES  = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
-const EMPTY  = { titulo:'', tipo:'CULTO', fecha: new Date().toISOString().slice(0,10), hora:'', lugar:'', descripcion:'' }
+const EMPTY  = { titulo:'', tipo:'CULTO', fecha: new Date().toISOString().slice(0,10), hora:'', lugar:'', descripcion:'', todoElDia:false, recurrencia:'NONE', recurrenciaFin:'' }
+
+function diasRestantes(fecha) {
+  const hoy0 = new Date(); hoy0.setHours(0,0,0,0)
+  const ev = new Date(String(fecha).slice(0,10) + 'T00:00:00')
+  const diff = Math.round((ev - hoy0) / 86400000)
+  if (isNaN(diff)) return { label: '', color: 'var(--text-muted)' }
+  if (diff < 0) return { label: 'Finalizado', color: 'var(--text-muted)' }
+  if (diff === 0) return { label: 'Hoy', color: '#DC2626' }
+  if (diff === 1) return { label: 'Mañana', color: '#D97706' }
+  return { label: `En ${diff} días`, color: '#16A34A' }
+}
+
+// ── Modal RSVP (confirmaciones) — portado de la ex página Eventos ───
+function RsvpModal({ evento, onClose }) {
+  const [data, setData]       = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    setLoading(true)
+    apiFetch(`/eventos/${evento.id}/rsvp`)
+      .then(d => { setData(d); setLoading(false) })
+      .catch(() => setLoading(false))
+  }, [evento.id])
+
+  const baseUrl = window.location.origin.replace('/app','')
+  const waLink = () => {
+    const token = btoa(`${evento.id}-${Date.now()}`).slice(0,16)
+    return `https://wa.me/?text=${encodeURIComponent(`¿Vas a asistir a *${evento.titulo}* el ${String(evento.fecha).slice(0,10)}?\n\n✅ Sí: ${baseUrl}/api/eventos/rsvp/confirmar?token=${token}&r=SI&ig=0\n❌ No puedo: ${baseUrl}/api/eventos/rsvp/confirmar?token=${token}&r=NO&ig=0`)}`
+  }
+
+  return (
+    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal" style={{maxWidth:480}}>
+        <div className="modal-header">
+          <h3 className="modal-title">Confirmaciones — {evento.titulo}</h3>
+          <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
+        </div>
+        <div className="modal-body">
+          {loading ? <p style={{color:'var(--text-muted)'}}>Cargando…</p> : !data ? <p>No se pudieron cargar las respuestas.</p> : (
+            <>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10,marginBottom:16}}>
+                {[[`✅ Sí`,data.si,'var(--c-success)'],[`❌ No`,data.no,'var(--c-danger)'],[`🤔 Tal vez`,data.talvez,'var(--c-warning)']].map(([l,v,c])=>(
+                  <div key={l} style={{textAlign:'center',background:'var(--bg-2)',borderRadius:10,padding:'12px 8px'}}>
+                    <div style={{fontSize:26,fontWeight:800,color:c}}>{v}</div>
+                    <div style={{fontSize:11,color:'var(--text-muted)'}}>{l}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{background:'var(--bg-2)',borderRadius:10,padding:'12px',marginBottom:14}}>
+                <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Enviar invitación con confirmación por WhatsApp</div>
+                <a href={waLink()} target="_blank" rel="noopener noreferrer"
+                  style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 14px',borderRadius:8,background:'#25D366',color:'#fff',fontSize:12,fontWeight:600,textDecoration:'none'}}>
+                  💬 Compartir link de confirmación
+                </a>
+                <p style={{fontSize:11,color:'var(--text-muted)',marginTop:6}}>El link incluye botones Sí / No. Al hacer clic, la persona confirma automáticamente y aparece en esta lista.</p>
+              </div>
+
+              {data.detalle?.length > 0 && (
+                <div>
+                  <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Respuestas ({data.total})</div>
+                  <div style={{maxHeight:200,overflowY:'auto',display:'flex',flexDirection:'column',gap:4}}>
+                    {data.detalle.map(r => (
+                      <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'6px 10px',background:'var(--bg-2)',borderRadius:6,fontSize:12}}>
+                        <span>{r.nombre} {r.apellido || ''}</span>
+                        <span style={{fontWeight:700,color: r.respuesta==='SI'?'var(--c-success)':r.respuesta==='NO'?'var(--c-danger)':'var(--c-warning)'}}>
+                          {r.respuesta==='SI'?`✅ Sí`:r.respuesta==='NO'?`❌ No`:`🤔 Tal vez`}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {data.total === 0 && <p style={{color:'var(--text-muted)',fontSize:13,textAlign:'center',padding:'12px 0'}}>Todavía no hay confirmaciones. Compartí el link para empezar a recibir respuestas.</p>}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function Calendario() {
   const user    = getUser()
   const canEdit = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION'].includes(user?.rol)
   const hoy     = new Date()
+  const [searchParams] = useSearchParams()
 
   const [año, setAño]       = useState(hoy.getFullYear())
   const [mes, setMes]       = useState(hoy.getMonth())
@@ -23,13 +106,18 @@ export default function Calendario() {
   const [modal, setModal]   = useState(false)
   const [form, setForm]     = useState(EMPTY)
   const [selEv, setSelEv]   = useState(null)
-  const [view, setView]     = useState('mes') // mes | lista
+  const [view, setView]     = useState(() => searchParams.get('vista') === 'lista' ? 'lista' : 'mes') // mes | lista
   const [confirmDelEv, setConfirmDelEv] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(null)
   const [showFeed, setShowFeed] = useState(false)
   const [feedUrl, setFeedUrl]   = useState('')
   const [feedCopied, setFeedCopied] = useState(false)
+  const [listaEventos, setListaEventos] = useState([])
+  const [listaLoading, setListaLoading] = useState(false)
+  const [filtro, setFiltro] = useState('proximos')
+  const [editando, setEditando] = useState(null)
+  const [rsvpEvento, setRsvpEvento] = useState(null)
 
   async function load() {
     setLoading(true); setError(null)
@@ -52,6 +140,29 @@ export default function Calendario() {
   }
   useEffect(() => { load() }, [año, mes])
 
+  const loadLista = useCallback(async () => {
+    setListaLoading(true)
+    const hoyS = new Date().toISOString().slice(0,10)
+    const en90 = new Date(Date.now() + 90*86400000).toISOString().slice(0,10)
+    let url = '/eventos'
+    if (filtro === 'proximos') url += `?desde=${hoyS}&hasta=${en90}`
+    else if (filtro === 'pasados') url += `?desde=2000-01-01&hasta=${hoyS}`
+    else url += `?desde=2000-01-01&hasta=2099-12-31`
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 12000)
+    try {
+      setListaEventos(await apiFetch(url, { signal: ctrl.signal }) || [])
+    } catch(e) {
+      if (e.name !== 'AbortError') toast.error(e.message || 'No se pudo cargar la lista de eventos')
+      setListaEventos([])
+    } finally {
+      clearTimeout(timer)
+      setListaLoading(false)
+    }
+  }, [filtro])
+
+  useEffect(() => { if (view === 'lista') loadLista() }, [view, loadLista])
+
   const primerDia = new Date(año, mes, 1).getDay()
   const diasMes   = new Date(año, mes+1, 0).getDate()
   const semanas   = Math.ceil((primerDia + diasMes) / 7)
@@ -71,15 +182,37 @@ export default function Calendario() {
   async function handleSave(e) {
     e.preventDefault()
     try {
-      await apiFetch('/eventos', { method:'POST', body: JSON.stringify(form) })
-      setModal(false); setForm(EMPTY); load()
+      if (editando) {
+        await apiFetch(`/eventos/${editando.id}`, { method:'PUT', body: JSON.stringify(form) })
+      } else {
+        await apiFetch('/eventos', { method:'POST', body: JSON.stringify(form) })
+      }
+      setModal(false); setEditando(null); setForm(EMPTY); load(); loadLista()
     } catch(e) { toast.error(e.message) }
   }
 
   async function eliminar() {
     if (!confirmDelEv) return
-    try { await apiFetch(`/eventos/${confirmDelEv}`, { method:'DELETE' }); setConfirmDelEv(null); setSelEv(null); load() }
+    try { await apiFetch(`/eventos/${confirmDelEv}`, { method:'DELETE' }); setConfirmDelEv(null); setSelEv(null); load(); loadLista() }
     catch(e) { toast.error(e.message) }
+  }
+
+  function openNew(fecha) {
+    setEditando(null)
+    setForm({ ...EMPTY, fecha: fecha || hoyStr })
+    setModal(true)
+  }
+
+  function openEdit(ev) {
+    setEditando(ev)
+    setForm({
+      titulo: ev.titulo || '', tipo: ev.tipo || 'EVENTO',
+      fecha: String(ev.fecha || '').slice(0,10), hora: ev.hora || '',
+      lugar: ev.lugar || '', descripcion: ev.descripcion || '',
+      todoElDia: !!ev.todoElDia, recurrencia: ev.recurrencia || 'NONE',
+      recurrenciaFin: ev.recurrenciaFin ? String(ev.recurrenciaFin).slice(0,10) : '',
+    })
+    setModal(true)
   }
 
   const f = (k, v) => setForm(p => ({...p, [k]:v}))
@@ -154,7 +287,7 @@ export default function Calendario() {
           </div>
           <div style={{ display:'flex', gap:8 }}>
             <div style={{ display:'flex', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)', overflowX:'auto' }}>
-              {[['mes','▦'],['lista','Historial']].map(([k,ic]) => (
+              {[['mes','▦'],['lista','Lista']].map(([k,ic]) => (
                 <button key={k} onClick={() => setView(k)}
                   style={{
                     padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
@@ -172,7 +305,7 @@ export default function Calendario() {
             </button>
             {canEdit && (
               <button className="btn btn-primary" data-tip="Agregar nuevo evento"
-                onClick={() => { setForm({...EMPTY, fecha:hoyStr}); setModal(true) }}>
+                onClick={() => openNew()}>
                 + Evento
               </button>
             )}
@@ -232,7 +365,7 @@ export default function Calendario() {
                           if (!d) return
                           if (canEdit && evs.length === 0) {
                             const fecha = `${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
-                            setForm({...EMPTY, fecha}); setModal(true)
+                            openNew(fecha)
                           } else if (evs.length > 0) {
                             setSelEv(evs[0])
                           }
@@ -286,44 +419,91 @@ export default function Calendario() {
               </div>
             )}
 
-            {/* Vista lista */}
-            {!loading && !error && view === 'lista' && (
-              <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
-                {eventos.length === 0
-                  ? <div className="empty"><div className="empty-icon"><Icons.Calendar /></div><p>Sin eventos este mes</p></div>
-                  : eventos.sort((a,b) => a.fecha.localeCompare(b.fecha)).map(ev => (
-                    <div key={ev.id} className="card"
-                      onClick={() => setSelEv(ev)}
-                      style={{
-                        padding:'14px 18px', cursor:'pointer', transition:'box-shadow .15s',
-                        borderLeft:`4px solid ${TCOLOR[ev.tipo]||'#64748B'}`,
-                        display:'flex', gap:14, alignItems:'center',
-                      }}
-                      onMouseEnter={e2 => e2.currentTarget.style.boxShadow='var(--shadow-md)'}
-                      onMouseLeave={e2 => e2.currentTarget.style.boxShadow='none'}>
-                      <div style={{
-                        width:44, height:44, borderRadius:'var(--r)', flexShrink:0,
-                        background: (TCOLOR[ev.tipo]||'#64748B')+'15',
-                        border:`1px solid ${TCOLOR[ev.tipo]||'#64748B'}30`,
-                        display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
-                        color: TCOLOR[ev.tipo]||'#64748B',
-                      }}>
-                        <div style={{ fontSize:13, fontWeight:800 }}>{ev.fecha.slice(8)}</div>
-                        <div style={{ fontSize:10 }}>{MESES[Number(ev.fecha.slice(5,7))-1]?.slice(0,3)}</div>
-                      </div>
-                      <div style={{ flex:1, minWidth:0 }}>
-                        <div style={{ fontWeight:700, fontSize:14, marginBottom:2 }}>{ev.titulo}</div>
-                        <div style={{ fontSize:12, color:'var(--text-muted)', display:'flex', gap:10 }}>
-                          {ev.hora && <span> {ev.hora}</span>}
-                          {ev.lugar && <span> {ev.lugar}</span>}
-                          <span style={{ background:(TCOLOR[ev.tipo]||'#64748B')+'15', color:TCOLOR[ev.tipo]||'#64748B', padding:'0 6px', borderRadius:3, fontWeight:600, fontSize:10 }}>
-                            {ev.tipo}
-                          </span>
+            {/* Vista lista (ex página Eventos) */}
+            {view === 'lista' && (
+              <div>
+                <div style={{display:'flex',gap:8,marginBottom:16,flexWrap:'wrap'}}>
+                  {[['proximos','Próximos'],['todos','Todos'],['pasados','Pasados']].map(([k,l])=>(
+                    <button key={k} className={`btn btn-sm ${filtro===k?'btn-primary':'btn-ghost'}`} onClick={()=>setFiltro(k)}>{l}</button>
+                  ))}
+                </div>
+                {listaLoading ? (
+                  <div className="empty"><div className="spinner-sm" /></div>
+                ) : listaEventos.length === 0 ? (
+                  <div className="empty">
+                    <div className="empty-icon"><Icons.Calendar /></div>
+                    <p>{filtro==='proximos' ? 'Sin eventos próximos' : 'Sin eventos'}</p>
+                    {canEdit && <button className="btn btn-primary" onClick={() => openNew()}>Crear primer evento</button>}
+                  </div>
+                ) : (
+                  <div style={{display:'flex',flexDirection:'column',gap:24}}>
+                    {Object.entries(listaEventos.reduce((acc, ev) => {
+                      const mes = String(ev.fecha || '').slice(0,7) || '?'
+                      ;(acc[mes] = acc[mes] || []).push(ev)
+                      return acc
+                    }, {})).sort().map(([mes, evs]) => {
+                      const [y, m] = mes.split('-')
+                      const nombreMes = mes === '?' ? 'Sin fecha' : new Date(Number(y), Number(m)-1, 1).toLocaleDateString('es-AR', {month:'long', year:'numeric'})
+                      return (
+                        <div key={mes}>
+                          <div style={{fontSize:11,fontWeight:700,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.5,marginBottom:10}}>
+                            {nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1)}
+                          </div>
+                          <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                            {evs.map(ev => {
+                              const restantes = diasRestantes(ev.fecha)
+                              return (
+                                <div key={`${ev.id}-${ev.fecha}`} className="card"
+                                  onClick={() => setSelEv(ev)}
+                                  style={{padding:'14px 18px',borderLeft:`3px solid ${TCOLOR[ev.tipo]||'#2563EB'}`,display:'flex',gap:14,alignItems:'flex-start',cursor:'pointer'}}>
+                                  <div style={{
+                                    width:44, height:44, borderRadius:'var(--r)', flexShrink:0,
+                                    background: (TCOLOR[ev.tipo]||'#64748B')+'15',
+                                    border:`1px solid ${(TCOLOR[ev.tipo]||'#64748B')}30`,
+                                    display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+                                    color: TCOLOR[ev.tipo]||'#64748B',
+                                  }}>
+                                    <div style={{fontSize:13,fontWeight:800}}>{String(ev.fecha).slice(8,10)}</div>
+                                    <div style={{fontSize:10}}>{MESES[Number(String(ev.fecha).slice(5,7))-1]?.slice(0,3)}</div>
+                                  </div>
+                                  <div style={{flex:1,minWidth:0}}>
+                                    <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginBottom:4}}>
+                                      <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:(TCOLOR[ev.tipo]||'#64748B')+'15',color:TCOLOR[ev.tipo]||'#64748B'}}>{ev.tipo}</span>
+                                      {ev.recurrencia && ev.recurrencia !== 'NONE' && (
+                                        <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:'var(--c-purple-bg)',color:'var(--c-purple)'}}>
+                                          {ev.recurrencia === 'DAILY' ? 'Diario' : ev.recurrencia === 'WEEKLY' ? 'Semanal' : ev.recurrencia === 'MONTHLY' ? 'Mensual' : 'Anual'}
+                                        </span>
+                                      )}
+                                      <span style={{fontSize:11,fontWeight:600,color:restantes.color}}>{restantes.label}</span>
+                                    </div>
+                                    <h3 style={{fontSize:15,fontWeight:700,margin:'0 0 4px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{ev.titulo}</h3>
+                                    <div style={{fontSize:12,color:'var(--text-muted)',display:'flex',gap:12,flexWrap:'wrap'}}>
+                                      {ev.hora && <span>{ev.todoElDia ? 'Todo el día' : ev.hora}</span>}
+                                      {ev.lugar && <span>{ev.lugar}</span>}
+                                    </div>
+                                    {ev.descripcion && <p style={{fontSize:12,color:'var(--text-muted)',margin:'6px 0 0',lineHeight:1.5}}>{ev.descripcion}</p>}
+                                  </div>
+                                  <div style={{display:'flex',gap:6,flexShrink:0,flexDirection:'column',alignItems:'flex-end'}}>
+                                    <button className="btn btn-ghost btn-sm" style={{fontSize:11,whiteSpace:'nowrap'}}
+                                      onClick={(e2) => { e2.stopPropagation(); setRsvpEvento(ev) }}>
+                                      ✅ Confirmaciones
+                                    </button>
+                                    {canEdit && (
+                                      <div style={{display:'flex',gap:6}}>
+                                        <button className="btn btn-ghost btn-sm" onClick={(e2) => { e2.stopPropagation(); openEdit(ev) }}>Editar</button>
+                                        <button className="btn btn-ghost btn-sm" style={{color:'var(--c-danger)'}} onClick={(e2) => { e2.stopPropagation(); setConfirmDelEv(ev.id) }}>Eliminar</button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  ))
-                }
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -437,6 +617,9 @@ export default function Calendario() {
                   </button>
                 ) : <span />}
                 <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                  <button className="btn btn-ghost btn-sm" onClick={() => { const ev = selEv; setSelEv(null); setRsvpEvento(ev) }}>
+                    ✅ Confirmaciones
+                  </button>
                   <a className="btn btn-ghost btn-sm" href={googleCalUrl(selEv)} target="_blank" rel="noreferrer">
                     <Icons.Calendar size={14} /> Google
                   </a>
@@ -501,7 +684,7 @@ export default function Calendario() {
           <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setModal(false)}>
             <div className="modal">
               <div className="modal-header">
-                <h3 className="modal-title"><Icons.Calendar /> Nuevo evento</h3>
+                <h3 className="modal-title"><Icons.Calendar /> {editando ? 'Editar evento' : 'Nuevo evento'}</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => setModal(false)}>×</button>
               </div>
               <form onSubmit={handleSave}>
@@ -526,7 +709,7 @@ export default function Calendario() {
                     </div>
                     <div className="form-group">
                       <label>Hora</label>
-                      <input name="hora" className="form-input" type="time"
+                      <input name="hora" className="form-input" type="time" disabled={form.todoElDia}
                         value={form.hora} onChange={e => f('hora', e.target.value)}/>
                     </div>
                     <div className="form-group">
@@ -540,11 +723,33 @@ export default function Calendario() {
                       <textarea name="descripcion" className="form-input" rows={3}
                         value={form.descripcion} onChange={e => f('descripcion', e.target.value)}/>
                     </div>
+                    <div className="form-group full">
+                      <label style={{display:'flex',gap:10,alignItems:'center',cursor:'pointer',fontWeight:400}}>
+                        <input type="checkbox" checked={!!form.todoElDia} onChange={e => f('todoElDia', e.target.checked)} style={{width:16,height:16,accentColor:'var(--primary)'}} />
+                        Todo el día
+                      </label>
+                    </div>
+                    <div className="form-group">
+                      <label>Recurrencia</label>
+                      <select className="form-input" value={form.recurrencia} onChange={e => f('recurrencia', e.target.value)}>
+                        <option value="NONE">No se repite</option>
+                        <option value="DAILY">Diario</option>
+                        <option value="WEEKLY">Semanal</option>
+                        <option value="MONTHLY">Mensual</option>
+                        <option value="YEARLY">Anual</option>
+                      </select>
+                    </div>
+                    {form.recurrencia !== 'NONE' && (
+                      <div className="form-group">
+                        <label>Fin de recurrencia (opcional)</label>
+                        <input className="form-input" type="date" value={form.recurrenciaFin || ''} onChange={e => f('recurrenciaFin', e.target.value)} min={form.fecha} />
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="modal-footer">
                   <button type="button" className="btn btn-ghost" onClick={() => setModal(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-primary">Guardar evento</button>
+                  <button type="submit" className="btn btn-primary">{editando ? 'Guardar cambios' : 'Guardar evento'}</button>
                 </div>
               </form>
             </div>
@@ -552,6 +757,13 @@ export default function Calendario() {
         )}
 
       </main>
+      {rsvpEvento && (
+        <RsvpModal
+          evento={rsvpEvento}
+          onClose={() => setRsvpEvento(null)}
+        />
+      )}
+
       <ConfirmModal
         open={!!confirmDelEv} onClose={()=>setConfirmDelEv(null)} onConfirm={eliminar}
         title="¿Eliminar evento?" danger

@@ -32,7 +32,6 @@ const Alertas          = lazy(() => import('./pages/Alertas.jsx'))
 const Reportes         = lazy(() => import('./pages/Reportes.jsx'))
 const Consolidacion    = lazy(() => import('./pages/Discipulado.jsx'))
 const Comunicados      = lazy(() => import('./pages/Comunicados.jsx'))
-const Eventos          = lazy(() => import('./pages/Eventos.jsx'))
 const ExcelIA          = lazy(() => import('./pages/ExcelIA.jsx'))
 const MiPerfil         = lazy(() => import('./pages/MiPerfil.jsx'))
 const AsistenteIA      = lazy(() => import('./pages/AsistenteIA.jsx'))
@@ -173,7 +172,8 @@ export default function App() {
 
           <Route path="/asistencia"    element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="asistencia"><Asistencia /></UpgradeGate>} />} />
           <Route path="/calendario"    element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="calendario"><Calendario /></UpgradeGate>} />} />
-          <Route path="/eventos"       element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="calendario"><Eventos /></UpgradeGate>} />} />
+          <Route path="/eventos"       element={<Navigate to="/calendario?vista=lista" replace />} />
+          <Route path="/app/eventos"   element={<Navigate to="/calendario?vista=lista" replace />} />
           <Route path="/mensajes"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="mensajes"><Mensajes /></UpgradeGate>} />} />
           <Route path="/alertas"       element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="alertas"><Alertas /></UpgradeGate>} />} />
           <Route path="/reportes"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="reportes"><Reportes /></UpgradeGate>} />} />

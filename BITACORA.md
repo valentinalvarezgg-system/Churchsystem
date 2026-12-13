@@ -1,6 +1,24 @@
 # BITÁCORA — Church System
 ---
 
+## Eventos absorbida por Calendario: una sola página — 2026-12-13
+
+**Estado actual:** a pedido de Valentín, Calendario y Eventos quedan en una sola página: **`/calendario`**. La ruta `/eventos` redirige a `/calendario?vista=lista` y la entrada «Eventos» salió del menú. Sin pérdida de funciones.
+
+### Cambios aplicados
+- `Calendario.jsx` absorbe todo lo que solo tenía Eventos: vista **Lista** raggruppata por mes con filtros Próximos/Todos/Pasados (carga propia con timeout de 12s + `finally`), modal **RSVP** con conteos Sí/No/Tal vez, lista de respuestas y link de invitación por WhatsApp, **modificar evento** (PUT) y campos de **recurrencia** (`recurrencia`/`recurrenciaFin`) + «Todo el día» en el formulario unificado. El modal de detalle suma el botón Confirmaciones junto a Google/.ics, y la vista inicia en lista si llega `?vista=lista`.
+- Eliminadas: `frontend/src/pages/Eventos.jsx`, su import y ruta en `App.jsx` (redirects `/eventos` y `/app/eventos` → `/calendario?vista=lista`), y las dos entradas de menú (PRO/MAX). El toggle de vistas pasa a llamarse Mes/Lista.
+- Service worker: caché `church-system-v12` → `v13` en ambas copias. `dist` regenerada en repo y producción (sin chunk de Eventos); payloads desktop sincronizados desde `alpha`. Backend sin cambios (mismos endpoints `/eventos` y `/eventos/:id/rsvp`).
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias (sin referencias a `Eventos.jsx` en `frontend/src`); `node --test backend/tests/*.test.js` → 15/15 OK; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Calendario colgado: query con $2 saltado + patch async roto — 2026-12-13
 
 **Estado actual:** `/eventos?desde=…` ya no cuelga la página del Calendario. Corregidos en repo y producción. La página ahora muestra el mes (vacío de verdad: la iglesia no tiene eventos cargados) con su botón Reintentar ante cualquier timeout.
