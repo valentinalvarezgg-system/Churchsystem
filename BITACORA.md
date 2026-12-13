@@ -1,6 +1,31 @@
 # BITÁCORA — Church System
 ---
 
+## Mi perfil: estadísticas, layout y pestaña activa ilegibles — 2026-12-13
+
+**Estado actual:** corregidos los errores visuales de `/app/mi-perfil` reportados por Valentín, en repo y producción.
+
+### Causa raíz (evidencia)
+- Las filas de «Mi actividad» renderizaban la primera columna como texto grande: el arreglo usaba palabras como falso icono (`Totales`, `Historial`, `Email` en un span de 20px), igual que el paso 5 del wizard ya corregido. El número quedaba chico y desplazado.
+- La grilla era `240px 1fr` inline sin breakpoint: en pantallas más angostas la columna izquierda quedaba estrecha y el formulario enorme con vacío abajo.
+- «Zona de peligro» era el tercer hijo de la grilla de 2 columnas: caía en la primera columna (angosta) en la segunda fila, en vez de ancho completo.
+- La pestaña activa usaba `color: var(--surface)`: en dark `--surface` es casi negro sobre el violeta primario = ilegible.
+- El rol se mostraba crudo (`PASTOR_GENERAL`) en badge e input.
+
+### Cambios aplicados
+- `MiPerfil.jsx`: estadísticas con iconos Lucide reales (`Users`, `History`, `Mail`) en tile `--primary-soft`, valor grande (20px/800) y leyenda debajo; «Zona de peligro» con `gridColumn: 1 / -1`; tab activa con texto blanco; labels de rol legibles (`Pastor General`, `Pastor de Culto`, `Consolidación`, `Staff`, `Líder`) en badge e input.
+- `index.css`: nueva clase `.miperfil-grid` (`minmax(260px,320px) 1fr`, apila a una columna bajo 900px) reemplaza el inline fijo de 240px.
+- Service worker: caché `church-system-v8` → `v9` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias (la clase `.miperfil-grid` está en el CSS compilado); producción `/health` 200 sin reinicio (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Checkout dedicado: elegir plan lleva a una página con métodos de pago — 2026-12-13
 
 **Estado actual:** a pedido de Valentín, al elegir un plan en Billing ahora se abre la página **`/checkout?plan=…`** con resumen del pedido y elección de método de pago, en vez de saltar directo al proveedor. MercadoPago sigue en standby (credenciales TEST): la página lo muestra como «Modo de prueba».

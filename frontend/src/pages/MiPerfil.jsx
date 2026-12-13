@@ -6,6 +6,14 @@ import { apiFetch } from '../services/api.js'
 import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 
+const ROL_LABELS = {
+  PASTOR_GENERAL: 'Pastor General',
+  PASTOR_CULTO: 'Pastor de Culto',
+  CONSOLIDACION: 'Consolidación',
+  STAFF: 'Staff',
+  LIDER: 'Líder',
+}
+
 export default function MiPerfil() {
   const navigate = useNavigate()
   const [perfil, setPerfil]   = useState(null)
@@ -56,7 +64,7 @@ export default function MiPerfil() {
           <button className="btn btn-ghost btn-sm" onClick={()=>navigate(-1)}>← Volver</button>
           <h1 className="page-title" style={{margin:0}}>Mi perfil</h1>
         </div>
-        <div style={{display:'grid',gridTemplateColumns:'240px 1fr',gap:16,alignItems:'start'}}>
+        <div className="miperfil-grid">
           <div style={{display:'flex',flexDirection:'column',gap:12}}>
             <div className="card" style={{textAlign:'center'}}>
               <div style={{width:72,height:72,borderRadius:'50%',background:'linear-gradient(135deg,#3B6CF4,#7c3aed)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:28,fontWeight:800,color:'var(--surface)',margin:'0 auto 12px'}}>
@@ -64,14 +72,14 @@ export default function MiPerfil() {
               </div>
               <h2 style={{fontSize:16,fontWeight:700,margin:'0 0 4px'}}>{perfil.nombre||'Sin nombre'}</h2>
               <p style={{fontSize:12,color:'var(--text-muted)',margin:'0 0 8px'}}>{perfil.email}</p>
-              <span className={`rol-badge rol-${perfil.rol}`}>{perfil.rol}</span>
+              <span className={`rol-badge rol-${perfil.rol}`}>{ROL_LABELS[perfil.rol] || perfil.rol}</span>
             </div>
             <div className="card">
               <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>Mi actividad</h3>
-              {[['Totales',perfil.stats?.totalPersonas,'Personas a cargo'],['Historial',perfil.stats?.totalSeguimientos,'Seguimientos'],['Email',perfil.stats?.totalMensajes,'Mensajes']].map(([ic,v,l])=>(
-                <div key={l} style={{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
-                  <span style={{fontSize:20}}>{ic}</span>
-                  <div><div style={{fontSize:18,fontWeight:700,color:'var(--primary)'}}>{v||0}</div><div style={{fontSize:10,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3}}>{l}</div></div>
+              {[[Icons.Users,perfil.stats?.totalPersonas,'Personas a cargo'],[Icons.History,perfil.stats?.totalSeguimientos,'Seguimientos'],[Icons.Mail,perfil.stats?.totalMensajes,'Mensajes']].map(([Icon,v,l])=>(
+                <div key={l} style={{display:'flex',gap:12,alignItems:'center',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                  <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:38,height:38,borderRadius:10,background:'var(--primary-soft)',flexShrink:0}}><Icon size={18} color="var(--primary)" /></span>
+                  <div><div style={{fontSize:20,fontWeight:800,color:'var(--primary)',lineHeight:1.1}}>{v||0}</div><div style={{fontSize:11,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3}}>{l}</div></div>
                 </div>
               ))}
             </div>
@@ -91,7 +99,7 @@ export default function MiPerfil() {
           <div className="card">
             <div style={{display:'flex',gap:4,marginBottom:20}}>
               {[['datos','Mis datos'],['password','Contraseña']].map(([k,l])=>(
-                <button key={k} onClick={()=>{setTab(k);setMsg(null)}} style={{padding:'8px 16px',borderRadius:8,border:'none',cursor:'pointer',fontSize:13,fontWeight:tab===k?600:400,background:tab===k?'var(--primary)':'transparent',color:tab===k?'var(--surface)':'var(--text-muted)'}}>{l}</button>
+                <button key={k} onClick={()=>{setTab(k);setMsg(null)}} style={{padding:'8px 16px',borderRadius:8,border:'none',cursor:'pointer',fontSize:13,fontWeight:tab===k?600:400,background:tab===k?'var(--primary)':'transparent',color:tab===k?'#fff':'var(--text-muted)'}}>{l}</button>
               ))}
             </div>
             {msg&&<div className={`alert alert-${msg.type}`} style={{marginBottom:16}}>{msg.text}</div>}
@@ -100,7 +108,7 @@ export default function MiPerfil() {
                 <div className="form-grid">
                   <div className="form-group full"><label>Nombre</label><input name="nombre" className="form-input" value={form.nombre} onChange={e=>setForm(f=>({...f,nombre:e.target.value}))}/></div>
                   <div className="form-group full"><label>Email</label><input name="email" className="form-input" value={perfil.email} disabled style={{opacity:.6}}/></div>
-                  <div className="form-group full"><label>Rol</label><input name="rol" className="form-input" value={perfil.rol} disabled style={{opacity:.6}}/></div>
+                  <div className="form-group full"><label>Rol</label><input name="rol" className="form-input" value={ROL_LABELS[perfil.rol] || perfil.rol} disabled style={{opacity:.6}}/></div>
                 </div>
               )}
               {tab==='password'&&(
@@ -121,7 +129,7 @@ export default function MiPerfil() {
           </div>
 
           {/* Zona de peligro — requerido por Apple App Store guideline 5.1.1 */}
-          <div className="card" style={{marginTop:16,border:'1px solid var(--c-danger,#DC2626)',borderRadius:'var(--r)'}}>
+          <div className="card" style={{gridColumn:'1 / -1',border:'1px solid var(--c-danger,#DC2626)',borderRadius:'var(--r)'}}>
             <div style={{padding:'14px 18px',borderBottom:'1px solid var(--c-danger,#DC2626)'}}>
               <span style={{fontSize:12,fontWeight:700,textTransform:'uppercase',letterSpacing:.4,color:'var(--c-danger,#DC2626)'}}>Zona de peligro</span>
             </div>
