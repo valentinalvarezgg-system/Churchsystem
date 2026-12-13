@@ -202,6 +202,28 @@
 
 ---
 
+## Importación: quitar decoraciones (★, emojis) de nombres y áreas — 2026-12-14
+
+**Estado actual:** las importaciones de Excel ya no guardan estrellas/emojis/símbolos decorativos en nombre, apellido ni área, y los datos existentes quedaron limpios. En repo y producción.
+
+### Causa raíz (evidencia)
+- La planilla de origen marca a muchas personas con `★` delante del apellido (129 filas en el DB, ej. `★Achaval`, `★Aguero`) y la importación solo quitaba las marcas `OK/LISTO/✔☑` del inicio (`cleanStr`): la estrella y otros símbolos/emoji pasaban tal cual a `nombre`/`apellido` y se re-exportaban.
+- El área (`__area` → `_area`) ni siquiera pasaba por `cleanStr`.
+
+### Cambios aplicados
+- Backend (`excel_ia.js`): nuevo `cleanNombre` para nombre, apellido, `__miembro` y `__area` (preview e importación): quita espacios invisibles, decoraciones iniciales (emojis, símbolos `★☆✔☑✓•·-*` y flechas/rangos tipográficos con sus separadores), marcas `OK/LISTO` como palabra separada (antes un nombre tipo «Okafor» podía perder el «OK»), espacios duplicados y bordes.
+- **Datos:** limpieza única en producción sobre todas las iglesias: 129 personas con prefijo decorativo en nombre/apellido quedaron sin símbolos (ej. `★ Rondi Noni` → `Rondi Noni`, `★Achaval` → `Achaval`); re-consulta: 0 filas con símbolo inicial. Sin tocar notas/comentarios (contenido libre del usuario).
+- Mismos cambios en la copia de producción `~/.local/church-system` (backend reiniciado vía launchd) y `excel_ia.js` sincronizado a template + payloads desktop. Sin cambios de frontend.
+
+### Verificación
+- Archivo de prueba con `★Achaval` contra `alpha` (:4100) y producción (:4000): la preview muestra `apellido: "Achaval"` limpio y conteos correctos (`nuevos 2, saltados 2, errores []`). `node --check` OK; producción `/health` 200. Exportación siguiente ya sale sin estrellas (datos limpios en DB).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Filas basura importadas como personas (horarios, headers repetidos) — 2026-12-14
 
 **Estado actual:** limpiadas las personas falsas que entraron en importaciones anteriores y agregado el filtro para que no vuelvan a entrar. En repo y producción.

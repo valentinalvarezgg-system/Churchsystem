@@ -13,6 +13,15 @@ const MARCA_RE = /^(?:OK|LISTO|[✔☑])\s*/i
 const VACIO_RE = /^(·+|\/+|s\/n|s\/a|s\/l|none|null|false|true|undefined)$/i
 const cleanTel = v => String(v ?? '').replace(/\.0$/, '').replace(/[^\d+]/g, '').trim()
 const cleanStr = v => String(v ?? '').replace(MARCA_RE, '').trim()
+// Nombres/áreas importados: fuera decoraciones iniciales (★ ✔ emojis y símbolos)
+// y marcas OK/LISTO, espacios invisibles y espacios duplicados.
+const cleanNombre = v => String(v ?? '')
+  .replace(/^[\s\u200B-\u200D\uFEFF]+/, '')
+  .replace(/^(?:[\p{Extended_Pictographic}\u2600-\u27BF\u2190-\u21FF•·\-–—*★☆✔☑✓]+[\s:.]*)?/iu, '')
+  .replace(/^(?:OK|LISTO)\b[\s:.]*/i, '')
+  .replace(/[\s\u200B-\u200D\uFEFF]+$/, '')
+  .replace(/\s+/g, ' ')
+  .trim()
 const isEmpty = v => !v || VACIO_RE.test(String(v).trim()) || String(v).trim() === ''
 const tienesMarca = v => MARCA_RE.test(String(v ?? ''))
 
@@ -245,7 +254,7 @@ router.post('/importar', requireAuth, async (req, res) => {
           if (!campo || ['__num', '__asist', '__lider'].includes(campo)) return
           const raw_v = row[i]
           if (campo === '__miembro') {
-            const texto = cleanStr(raw_v)
+            const texto = cleanNombre(raw_v)
             if (!texto || isEmpty(texto)) return
             const partes = texto.trim().split(/\s+/)
             if (partes.length >= 2) { persona.apellido = partes[0]; persona.nombre = partes.slice(1).join(' ') }
@@ -253,13 +262,13 @@ router.post('/importar', requireAuth, async (req, res) => {
             return
           }
           if (campo === '__area') {
-            const v = String(raw_v ?? '').trim()
+            const v = cleanNombre(raw_v)
             if (!isEmpty(v)) persona._area = v
             return
           }
           let val = raw_v
-          if (campo === 'apellido' || campo === 'nombre') {
-            val = cleanStr(val); if (isEmpty(val)) return
+          if (campo === 'apellido' || campo === 'nombre' || campo === '__area') {
+            val = cleanNombre(val); if (isEmpty(val)) return
           } else if (campo === 'telefono') {
             val = cleanTel(val); if (!val || val.length < 6) return
           } else {
@@ -312,7 +321,7 @@ router.post('/importar', requireAuth, async (req, res) => {
         if (['__num', '__asist', '__lider'].includes(campo)) return
 
         if (campo === '__miembro') {
-          const texto = cleanStr(raw_v)
+          const texto = cleanNombre(raw_v)
           if (!texto || isEmpty(texto)) return
           const partes = texto.trim().split(/\s+/)
           if (partes.length >= 2) { persona.apellido = partes[0]; persona.nombre = partes.slice(1).join(' ') }
@@ -320,14 +329,14 @@ router.post('/importar', requireAuth, async (req, res) => {
           return
         }
         if (campo === '__area') {
-          const v = String(raw_v ?? '').trim()
+          const v = cleanNombre(raw_v)
           if (!isEmpty(v)) persona._area = v
           return
         }
 
         let val = raw_v
-        if (campo === 'apellido' || campo === 'nombre') {
-          val = cleanStr(val); if (isEmpty(val)) return
+        if (campo === 'apellido' || campo === 'nombre' || campo === '__area') {
+          val = cleanNombre(val); if (isEmpty(val)) return
         } else if (campo === 'telefono') {
           val = cleanTel(val); if (!val || val.length < 6) return
         } else if (campo === 'estado') {
