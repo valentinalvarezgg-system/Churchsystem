@@ -1,6 +1,32 @@
 # BITÁCORA — Church System
 ---
 
+## Calendario: carga infinita, fechas DATE y feed para Apple/Google/Outlook — 2026-12-13
+
+**Estado actual:** corregido el «Cargando…» eterno del Calendario y agregado el feed de suscripción iCalendar (Apple/Google/Outlook) + botones por evento. En repo y producción.
+
+### Causa raíz (evidencia)
+- `load()` esperaba `Promise.all` sin timeout ni `finally`: si `/eventos?desde=…` no resolvía, la página quedaba en «Cargando…» para siempre (en el log de producción la request a `/eventos?desde` ni siquiera cerraba, mientras `/eventos/proximos` respondía 200 en 7ms).
+- `GET /eventos` ejecutaba `initRecurrencia()` en cada request: dos `ALTER TABLE … ADD COLUMN IF NOT EXISTS` por llamada (lock exclusivo breve, pero en cada request).
+- El driver `pg` devuelve las columnas DATE como objetos `Date` (sin type parser 1082 en `pg.js`): en JSON llegan como datetime ISO y el front filtraba por igualdad exacta contra `YYYY-MM-DD`, así que los eventos nunca aparecían en la grilla (y la expansión recurrente operaba sobre fechas inválidas).
+- El detalle de evento solo permitía exportar .ics si el usuario podía editar, y sus filas de fecha/hora/lugar tenían `<span></span>` vacíos como iconos.
+
+### Cambios aplicados
+- Backend (`eventos.js`): esquema de recurrencia cacheado por proceso (una vez, con reset ante error); normalización de `fecha`/`recurrenciaFin` a `YYYY-MM-DD` al salir (`GET /`, `/proximos` y respuesta RSVP).
+- Feed iCalendar: `GET /eventos/feed-url` (auth) genera/reutiliza un token por iglesia en `Configuracion.ics_token`; `GET /eventos/feed.ics?k=…&iglesia=…` público con token devuelve el .ics (recurrentes expandidas, próximos 180 días + últimos 7), `text/calendar`, 404 ante token inválido.
+- Frontend (`Calendario.jsx`): `load()` con `AbortController` (12s) y `setLoading(false)` en `finally`, alerta de error con botón Reintentar, comparación de fecha defensiva con `slice(0,10)`, toggle de vista con texto blanco (mismo contraste dark), filas del detalle con iconos reales (Calendar/Clock/MapPin) y botones siempre visibles **Google** (plantilla de Google Calendar) y **Apple (.ics)**; nuevo botón «Suscribir» con modal: URL del feed, botón Copiar e instrucciones para Apple/Google/Outlook.
+- Service worker: caché `church-system-v10` → `v11` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist desde `alpha`, `eventos.js` desde producción).
+
+### Verificación
+- Backend de prueba en :4100 contra el DB real: `/eventos/feed.ics` con token inválido → 404; con token válido → 200 `text/calendar` con `VCALENDAR` válido; `/eventos/feed-url` sin auth → 401. El token de prueba usado en la verificación se rotó por uno aleatorio de 48 hex (el viejo ya devuelve 404 en producción).
+- `node --test backend/tests/*.test.js` → 15/15 OK en `alpha`; sintaxis backend OK; build frontend OK en ambas copias; producción reiniciada vía launchd con `/health` 200.
+
+### Pendiente
+- Google Calendar por API/OAuth (sincronización bidireccional) no implementado: el feed .ics cubre suscripción unidireccional en Apple/Google/Outlook sin OAuth.
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Configuración: layout, iconos faltantes y contraste — 2026-12-13
 
 **Estado actual:** corregidos los errores visuales de `/app/configuracion` reportados por Valentín, en repo y producción.

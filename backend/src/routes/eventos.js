@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { Router } from 'express'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
@@ -32,10 +33,33 @@ function expandirRecurrente(ev, desde, hasta) {
   return resultados
 }
 
-// Asegurar columnas de recurrencia
-const initRecurrencia = async () => {
-  await pgExec(`ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "recurrencia" TEXT NOT NULL DEFAULT 'NONE'`)
-  await pgExec(`ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "recurrenciaFin" DATE`)
+// pg devuelve las columnas DATE como objetos Date (medianoche UTC): el front
+// compara contra strings 'YYYY-MM-DD', así que siempre normalizamos al salir.
+function fechaStr(v) {
+  if (!v) return v
+  if (v instanceof Date) return v.toISOString().slice(0, 10)
+  return String(v).slice(0, 10)
+}
+
+function normalizeEventoFechas(r) {
+  return {
+    ...r,
+    fecha: fechaStr(r.fecha),
+    recurrenciaFin: r.recurrenciaFin ? fechaStr(r.recurrenciaFin) : r.recurrenciaFin,
+  }
+}
+
+// Asegurar columnas de recurrencia — una sola vez por proceso (antes era un
+// ALTER TABLE en cada GET /, que podía quedar esperando lock y colgar la request).
+let _recSchemaReady = null
+const initRecurrencia = () => {
+  if (!_recSchemaReady) {
+    _recSchemaReady = (async () => {
+      await pgExec(`ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "recurrencia" TEXT NOT NULL DEFAULT 'NONE'`)
+      await pgExec(`ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "recurrenciaFin" DATE`)
+    })().catch(err => { _recSchemaReady = null; throw err })
+  }
+  return _recSchemaReady
 }
 
 router.get('/', requireAuth, async (req, res) => {
@@ -48,7 +72,7 @@ router.get('/', requireAuth, async (req, res) => {
 
   await initRecurrencia()
 
-  const data = await pgMany(
+  const dataRaw = await pgMany(
     `SELECT e.*,u."nombre" as "autorNombre"
      FROM "Evento" e
      LEFT JOIN "User" u ON e."userId"=u."id"
@@ -56,6 +80,7 @@ router.get('/', requireAuth, async (req, res) => {
      ORDER BY e."fecha" ASC, e."hora" ASC`,
     [iglesiaId, desde, hasta]
   )
+  const data = dataRaw.map(normalizeEventoFechas)
 
   // Expandir eventos recurrentes
   const expandidos = []
@@ -71,11 +96,106 @@ router.get('/proximos', requireAuth, async (req, res) => {
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
 
   const hoy = new Date().toISOString().slice(0, 10)
-  const data = await pgMany(
+  const dataRaw = await pgMany(
     `SELECT * FROM "Evento" WHERE "iglesiaId"=$1 AND "fecha">=$2 AND "deletedAt" IS NULL ORDER BY "fecha" ASC LIMIT 10`,
     [iglesiaId, hoy]
   )
-  res.json(data)
+  res.json(dataRaw.map(normalizeEventoFechas))
+})
+
+// ── Feed iCalendar (.ics) para suscribir en Apple/Google/Outlook ────
+function icsEscape(s = '') {
+  return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+}
+
+function icsDateTime(fecha, hora) {
+  const d = String(fecha).slice(0, 10).replace(/-/g, '')
+  if (!hora) return { start: `DTSTART;VALUE=DATE:${d}`, end: null }
+  const start = new Date(`${String(fecha).slice(0, 10)}T${String(hora).slice(0, 5)}:00`)
+  const end = new Date(start.getTime() + 60 * 60000)
+  const fmt = (x) => {
+    const p = (n) => String(n).padStart(2, '0')
+    return `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`
+  }
+  return { start: `DTSTART:${fmt(start)}`, end: `DTEND:${fmt(end)}` }
+}
+
+async function getIcsToken(iglesiaId) {
+  const rows = await pgMany(
+    'SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND "clave"=$2',
+    [iglesiaId, 'ics_token'],
+  ).catch(() => [])
+  if (rows[0]?.valor) return rows[0].valor
+  const token = crypto.randomBytes(24).toString('hex')
+  await pgExec(
+    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+     VALUES ($1,'ics_token',$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
+    [iglesiaId, token],
+  )
+  return token
+}
+
+// GET /eventos/feed-url — URL de suscripción de esta iglesia (auth)
+router.get('/feed-url', requireAuth, async (req, res) => {
+  const iglesiaId = Number(req.user.iglesiaId || 0)
+  if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+  const token = await getIcsToken(iglesiaId)
+  const base = String(process.env.PUBLIC_URL || '').replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`
+  res.json({ url: `${base}/eventos/feed.ics?k=${token}&iglesia=${iglesiaId}` })
+})
+
+// GET /eventos/feed.ics?k=…&iglesia=… — feed público con token (Apple/Google/Outlook)
+router.get('/feed.ics', async (req, res) => {
+  const iglesiaId = Number(req.query.iglesia || 0)
+  const k = String(req.query.k || '')
+  if (!iglesiaId || !k) return res.status(404).send('Not found')
+
+  const saved = await getIcsToken(iglesiaId).catch(() => null)
+  if (!saved || saved !== k) return res.status(404).send('Not found')
+
+  await initRecurrencia()
+  const hoy = new Date()
+  const diaMs = 86400000
+  const desde = new Date(hoy.getTime() - 7 * diaMs).toISOString().slice(0, 10)
+  const hasta = new Date(hoy.getTime() + 180 * diaMs).toISOString().slice(0, 10)
+
+  const rows = await pgMany(
+    `SELECT * FROM "Evento" WHERE "iglesiaId"=$1 AND "fecha" <= $2 AND "deletedAt" IS NULL ORDER BY "fecha" ASC, "hora" ASC`,
+    [iglesiaId, hasta],
+  )
+  const expandidos = []
+  for (const ev of rows) expandidos.push(...expandirRecurrente(normalizeEventoFechas(ev), desde, hasta))
+  expandidos.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || ''))
+
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Church System//Eventos//ES',
+    'X-WR-CALNAME:Church System',
+  ]
+  for (const ev of expandidos) {
+    const { start, end } = icsDateTime(ev.fecha, ev.hora)
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:evento-${ev.id}-${ev.fecha}@churchsystem`,
+      `DTSTAMP:${stamp}`,
+      start,
+    )
+    if (end) lines.push(end)
+    lines.push(
+      `SUMMARY:${icsEscape(ev.titulo || '')}`,
+      ...(ev.lugar ? [`LOCATION:${icsEscape(ev.lugar)}`] : []),
+      ...(ev.descripcion ? [`DESCRIPTION:${icsEscape(ev.descripcion)}`] : []),
+      'END:VEVENT',
+    )
+  }
+  lines.push('END:VCALENDAR')
+
+  res.setHeader('Content-Type', 'text/calendar; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-cache')
+  res.send(lines.join('\r\n'))
 })
 
 router.post('/', requireAuth, async (req, res) => {
@@ -228,7 +348,7 @@ router.post('/:id/rsvp', async (req, res) => {
   }
 
   const ev = await pgOne('SELECT "titulo","fecha" FROM "Evento" WHERE "id"=$1 AND "iglesiaId"=$2', [eventoId, iglesiaId])
-  res.json({ ok: true, evento: ev?.titulo, fecha: ev?.fecha, respuesta })
+  res.json({ ok: true, evento: ev?.titulo, fecha: fechaStr(ev?.fecha), respuesta })
 })
 
 // GET /eventos/rsvp/confirmar — endpoint público para links de WhatsApp

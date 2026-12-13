@@ -27,19 +27,28 @@ export default function Calendario() {
   const [confirmDelEv, setConfirmDelEv] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(null)
+  const [showFeed, setShowFeed] = useState(false)
+  const [feedUrl, setFeedUrl]   = useState('')
+  const [feedCopied, setFeedCopied] = useState(false)
 
   async function load() {
     setLoading(true); setError(null)
     const desde = new Date(año, mes, 1).toISOString().slice(0,10)
     const hasta = new Date(año, mes+1, 0).toISOString().slice(0,10)
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 12000)
     try {
       const [ev, prox] = await Promise.all([
-        apiFetch(`/eventos?desde=${desde}&hasta=${hasta}`),
-        apiFetch('/eventos/proximos')
+        apiFetch(`/eventos?desde=${desde}&hasta=${hasta}`, { signal: ctrl.signal }),
+        apiFetch('/eventos/proximos', { signal: ctrl.signal })
       ])
       setEventos(ev||[]); setProximos(prox||[])
-    } catch(e) { setError(e.message) }
-    setLoading(false)
+    } catch(e) {
+      setError(e.name === 'AbortError' ? 'La carga tardó demasiado. Revisá tu conexión y reintentá.' : e.message)
+    } finally {
+      clearTimeout(timer)
+      setLoading(false)
+    }
   }
   useEffect(() => { load() }, [año, mes])
 
@@ -54,7 +63,7 @@ export default function Calendario() {
   const evsDia = d => {
     if (!d) return []
     const fecha = `${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
-    return eventos.filter(e => e.fecha === fecha)
+    return eventos.filter(e => String(e.fecha || '').slice(0,10) === fecha)
   }
 
   const esHoy = d => d && año===hoy.getFullYear() && mes===hoy.getMonth() && d===hoy.getDate()
@@ -82,6 +91,55 @@ export default function Calendario() {
 
   const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`
 
+  function descargarIcs(ev) {
+    const d = String(ev.fecha).slice(0,10).replace(/-/g,'')
+    const h = (ev.hora || '10:00').replace(':','') + '00'
+    const ics = [
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChurchSystem//ES',
+      'BEGIN:VEVENT',
+      `DTSTART:${d}T${h}`,
+      `SUMMARY:${ev.titulo}`,
+      ev.lugar ? `LOCATION:${ev.lugar}` : '',
+      ev.descripcion ? `DESCRIPTION:${ev.descripcion}` : '',
+      'END:VEVENT','END:VCALENDAR'
+    ].filter(Boolean).join('\r\n')
+    const blob = new Blob([ics], {type:'text/calendar'})
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${ev.titulo}.ics`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  function googleCalUrl(ev) {
+    const fecha = String(ev.fecha).slice(0,10)
+    const start = new Date(`${fecha}T${(ev.hora || '10:00').slice(0,5)}:00`)
+    const end = new Date(start.getTime() + 60 * 60000)
+    const fmt = (x) => {
+      const p = (n) => String(n).padStart(2,'0')
+      return `${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`
+    }
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: ev.titulo || '',
+      dates: `${fmt(start)}/${fmt(end)}`,
+      details: ev.descripcion || '',
+      location: ev.lugar || '',
+    })
+    return `https://calendar.google.com/calendar/render?${params.toString()}`
+  }
+
+  async function abrirFeed() {
+    setShowFeed(true)
+    setFeedCopied(false)
+    try {
+      const r = await apiFetch('/eventos/feed-url')
+      setFeedUrl(r?.url || '')
+    } catch {
+      setFeedUrl('')
+    }
+  }
+
   return (
     <div className="layout"><Menu />
       <main className="main">
@@ -101,13 +159,17 @@ export default function Calendario() {
                   style={{
                     padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
                     background: view===k ? 'var(--primary)' : 'transparent',
-                    color: view===k ? 'var(--surface)' : 'var(--text-muted)',
+                    color: view===k ? '#fff' : 'var(--text-muted)',
                     transition:'all .15s',
                   }}>
                   {ic}
                 </button>
               ))}
             </div>
+            <button className="btn btn-ghost" data-tip="Suscribir en Apple, Google u Outlook"
+              onClick={abrirFeed}>
+              <Icons.Calendar size={15} /> Suscribir
+            </button>
             {canEdit && (
               <button className="btn btn-primary" data-tip="Agregar nuevo evento"
                 onClick={() => { setForm({...EMPTY, fecha:hoyStr}); setModal(true) }}>
@@ -140,7 +202,12 @@ export default function Calendario() {
             </div>
 
             {loading && <div className="empty"><p>Cargando...</p></div>}
-            {!loading && error && <div className="alert alert-error" style={{margin:'0 0 12px'}}>{error}</div>}
+            {!loading && error && (
+              <div className="alert alert-error" style={{margin:'0 0 12px',alignItems:'center'}}>
+                <span style={{flex:1}}>{error}</span>
+                <button className="btn btn-ghost btn-sm" onClick={load}>Reintentar</button>
+              </div>
+            )}
             {/* Vista mes */}
             {!loading && !error && view === 'mes' && (
               <div className="card" style={{ padding:0, overflowX:'auto' }}>
@@ -341,18 +408,18 @@ export default function Calendario() {
               <div className="modal-body" style={{ display:'flex', flexDirection:'column', gap:10 }}>
                 <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
                   <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:13 }}>
-                    <span></span>
-                    <span style={{ fontWeight:600 }}>{selEv.fecha}</span>
+                    <Icons.Calendar size={15} color="var(--text-muted)" />
+                    <span style={{ fontWeight:600 }}>{String(selEv.fecha).slice(0,10)}</span>
                   </div>
                   {selEv.hora && (
                     <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:13 }}>
-                      <span></span>
+                      <Icons.Clock size={15} color="var(--text-muted)" />
                       <span>{selEv.hora}</span>
                     </div>
                   )}
                   {selEv.lugar && (
                     <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:13 }}>
-                      <span></span>
+                      <Icons.MapPin size={15} color="var(--text-muted)" />
                       <span>{selEv.lugar}</span>
                     </div>
                   )}
@@ -363,36 +430,68 @@ export default function Calendario() {
                   </p>
                 )}
               </div>
-              {canEdit && (
-                <div className="modal-footer" style={{display:'flex',gap:8,justifyContent:'space-between'}}>
+              <div className="modal-footer" style={{display:'flex',gap:8,justifyContent:'space-between',flexWrap:'wrap'}}>
+                {canEdit ? (
                   <button className="btn btn-danger btn-sm" onClick={() => setConfirmDelEv(selEv.id)}>
                     Eliminar
                   </button>
-                  <div style={{display:'flex',gap:8}}>
-                    <button className="btn btn-ghost btn-sm" onClick={() => {
-                      const d = selEv.fecha?.replace(/-/g,'')
-                      const h = (selEv.hora||'10:00').replace(':','') + '00'
-                      const ics = [
-                        'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChurchSystem//ES',
-                        'BEGIN:VEVENT',
-                        `DTSTART:${d}T${h}`,
-                        `SUMMARY:${selEv.titulo}`,
-                        selEv.lugar ? `LOCATION:${selEv.lugar}` : '',
-                        selEv.descripcion ? `DESCRIPTION:${selEv.descripcion}` : '',
-                        'END:VEVENT','END:VCALENDAR'
-                      ].filter(Boolean).join('\r\n')
-                      const blob = new Blob([ics], {type:'text/calendar'})
-                      const a = document.createElement('a')
-                      a.href = URL.createObjectURL(blob)
-                      a.download = `${selEv.titulo}.ics`
-                      a.click()
-                    }}>
-                      <Icons.Calendar /> Agregar al calendario
-                    </button>
-                    <button className="btn btn-ghost" onClick={() => setSelEv(null)}>Cerrar</button>
-                  </div>
+                ) : <span />}
+                <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                  <a className="btn btn-ghost btn-sm" href={googleCalUrl(selEv)} target="_blank" rel="noreferrer">
+                    <Icons.Calendar size={14} /> Google
+                  </a>
+                  <button className="btn btn-ghost btn-sm" onClick={() => descargarIcs(selEv)}>
+                    <Icons.Download size={14} /> Apple (.ics)
+                  </button>
+                  <button className="btn btn-ghost" onClick={() => setSelEv(null)}>Cerrar</button>
                 </div>
-              )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal suscripción a calendarios externos (Apple/Google/Outlook) */}
+        {showFeed && (
+          <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setShowFeed(false)}>
+            <div className="modal" style={{ maxWidth:520 }}>
+              <div className="modal-header">
+                <h3 className="modal-title"><Icons.Calendar /> Suscribir calendario</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => setShowFeed(false)}>×</button>
+              </div>
+              <div className="modal-body" style={{display:'flex',flexDirection:'column',gap:14}}>
+                <p style={{fontSize:13,color:'var(--text-2)',lineHeight:1.6,margin:0}}>
+                  Copiá esta URL y suscribila en tu calendario: los eventos de tu iglesia se actualizan solos.
+                </p>
+                <div style={{display:'flex',gap:8}}>
+                  <input
+                    readOnly
+                    value={feedUrl}
+                    placeholder="Generando URL…"
+                    onFocus={e => e.currentTarget.select()}
+                    style={{flex:1,minWidth:0,padding:'10px 12px',borderRadius:10,border:'1px solid var(--border)',background:'var(--bg-2)',color:'var(--text)',fontSize:12,fontFamily:'var(--font)'}}
+                  />
+                  <button
+                    className="btn btn-primary btn-sm"
+                    disabled={!feedUrl}
+                    onClick={async () => {
+                      try { await navigator.clipboard.writeText(feedUrl); setFeedCopied(true) } catch { setFeedCopied(false) }
+                    }}
+                  >
+                    {feedCopied ? '¡Copiado!' : 'Copiar'}
+                  </button>
+                </div>
+                {!feedUrl && (
+                  <p style={{fontSize:12,color:'var(--c-warning)',margin:0}}>No se pudo generar la URL. Cerrá y reintentá.</p>
+                )}
+                <div style={{fontSize:13,color:'var(--text-2)',lineHeight:1.7}}>
+                  <div><strong style={{color:'var(--text)'}}>Apple (Mac/iPhone):</strong> Calendario → Archivo → Nuevo calendario por suscripción → pegá la URL. En iPhone: Ajustes → Calendario → Cuentas → Agregar cuenta → Otros → Agregar calendario por suscripción.</div>
+                  <div><strong style={{color:'var(--text)'}}>Google:</strong> calendar.google.com → Configuración → Agregar calendario → Desde URL → pegá la dirección.</div>
+                  <div><strong style={{color:'var(--text)'}}>Outlook:</strong> Agregar calendario → Suscribirse desde la web → pegá la URL.</div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button className="btn btn-ghost" onClick={() => setShowFeed(false)}>Cerrar</button>
+              </div>
             </div>
           </div>
         )}
