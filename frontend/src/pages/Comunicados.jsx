@@ -9,6 +9,7 @@ const TIPOS = ['GENERAL','URGENTE','PASTORAL','MINISTERIO','EVENTO','OTRO']
 const TCOLOR = {GENERAL:'#2563EB',URGENTE:'#DC2626',PASTORAL:'#16A34A',MINISTERIO:'#7C3AED',EVENTO:'#D97706',OTRO:'#64748B'}
 const TBG    = {GENERAL:'#DBEAFE',URGENTE:'#FEE2E2',PASTORAL:'#DCFCE7',MINISTERIO:'#EDE9FE',EVENTO:'#FEF3C7',OTRO:'#F3F4F6'}
 const DEST_LABEL = {TODOS:'Todos',PASTOR_GENERAL:'Pastores',PASTOR_CULTO:'Pastor culto',CONSOLIDACION:'Consolidación',STAFF:'Staff',LIDER:'Líderes'}
+const TIPO_LABEL = {GENERAL:'General',URGENTE:'Urgente',PASTORAL:'Pastoral',MINISTERIO:'Ministerio',EVENTO:'Evento',OTRO:'Otro'}
 
 // Variables disponibles para plantillas
 const VARS = [
@@ -224,20 +225,20 @@ export default function Comunicados() {
 
                   <div className="form-group" style={{margin:0}}>
                     <label>Título *</label>
-                    <input name="titulo" className="form-input" value={form.titulo} onChange={e=>f('titulo',e.target.value)} required />
+                    <input name="titulo" className="form-input" value={form.titulo} onChange={e=>f('titulo',e.target.value)} placeholder="Título del comunicado" required />
                   </div>
 
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
                     <div className="form-group" style={{margin:0}}>
                       <label>Tipo</label>
                       <select name="tipo" className="form-input" value={form.tipo} onChange={e=>f('tipo',e.target.value)}>
-                        {TIPOS.map(t => <option key={t}>{t}</option>)}
+                        {TIPOS.map(t => <option key={t} value={t}>{TIPO_LABEL[t] || t}</option>)}
                       </select>
                     </div>
                     <div className="form-group" style={{margin:0}}>
                       <label>Para</label>
                       <select name="destinatarios" className="form-input" value={form.destinatarios} onChange={e=>f('destinatarios',e.target.value)}>
-                        {['TODOS','PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION','STAFF','LIDER'].map(d=><option key={d}>{d}</option>)}
+                        {['TODOS','PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION','STAFF','LIDER'].map(d=><option key={d} value={d}>{DEST_LABEL[d] || d}</option>)}
                       </select>
                     </div>
                   </div>
@@ -261,8 +262,8 @@ export default function Comunicados() {
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
                       <label style={{margin:0}}>Contenido *</label>
                       <button type="button" onClick={() => setPreview(v=>!v)}
-                        style={{fontSize:11,background:'none',border:'none',color:'var(--primary)',cursor:'pointer',padding:0,fontWeight:600}}>
-                        {preview ? '✏️ Editar' : '👁 Vista previa'}
+                        style={{fontSize:11,background:'none',border:'none',color:'var(--primary)',cursor:'pointer',padding:0,fontWeight:600,display:'inline-flex',alignItems:'center',gap:5}}>
+                        {preview ? <><Icons.Edit size={13} /> Editar</> : <><Icons.Eye size={13} /> Vista previa</>}
                       </button>
                     </div>
                     {preview ? (
@@ -285,8 +286,8 @@ export default function Comunicados() {
                       min={new Date(Date.now()+60000).toISOString().slice(0,16)}
                       onChange={e => f('scheduledAt', e.target.value)} />
                     {esProgramadoFuturo && (
-                      <p style={{fontSize:11,color:'#92400E',marginTop:4,background:'#FEF3C7',padding:'5px 8px',borderRadius:6}}>
-                        🕐 Se publicará el {new Date(form.scheduledAt).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})} a las {new Date(form.scheduledAt).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
+                      <p style={{fontSize:11,color:'var(--c-warning)',marginTop:4,background:'var(--c-warning-bg)',border:'1px solid var(--c-warning-brd)',padding:'5px 8px',borderRadius:6,display:'flex',alignItems:'center',gap:6}}>
+                        <Icons.Clock size={13} /> Se publicará el {new Date(form.scheduledAt).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})} a las {new Date(form.scheduledAt).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
                       </p>
                     )}
                   </div>
@@ -299,7 +300,7 @@ export default function Comunicados() {
                 <div className="modal-footer">
                   <button type="button" className="btn btn-ghost" onClick={() => setModal(false)}>Cancelar</button>
                   <button type="submit" className="btn btn-primary">
-                    {esProgramadoFuturo ? '🕐 Programar' : 'Publicar ahora'}
+                    {esProgramadoFuturo ? <><Icons.Clock size={14} /> Programar</> : 'Publicar ahora'}
                   </button>
                 </div>
               </form>

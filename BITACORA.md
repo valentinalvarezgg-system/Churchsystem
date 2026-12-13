@@ -23,6 +23,29 @@
 
 ---
 
+## Mensajería: selects con códigos crudos, emojis de UI y nota hardcodeada — 2026-12-14
+
+**Estado actual:** corregidos los errores visuales del modal «Nuevo comunicado» en `/app/comunicados`, en repo y producción.
+
+### Causa raíz (evidencia)
+- Los `<option>` de Tipo y Para imprimían el código tal cual (`GENERAL`, `TODOS`, `PASTOR_GENERAL`…): existía `DEST_LABEL` en el archivo y se usaba en la lista, pero no en el select. Sin `value` explícito el texto Opción era el código.
+- La UI mezclaba emojis como iconos: `👁 Vista previa` / `✏️ Editar`, `🕐 Programar` y la nota de programación `🕐 Se publicará…` — mismo patrón ya corregido en MinisterioDetalle.
+- La nota de publicación programada usaba colores hardcodeados claros (`#FEF3C7`/`#92400E`) que en tema oscuro se ven como un parche ajeno al sistema.
+- El input de título no tenía placeholder.
+
+### Cambios aplicados
+- `Comunicados.jsx`: `TIPO_LABEL` nuevo para Tipo (General/Urgente/Pastoral/Ministerio/Evento/Otro) y `DEST_LABEL` aplicado también en el select Para (Todos/Pastores/Pastor culto/Consolidación/Staff/Líderes), ambos con `value` explícito; toggle Vista previa/Editar con iconos `Eye`/`Edit`, botón Programar y nota con `Clock`; nota con tokens `--c-warning*`; placeholder en Título.
+- Service worker: caché `church-system-v20` → `v21` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`. Backend sin cambios.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; `grep` sin emojis 👁/✏️/🕐 en la UI del modal; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## PDF de Reportes: terminaciones del documento — 2026-12-14
 
 **Estado actual:** pulido visual del PDF generado por `?format=pdf`, en repo y producción. El contenido/datos no cambian.
