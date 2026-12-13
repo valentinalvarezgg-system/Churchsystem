@@ -217,11 +217,12 @@ router.post('/importar', requireAuth, async (req, res) => {
     const dataRows = raw.slice(headerIdx + 1)
 
     if (previewOnly) {
-      const muestra = []
-      const erroresPrev = []
-      let nuevos = 0, actualizadosPrev = 0, saltadosPrev = 0
+      // Misma lógica de parseo que la importación real, sobre TODAS las filas
+      // (antes cortaba en 200 y contaba filas sin nombre como errores).
+      const parsed = []
+      let saltadosPrev = 0
 
-      for (const [idx, row] of dataRows.slice(0, 200).entries()) {
+      for (const row of dataRows) {
         if (!row.some(v => v !== null && v !== '')) { saltadosPrev++; continue }
         const persona = {}
         allHeaders.forEach((h, i) => {
@@ -229,20 +230,46 @@ router.post('/importar', requireAuth, async (req, res) => {
           if (!campo || ['__num', '__asist', '__lider'].includes(campo)) return
           const raw_v = row[i]
           if (campo === '__miembro') {
-            const texto = String(raw_v || '').replace(//g, '').replace(/^[xX\s]+/, '').trim()
-            const partes = texto.split(/\s+/)
+            const texto = cleanStr(raw_v)
+            if (!texto || isEmpty(texto)) return
+            const partes = texto.trim().split(/\s+/)
             if (partes.length >= 2) { persona.apellido = partes[0]; persona.nombre = partes.slice(1).join(' ') }
             else { persona.nombre = texto }
             return
           }
-          const val = String(raw_v ?? '').trim()
-          if (val) persona[campo] = val
+          if (campo === '__area') {
+            const v = String(raw_v ?? '').trim()
+            if (!isEmpty(v)) persona._area = v
+            return
+          }
+          let val = raw_v
+          if (campo === 'apellido' || campo === 'nombre') {
+            val = cleanStr(val); if (isEmpty(val)) return
+          } else if (campo === 'telefono') {
+            val = cleanTel(val); if (!val || val.length < 6) return
+          } else {
+            val = String(val ?? '').trim(); if (isEmpty(val)) return
+          }
+          if (val !== null && val !== undefined && val !== '') persona[campo] = val
         })
-        if (!persona.nombre) { erroresPrev.push(`Fila ${idx + 2}: sin nombre`); continue }
-        const existe = await pgOne(
-          'SELECT "id" FROM "Persona" WHERE "iglesiaId"=$1 AND "nombre"=$2 AND "apellido"=$3 AND "deletedAt" IS NULL LIMIT 1',
-          [iglesiaId, persona.nombre, persona.apellido || '']
-        )
+        if (!persona.nombre && !persona.apellido) { saltadosPrev++; continue }
+        if (!persona.nombre) persona.nombre = persona.apellido
+        if (!persona.apellido) persona.apellido = ''
+        parsed.push(persona)
+      }
+
+      const existentes = await pgMany(
+        'SELECT "nombre","apellido","telefono" FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL',
+        [iglesiaId],
+      ).catch(() => [])
+      const byNombre = new Set(existentes.map(p => `${p.nombre}|${p.apellido || ''}`))
+      const byTelefono = new Set(existentes.map(p => p.telefono).filter(Boolean))
+
+      const muestra = []
+      let nuevos = 0, actualizadosPrev = 0
+      for (const persona of parsed) {
+        const existe = (persona.telefono && byTelefono.has(persona.telefono))
+          || byNombre.has(`${persona.nombre}|${persona.apellido || ''}`)
         if (existe) { actualizadosPrev++; if (muestra.length < 5) muestra.push({ ...persona, _accion: 'actualizar' }) }
         else { nuevos++; if (muestra.length < 5) muestra.push({ ...persona, _accion: 'nuevo' }) }
       }
@@ -250,7 +277,7 @@ router.post('/importar', requireAuth, async (req, res) => {
       return res.json({
         ok: true, previewOnly: true,
         total: dataRows.length, nuevos, actualizados: actualizadosPrev,
-        saltados: saltadosPrev, errores: erroresPrev,
+        saltados: saltadosPrev, errores: [],
         muestra: muestra.slice(0, 8)
       })
     }

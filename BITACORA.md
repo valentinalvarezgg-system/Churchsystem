@@ -181,6 +181,29 @@
 
 ---
 
+## Excel IA preview: escapes literales, conteo 991 y falsas filas con problema — 2026-12-14
+
+**Estado actual:** corregida la pantalla de preview de Excel con IA (`/app/excel-ia`, paso Resultado), en repo y producción.
+
+### Causa raíz (evidencia)
+- `\u26a0\ufe0f`, `\u2022`, `m\u00e1s`, `Tel\u00e9fono` y `\u2190 Volver` estaban como **texto JSX** (no en strings JS): JSX no procesa escapes unicode en nodos de texto, así que se veían literales en pantalla.
+- El botón principal decía «Importar 991 personas» usando `preview.total` (filas crudas tras el encabezado, incluidas vacías), mientras las tarjetas mostraban importables reales (184 nuevas + 16 «errores» sobre un archivo de 215 filas válidas): el total crudo no coincidía con nada.
+- La preview cortaba en 200 filas y contaba como **errores** las filas sin nombre, mientras la importación real las salta (o usa el apellido como nombre). Las filas solo con número (separadores de la planilla) caían en «sin nombre».
+
+### Cambios aplicados
+- `ExcelIA.jsx`: caracteres reales en los textos (`•`, `más`, `Teléfono`, `←`) y en su lugar iconos donde corresponden — `AlertTriangle` en el aviso, `Plus/Edit/Refresh/X` en las tarjetas de conteo, `Check` en el botón importar. El botón ahora muestra los **importables** (`nuevos` + actualizados solo si el modo duplicados es actualizar).
+- `backend/src/routes/excel_ia.js` (previewOnly): misma lógica de parseo que la importación (limpieza `cleanStr` en nombre/apellido, fallback nombre=apellido, filas sin datos de persona → saltadas), proceso sobre **todas** las filas con una sola query de existencias en memoria (antes: corte a 200 y una query por fila). `errores` queda vacío en preview (las filas sin nombre ya no son error).
+- Service worker: caché `church-system-v22` → `v23` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist desde `alpha`, `excel_ia.js` desde producción).
+
+### Verificación
+- Archivo de prueba con el formato de planilla + 2 filas solo-número: en `alpha` (:4100) y producción (:4000) la preview da `nuevos 2, saltados 2, errores []` y el mapeo correcto; `node --test backend/tests/*.test.js` → 15/15 OK; build frontend OK en ambas copias; producción `/health` 200 tras reinicio launchd.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Excel IA: reconocimiento de columnas alineado y por contenido — 2026-12-14
 
 **Estado actual:** el mapeo automático de Excel con IA asigna bien los campos en archivos reales (planilla de asistencia y archivos genéricos), en repo y producción.

@@ -187,13 +187,13 @@ export default function ExcelIA() {
                         {paso===2&&preview&&!resultado&&(
               <div>
                 <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:10,marginBottom:16}}>
-                  {[['var(--c-success-bg)','var(--c-success)','\u2795',preview.nuevos||0,'Nuevas'],
-                    ['var(--c-info-bg)','var(--c-info)','\u270f\ufe0f',preview.actualizados||0,'Actualizar'],
-                    ['var(--c-warning-bg)','var(--c-warning)','\u23ed',preview.saltados||0,'Saltar'],
-                    ['var(--c-danger-bg)','var(--c-danger)','\u274c',preview.errores?.length||0,'Errores'],
+                  {[['var(--c-success-bg)','var(--c-success)',<Icons.Plus size={20} color="var(--c-success)" />,preview.nuevos||0,'Nuevas'],
+                    ['var(--c-info-bg)','var(--c-info)',<Icons.Edit size={20} color="var(--c-info)" />,preview.actualizados||0,'Actualizar'],
+                    ['var(--c-warning-bg)','var(--c-warning)',<Icons.Refresh size={20} color="var(--c-warning)" />,preview.saltados||0,'Saltar'],
+                    ['var(--c-danger-bg)','var(--c-danger)',<Icons.X size={20} color="var(--c-danger)" />,preview.errores?.length||0,'Errores'],
                   ].map(([bg,col,ic,val,lab])=>(
                     <div key={lab} style={{background:bg,borderRadius:'var(--r)',padding:'12px 10px',textAlign:'center'}}>
-                      <div style={{fontSize:20}}>{ic}</div>
+                      <div style={{display:'flex',justifyContent:'center'}}>{ic}</div>
                       <div style={{fontSize:24,fontWeight:800,color:col}}>{val}</div>
                       <div style={{fontSize:11,color:col,textTransform:'uppercase',letterSpacing:.4}}>{lab}</div>
                     </div>
@@ -201,13 +201,13 @@ export default function ExcelIA() {
                 </div>
                 {preview.errores?.length>0&&(
                   <div style={{marginBottom:14,padding:12,background:'var(--c-warning-bg)',borderRadius:'var(--r)',border:'1px solid rgba(217,119,6,.3)'}}>
-                    <div style={{fontWeight:700,color:'var(--c-warning)',marginBottom:6,fontSize:13}}>
-                      \u26a0\ufe0f {preview.errores.length} filas con problemas
+                    <div style={{fontWeight:700,color:'var(--c-warning)',marginBottom:6,fontSize:13,display:'flex',alignItems:'center',gap:6}}>
+                      <Icons.AlertTriangle size={15} /> {preview.errores.length} filas con problemas
                     </div>
                     {preview.errores.slice(0,5).map((e,i)=>(
-                      <div key={i} style={{fontSize:12,color:'var(--c-warning)',marginBottom:2}}>\u2022 {e}</div>
+                      <div key={i} style={{fontSize:12,color:'var(--c-warning)',marginBottom:2}}>• {e}</div>
                     ))}
-                    {preview.errores.length>5&&<div style={{fontSize:11,color:'var(--text-muted)'}}>...y {preview.errores.length-5} m\u00e1s</div>}
+                    {preview.errores.length>5&&<div style={{fontSize:11,color:'var(--text-muted)'}}>...y {preview.errores.length-5} más</div>}
                   </div>
                 )}
                 {preview.muestra?.length>0&&(
@@ -216,7 +216,7 @@ export default function ExcelIA() {
                       Primeras {preview.muestra.length} personas:
                     </div>
                     <table style={{minWidth:400,fontSize:12}}>
-                      <thead><tr><th>Nombre</th><th>Email</th><th>Tel\u00e9fono</th><th>Estado</th></tr></thead>
+                      <thead><tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Estado</th></tr></thead>
                       <tbody>
                         {preview.muestra.map((p,i)=>(
                           <tr key={i}>
@@ -231,9 +231,9 @@ export default function ExcelIA() {
                   </div>
                 )}
                 <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
-                  <button className="btn btn-ghost" onClick={()=>setPaso(1)}>\u2190 Volver</button>
+                  <button className="btn btn-ghost" onClick={()=>setPaso(1)}>← Volver</button>
                   <button className="btn btn-primary" onClick={handleImportar} disabled={loading}>
-                    {loading?'Importando...':('\u2705 Importar '+( preview.total||0)+' personas')}
+                    {loading ? 'Importando...' : <><Icons.Check size={15} /> Importar {((preview.nuevos||0) + (opDup === 'actualizar' ? (preview.actualizados||0) : 0))} personas</>}
                   </button>
                 </div>
               </div>
