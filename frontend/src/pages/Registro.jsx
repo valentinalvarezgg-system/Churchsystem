@@ -185,10 +185,7 @@ function Stepper({ paso, labels=STEPS }) {
 function Logo() {
   return (
     <div style={{display:'flex', alignItems:'center', gap:10, justifyContent:'center', marginBottom:8}}>
-      <BrandLogo variant="dark" size={40} wordmark={false} />
-      <span style={{fontFamily:"'Sora',sans-serif", fontWeight:800, fontSize:18, color:c.text}}>
-        Church System
-      </span>
+      <BrandLogo size={40} textColor={c.text} subtitleColor={c.text2} />
     </div>
   )
 }

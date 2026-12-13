@@ -299,7 +299,8 @@ export default function Menu() {
         <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
           <BrandLogo variant={dark ? 'dark' : 'light'} size={40} wordmark={false} />
           <div className="sidebar-logo-text">
-            Church System
+            Church{' '}
+            <span style={{ display: 'inline', fontFamily: 'var(--font)', fontWeight: 400, color: 'var(--text-2)' }}>System</span>
             <span>{tt('smart')}</span>
           </div>
           <button className="sidebar-theme-btn" onClick={() => setDark(d => !d)}
