@@ -1,6 +1,30 @@
 # BITÁCORA — Church System
 ---
 
+## Trial PRO bloqueado en módulos: /plan/me ignoraba el trial — 2026-12-13
+
+**Estado actual:** con trial PRO activo (banner «14 días restantes») los módulos PRO (Asistencia, Calendario, Mensajes, etc.) mostraban «Módulo no disponible — Estás en plan Free». Corregido en repo y producción.
+
+### Causa raíz (evidencia)
+- `UpgradeGate` decide con `usePlan()`, que lee `GET /plan/me`. Ese endpoint resolvía el plan **solo desde el JWT/planta del usuario** (`resolvePlan(rawPlan)`), ignorando el trial.
+- La lógica correcta ya existía pero solo la usaba el middleware `requirePlan` de las API (`effectivePlan`: trial vigente en `Configuracion.trial_fin` → PRO). El banner, en cambio, lee `/subscriptions/billing-estado`, que sí contempla el trial: por eso un lado decía PRO y el otro Free.
+- Verificado contra el DB real: iglesias con `trial_fin >= hoy` (ids 2 y 3; la 3 vence 2026-12-27, la del banner) con usuario FREE.
+
+### Cambios aplicados
+- `backend/src/middlewares/plan.js`: `effectivePlan` se refactoriza sobre `effectivePlanDetail()` exportada, que devuelve `{ plan, enTrial, trialFin, source }` (trial/suscripcion/gracia/jwt) con la misma lógica de antes; `requirePlan` no cambia de comportamiento.
+- `backend/src/routes/plan.js`: `/plan/me` usa `effectivePlanDetail` → devuelve `plan`/`effectivePlan` trial-aware, `commercialPlan` efectivo (salvo fuente jwt, que conserva el comercial del usuario), `commercialMeta` del plan efectivo, y nuevos campos `enTrial`/`trialFin`. Sin trial, la respuesta es idéntica a la anterior.
+- Mismos cambios en la copia de producción `~/.local/church-system` (backend reiniciado vía launchd, `/health` 200) y archivos backend sincronizados a `local-edition/template` + payloads mac-arm/mac-intel/windows.
+
+### Verificación
+- `node --check` OK en ambos archivos (ambas copias); `node --test backend/tests/*.test.js` → 15/15 OK.
+- Contra el DB vivo: `effectivePlanDetail(iglesiaId, 'FREE')` → `{ plan: 'PRO', enTrial: true, source: 'trial' }` en las 2 iglesias con trial activo.
+
+### Pendiente
+- MercadoPago sigue en standby (credenciales TEST; ver entrada anterior).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo (solo está en producción y landing).
+
+---
+
 ## Visual: wizard, banner trial y popup de notificaciones — 2026-12-13
 
 **Estado actual:** corregidos los errores visuales reportados en `/app/billing` y el paso 5 del wizard de configuración inicial, en este repo y en la copia de producción `~/.local/church-system`.

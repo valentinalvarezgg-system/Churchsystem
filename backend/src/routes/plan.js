@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../middlewares/auth.js'
-import { PLANES, resolvePlan } from '../middlewares/plan.js'
+import { PLANES, effectivePlanDetail } from '../middlewares/plan.js'
 import { pgOne } from '../lib/pg.js'
 import { getCommercialPlan, getPlanCatalog, normalizePlan } from '../lib/billing.js'
 
@@ -9,10 +9,13 @@ const router = Router()
 // GET /plan/me — plan activo del usuario + datos de suscripción si existen
 router.get('/me', requireAuth, async (req, res) => {
   const rawPlan = req.user?.plan || 'STARTER'
-  const commercialPlan = normalizePlan(rawPlan)
-  const plan = resolvePlan(rawPlan)
+  // Plan efectivo trial-aware (misma lógica que requirePlan): sin esto el
+  // front bloquea módulos PRO durante el trial aunque el banner diga PRO.
+  const detail = await effectivePlanDetail(req.user?.iglesiaId, rawPlan)
+  const plan = detail.plan
+  const commercialPlan = normalizePlan(detail.source === 'jwt' ? rawPlan : plan)
   const p = PLANES[plan] || PLANES.STARTER
-  const commercial = getCommercialPlan(rawPlan)
+  const commercial = getCommercialPlan(commercialPlan)
 
   // Buscar suscripción activa de la iglesia (puede no existir aún)
   let suscripcion = null
@@ -45,6 +48,9 @@ router.get('/me', requireAuth, async (req, res) => {
       descriptions: commercial.descriptions,
     } : null,
     plan,
+    effectivePlan: plan,
+    enTrial: detail.enTrial,
+    trialFin: detail.trialFin,
     nombre: p.nombre,
     precio: p.precio,
     modulos: p.modulos,

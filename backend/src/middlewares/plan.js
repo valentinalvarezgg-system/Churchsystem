@@ -41,8 +41,9 @@ export function resolvePlan(raw = 'STARTER') {
  *   3. Suscripción authorized sin gracia → plan suscripto
  *   4. Sin nada activo → plan del usuario (JWT)
  */
-async function effectivePlan(iglesiaId, userPlan) {
-  if (!iglesiaId) return resolvePlan(userPlan || 'STARTER')
+export async function effectivePlanDetail(iglesiaId, userPlan) {
+  const fallback = resolvePlan(userPlan || 'STARTER')
+  if (!iglesiaId) return { plan: fallback, enTrial: false, trialFin: null, source: 'jwt' }
   try {
     const rows = await pgMany(
       `SELECT "clave","valor" FROM "Configuracion"
@@ -54,11 +55,13 @@ async function effectivePlan(iglesiaId, userPlan) {
     const hoy = new Date().toISOString().slice(0, 10)
 
     // Trial activo → acceso PRO completo
-    if (cfg.trial_fin && hoy <= cfg.trial_fin) return 'PRO'
+    if (cfg.trial_fin && hoy <= cfg.trial_fin) {
+      return { plan: 'PRO', enTrial: true, trialFin: cfg.trial_fin, source: 'trial' }
+    }
 
     // Suscripción paga vigente
     if (cfg.suscripcion_activa === '1' && cfg.suscripcion_vence && hoy <= cfg.suscripcion_vence) {
-      return resolvePlan(cfg.plan || userPlan || 'STARTER')
+      return { plan: resolvePlan(cfg.plan || userPlan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'suscripcion' }
     }
 
     // Gracia: buscar en tabla suscripciones
@@ -69,13 +72,19 @@ async function effectivePlan(iglesiaId, userPlan) {
           ORDER BY creado_at DESC LIMIT 1`,
         [iglesiaId]
       )
-      if (sus.length > 0) return resolvePlan(sus[0].plan || userPlan || 'STARTER')
+      if (sus.length > 0) {
+        return { plan: resolvePlan(sus[0].plan || userPlan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'gracia' }
+      }
     } catch { /* tabla puede no existir aún */ }
 
-    return resolvePlan(userPlan || 'STARTER')
+    return { plan: fallback, enTrial: false, trialFin: cfg.trial_fin || null, source: 'jwt' }
   } catch {
-    return resolvePlan(userPlan || 'STARTER')
+    return { plan: fallback, enTrial: false, trialFin: null, source: 'jwt' }
   }
+}
+
+export async function effectivePlan(iglesiaId, userPlan) {
+  return (await effectivePlanDetail(iglesiaId, userPlan)).plan
 }
 
 export function requirePlan(modulo) {
