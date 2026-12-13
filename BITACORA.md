@@ -181,6 +181,27 @@
 
 ---
 
+## Excel IA exportar: columnas marcadas invisibles en dark — 2026-12-14
+
+**Estado actual:** corregidas las etiquetas invisibles de «Columnas a exportar» en `/app/excel-ia` (pestaña Exportar), en repo y producción.
+
+### Causa raíz (evidencia)
+- La chip activa usaba fondo hardcodeado `#eff6ff` (azul casi blanco) pensado para tema claro, mientras el texto hereda `var(--text)` — claro en dark: blanco sobre blanco. Es el mismo patrón ya corregido en el toast de error (`--c-error*` inexistente) y en las tabs de Mi perfil/Configuración (texto `--surface` sobre primario). Las chips no marcadas se veían bien porque usan fondo del tema.
+- La grilla exportar `1fr 300px` fija además no colapsaba en teléfono (filtros de 300px + columnas sobre un viewport angosto).
+
+### Cambios aplicados
+- `ExcelIA.jsx`: chip activa con fondo `var(--primary-soft)` y texto `var(--primary)` (tokens adaptativos claro/dark, misma lógica que el resto del sistema), checkbox con `flexShrink:0`; grilla exportar responsive con `useOrientation` (una columna en teléfono, `minmax(0,1fr) 300px` en desktop).
+- Service worker: caché `church-system-v23` → `v24` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`. Backend sin cambios.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Excel IA preview: escapes literales, conteo 991 y falsas filas con problema — 2026-12-14
 
 **Estado actual:** corregida la pantalla de preview de Excel con IA (`/app/excel-ia`, paso Resultado), en repo y producción.

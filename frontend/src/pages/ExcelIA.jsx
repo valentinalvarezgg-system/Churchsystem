@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react'
 import Icons from '../components/Icons.jsx'
 import Menu from '../components/Menu.jsx'
 import { apiFetch, getApiUrl } from '../services/api.js'
+import { useOrientation } from '../hooks/useOrientation.js'
 
 const CAMPOS_SISTEMA = [
   { key:'nombre',            label:'Nombre *',            req:true },
@@ -42,6 +43,7 @@ const COLUMNAS_EXPORT = [
 ]
 
 export default function ExcelIA() {
+  const { isPhone } = useOrientation()
   const [tab, setTab]     = useState('importar')
   const [paso, setPaso]   = useState(0)
   const [fileB64, setFileB64] = useState(null)
@@ -256,16 +258,16 @@ export default function ExcelIA() {
         )}
 
         {tab==='exportar'&&(
-          <div style={{display:'grid',gridTemplateColumns:'1fr 300px',gap:16,alignItems:'start'}}>
+          <div style={{display:'grid',gridTemplateColumns:isPhone?'1fr':'minmax(0,1fr) 300px',gap:16,alignItems:'start'}}>
             <div className="card">
               <h3 style={{fontSize:15,fontWeight:700,marginBottom:16}}>Columnas a exportar</h3>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:8}}>
                 {COLUMNAS_EXPORT.map(c=>{
                   const activa = colsExport.includes(c.key)
                   return (
-                    <label key={c.key} style={{display:'flex',gap:10,alignItems:'center',padding:'10px 12px',borderRadius:8,cursor:'pointer',background:activa?'#eff6ff':'var(--bg)',border:activa?'1.5px solid var(--primary)':'1px solid var(--border)'}}>
-                      <input name="check_195" type="checkbox" checked={activa} style={{accentColor:'var(--primary)',width:16,height:16}} onChange={()=>setColsExport(cols=>activa?cols.filter(k=>k!==c.key):[...cols,c.key])}/>
-                      <span style={{fontSize:13,fontWeight:activa?600:400}}>{c.label}</span>
+                    <label key={c.key} style={{display:'flex',gap:10,alignItems:'center',padding:'10px 12px',borderRadius:8,cursor:'pointer',background:activa?'var(--primary-soft)':'var(--bg)',border:activa?'1.5px solid var(--primary)':'1px solid var(--border)'}}>
+                      <input name="check_195" type="checkbox" checked={activa} style={{accentColor:'var(--primary)',width:16,height:16,flexShrink:0}} onChange={()=>setColsExport(cols=>activa?cols.filter(k=>k!==c.key):[...cols,c.key])}/>
+                      <span style={{fontSize:13,fontWeight:activa?600:400,color:activa?'var(--primary)':'var(--text)'}}>{c.label}</span>
                     </label>
                   )
                 })}
