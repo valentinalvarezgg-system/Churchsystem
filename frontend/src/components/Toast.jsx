@@ -27,7 +27,7 @@ const ICONS = {
 
 const STYLES = {
   success: { bg: 'var(--c-success-bg, #EAFBF1)', border: 'var(--c-success-brd, rgba(34,197,94,.25))', icon: 'var(--c-success, #15803D)', bar: '#22C55E' },
-  error:   { bg: 'var(--c-error-bg, #FEF2F2)', border: 'var(--c-error-brd, rgba(239,68,68,.25))', icon: 'var(--c-error, #B91C1C)', bar: '#EF4444' },
+  error:   { bg: 'var(--c-danger-bg, #FEECEC)', border: 'var(--c-danger-brd, rgba(239,68,68,.25))', icon: 'var(--c-danger, #DC2626)', bar: '#EF4444' },
   warning: { bg: 'var(--c-warning-bg, #FFFBEB)', border: 'var(--c-warning-brd, rgba(245,158,11,.25))', icon: 'var(--c-warning, #92400E)', bar: '#F59E0B' },
   info:    { bg: 'var(--c-info-bg, #EFF6FF)', border: 'var(--c-info-brd, rgba(59,130,246,.25))', icon: 'var(--c-info, #1D4ED8)', bar: '#3B82F6' },
 }
@@ -39,7 +39,8 @@ function ToastItem({ item, onRemove }) {
   const [prog, setP] = useState(100)
   const pauseRef = useRef(false)
   const startRef = useRef(Date.now())
-  const remainRef = useRef(DURATION)
+  const durationMs = item.type === 'error' ? 7000 : DURATION
+  const remainRef = useRef(durationMs)
   const rafRef = useRef(null)
   const [leaving, setLeaving] = useState(false)
 
@@ -55,7 +56,7 @@ function ToastItem({ item, onRemove }) {
       const elapsed = Date.now() - startRef.current
       const left = remainRef.current - elapsed
       if (left <= 0) { dismiss(); return }
-      setP((left / DURATION) * 100)
+      setP((left / durationMs) * 100)
       rafRef.current = requestAnimationFrame(tick)
     }
     rafRef.current = requestAnimationFrame(tick)

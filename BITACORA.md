@@ -1,6 +1,26 @@
 # BITÁCORA — Church System
 ---
 
+## Toast de error en blanco ilegible (tokens --c-error inexistentes) — 2026-12-13
+
+**Estado actual:** el toast de error del checkout (y de cualquier `toast.error`) se veía blanco con texto invisible en tema oscuro. Corregido en repo y producción. MercadoPago sigue en standby por decisión de Valentín: el mensaje que ahora se lee es justamente el guard 503 de credenciales TEST agregado en la entrada de Billing.
+
+### Causa raíz (evidencia)
+- `Toast.jsx` definía el estilo error con variables inexistentes: `var(--c-error-bg)`, `var(--c-error-brd)`, `var(--c-error)`. El Design System (`frontend/src/index.css`) define `--c-danger`, `--c-danger-bg` y `--c-danger-brd`, así que siempre caía al fallback claro `#FEF2F2` (también en dark), mientras el texto usa `var(--text)` (claro en dark): blanco sobre blanco.
+
+### Cambios aplicados
+- `Toast.jsx`: estilo error alineado a los tokens reales `--c-danger*` (mismo criterio que success/warning/info, que ya estaban bien). Duración de toasts de error: 4000 → 7000 ms para alcanzar a leer mensajes largos (guard TEST).
+- Service worker: caché `church-system-v6` → `v7` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias (el bundle contiene `c-danger-bg`); `node --test backend/tests/*.test.js` → 15/15 OK; producción `/health` 200.
+
+### Pendiente
+- Cobrar de verdad requiere salir del standby: cargar credenciales de producción de MercadoPago y reiniciar el backend (ver entradas de Billing/Planes).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Trial PRO bloqueado en módulos: /plan/me ignoraba el trial — 2026-12-13
 
 **Estado actual:** con trial PRO activo (banner «14 días restantes») los módulos PRO (Asistencia, Calendario, Mensajes, etc.) mostraban «Módulo no disponible — Estás en plan Free». Corregido en repo y producción.
