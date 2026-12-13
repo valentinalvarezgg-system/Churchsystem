@@ -53,6 +53,21 @@ const normHeader = (h) => String(h ?? '')
   .replace(/\s+/g, ' ')
   .trim()
 
+// Filas que no son personas: horarios de culto, títulos de columna repetidos
+// dentro de los datos y placeholders ("Miembro"). Esas filas venían en la
+// planilla de asistencia y terminaban importadas como personas falsas.
+function esNombreBasura(s) {
+  const v = String(s ?? '').trim()
+  if (!v) return true
+  const l = v.toLowerCase()
+  if (['apellido', 'nombre', 'miembro', 'contacto', 'lider', 'área', 'area', 'comentario'].includes(l)) return true
+  if (/\d{1,2}:\d{2}/.test(v)) return true
+  if (/turno/i.test(v)) return true
+  if (/^(sat|sun|mon|tue|wed|thu|fri)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+\d{4}/i.test(v)) return true
+  if (/GMT[+-]\d{4}/.test(v)) return true
+  return false
+}
+
 function sniffCampo(values) {
   const vals = values.filter(v => !isEmpty(v)).map(v => String(v).trim())
   if (vals.length < 3) return null
@@ -255,6 +270,7 @@ router.post('/importar', requireAuth, async (req, res) => {
         if (!persona.nombre && !persona.apellido) { saltadosPrev++; continue }
         if (!persona.nombre) persona.nombre = persona.apellido
         if (!persona.apellido) persona.apellido = ''
+        if (esNombreBasura(persona.nombre) || esNombreBasura(persona.apellido)) { saltadosPrev++; continue }
         parsed.push(persona)
       }
 
@@ -332,6 +348,7 @@ router.post('/importar', requireAuth, async (req, res) => {
       if (!persona.nombre) persona.nombre = persona.apellido
       if (!persona.apellido) persona.apellido = ''
       if (!persona.estado) persona.estado = 'ACTIVO'
+      if (esNombreBasura(persona.nombre) || esNombreBasura(persona.apellido)) { saltados++; continue }
 
       let existe = null
       if (persona.telefono) {

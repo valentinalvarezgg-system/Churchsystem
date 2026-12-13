@@ -202,6 +202,28 @@
 
 ---
 
+## Filas basura importadas como personas (horarios, headers repetidos) — 2026-12-14
+
+**Estado actual:** limpiadas las personas falsas que entraron en importaciones anteriores y agregado el filtro para que no vuelvan a entrar. En repo y producción.
+
+### Causa raíz (evidencia)
+- El Excel exportado (`personas-2026-12-13.xlsx`, planilla MEMBRESÍA) empezaba con filas que no son personas: `(8:45. y 10:30)` con teléfono `8451030` (un horario de culto partido entre celdas), `ALABANZA TURNO : MAÑANA`, una fila de encabezados repetida dentro de los datos (`APELLIDO`/`NOMBRE`) y un placeholder `Miembro`/`Miembro` con nota `COMENTARIO`. Esas filas venían de la planilla de asistencia original y la importación las había creado como personas (ids 131, 132, 137 —esta última con fecha serial Excel convertida a string `Sat Dec 30 1899…`—, 138, 185 y 186, todas en la iglesia 2, ninguna con seguimientos/mensajes/asistencias asociadas).
+
+### Cambios aplicados
+- **Datos:** soft-delete reversible (`deletedAt`) de esas 6 personas falsas en producción, tras verificar 0 relaciones. Re-consulta por los mismos patrones: 0 candidatas.
+- **Importación (preview + import real):** helper `esNombreBasura` en `excel_ia.js` — descarta como saltadas las filas cuyo nombre/apellido es una palabra de encabezado (`apellido`, `nombre`, `miembro`, `contacto`, `lider`, `area`, `comentario`), contiene un horario (`8:45`, `10:30`), contiene `turno`, o es una fecha serializada de JS (`Sat Dec 30 1899… GMT+0100`). Sin cambios de frontend ni de `dist`.
+- Mismos cambios en la copia de producción `~/.local/church-system` (backend reiniciado vía launchd) y `excel_ia.js` sincronizado a template + payloads desktop.
+
+### Verificación
+- Archivo de prueba con la planilla real + las 4 filas basura entre datos válidos, contra `alpha` (:4100) y producción (:4000): mapeo correcto y preview `nuevos 2, saltados 4, errores []` (antes: las 4 entraban como personas). `node --check` OK; producción `/health` 200.
+- Re-exportando desde Personas ya no aparecen esas filas arriba de la lista (soft-delete excluidas por `deletedAt IS NULL`).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Excel IA preview: escapes literales, conteo 991 y falsas filas con problema — 2026-12-14
 
 **Estado actual:** corregida la pantalla de preview de Excel con IA (`/app/excel-ia`, paso Resultado), en repo y producción.
