@@ -1,6 +1,43 @@
 # BITÁCORA — Church System
 ---
 
+## Nuevo logo «Nodo-C» — 2026-12-13
+
+**Estado actual:** logo integrado en app, landing y desktop local, y mergeado a GitHub (`9766c3c` en `master`, push OK). Reemplaza el tile anterior blanco/oscuro con gradiente azul-violeta.
+
+### Cambios aplicados
+- `frontend/src/components/BrandLogo.jsx`: nuevo pictograma Nodo-C (tile `var(--primary)`, anillo y nodo blancos fijos, radio 14 = token `--r`); un único componente para claro/oscuro, sin SVG light/dark en la app. Wordmark «Church» Sora 800 `var(--text)` + «System» Inter 400 `var(--text-2)` vía variables CSS. En Registro (fondo oscuro Tahoe) con `textColor`/`subtitleColor` explícitos; en la sidebar (`Menu.jsx`) la misma separación del wordmark. El pictograma nuevo se aplica solo en Login, Registro, Setup, GodModeLogin y RecuperarPassword.
+- `frontend/public/`: fuente `church-system-icon.svg` (a la vez `favicon.svg` e `icon.svg`), lockups `church-system-logo-light.svg`/`-dark.svg` y reemplazo de `logo-light.svg`/`logo-dark.svg`, e `icon-192.png`/`icon-512.png` regenerados desde el nuevo icono. Archivos limpios, sin la metadata C2PA del export original (~0,6 KB); sin hex nuevos fuera de `--primary` `#6D4AFF` y blanco (del registro original en `files.zip`).
+- `landing/index.html`: pictograma nuevo en nav y footer (solo esas partes en este merge).
+- `frontend/dist`: rebuild completo y commiteado (`pnpm --dir frontend build` → OK), incluido el string `oauth_not_registered_local` ya presente en el working tree para que `dist` y `src` queden consistentes.
+- Desktop (en disco, fuera de este repo): `frontend/dist` sincronizada a `local-edition/template/app/frontend/dist` y a los payloads `mac-arm`/`mac-intel`/`windows`; `.icns` de Electron regenerado (`local-edition/desktop/build/church-system.icns` + iconset). Los DMG ya exportados no se regeneraron.
+- `BRANDING-RULES.md`: nueva sección 8 «Logo oficial — Nodo-C».
+
+### Verificación
+- `pnpm --dir frontend build` → OK; el bundle principal contiene el nuevo pictograma.
+- `shasum` de `favicon.svg` idéntico en `frontend/dist`, `template/` y los 3 payloads de `local-edition/`.
+- **Merge en GitHub:** commit `9766c3c` pusheado a `origin/master` (`Tano99ARG/iglesia-sistema`). Esta entrada de bitácora va en el commit siguiente, según el checklist de merge.
+
+### Pendiente
+- Regenerar los instaladores desktop (DMG) y los paquetes de `pacchetti-test/` para que incluyan payload e icono nuevos (en disco ya están actualizados template, payloads e `.icns`).
+- Revisión visual rápida de Login/Registro/sidebar en claro y oscuro.
+- Sigue sin commitear, ajeno a este merge: backend de setup de edición local, `frontend/ios/`, precios de `landing/index.html` y `landing/index.html.bak`.
+
+---
+
+## Branding rules Tahoe — 2026-12-13
+
+**Estado actual:** a pedido de Valentín se fijó como sistema visual vigente la última versión de Tahoe (rediseño visual global del 2026-12-12, con el piloto de Login/Registro como referencia).
+
+### Cambios aplicados
+- Nuevo `BRANDING-RULES.md` en la raíz del proyecto: paleta violeta y tokens de color light/dark, radios/sombras/transiciones Tahoe, tipografía Inter+Sora, espaciado de `theme.css`, reglas por componente (sidebar, card, botón, modal), referencia del piloto Login/Registro y reglas mobile-first.
+- Sin cambios de código, rutas ni estilos: el archivo consolida lo ya definido en `frontend/src/index.css` y `frontend/src/theme.css`.
+
+### Verificación
+- Tokens contrastados contra `frontend/src/index.css` (paleta, semánticos, dark, bloque Tahoe global) y `frontend/src/theme.css` (espaciado, texto y pesos).
+
+---
+
 ## Piloto visual macOS Tahoe en Login y Registro — 2026-12-12
 
 **Estado actual:** se inició un rediseño visual en una rama separada, sin alterar rutas, autenticación, OAuth ni backend.
