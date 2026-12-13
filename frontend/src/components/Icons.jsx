@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Bell, Users, UsersRound,
   ClipboardCheck, Calendar, MessageSquare, BarChart2,
-  DollarSign, FileSpreadsheet, Sparkles, Settings,
+  DollarSign, FileSpreadsheet, Sparkles, Star, Settings,
   ShieldCheck, Clock, Ticket, Lock, HandHeart,
   BookOpen, User, Search, Plus, Download,
   Pencil, Trash2, ChevronRight, ChevronDown,
@@ -29,6 +29,7 @@ export const Icons = {
   Finance:      (p) => <DollarSign        {...size} {...p} />,
   Excel:        (p) => <FileSpreadsheet   {...size} {...p} />,
   AI:           (p) => <Sparkles          {...size} {...p} />,
+  Star:         (p) => <Star              {...size} {...p} />,
   Settings:     (p) => <Settings          {...size} {...p} />,
   Shield:       (p) => <ShieldCheck       {...size} {...p} />,
   History:      (p) => <Clock             {...size} {...p} />,

@@ -28,11 +28,29 @@ const TAB_LABELS = {
   equipos:     'Equipos',
   salas:       'Salas',
   checkin:     'Check-in',
-  turnos:      '🗓 Turnos',
-  cobertura:   '🔄 Cobertura',
-  evaluaciones:'⭐ Evaluaciones',
-  inventario:  '📦 Inventario',
-  onboarding:  '🧭 Onboarding',
+  turnos:      'Turnos',
+  cobertura:   'Cobertura',
+  evaluaciones:'Evaluaciones',
+  inventario:  'Inventario',
+  onboarding:  'Onboarding',
+}
+
+const TAB_ICONS = {
+  panel: Icons.Dashboard,
+  tareas: MinIcons.CheckSquare,
+  miembros: MinIcons.Users,
+  canciones: MinIcons.MusicNote,
+  setlists: MinIcons.Music,
+  archivos: MinIcons.FolderOpen,
+  checklists: MinIcons.CheckCircle,
+  equipos: MinIcons.Settings2,
+  salas: Icons.Building,
+  checkin: Icons.CheckIn,
+  turnos: MinIcons.Calendar,
+  cobertura: Icons.Shield,
+  evaluaciones: Icons.Star,
+  inventario: MinIcons.Package,
+  onboarding: Icons.UserPlus,
 }
 
 const PRIOR_COLOR = {
@@ -76,14 +94,18 @@ function TabPanel({ ministerio }) {
     <div>
       <div style={S.kpiGrid}>
         <div style={S.kpiCard}>
-          <MinIcons.Users size={24} color="var(--text-muted)" />
-          <span style={S.kpiNum}>{ministerio.totalMiembros ?? 0}</span>
-          <span style={S.kpiLabel}>Miembros</span>
+          <span style={S.kpiIcon}><MinIcons.Users size={20} color="var(--primary)" /></span>
+          <div>
+            <div style={S.kpiNum}>{ministerio.totalMiembros ?? 0}</div>
+            <div style={S.kpiLabel}>Miembros</div>
+          </div>
         </div>
         <div style={{ ...S.kpiCard, borderColor: pendingTasks > 0 ? 'var(--c-warning-brd, rgba(245,158,11,.35))' : 'var(--border)' }}>
-          <MinIcons.CheckSquare size={24} color={pendingTasks > 0 ? 'var(--c-warning)' : 'var(--text-muted)'} />
-          <span style={{ ...S.kpiNum, color: pendingTasks > 0 ? 'var(--c-warning)' : 'var(--text)' }}>{pendingTasks}</span>
-          <span style={S.kpiLabel}>Tareas pendientes</span>
+          <span style={S.kpiIcon}><MinIcons.CheckSquare size={20} color={pendingTasks > 0 ? 'var(--c-warning)' : 'var(--primary)'} /></span>
+          <div>
+            <div style={{ ...S.kpiNum, color: pendingTasks > 0 ? 'var(--c-warning)' : 'var(--text)' }}>{pendingTasks}</div>
+            <div style={S.kpiLabel}>Tareas pendientes</div>
+          </div>
         </div>
       </div>
       <div style={S.descBox}>
@@ -1657,6 +1679,7 @@ export default function MinisterioDetalle() {
                 fontWeight: tab === tabKey ? 700 : 500,
               }}
             >
+              {(() => { const TabIcon = TAB_ICONS[tabKey]; return TabIcon ? <span style={{display:'inline-flex',marginRight:6,verticalAlign:'-2px'}}><TabIcon size={14} /></span> : null })()}
               {TAB_LABELS[tabKey]}
             </button>
           ))}
@@ -1745,19 +1768,20 @@ const S = {
     borderRadius:14,
     background:'var(--bg-2)',
   },
-  kpiGrid: { display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginBottom:16 },
+  kpiGrid: { display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12, marginBottom:16, maxWidth:640 },
   kpiCard: {
     background:'var(--bg-2)',
     border:'1px solid var(--border)',
     borderRadius:12,
-    padding:'14px 12px',
+    padding:'12px 16px',
     display:'flex',
-    flexDirection:'column',
+    flexDirection:'row',
     alignItems:'center',
-    gap:6,
+    gap:12,
   },
-  kpiNum: { fontSize:28, fontWeight:800, color:'var(--text)', lineHeight:1 },
-  kpiLabel: { fontSize:12, color:'var(--text-muted)', textAlign:'center' },
+  kpiIcon: { display:'inline-flex', alignItems:'center', justifyContent:'center', width:38, height:38, borderRadius:10, background:'var(--primary-soft)', flexShrink:0 },
+  kpiNum: { fontSize:24, fontWeight:800, color:'var(--text)', lineHeight:1.1 },
+  kpiLabel: { fontSize:12, color:'var(--text-muted)' },
   descBox: { background:'var(--bg-2)', border:'1px solid var(--border)', borderRadius:10, padding:14 },
   list: { display:'flex', flexDirection:'column', gap:8 },
   tareaCard: {

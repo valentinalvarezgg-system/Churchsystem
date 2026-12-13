@@ -23,6 +23,30 @@
 
 ---
 
+## Ministerio detalle: tabs sin emojis y KPIs compactos — 2026-12-14
+
+**Estado actual:** corregidos los errores visuales de `/app/ministerios/:id` reportados por Valentín, en repo y producción.
+
+### Causa raíz (evidencia)
+- Las etiquetas de tab mezclaban emoji como icono (`🗓 Turnos`, `🔄 Cobertura`, `⭐ Evaluaciones`, `📦 Inventario`, `🧭 Onboarding`) mientras el resto de tabs no tenía icono: fila inconsistente y render dependiente de la fuente de cada sistema.
+- El Panel mostraba dos KPI centrados en tarjetas gigantes (`1fr 1fr`, icono arriba, número 28px centrado) que ocupaban media pantalla para dos datos.
+- Auditados `Icons.*` y `MinIcons.*` en todo el front: `MinIcons` está completo; en `Icons.jsx` faltaba la entrada `Star` (y `Clock`, ya agregada en la entrada de Configuración).
+
+### Cambios aplicados
+- `MinisterioDetalle.jsx`: etiquetas de tab sin emojis y mapa `TAB_ICONS` con iconos reales (Dashboard, CheckSquare, Users, MusicNote, Music, FolderOpen, CheckCircle, Settings2, Building, CheckIn, Calendar, Shield, Star, Package, UserPlus) renderizados junto al texto en cada tab.
+- Panel: KPIs en fila compacta (tile de icono `--primary-soft` + número 24px + leyenda a la izquierda, grilla `auto-fit minmax(200px,1fr)` con tope de 640px) en vez de tarjetas centradas a todo el ancho.
+- `Icons.jsx`: agregada la entrada `Star` (import Lucide + mapa).
+- Service worker: caché `church-system-v15` → `v16` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Vista Lista del Calendario: fuera navegación de meses y columna duplicada — 2026-12-13
 
 **Estado actual:** corregida la presentación de la vista Lista en `/app/calendario?vista=lista`, en repo y producción.
