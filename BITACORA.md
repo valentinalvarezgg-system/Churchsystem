@@ -202,6 +202,28 @@
 
 ---
 
+## Logo en producción seguía el viejo: la copia ~/.local nunca recibió Nodo-C — 2026-12-14
+
+**Estado actual:** el logo Nodo-C ya se ve en producción (sidebar, Login, Registro, Setup, GodMode, recuperar y favicon/PWA). Era un problema de despliegue, no de código ni de caché.
+
+### Causa raíz (evidencia)
+- Al integrar el logo (2026-12-13) se actualizó este repo y los payloads desktop, pero **la copia de producción `~/.local/church-system` nunca recibió** el nuevo `BrandLogo.jsx` ni los assets públicos (`favicon.svg`, `icon.svg`, `logo-light/dark.svg`, `church-system-*.svg`, `icon-192/512.png`).
+- Todos los rebuilds posteriores de producción (cada fix visual) compilaban desde esa copia, así que seguían sirviendo el marchio viejo (gradiente `#4931FF`, viewBox 256): por eso en los screenshots el logo se seguía viendo como la «S» anterior pese a los cambios ya pusheados.
+- Verificado antes de corregir: `BrandLogo.jsx` de producción con `stopA='#4931FF'` y favicon viejo; el chunk servido contenía el gradiente viejo y no el `strokeDasharray` del Nodo-C.
+
+### Cambios aplicados
+- Copiados a la copia de producción: `BrandLogo.jsx` (mismo API con `variant` ignorado, compatible con todos los usos existentes) y los 9 assets públicos del logo, incluida la favicon/PWA. Sin tocar `Menu.jsx`/`Registro.jsx` de producción (su texto/wordmark sigue como estaba; el pictograma es el mismo componente en todas las pantallas).
+- Service worker: caché `church-system-v24` → `v25` en ambas copias. `dist` regenerada en repo (solo SW) y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- Tras el rebuild, el chunk principal de producción contiene el Nodo-C (`strokeDasharray 63.5 18.2`) y **ningún** chunk contiene ya `#4931FF`; `dist/favicon.svg` es el nuevo tile violeta; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Importación: quitar decoraciones (★, emojis) de nombres y áreas — 2026-12-14
 
 **Estado actual:** las importaciones de Excel ya no guardan estrellas/emojis/símbolos decorativos en nombre, apellido ni área, y los datos existentes quedaron limpios. En repo y producción.
