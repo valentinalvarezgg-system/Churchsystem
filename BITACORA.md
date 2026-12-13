@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Backend de producción era un proceso huérfano: los fixes no estaban vivos — 2026-12-13
+
+**Estado actual:** el servidor que atendía `churchsystem.com.ar` (vía túnel) era un proceso `node src/server.js` lanzado el sábado 2026-12-12 13:06, ajeno al job de launchd. Por eso los cambios de backend de hoy (guard de credenciales TEST y `/plan/me` trial-aware) existían en disco pero **no estaban corriendo**: al hacer checkout igual llegaba a MercadoPago y MP respondía «Invalid request data». Proceso reemplazado por el job de launchd; producción sana con el código actual.
+
+### Causa raíz (evidencia)
+- `lsof :4000` → PID 9621 desde el sábado, mientras launchd (`com.churchsystem.backend`, KeepAlive + throttle 30s) reintentaba arrancar su propio proceso cada ~30s y moría con `EADDRINUSE` (visible en `/tmp/church-back.log`). Los `launchctl kickstart` anteriores reiniciaban el job perdedor, no al proceso residente.
+- El runner de launchd es `exec node server.js` sobre `~/.local/church-system/backend`, así que al morir el proceso viejo, launchd lo relanza con el código actual.
+
+### Cambios aplicados
+- Terminado el huérfano PID 9621; launchd levantó el backend nuevo (PID 61118, 23:14:34, hijo de launchd) en ~21s. Sin cambios de código en esta entrada: era el despliegue efectivo de las dos entradas anteriores.
+
+### Verificación
+- `/health` → 200 local tras el corte; el nuevo proceso es hijo de launchd (PPID 1) y ya no hay intentos EADDRINUSE cada 30s.
+- Con el código vivo, el checkout con credenciales TEST devuelve el 503 explícito del guard en vez del error críptico de MP; y `/plan/me` ya resuelve el trial a PRO en vivo.
+
+### Pendiente
+- MercadoPago en standby: cargar credenciales de producción y probar un preapproval real de punta a punta.
+- Evitar relanzar el runner a mano fuera de launchd (genera huérfanos que bloquean la puerta 4000 y dejan fixes sin aplicar).
+
+---
+
 ## Toast de error en blanco ilegible (tokens --c-error inexistentes) — 2026-12-13
 
 **Estado actual:** el toast de error del checkout (y de cualquier `toast.error`) se veía blanco con texto invisible en tema oscuro. Corregido en repo y producción. MercadoPago sigue en standby por decisión de Valentín: el mensaje que ahora se lee es justamente el guard 503 de credenciales TEST agregado en la entrada de Billing.
