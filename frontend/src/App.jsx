@@ -89,12 +89,10 @@ function useSetupCheck() {
 
   useEffect(() => {
     if (!user || user.rol !== 'PASTOR_GENERAL') { setCheckeado(true); return }
-    const forced = localStorage.getItem('church_force_setup') === '1'
-    if (forced) {
-      setMostrarWizard(true)
-      setCheckeado(true)
-      return
-    }
+    // Sin atajo por localStorage: el flag church_force_setup puede quedar
+    // pegado en '1' (ej. navegar por URL con el wizard abierto) y entonces
+    // el wizard reaparecía en cada recarga completa aunque el setup ya
+    // estuviera completado en el servidor. La verdad es /config.
     apiFetch('/config')
       .then(cfg => {
         const completado  = cfg.setup_completado === '1' || cfg.setup_completado === true
@@ -104,7 +102,9 @@ function useSetupCheck() {
         const tieneNombre = !!cfg.nombre_iglesia
         const hasOnboardingState = typeof cfg.onboarding_billing_confirmed !== 'undefined'
           || typeof cfg.onboarding_plan !== 'undefined'
-        setMostrarWizard(!completado || !tieneNombre || (hasOnboardingState && requiresBillingConfirmation && !billingOk))
+        const showWizard = !completado || !tieneNombre || (hasOnboardingState && requiresBillingConfirmation && !billingOk)
+        setMostrarWizard(showWizard)
+        if (!showWizard) localStorage.removeItem('church_force_setup')
         setCheckeado(true)
       })
       .catch(() => setCheckeado(true))

@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Wizard de setup reaparecía en cada recarga completa (flag local pegado) — 2026-12-13
+
+**Estado actual:** el wizard de configuración inicial ya no reaparece en cada Cmd+Shift+R para iglesias con setup completo, en repo y producción.
+
+### Causa raíz (evidencia)
+- En el DB de la iglesia reportada todo está completo: `setup_completado=1`, `onboarding_billing_confirmed=1`, `onboarding_plan=CHURCH_1000`, `nombre_iglesia=GODHOUSE`. Con esos valores el gate de `App.jsx` no debería mostrar el wizard.
+- Pero el gate tenía un atajo anterior a consultar el servidor: si `localStorage.church_force_setup === '1'`, mostraba el wizard sin mirar `/config`. Ese flag lo prenden los flujos OAuth/Registro y solo se limpia en `onCompleto` del wizard; si el usuario sale del wizard por URL/navegación (ej. ir a `/billing` con el overlay abierto), el flag queda en `1` para siempre y gana contra el DB en cada recarga completa.
+
+### Cambios aplicados
+- `App.jsx` (`useSetupCheck`): eliminado el atajo por localStorage. El gate siempre consulta `/config` (el wizard para usuarios nuevos se sigue mostrando porque en DB `setup_completado` no es `1`), y si el setup está completo limpia el flag pegado (`removeItem`) para que no resucite.
+- Service worker: caché `church-system-v11` → `v12` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio (solo frontend estático). Con los valores reales de la iglesia (completado + billing confirmado + nombre), la condición del gate da `showWizard=false` de forma determinista.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Calendario: carga infinita, fechas DATE y feed para Apple/Google/Outlook — 2026-12-13
 
 **Estado actual:** corregido el «Cargando…» eterno del Calendario y agregado el feed de suscripción iCalendar (Apple/Google/Outlook) + botones por evento. En repo y producción.
