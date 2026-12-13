@@ -138,6 +138,28 @@
 
 ---
 
+## Excel IA: la fila del AVISO se tomaba como encabezado — 2026-12-14
+
+**Estado actual:** la detección automática de columnas en Excel con IA vuelve a funcionar, incluso con planillas de asistencia del propio sistema. En repo y producción; backend sin cambios de frontend.
+
+### Causa raíz (evidencia)
+- La planilla de asistencia que genera el propio sistema tiene 4 filas antes de los datos: título/fecha, el **AVISO** (“SIEMPRE QUE LLEGUE… PEDIR NOMBRE, APELLIDO Y TELEFONO…”, una sola celda larga), fila vacía y recién ahí los encabezados reales (`N° APELLIDO NOMBRE Contacto P · LIDER ÁREA COMENTARIO`).
+- `detectarEncabezado` puntuaba con `includes` sobre las celdas completas: la celda del AVISO contiene «apellido» (+3) y «telefono» (+2) en prosa, sumó 5 ≥ umbral 4 y fue elegida como fila de encabezados en la fila 2, antes de llegar a la verdadera. Todas las columnas mostraban el mismo texto del AVISO y `buildMapeo` asignaba `apellido` a cada una (sin unicidad por campo).
+
+### Cambios aplicados
+- `backend/src/routes/excel_ia.js`: el scoring de encabezado solo considera celdas cortas (≤24 caracteres) — una prosa larga ya no puede ganarle a los títulos reales — y si ninguna fila alcanza el umbral devuelve la de mayor puntaje (antes un `3` fijo arbitrario). `buildMapeo` asigna cada destino una sola vez (`apellido`, `nombre`, `telefono`, `notas`, `__num`, `__miembro`, `__asist`, `__lider`, `__area`): los duplicados quedan sin mapear en vez de pisarse.
+- Mismos cambios en la copia de producción `~/.local/church-system` (backend reiniciado vía launchd) y `excel_ia.js` sincronizado a template + payloads desktop.
+
+### Verificación
+- Excel de prueba con el formato exacto de la planilla (título, AVISO, fila vacía, encabezados, 2 datos), contra `alpha` (:4100) y producción (:4000): columnas detectadas `N° APELLIDO NOMBRE Contacto P LIDER ÁREA COMENTARIO` con mapeo correcto uno a uno (`__num, apellido, nombre, telefono, __asist, __lider, __area, notas`), total 2 filas.
+- `node --check backend/src/routes/excel_ia.js` OK; `node --test backend/tests/*.test.js` → 15/15 OK; producción `/health` 200.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Mensajería: plantilla Bienvenida con JSX literal y badge WhatsApp engañoso — 2026-12-14
 
 **Estado actual:** corregidos los errores de `/app/mensajes` reportados por Valentín, en repo y producción.

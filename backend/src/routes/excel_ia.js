@@ -17,8 +17,13 @@ const isEmpty = v => !v || VACIO_RE.test(String(v).trim()) || String(v).trim() =
 const tienesMarca = v => MARCA_RE.test(String(v ?? ''))
 
 function detectarEncabezado(rows) {
+  let bestIdx = 0
+  let bestScore = 0
   for (let i = 0; i < Math.min(rows.length, 12); i++) {
-    const r = rows[i].map(v => String(v ?? '').toLowerCase().trim())
+    // Solo celdas cortas cuentan como encabezado: una fila de texto largo
+    // (ej. el AVISO de la planilla de asistencia, que menciona "apellido" y
+    // "telefono" en prosa) no debe ganarle a la fila de títulos real.
+    const r = rows[i].map(v => String(v ?? '').toLowerCase().trim()).filter(c => c && c.length <= 24)
     const score =
       (r.some(c => c === 'n°' || c === 'n' || c === '#') ? 2 : 0) +
       (r.some(c => c.includes('apellido') || c === 'miembro') ? 3 : 0) +
@@ -26,9 +31,10 @@ function detectarEncabezado(rows) {
       (r.some(c => c.includes('contacto') || c.includes('tel')) ? 2 : 0) +
       (r.some(c => c === 'área' || c === 'area') ? 1 : 0) +
       (r.some(c => c === 'lider' || c === 'líder') ? 1 : 0)
+    if (score > bestScore) { bestScore = score; bestIdx = i }
     if (score >= 4) return i
   }
-  return 3
+  return bestScore > 0 ? bestIdx : 0
 }
 
 function detectarFormato(headers) {
@@ -42,17 +48,24 @@ function detectarFormato(headers) {
 
 function buildMapeo(headers) {
   const mapeo = {}
+  const usados = new Set()
+  const asignar = (h, target) => {
+    // Un campo destino por columna: si ya fue asignado, dejar sin mapear.
+    if (target && usados.has(target)) { mapeo[h] = null; return }
+    if (target) usados.add(target)
+    mapeo[h] = target
+  }
   headers.forEach(h => {
     const hl = String(h).toLowerCase().trim()
-    if (hl === 'n°' || hl === '#' || hl === 'n')                         { mapeo[h] = '__num';     return }
-    if (hl === 'miembro')                                                  { mapeo[h] = '__miembro'; return }
-    if (hl.includes('apellido'))                                           { mapeo[h] = 'apellido';  return }
-    if (hl === 'nombre')                                                   { mapeo[h] = 'nombre';    return }
-    if (hl.includes('contacto') || hl === 'tel' || hl.includes('telef')) { mapeo[h] = 'telefono';  return }
-    if (hl === 'p' || hl === 'est' || hl === 'presente')                  { mapeo[h] = '__asist';   return }
-    if (hl === 'lider' || hl === 'líder')                                  { mapeo[h] = '__lider';   return }
-    if (hl === 'área' || hl === 'area')                                    { mapeo[h] = '__area';    return }
-    if (hl.includes('comentario') || hl.includes('obs'))                  { mapeo[h] = 'notas';     return }
+    if (hl === 'n°' || hl === '#' || hl === 'n')                         { asignar(h, '__num');     return }
+    if (hl === 'miembro')                                                  { asignar(h, '__miembro'); return }
+    if (hl.includes('apellido'))                                           { asignar(h, 'apellido');  return }
+    if (hl === 'nombre')                                                   { asignar(h, 'nombre');    return }
+    if (hl.includes('contacto') || hl === 'tel' || hl.includes('telef')) { asignar(h, 'telefono');  return }
+    if (hl === 'p' || hl === 'est' || hl === 'presente')                  { asignar(h, '__asist');   return }
+    if (hl === 'lider' || hl === 'líder')                                  { asignar(h, '__lider');   return }
+    if (hl === 'área' || hl === 'area')                                    { asignar(h, '__area');    return }
+    if (hl.includes('comentario') || hl.includes('obs'))                  { asignar(h, 'notas');     return }
     mapeo[h] = null
   })
   return mapeo
