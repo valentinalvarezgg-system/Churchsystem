@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Wizard reaparecía tras quitar el flag: '1' volvía como número — 2026-12-13
+
+**Estado actual:** el wizard ya no reaparece en recargas completas para iglesias con setup completo, en repo y producción. Quedaba una segunda causa detrás de la entrada anterior del flag.
+
+### Causa raíz (evidencia)
+- `readTenantConfig` (`backend/src/lib/tenant-config.js`) hace `JSON.parse` sobre cada `valor` de `Configuracion`: el `'1'` guardado vuelve como **número 1** en la respuesta de `GET /config`.
+- El gate de `App.jsx` comparaba `cfg.setup_completado === '1' || === true`: con el número 1 ambas dan falso siempre, así que `completado` y `billingOk` salían false aunque el DB tuviera `'1'` correcto (verificado en vivo para la iglesia del usuario: setup_completado=1, billing_confirmed=1, nombre presente, sin filas globales que pisen).
+- Por eso, aun sin el flag local, cada recarga completa resolvía `showWizard=true`.
+
+### Cambios aplicados
+- `App.jsx` (`useSetupCheck`): helper `isOne` (`'1' | true | 1`) para `setup_completado` y `onboarding_billing_confirmed`. El resto de comparaciones `=== '1'` del front son sobre URL/localStorage (siempre strings) o ya envuelven con `String(...)` (wizard), auditadas sin cambios.
+- Service worker: caché `church-system-v13` → `v14` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio (solo frontend estático). Con los valores reales de la iglesia, `isOne(1) === true` para ambos flags → `showWizard=false`.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Eventos absorbida por Calendario: una sola página — 2026-12-13
 
 **Estado actual:** a pedido de Valentín, Calendario y Eventos quedan en una sola página: **`/calendario`**. La ruta `/eventos` redirige a `/calendario?vista=lista` y la entrada «Eventos» salió del menú. Sin pérdida de funciones.

@@ -94,8 +94,10 @@ function useSetupCheck() {
     // estuviera completado en el servidor. La verdad es /config.
     apiFetch('/config')
       .then(cfg => {
-        const completado  = cfg.setup_completado === '1' || cfg.setup_completado === true
-        const billingOk = cfg.onboarding_billing_confirmed === '1' || cfg.onboarding_billing_confirmed === true
+        // readTenantConfig hace JSON.parse de los valores: '1' vuelve como número 1.
+        const isOne = v => v === '1' || v === true || v === 1
+        const completado  = isOne(cfg.setup_completado)
+        const billingOk = isOne(cfg.onboarding_billing_confirmed)
         const onboardingPlan = normalizeCommercialPlan(cfg.onboarding_plan || user?.plan || 'FREE') || 'FREE'
         const requiresBillingConfirmation = onboardingPlan !== 'FREE'
         const tieneNombre = !!cfg.nombre_iglesia
