@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import XLSX from '../lib/xlsx-safe.js'
+import PDFDocument from 'pdfkit'
 
 const router = Router()
 
@@ -377,6 +378,98 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
   const totalPresentes = cultos.reduce((a, c) => a + Number(c.presentes), 0)
   const totalCultoAsist = cultos.reduce((a, c) => a + Number(c.total), 0)
   const pctAsist = totalCultoAsist > 0 ? Math.round(totalPresentes / totalCultoAsist * 100) : 0
+
+  // ?format=pdf → PDF real (antes el botón PDF descargaba el HTML con nombre .xlsx)
+  if (req.query.format === 'pdf') {
+    const safeColor = /^#[0-9a-f]{6}$/i.test(color) ? color : '#2563EB'
+    const doc = new PDFDocument({ size: 'A4', margins: { top: 40, left: 40, bottom: 40, right: 40 } })
+    res.setHeader('Content-Type', 'application/pdf')
+    res.setHeader('Content-Disposition', `attachment; filename="reporte-${tipo}-${desde}.pdf"`)
+    doc.pipe(res)
+
+    const pageW = 595.28
+    const x0 = 40
+    const w = pageW - 80
+
+    doc.rect(x0, 40, w, 64).fill(safeColor)
+    doc.fillColor('white').font('Helvetica-Bold').fontSize(20).text(iglesia, x0 + 16, 52, { width: w - 190 })
+    doc.font('Helvetica').fontSize(12).text(titulo, x0 + 16, 78, { width: w - 190 })
+    doc.fontSize(10).text(`Generado: ${fechaHoy}`, x0 + w - 170, 54, { width: 154, align: 'right' })
+    doc.text(`${totalPersonas} miembros en total`, x0 + w - 170, 68, { width: 154, align: 'right' })
+
+    let y = 120
+    const cards = [
+      ['Nuevas personas', String(nuevasPersonas.length)],
+      ['Cultos realizados', String(cultos.length)],
+      ['Asistencia prom.', `${pctAsist}%`],
+      ['Ofrendas', totalOfrendas > 0 ? `$${Number(totalOfrendas).toLocaleString('es-AR')}` : '—'],
+    ]
+    const cardW = (w - 36) / 4
+    cards.forEach(([label, value], i) => {
+      const x = x0 + i * (cardW + 12)
+      doc.roundedRect(x, y, cardW, 58, 8).fillColor('#F8FAFC').fill().strokeColor('#E2E8F0').stroke()
+      doc.fillColor(safeColor).font('Helvetica-Bold').fontSize(20).text(value, x + 10, y + 10, { width: cardW - 20 })
+      doc.fillColor('#64748B').font('Helvetica-Bold').fontSize(8).text(label.toUpperCase(), x + 10, y + 38, { width: cardW - 20 })
+    })
+    y += 78
+
+    const drawTable = (title, headers, rows) => {
+      if (y > 720) { doc.addPage(); y = 40 }
+      doc.fillColor('#0F172A').font('Helvetica-Bold').fontSize(13).text(title, x0, y)
+      y += 20
+      const colW = headers.map(h => h.w)
+      const drawRow = (cells, bold = false, bg = null) => {
+        if (y > 780) { doc.addPage(); y = 40 }
+        if (bg) doc.rect(x0, y - 3, w, 18).fillColor(bg).fill()
+        let cx = x0
+        doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(10)
+        cells.forEach((cell, i) => {
+          doc.fillColor('#334155').text(String(cell ?? '—'), cx + 4, y, { width: colW[i] - 8, lineBreak: false })
+          cx += colW[i]
+        })
+        y += 18
+      }
+      drawRow(headers.map(h => h.label), true, '#F1F5F9')
+      if (!rows.length) {
+        doc.fillColor('#94A3B8').font('Helvetica').fontSize(11).text('Sin registros en este período', x0, y + 4)
+        y += 22
+      }
+      rows.forEach(r => drawRow(r))
+      y += 14
+    }
+
+    drawTable('Nuevas personas', [
+      { label: 'Nombre', w: 190 }, { label: 'Estado', w: 110 }, { label: 'Teléfono', w: 110 }, { label: 'Fecha ingreso', w: 105 },
+    ], nuevasPersonas.map(p => [`${p.apellido || ''} ${p.nombre || ''}`.trim() || '—', p.estado || '—', p.telefono || '—', p.createdAt ? new Date(p.createdAt).toLocaleDateString('es-AR') : '—']))
+
+    drawTable('Asistencia por culto', [
+      { label: 'Culto', w: 200 }, { label: 'Fecha', w: 95 }, { label: 'Presentes', w: 80 }, { label: 'Total', w: 60 }, { label: '%', w: 80 },
+    ], cultos.map(c => {
+      const p = c.total > 0 ? Math.round(c.presentes / c.total * 100) : 0
+      return [c.nombre || '—', String(c.fecha).slice(0, 10), String(c.presentes), String(c.total), `${p}%`]
+    }))
+
+    if (seguimientos.length > 0) {
+      drawTable('Seguimientos realizados', [
+        { label: 'Tipo', w: 340 }, { label: 'Cantidad', w: 175 },
+      ], seguimientos.map(s => [s.tipo || '—', String(s.qty)]))
+    }
+
+    if (finanzas.length > 0) {
+      drawTable('Finanzas del período', [
+        { label: 'Tipo', w: 220 }, { label: 'Cantidad', w: 120 }, { label: 'Total', w: 175 },
+      ], [
+        ...finanzas.map(f => [f.tipo || '—', String(f.qty), `$${Number(f.total || 0).toLocaleString('es-AR')}`]),
+        ['TOTAL', '', `$${totalOfrendas.toLocaleString('es-AR')}`],
+      ])
+    }
+
+    if (y > 760) { doc.addPage(); y = 40 }
+    doc.fillColor('#94A3B8').font('Helvetica').fontSize(9)
+      .text(`Church System — Generado el ${new Date().toLocaleString('es-AR')}`, x0, y + 10, { width: w, align: 'center' })
+    doc.end()
+    return
+  }
 
   const html = `<!DOCTYPE html>
 <html lang="es">

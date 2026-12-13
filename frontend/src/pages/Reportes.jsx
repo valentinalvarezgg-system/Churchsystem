@@ -176,9 +176,9 @@ export default function Reportes() {
 
   function exportarPDF() {
     if (tipo === 'semanal') {
-      descargar('/export/reporte/semanal', 'reporte-semanal.xlsx')
+      descargar('/export/reporte/semanal?format=pdf', 'reporte-semanal.pdf')
     } else if (tipo === 'mensual') {
-      descargar(`/export/reporte/mensual?mes=${mes}`, 'reporte-mensual.xlsx')
+      descargar(`/export/reporte/mensual?mes=${mes}&format=pdf`, 'reporte-mensual.pdf')
     } else {
       imprimirReporte()
     }

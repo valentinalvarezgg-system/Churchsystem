@@ -23,6 +23,31 @@
 
 ---
 
+## Botón PDF descargaba un Excel (y sin formato PDF) — 2026-12-14
+
+**Estado actual:** el botón **PDF** de Reportes ahora descarga un PDF real (`reporte-semanal.pdf` / `reporte-mensual.pdf`), en repo y producción. Antes descargaba un `.xlsx`.
+
+### Causa raíz (evidencia)
+- `exportarPDF()` llamaba a `/export/reporte/semanal|mensual` guardando el resultado como `reporte-*.xlsx`. Esos endpoints ni siquiera devuelven Excel: devuelven la página HTML de impresión pensada para ver en el navegador — el archivo bajado era ese HTML renombrado a `.xlsx` (3,5 KB), inservible como planilla y sin relación con un PDF.
+- No existía ningún generador de PDF en el proyecto (sin `pdfkit`/`pdf-lib`/headless en dependencias): el único «PDF» real era el diálogo Imprimir del navegador.
+
+### Cambios aplicados
+- Backend: `/export/reporte/:tipo?format=pdf` genera un PDF verdadero con **pdfkit** (nueva dependencia en `backend/package.json` + lock): encabezado con color de la iglesia, 4 tarjetas (nuevas personas, cultos, asistencia %, ofrendas), tablas de nuevas personas, asistencia por culto, seguimientos y finanzas del período, con paginación. Sin `format=pdf` la respuesta HTML anterior queda intacta.
+- Frontend: `exportarPDF()` pide `?format=pdf` y guarda `reporte-semanal.pdf` / `reporte-mensual.pdf` (el modo general sigue yendo por Imprimir, como antes). El botón Excel no cambia (sigue siendo la planilla de personas).
+- Test de seguridad actualizado: «Reportes.jsx PDF incluye logo» ahora asserta `/app/logo-light.svg` (el logo real público) en vez del viejo `churchsystem.com.ar/logo.png` inexistente, que un cambio anterior había dejado en rojo sin ser detectado.
+- `pdfkit` instalado también en la copia de producción `~/.local` (store `~/Library/pnpm`) y en los 4 payloads desktop (template + mac-arm/mac-intel/windows), con `export.js` sincronizado: sin la dependencia el backend del desktop no arrancaría al importar la ruta.
+- Service worker: caché `church-system-v19` → `v20` en ambas copias. `dist` regenerada en repo y producción.
+
+### Verificación
+- Contra servidor real (token diagnóstico de 5 min): `GET /export/reporte/semanal?format=pdf` y `…/mensual?mes=2026-12&format=pdf` → 200 `application/pdf`, magic `%PDF-`, ~2,5 KB, en `alpha` (:4100) y en producción (:4000); sin `format=pdf` sigue 200 `text/html`. `pdfkit` importa OK desde el backend del payload Windows.
+- `node --test backend/tests/*.test.js` → 15/15 OK (tras actualizar la aserción del logo); build frontend OK en ambas copias; producción `/health` 200 tras reinicio launchd.
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+- Sincronizar el catálogo comercial nuevo en `backend/src/lib/billing.js` de este repo.
+
+---
+
 ## Impresión de Reportes: salía sin los CSS de la app — 2026-12-14
 
 **Estado actual:** corregida la vista de impresión de Reportes (`Imprimir` y PDF en modo general), en repo y producción.

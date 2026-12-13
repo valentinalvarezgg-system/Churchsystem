@@ -138,7 +138,7 @@ test('config.js: tenant Argentina tiene pais/divisa/idioma whitelist', () => {
 test('Reportes.jsx: PDF incluye logo y footer', () => {
   const codigo = readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'pages', 'Reportes.jsx'), 'utf8')
   assert.ok(codigo.includes('logoUrl'), 'Debe incluir logoUrl')
-  assert.ok(codigo.includes('churchsystem.com.ar/logo.png'), 'Debe apuntar al logo público')
+  assert.ok(codigo.includes('/app/logo-light.svg'), 'Debe apuntar al logo público')
   assert.ok(codigo.includes('footer'), 'Debe incluir footer')
   assert.ok(codigo.includes('Uso interno'), 'Debe marcar como uso interno')
 })
