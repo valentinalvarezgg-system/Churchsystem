@@ -246,6 +246,28 @@
 
 ---
 
+## Asistente IA sin configurar: controles activos, link roto y contrastes — 2026-12-14
+
+**Estado actual:** corregida la pantalla del Asistente IA cuando no hay proveedor configurado, en repo y producción. El asistente sigue sin API key (pendiente de configuración): ahora se entiende y no deja enviar.
+
+### Causa raíz (evidencia)
+- Con `ia_configurada=false` la pantalla mostraba el aviso pero dejaba activos input, botón de envío y sugerencias: al preguntar, la consulta fallaba y el error aparecía como un mensaje más del asistente, perdiendo el texto escrito.
+- El enlace «Configuración → IA» apuntaba a `/configuracion` (fuera de la SPA, basename `/app`): caía fuera del router.
+- El icono del estado vacío medía 18px fijos (el SVG de `Icons.AI` ignora el `fontSize:56` del contenedor): puntito perdido en el vacío. Las sugerencias no definían color (gris por defecto sobre fondo oscuro, casi ilegibles) y la burbuja del usuario usaba `var(--surface)` (casi negro en dark) sobre el primario. El badge de éxito usaba `var(--c-green-dark)`, token inexistente.
+
+### Cambios aplicados
+- `AsistenteIA.jsx`: con `sinKey`, input y sugerencias deshabilitados (placeholder guía a Configuración) y `enviar()` corta antes de llamar a la API; link corregido a `/app/configuracion`; badge con token `--c-success` real; estado vacío con tile `--primary-soft` e icono IA de 32px en primario; sugerencias con `var(--text)` y peso 500 (opacidad reducida cuando sin key); avatar de usuario con icono `User` blanco y burbuja propia en `#fff` sobre primario; botón enviar con icono `ArrowUp` (nuevo en `Icons.jsx`) y estados deshabilitado claros.
+- Service worker: caché `church-system-v25` → `v26` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`. Backend sin cambios.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- Cargar una clave de proveedor IA (Groq gratis sugerido en el aviso) en Configuración → IA para activar el asistente.
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Filas basura importadas como personas (horarios, headers repetidos) — 2026-12-14
 
 **Estado actual:** limpiadas las personas falsas que entraron en importaciones anteriores y agregado el filtro para que no vuelvan a entrar. En repo y producción.

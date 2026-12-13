@@ -9,7 +9,7 @@ import {
   Info, CheckCircle, XCircle, Heart, MapPin,
   Phone, Mail, Globe, Filter, RefreshCw,
   Upload, Eye, EyeOff, Copy, ExternalLink,
-  ArrowLeft, ArrowRight, TrendingUp, TrendingDown,
+  ArrowLeft, ArrowRight, ArrowUp, TrendingUp, TrendingDown,
   Building2, UserPlus, QrCode, Zap, Crown,
   FileText, Send, Archive, ChevronLeft, Package, Folder, FolderPlus, Wrench
 } from 'lucide-react'
@@ -68,6 +68,7 @@ export const Icons = {
   External:     (p) => <ExternalLink      {...size} {...p} />,
   ArrowLeft:    (p) => <ArrowLeft         {...size} {...p} />,
   ArrowRight:   (p) => <ArrowRight        {...size} {...p} />,
+  ArrowUp:      (p) => <ArrowUp           {...size} {...p} />,
   TrendingUp:   (p) => <TrendingUp        {...size} {...p} />,
   TrendingDown: (p) => <TrendingDown      {...size} {...p} />,
   Building:     (p) => <Building2         {...size} {...p} />,
