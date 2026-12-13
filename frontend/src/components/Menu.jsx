@@ -320,7 +320,6 @@ export default function Menu() {
           {lnk('/', <Icons.Dashboard />, tt('dashboard'), true)}
           {lnk('/analytics', <Icons.Reports />, 'Analytics')}
           {isMax && lnk('/premium', <Icons.Premium />, tt('executive'))}
-          {lnk('/planes', <Icons.Premium />, 'Planes')}
           {NAV_SECTIONS_BY_TIER[navTier].map(section => (
             <div key={section.titleKey}>
               {(() => {

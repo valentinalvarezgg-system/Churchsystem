@@ -48,7 +48,6 @@ const Documentos       = lazy(() => import('./pages/Documentos.jsx'))
 const Liderazgo        = lazy(() => import('./pages/Liderazgo.jsx'))
 const MapaGrupos       = lazy(() => import('./pages/MapaGrupos.jsx'))
 const PortalMiembro    = lazy(() => import('./pages/PortalMiembro.jsx'))
-const Planes            = lazy(() => import('./pages/Planes.jsx'))
 const Billing           = lazy(() => import('./pages/Billing.jsx'))
 const RecuperarPassword = lazy(() => import('./pages/RecuperarPassword.jsx'))
 const Ministerios       = lazy(() => import('./pages/Ministerios.jsx'))
@@ -195,9 +194,10 @@ export default function App() {
           <Route path="/portal"        element={<PortalMiembro />} />
           <Route path="/portal/*"      element={<PortalMiembro />} />
           <Route path="/analytics"    element={<ProtectedRoute roles={APP_ROLES}   element={<Analytics />} />} />
-          <Route path="/planes"       element={<ProtectedRoute roles={APP_ROLES}   element={<Planes />} />} />
           <Route path="/billing"      element={<ProtectedRoute roles={ADMIN_ROLES} element={<Billing />} />} />
           <Route path="/app/billing"  element={<Navigate to="/billing" replace />} />
+          <Route path="/planes"       element={<Navigate to="/billing" replace />} />
+          <Route path="/app/planes"   element={<Navigate to="/billing" replace />} />
           <Route path="*"              element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

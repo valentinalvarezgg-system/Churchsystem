@@ -95,6 +95,8 @@ function mpRequest(method, path, body) {
 router.post('/crear-preferencia', requireAuth, requireRol('PASTOR_GENERAL'), async (req, res) => {
   if (!MP_ACCESS_TOKEN)
     return res.status(503).json({ error: 'MercadoPago no configurado. Agregá MP_ACCESS_TOKEN en Configuración.' })
+  if (MP_ACCESS_TOKEN.startsWith('TEST-'))
+    return res.status(503).json({ error: 'MercadoPago está en modo de prueba (credenciales TEST): no se puede cobrar. Cargá las credenciales de producción (MP_ACCESS_TOKEN / MP_PUBLIC_KEY) en el servidor.' })
   if (!SAFE_PUBLIC_URL)
     return res.status(503).json({ error: 'PUBLIC_URL no configurado correctamente para checkout.' })
 

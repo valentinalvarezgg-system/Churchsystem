@@ -1,6 +1,32 @@
 # BITÁCORA — Church System
 ---
 
+## Checkout Billing: deduplicación Planes fuera, guard de credenciales TEST — 2026-12-13
+
+**Estado actual:** a pedido de Valentín se eliminó la página **Planes** (archivo, rutas y entrada de menú) y quedó **Billing** como única página de planes/checkout. Diagnosticado por qué fallaba el checkout en ambas.
+
+### Causa raíz (evidencia)
+- **Planes:** el backend `/mp/crear-preferencia` responde `initPoint`, pero el front buscaba `checkoutUrl/checkout_url/init_point/approvalUrl` — nunca `initPoint`. La preferencia se creaba bien en MercadoPago y el front igual mostraba error sin redirigir.
+- **Billing:** usa `/subscriptions/create` (preapproval recurrente de MP). Probado contra la API real de MP con las credenciales del servidor: devuelve `400 guest_site_mismatch` («Payer is associated with a different site») porque **las credenciales cargadas en producción son TEST** (`MP_ACCESS_TOKEN` y `MP_PUBLIC_KEY` empiezan con `TEST-`, verificado sin imprimir valores). Con credenciales de prueba ningún pagador real puede completar el preapproval.
+- El resto del flujo Billing está sano: catálogo `/plan/lista` y tabla `subscription_plans` coinciden (STARTER $19.900/mes, PRO $41.900, MAX $81.900, CHURCH_1000 $163.900, todos activos en frecuencia mensual).
+
+### Cambios aplicados
+- Eliminada `frontend/src/pages/Planes.jsx`; `/planes` y `/app/planes` redirigen a `/billing`; fuera la entrada «Planes» del menú principal. Billing queda como única pantalla de checkout (accesible desde banner de trial, gate de upgrade y URL `/billing`), con su panel de estado (trial/gracia/pendiente) intacto.
+- `COMMERCIAL_PLAN_ORDER` alineado a los planes activos en DB (`FREE, STARTER, PRO, MAX, CHURCH_1000`); CHURCH_100/CHURCH_500 figuraban inactivos en `subscription_plans`.
+- Guard en backend (`mercadopago.js` y `subscriptions.js`): si `MP_ACCESS_TOKEN` empieza con `TEST-`, el checkout responde `503` con mensaje claro en español en vez del error críptico de MP.
+- Service worker: caché `church-system-v4` → `v5` para que los clientes tomen el front nuevo sin servir la página eliminada desde caché.
+- Mismos cambios aplicados en la copia de producción `~/.local/church-system` (dist regenerada y backend reiniciado vía launchd, `/health` 200) y `dist/` sincronizada a `local-edition/template` y payloads.
+
+### Verificación
+- `node --test backend/tests/*.test.js` → 15/15 OK; `pnpm --dir frontend build` → OK en ambas copias; `node --check` OK en rutas tocadas.
+- Sin referencias a `Planes.jsx` en `frontend/src`; no queda chunk de Planes en `dist/`.
+
+### Pendiente
+- **Cargar credenciales de producción de MercadoPago** (`APP_USR-…`) en `MP_ACCESS_TOKEN`/`MP_PUBLIC_KEY` del servidor (copia `~/.local` y, cuando se use, Render) y reiniciar/verificar con un pagador real. Hasta entonces el checkout responde el 503 del guard: mensaje correcto, cobro imposible en modo TEST.
+- El catálogo comercial nuevo del 2026-12-12 (labels Esencial/Iglesia/Red y precios) vive en la copia de producción y en la landing; `backend/src/lib/billing.js` de este repo todavía tiene la lista anterior. Sincronizar antes de deployar desde `alpha` para no retroceder precios/nombres.
+
+---
+
 ## Nuevo logo «Nodo-C» — 2026-12-13
 
 **Estado actual:** logo integrado en app, landing y desktop local, y mergeado a GitHub (`9766c3c` en `master`, push OK). Reemplaza el tile anterior blanco/oscuro con gradiente azul-violeta.

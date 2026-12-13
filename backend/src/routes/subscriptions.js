@@ -512,6 +512,9 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
 
     if (platform === 'mercadopago') {
       if (!MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Falta MP_ACCESS_TOKEN.' })
+      if (MP_ACCESS_TOKEN.startsWith('TEST-')) {
+        return res.status(503).json({ error: 'MercadoPago está en modo de prueba (credenciales TEST): no se puede cobrar. Cargá las credenciales de producción (MP_ACCESS_TOKEN / MP_PUBLIC_KEY) en el servidor.' })
+      }
       const payerEmail = String(req.user?.email || '').trim()
       if (!payerEmail) {
         return res.status(400).json({ error: 'Falta email del usuario para crear la suscripción en Mercado Pago.' })
