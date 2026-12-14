@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import Icons from '../components/Icons.jsx'
 import Menu from '../components/Menu.jsx'
-import { apiFetch, getUser, getApiUrl } from '../services/api.js'
+import { apiFetch, getUser, getApiUrl, getAuthToken } from '../services/api.js'
 import Modal, { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 import { makeI18n } from '../lib/i18n.js'
@@ -354,7 +354,7 @@ export default function Asistencia() {
               <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
                 {canManage && <>
                   <button className="btn btn-primary btn-sm" onClick={guardar} disabled={saving || !detalle}>{saving ? t('saving') : t('save')}</button>
-                  <button className="btn btn-ghost btn-sm" data-tip="Descargar planilla Excel con la asistencia" onClick={async()=>{const tk=localStorage.getItem('token');const r=await fetch(`${getApiUrl()}/export/asistencia/${selected}`,{headers:{Authorization:`Bearer ${tk}`}});if(!r.ok)return;const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`asistencia-${selected}.xlsx`;a.click();URL.revokeObjectURL(u)}}>{t('export')}</button>
+                  <button className="btn btn-ghost btn-sm" data-tip="Descargar planilla Excel con la asistencia" onClick={async()=>{const tk=getAuthToken();const r=await fetch(`${getApiUrl()}/export/asistencia/${selected}`,{headers:{Authorization:`Bearer ${tk}`}});if(!r.ok)return;const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`asistencia-${selected}.xlsx`;a.click();URL.revokeObjectURL(u)}}>{t('export')}</button>
                   <button className="btn btn-danger btn-sm" data-tip="Eliminar este culto y su registro de asistencia" onClick={()=>setConfirmDelCulto(selected)}>{t('delete')}</button>
                 </>}
               </div>

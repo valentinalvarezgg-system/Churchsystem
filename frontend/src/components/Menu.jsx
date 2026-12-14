@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { getUser, apiFetch, getStoredContext, setStoredContext } from '../services/api.js'
+import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken } from '../services/api.js'
 import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
@@ -203,8 +203,11 @@ export default function Menu() {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
-  function logout() {
-    localStorage.removeItem('token')
+  async function logout() {
+    // Revoca la sesión en el servidor (cookie de refresh): sin esto el
+    // boot-refresh resucitaría la sesión al recargar.
+    try { await apiFetch('/auth/logout', { method: 'POST', skipAuthRedirect: true }) } catch {}
+    clearAuthToken()
     localStorage.removeItem('user')
     navigate('/login')
   }

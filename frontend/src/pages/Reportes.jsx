@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Icons from '../components/Icons.jsx'
 import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
-import { apiFetch, getApiUrl } from '../services/api.js'
+import { apiFetch, getApiUrl, getAuthToken } from '../services/api.js'
 import { useRealtimeQuery } from '../hooks/useRealtimeQuery.js'
 import { useOrientation } from '../hooks/useOrientation.js'
 import { makeI18n } from '../lib/i18n.js'
@@ -161,7 +161,7 @@ export default function Reportes() {
   )
 
   async function descargar(path, nombre) {
-    const token = localStorage.getItem('token')
+    const token = getAuthToken()
     const base  = getApiUrl()
     try {
       const res = await fetch(`${base}${path}`, { headers: { Authorization: `Bearer ${token}` } })

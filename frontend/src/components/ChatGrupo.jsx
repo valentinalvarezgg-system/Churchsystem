@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { apiFetch, getApiUrl, getUser } from '../services/api.js'
+import { apiFetch, getApiUrl, getUser, getAuthToken } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 
 export default function ChatGrupo({ grupoId, grupoNombre }) {
@@ -20,7 +20,7 @@ export default function ChatGrupo({ grupoId, grupoNombre }) {
   // Conectar SSE
   useEffect(() => {
     loadHistorial()
-    const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : ''
+    const token = typeof localStorage !== 'undefined' ? getAuthToken() : ''
     const controller = new AbortController()
     sseRef.current = controller
 

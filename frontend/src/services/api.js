@@ -23,6 +23,50 @@ const getApiBase = () => {
 }
 
 const API = getApiBase()
+
+// Token de acceso: en web vive solo en memoria (nada persistente legible
+// por un XSS); al recargar se renueva desde la cookie httpOnly de refresh.
+// En nativo (Capacitor) sigue en localStorage: la cookie cross-origin de
+// la webview no persiste entre reinicios de la app.
+let tokenMemoria = null
+export function getAuthToken() {
+  return isNativeApp() ? localStorage.getItem('token') : tokenMemoria
+}
+export function setAuthToken(t) {
+  tokenMemoria = t || null
+  if (isNativeApp()) {
+    if (t) localStorage.setItem('token', t)
+    else localStorage.removeItem('token')
+  } else {
+    // Limpia cualquier token legacy persistido antes de la migración a memoria.
+    localStorage.removeItem('token')
+  }
+}
+export function clearAuthToken() { setAuthToken(null) }
+
+async function refreshAccessToken() {
+  try {
+    const res = await fetch(`${API}/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' } })
+    if (!res.ok) return false
+    const data = await res.json().catch(() => null)
+    if (!data?.token) return false
+    setAuthToken(data.token)
+    if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
+    return true
+  } catch { return false }
+}
+
+let bootPromise = null
+export function bootSession() {
+  if (!bootPromise) {
+    bootPromise = (async () => {
+      if (isNativeApp() || getAuthToken()) return
+      await refreshAccessToken()
+    })()
+  }
+  return bootPromise
+}
+
 const DATA_EVENT = 'church:data-changed'
 const channel = typeof BroadcastChannel !== 'undefined'
   ? new BroadcastChannel('church-system-sync')
@@ -79,7 +123,8 @@ function getOrCreateSessionId() {
 }
 
 export async function apiFetch(path, options = {}) {
-  const token = localStorage.getItem('token')
+  if (!isNativeApp()) await bootSession()
+  const token = getAuthToken()
   const url   = `${API}${path}`
   const method = (options.method || 'GET').toUpperCase()
   const lang = localStorage.getItem('church_lang')
@@ -109,8 +154,15 @@ export async function apiFetch(path, options = {}) {
     throw new Error('No se pudo conectar con el servidor. Revisá tu conexión e intentá nuevamente.')
   }
 
+  // Access vencido pero refresh vivo: renovar una vez y reintentar.
+  if (res.status === 401 && token && !skipAuthRedirect && !options._sinReintentar && !isNativeApp()) {
+    if (await refreshAccessToken()) {
+      return apiFetch(path, { ...options, _sinReintentar: true })
+    }
+  }
+
   if (res.status === 401 && token && !skipAuthRedirect) {
-    localStorage.removeItem('token')
+    clearAuthToken()
     localStorage.removeItem('user')
     // La pantalla pública de check-in (scan QR, sin cuenta) nunca debe ser
     // secuestrada por una sesión vencida de otro contexto: cualquiera con

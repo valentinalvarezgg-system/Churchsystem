@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser } from '../services/api.js'
+import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { authCopy } from '../utils/i18n-auth.js'
 import { APP_VERSION_LABEL } from '../version.js'
@@ -122,7 +122,7 @@ export default function Login() {
             // browser sends it automatically — no body needed.
             res = await apiFetch('/auth/oauth-bridge', { method: 'POST', skipAuthRedirect: true })
           }
-          localStorage.setItem('token', res.token)
+          setAuthToken(res.token)
           localStorage.setItem('user', JSON.stringify(res.user))
           syncContextFromUser(res.user)
           if (searchParams.get('setup') === '1') {
@@ -206,7 +206,7 @@ export default function Login() {
     setLoading(true)
     try {
       const res = await apiFetch('/auth/login', { method:'POST', body:JSON.stringify({ email: nextEmail, password: nextPassword, rememberMe }) })
-      localStorage.setItem('token', res.token)
+      setAuthToken(res.token)
       localStorage.setItem('user', JSON.stringify(res.user))
       syncContextFromUser(res.user)
       await touchSesion()

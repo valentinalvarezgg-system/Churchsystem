@@ -20,7 +20,7 @@ import './styles/device-mobile.css'
 import './hooks/useDevice.js'
 import { initDB } from './lib/indexed-db-helper.js'
 import { isNativeApp } from './lib/native.js'
-import { apiFetch, syncContextFromUser } from './services/api.js'
+import { apiFetch, syncContextFromUser, setAuthToken } from './services/api.js'
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
 // Retorno OAuth nativo: churchsystem://auth?code=<bridge monouso>.
@@ -36,7 +36,7 @@ if (isNativeApp()) {
         const code = parsed.searchParams.get('code')
         if (!code) { window.location.href = '/login'; return }
         const res = await apiFetch('/oauth/app-exchange', { method: 'POST', body: JSON.stringify({ code }), skipAuthRedirect: true })
-        localStorage.setItem('token', res.token)
+        setAuthToken(res.token)
         localStorage.setItem('user', JSON.stringify(res.user))
         syncContextFromUser(res.user)
         if (parsed.searchParams.get('setup') === '1') localStorage.setItem('church_force_setup', '1')

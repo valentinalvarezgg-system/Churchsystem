@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import Menu from '../components/Menu.jsx'
-import { apiFetch, getUser } from '../services/api.js'
+import { apiFetch, getUser, getAuthToken } from '../services/api.js'
 import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 
@@ -71,7 +71,7 @@ export default function Documentos() {
         if (archivo) fd.append('archivo', archivo)
         await fetch(`${apiBase}/documentos`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+          headers: { Authorization: `Bearer ${getAuthToken()}` },
           body: fd
         }).then(r => { if (!r.ok) throw new Error('Error al subir'); return r.json() })
         toast.success('Documento guardado')

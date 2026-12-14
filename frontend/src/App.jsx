@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import BannerNotificaciones from './components/BannerNotificaciones.jsx'
 import BannerTrial from './components/BannerTrial.jsx'
-import { apiFetch, getUser, syncContextFromUser } from './services/api.js'
+import { apiFetch, getUser, syncContextFromUser, bootSession } from './services/api.js'
 import SetupWizard from './pages/SetupWizard.jsx'
 import CheckInAdmin, { CheckInPublico } from './pages/CheckIn.jsx'
 import { ToastContainer } from './components/Toast.jsx'
@@ -124,6 +124,12 @@ export default function App() {
   useEffect(() => {
     if (user) syncContextFromUser(user)
   }, [user?.id])
+
+  // Arranque de sesión (token en memoria): renovar desde la cookie de
+  // refresh antes de renderizar rutas protegidas.
+  const [bootReady, setBootReady] = useState(false)
+  useEffect(() => { bootSession().finally(() => setBootReady(true)) }, [])
+  if (!bootReady) return <PageSpinner />
 
   return (
     <ErrorBoundary>
