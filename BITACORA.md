@@ -1,6 +1,29 @@
 # BITÁCORA — Church System
 ---
 
+## Página /descargar para clientes potenciales — 2026-12-14
+
+**Estado actual:** nueva landing comercial en `https://churchsystem.com.ar/descargar` enfocada en conversión: hero para pastores/líderes, screenshots reales en frames (dashboard desktop, móvil, tablet), descargas de apps (Windows ZIP portable, DMG macOS Apple Silicon/Intel beta 3.2.0, APK Android beta 3.2.1), uso en iPhone/iPad como PWA instalable, tabla comparativa de los 7 planes y FAQ acordeón. Ya servida en producción y en sitemap.
+
+### Cambios aplicados
+- `landing/descargar.html` (nuevo): página autocontenida con el mismo sistema visual de la landing (variables, orbes, logo Nodo-C, Sora/Inter). Secciones: hero con CTA a registro, frames de screenshots, 6 cards de descarga (Windows, macOS arm/intel, Android APK, iPhone PWA, iPad PWA), tabla de planes (límites de personas/WhatsApp/SMS y funciones por tier, precios USD de referencia iguales a la landing), 8 preguntas frecuentes (`details/summary` sin JS) y CTA final. SEO: title/description con términos buscados, canonical, OG/Twitter y JSON-LD `SoftwareApplication` + `FAQPage`.
+- `landing/img/app-{dashboard,mobile,tablet}.png`: capturas reales de la app v3.2.1-beta contra una base local efímera (cuenta `Iglesia Ejemplo` de prueba, datos eliminados después).
+- `landing/sitemap.xml`: agregada la URL `/descargar`.
+- `backend/src/server.js`: route `GET /descargar` (fuera del fallback SPA), estáticos `/img` (landing/img) y `/descargas` (carpeta hermana `descargas/` del repo, con `.gitkeep`; los binarios no van a git).
+- Honestidad de la oferta: iOS/iPadOS se ofrecen como PWA instalable (no hay .ipa ni ficha en tienda todavía); Android es el APK beta 3.2.1; Windows es ZIP portable (no hay .exe instalador).
+
+### Verificación
+- Estático: XML de sitemap y JSON-LD validados, `node --check` del server en todas las copias. Ojo al sincronizar: copiar solo `server.js` sin el resto de `src/` rompe el template si alpha avanzó (pasó con `routes/terminos.js` de otro commit; se resolvió con la sync completa de la sesión paralela).
+- Vivo local (template): `/descargar` 200 con todas las secciones, `/img/app-mobile.png` 200 image/png, `/descargas/prueba.txt` servido, sitemap con la URL nueva.
+- **Producción**: copia `~/.local/church-system` poblada con landing + img + `descargas/` (artefactos 3.2.x clonados APFS desde `local-edition/pacchetti-test/`), backend reiniciado con launchd. Verificado en público: `/descargar` 200 con contenido, `/img/app-dashboard.png` image/png, APK con content-type Android y ZIP Windows con content-length correctos, sitemap con 2 URLs.
+
+### Pendiente / notas
+- Publicar las apps nativas en App Store/Google Play (hoy: APK beta descargable + PWA en iOS/iPadOS). Cuando existan fichas, reemplazar los botones PWA por los links de tienda.
+- Discrepancia de precios preexistente a resolver: la landing muestra Pro US$39/Max US$79 pero `backend/src/lib/billing.js` tiene PRO US$12 y MAX US$25 (checkout). Esta página usa los valores de la landing para no contradecirla; alinear una sola fuente antes de pauta.
+- Los binarios de `descargas/` viven solo en la copia de producción (no en git): al actualizarlos hay que volver a copiarlos desde `pacchetti-test/`.
+
+---
+
 ## Pantallas de error brandizadas (404/500/503) — 2026-12-14
 
 **Estado actual:** las navegaciones del navegador ya no ven JSON crudo ni el recuadro rojo genérico: hay pantallas propias con el branding Church System (fondo oscuro, orbes, logo Nodo-C, botones a la plataforma/inicio). Las APIs siguen recibiendo JSON exactamente igual que antes.
