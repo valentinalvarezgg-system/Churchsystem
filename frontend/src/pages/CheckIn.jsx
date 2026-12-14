@@ -17,7 +17,7 @@ export function CheckInPublico() {
   const [err, setErr]         = useState(null)
   const [sugerencias, setSugerencias] = useState([])
   const [buscandoSuger, setBuscandoSuger] = useState(false)
-  const [seleccionada, setSeleccionada] = useState(null)
+  const [seleccionados, setSeleccionados] = useState([])
   const [familiares, setFamiliares] = useState([])
   const [agregando, setAgregando] = useState({})
 
@@ -35,14 +35,21 @@ export function CheckInPublico() {
   // conserva el modo elegido y refresca el total de registrados.
   function nuevoCheckin() {
     setForm({ nombre: '', apellido: '', email: '', telefono: '' })
-    setSeleccionada(null); setSugerencias([]); setFamiliares([]); setAgregando({})
+    setSeleccionados([]); setSugerencias([]); setFamiliares([]); setAgregando({})
     setResult(null); setStep('form')
     cargarInfo()
   }
 
+  // Selección múltiple de sugerencias (familia con el mismo apellido):
+  // tocar una fila la suma/quita; las ya presentes no se pueden seleccionar.
+  function toggleSeleccion(p) {
+    if (p.presente) return
+    setSeleccionados(prev => prev.some(x => x.id === p.id) ? prev.filter(x => x.id !== p.id) : [...prev, p])
+  }
+
   // Sugerencias de personas ya registradas mientras escribe nombre/apellido
   useEffect(() => {
-    if (mode !== 'existente' || seleccionada) { setSugerencias([]); return }
+    if (mode !== 'existente') { setSugerencias([]); return }
     const q = `${form.nombre} ${form.apellido}`.trim()
     if (q.length < 2) { setSugerencias([]); return }
     let activo = true
@@ -55,7 +62,7 @@ export function CheckInPublico() {
       if (activo) setBuscandoSuger(false)
     }, 250)
     return () => { activo = false; clearTimeout(timer) }
-  }, [mode, form.nombre, form.apellido, seleccionada, cultoId, token])
+  }, [mode, form.nombre, form.apellido, cultoId, token])
 
   // Tras confirmar, sugerir familiares relacionados para registrarlos también
   useEffect(() => {
@@ -80,8 +87,35 @@ export function CheckInPublico() {
       toast.error('Nombre y apellido son obligatorios para primer registro')
       return
     }
-    if (mode === 'existente' && !seleccionada && (!form.nombre.trim() || !form.apellido.trim())) {
+    if (mode === 'existente' && seleccionados.length === 0 && (!form.nombre.trim() || !form.apellido.trim())) {
       toast.error('Escribí tu nombre y apellido')
+      return
+    }
+    // Grupo familiar: confirmar a cada seleccionado (uno por POST, el mismo
+    // endpoint por personaId de la selección simple), con aviso si alguno falla.
+    if (mode === 'existente' && seleccionados.length > 0) {
+      setStep('loading')
+      const confirmadas = []
+      const fallidas = []
+      for (const p of seleccionados) {
+        try {
+          const r = await fetch(`${getApiUrl()}/checkin/registrar/${cultoId}/${token}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ modo: 'existente', personaId: p.id }),
+          }).then(x => x.json())
+          if (r.error) fallidas.push(`${p.nombre} ${p.apellido || ''}`.trim())
+          else confirmadas.push(r.persona || p)
+        } catch { fallidas.push(`${p.nombre} ${p.apellido || ''}`.trim()) }
+      }
+      if (confirmadas.length) {
+        setResult({ ok: true, persona: confirmadas[0], personas: confirmadas })
+        setStep('ok'); cargarInfo()
+        if (fallidas.length) toast.error(`No se pudo registrar: ${fallidas.join(', ')}`)
+      } else {
+        setErr(`No se pudo registrar: ${fallidas.join(', ')}`)
+        setStep('error')
+      }
       return
     }
     setStep('loading')
@@ -96,7 +130,6 @@ export function CheckInPublico() {
           email: mode === 'nuevo' ? form.email : '',
           telefono: mode === 'nuevo' ? form.telefono : '',
           modo: mode,
-          personaId: seleccionada?.id || undefined,
         })
       }).then(r => r.json())
       if (r.error) { setErr(r.error); setStep('error') }
@@ -133,6 +166,9 @@ export function CheckInPublico() {
     btn: { width:'100%', padding:18, background:'linear-gradient(135deg,#2563EB,#7C3AED)', border:'none', borderRadius:10, color:'var(--surface)', fontSize:19, fontWeight:700, cursor:'pointer', marginTop:8 },
   }
 
+  // Los ya confirmados en grupo no se vuelven a sugerir como familiares
+  const familiaresVisibles = familiares.filter(f => !seleccionados.some(x => x.id === f.id))
+
   if (err) return (
     <div style={s.page}><div style={{...s.card, textAlign:'center'}}>
       <div style={{fontSize:56, marginBottom:12}}>Advertencia</div>
@@ -161,19 +197,23 @@ export function CheckInPublico() {
           <div style={{textAlign:'center'}}>
             <div style={{marginBottom:14}}><Icons.CheckCircle size={80} color="#4ADE80" /></div>
             <h2 style={{color:'var(--surface)', fontSize:32, fontWeight:800, marginBottom:10}}>
-              ¡Bienvenido, {resultado?.persona?.nombre?.split(' ')[0]}!
+              {resultado?.personas?.length > 1 ? '¡Bienvenidos!' : `¡Bienvenido, ${resultado?.persona?.nombre?.split(' ')[0]}!`}
             </h2>
-            <p style={{color:'rgba(255,255,255,0.55)', fontSize:18}}>Tu asistencia fue registrada.</p>
+            <p style={{color:'rgba(255,255,255,0.55)', fontSize:18}}>
+              {resultado?.personas?.length > 1 ? resultado.personas.map(p => p.nombre).join(', ') : 'Tu asistencia fue registrada.'}
+            </p>
             <div style={{marginTop:22, padding:'14px 18px', background:'rgba(22,163,74,0.15)', borderRadius:10, border:'1px solid rgba(22,163,74,0.3)'}}>
               <p style={{color:'#86EFAC', fontSize:17, fontWeight:700, margin:0}}>
-                {resultado?.persona?.estado === 'VISITANTE' ? 'Registrado como nuevo visitante' : 'OK Asistencia confirmada'}
+                {resultado?.personas?.length > 1
+                  ? `${resultado.personas.length} asistencias confirmadas`
+                  : resultado?.persona?.estado === 'VISITANTE' ? 'Registrado como nuevo visitante' : 'OK Asistencia confirmada'}
               </p>
             </div>
-            {familiares.length > 0 && (
+            {familiaresVisibles.length > 0 && (
               <div style={{marginTop:20, textAlign:'left'}}>
                 <p style={{color:'var(--surface)', fontSize:17, fontWeight:700, marginBottom:10}}>¿Vino alguien más de tu familia?</p>
                 <div style={{display:'flex', flexDirection:'column', gap:8}}>
-                  {familiares.map(f => (
+                  {familiaresVisibles.map(f => (
                     <div key={f.id} style={{display:'flex', alignItems:'center', gap:10, padding:'12px 14px', borderRadius:10, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)'}}>
                       <span style={{flex:1, minWidth:0}}>
                         <span style={{display:'block', color:'var(--surface)', fontSize:16, fontWeight:600}}>{f.nombre} {f.apellido}</span>
@@ -226,42 +266,50 @@ export function CheckInPublico() {
             <div>
               <label style={s.label}>Nombre *</label>
               <input name="nombre" required style={s.input} value={form.nombre}
-                onChange={e => { setForm(f=>({...f, nombre:e.target.value})); if (mode === 'existente') setSeleccionada(null) }}
+                onChange={e => setForm(f=>({...f, nombre:e.target.value}))}
                 placeholder="Juan" autoComplete="given-name" autoFocus/>
             </div>
             <div>
               <label style={s.label}>Apellido *</label>
               <input name="apellido" required style={s.input} value={form.apellido}
-                onChange={e => { setForm(f=>({...f, apellido:e.target.value})); if (mode === 'existente') setSeleccionada(null) }}
+                onChange={e => setForm(f=>({...f, apellido:e.target.value}))}
                 placeholder="Pérez" autoComplete="family-name"/>
             </div>
             {mode === 'existente' && (
-              seleccionada ? (
-                <div style={{display:'flex', alignItems:'center', gap:8, padding:'13px 14px', borderRadius:10, background:'rgba(22,163,74,0.15)', border:'1px solid rgba(22,163,74,0.35)'}}>
-                  <span style={{color:'#86EFAC', fontSize:16, fontWeight:700, flex:1}}>✓ {seleccionada.nombre} {seleccionada.apellido}</span>
-                  <button type="button" aria-label="Quitar selección" onClick={() => setSeleccionada(null)}
-                    style={{background:'none', border:'none', color:'rgba(255,255,255,0.6)', fontSize:18, cursor:'pointer', lineHeight:1, padding:2}}>×</button>
-                </div>
-              ) : (
-                <>
-                  <p style={{fontSize:13, color:'rgba(255,255,255,0.5)', margin:0}}>Solo te pedimos tu nombre y apellido. Escribilos y tocá tu nombre en las sugerencias.</p>
-                  {(buscandoSuger || sugerencias.length > 0) && (
-                    <div style={{display:'flex', flexDirection:'column', gap:6}}>
-                      {buscandoSuger && sugerencias.length === 0 && <p style={{fontSize:14, color:'rgba(255,255,255,0.5)', margin:0}}>Buscando…</p>}
-                      {sugerencias.map(p => (
-                        <button key={p.id} type="button"
-                          onClick={() => { setSeleccionada(p); setForm(f => ({ ...f, nombre: p.nombre, apellido: p.apellido || '' })); setSugerencias([]) }}
-                          style={{display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', color:'var(--surface)', cursor:'pointer', fontSize:17, minHeight:54}}>
+              <>
+                <p style={{fontSize:13, color:'rgba(255,255,255,0.5)', margin:0}}>Escribí el apellido y tocá el nombre de cada familiar que vino. Después confirmá todo junto.</p>
+                {seleccionados.length > 0 && (
+                  <div style={{display:'flex', flexDirection:'column', gap:6}}>
+                    <p style={{fontSize:13, fontWeight:700, color:'rgba(255,255,255,0.5)', margin:0}}>Seleccionados ({seleccionados.length}):</p>
+                    {seleccionados.map(p => (
+                      <div key={p.id} style={{display:'flex', alignItems:'center', gap:8, padding:'10px 14px', borderRadius:10, background:'rgba(22,163,74,0.15)', border:'1px solid rgba(22,163,74,0.35)'}}>
+                        <span style={{color:'#86EFAC', fontSize:16, fontWeight:700, flex:1}}>✓ {p.nombre} {p.apellido}</span>
+                        <button type="button" aria-label="Quitar selección" onClick={() => toggleSeleccion(p)}
+                          style={{background:'none', border:'none', color:'rgba(255,255,255,0.6)', fontSize:20, cursor:'pointer', lineHeight:1, padding:2}}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(buscandoSuger || sugerencias.length > 0) && (
+                  <div style={{display:'flex', flexDirection:'column', gap:6}}>
+                    {buscandoSuger && sugerencias.length === 0 && <p style={{fontSize:14, color:'rgba(255,255,255,0.5)', margin:0}}>Buscando…</p>}
+                    {sugerencias.map(p => {
+                      const sel = seleccionados.some(x => x.id === p.id)
+                      return (
+                        <button key={p.id} type="button" disabled={p.presente}
+                          onClick={() => toggleSeleccion(p)}
+                          style={{display:'flex', alignItems:'center', gap:10, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background: sel ? 'rgba(37,99,235,0.28)' : 'rgba(255,255,255,0.06)', border:`1px solid ${sel ? 'rgba(59,130,246,0.75)' : 'rgba(255,255,255,0.12)'}`, color:'var(--surface)', cursor: p.presente ? 'default' : 'pointer', fontSize:17, minHeight:54, opacity: p.presente ? .55 : 1}}>
+                          <span style={{width:27, height:27, borderRadius:8, flexShrink:0, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,0.4)', background: sel ? '#22C55E' : 'transparent', color:'#fff', fontWeight:800, fontSize:15}}>{sel ? '✓' : ''}</span>
                           <span style={{flex:1, fontWeight:600}}>{p.nombre} {p.apellido}</span>
                           {p.presente
                             ? <span style={{fontSize:13, color:'#86EFAC', fontWeight:700}}>Ya registrado</span>
                             : <span style={{fontSize:13, color:'rgba(255,255,255,0.5)'}}>{String(p.estado || '').toLowerCase()}</span>}
                         </button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )
+                      )
+                    })}
+                  </div>
+                )}
+              </>
             )}
             {mode === 'nuevo' && (
               <>
@@ -280,7 +328,7 @@ export function CheckInPublico() {
               </>
             )}
             <button type="submit" style={{...s.btn, opacity: step==='loading'?.6:1}} disabled={step==='loading'}>
-              {step === 'loading' ? 'Registrando...' : mode === 'nuevo' ? 'Registrarme y confirmar asistencia OK' : 'Confirmar asistencia OK'}
+              {step === 'loading' ? 'Registrando...' : mode === 'nuevo' ? 'Registrarme y confirmar asistencia OK' : seleccionados.length > 0 ? `Confirmar asistencia (${seleccionados.length})` : 'Confirmar asistencia OK'}
             </button>
           </form>
         )}

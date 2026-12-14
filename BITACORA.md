@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Check-in: selección múltiple para familias con el mismo apellido — 2026-12-14
+
+**Estado actual:** en modo «Ya estoy registrado/a», las sugerencias ahora se pueden **seleccionar en grupo**: tocar varios nombres (típico: familia con el mismo apellido, como en la captura con los López/Pedrozo a partir de «pe») los suma con ✓, un resumen «Seleccionados (N)» permite quitarlos uno por uno, y un solo botón «Confirmar asistencia (N)» registra a todos. La confirmación de familiares relacionados tras el éxito sigue disponible, sin duplicar a los ya confirmados en grupo.
+
+### Causa / pedido
+- Pedido de Valentín: opción para seleccionar más de un nombre cuando viene una familia cuyos integrantes comparten apellido. Antes, tocar una sugerencia cerraba la búsqueda y solo se podía confirmar a una persona por flujo (el resto dependía de que estuvieran cargados como familiares en el perfil).
+
+### Cambios aplicados
+- `CheckIn.jsx` (solo pantalla pública): `seleccionada` (única) → `seleccionados[]`; `toggleSeleccion()` suma/quita al tocar una fila (checkbox ✓ verde, fila resaltada; las ya presentes quedan deshabilitadas en atenuado). Escribir ya no borra la selección, así se puede seguir agregando desde otra búsqueda. Resumen de seleccionados con × individual. Al confirmar con selección: loop secuencial al endpoint existente por `personaId` (sin cambios de backend), con toast de fallidas si alguna falla y éxito mostrando «¡Bienvenidos!» + nombres + «N asistencias confirmadas»; el botón muestra el conteo. Los familiares sugeridos excluyen a los ya confirmados en grupo (`familiaresVisibles`). El camino sin selección (nombre+apellido escritos) sigue igual.
+- Service worker: caché `church-system-v38` → `v39` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Sin referencias a la selección singular (`setSeleccionada`/`seleccionada.` = 0); build frontend OK en ambas copias; el bundle contiene «Seleccionados» y el botón con conteo. El endpoint por persona usado en loop (`POST /checkin/registrar` modo existente) ya estaba verificado e2e en la entrada anterior (14/14). Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in: «Nuevo check-in» inmediato y tamaños grandes (uso de pie a 1,5 m) — 2026-12-14
 
 **Estado actual:** tras confirmar la asistencia, la pantalla pública del QR muestra al instante el botón grande **«Nuevo check-in»**, que limpia el formulario para la próxima persona (conserva el modo elegido y refresca el total). Toda la pantalla pública agrandó tipografías, inputs y botones para leerse de pie a ~1,5 m.
