@@ -13,6 +13,7 @@ const GRUP_I18N = {
   es: { title:'Grupos', newGroup:'+ Nuevo grupo', noGroups:'No hay grupos',
         editModal:'Editar grupo', newModal:'Nuevo grupo',
         nameLabel:'Nombre *', serviceLabel:'Culto', shiftLabel:'Turno', noLeader:'Sin líder', noAssign:'Sin asignar',
+        nameRequired:'El nombre del grupo es obligatorio', namePlaceholder:'Ej: Grupo de jóvenes — Domingo mañana',
         members:'miembro(s)', noMembers:'Sin miembros asignados',
         specialCulto:'Sin culto', nameCol:'Nombre', phoneCol:'Teléfono', statusCol:'Estado',
         delTitle:'¿Eliminar grupo?', delSuffix:'será eliminado. Sus miembros quedarán sin grupo.',
@@ -20,6 +21,7 @@ const GRUP_I18N = {
   pt: { title:'Grupos', newGroup:'+ Novo grupo', noGroups:'Sem grupos',
         editModal:'Editar grupo', newModal:'Novo grupo',
         nameLabel:'Nome *', serviceLabel:'Culto', shiftLabel:'Turno', noLeader:'Sem líder', noAssign:'Sem atribuição',
+        nameRequired:'O nome do grupo é obrigatório', namePlaceholder:'Ex: Grupo de jovens — Domingo de manhã',
         members:'membro(s)', noMembers:'Sem membros atribuídos',
         specialCulto:'Sem culto', nameCol:'Nome', phoneCol:'Telefone', statusCol:'Estado',
         delTitle:'Excluir grupo?', delSuffix:'será excluído. Seus membros ficarão sem grupo.',
@@ -27,6 +29,7 @@ const GRUP_I18N = {
   en: { title:'Groups', newGroup:'+ New group', noGroups:'No groups',
         editModal:'Edit group', newModal:'New group',
         nameLabel:'Name *', serviceLabel:'Service', shiftLabel:'Shift', noLeader:'No leader', noAssign:'Not assigned',
+        nameRequired:'Group name is required', namePlaceholder:'E.g.: Youth group — Sunday morning',
         members:'member(s)', noMembers:'No assigned members',
         specialCulto:'No service', nameCol:'Name', phoneCol:'Phone', statusCol:'Status',
         delTitle:'Delete group?', delSuffix:'will be deleted. Its members will have no group.',
@@ -298,6 +301,7 @@ export default function Grupos() {
 
   async function handleSave(e) {
     e.preventDefault(); setMsg(null)
+    if (!form.nombre?.trim()) { setMsg({type:'error',text:t('nameRequired')}); return }
     try {
       const body = {...form,cultoTurno:Number(form.cultoTurno)||0,liderId:form.liderId||null}
       if (modal==='edit') await apiFetch(`/grupos/${form.id}`,{method:'PUT',body:JSON.stringify(body)})
@@ -339,7 +343,7 @@ export default function Grupos() {
                   <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between'}}>
                     <div>
                       <h3 style={{fontSize:16,fontWeight:700,marginBottom:4}}>{g.nombre}</h3>
-                      <p style={{fontSize:12,color:'var(--text-muted)'}}>{g.cultoDia||t('specialCulto')}{g.cultoDia?` · T${g.cultoTurno}`:''}</p>
+                      <p style={{fontSize:12,color:'var(--text-muted)'}}>{g.cultoDia||t('specialCulto')}{g.cultoDia?` · T${Number(g.cultoTurno||0)+1}`:''}</p>
                     </div>
                     <span style={{fontSize:28,fontWeight:700,color:'var(--primary)'}}>{g.totalPersonas||0}</span>
                   </div>
@@ -366,7 +370,7 @@ export default function Grupos() {
                 <div className="modal-body">
                   {msg && <div className={`alert alert-${msg.type}`}>{msg.text}</div>}
                   <div className="form-grid">
-                    <div className="form-group full"><label>{t('nameLabel')}</label><input name="nombre" className="form-input" value={form.nombre} onChange={e=>f('nombre',e.target.value)} required /></div>
+                    <div className="form-group full"><label>{t('nameLabel')}</label><input name="nombre" className="form-input" value={form.nombre} onChange={e=>f('nombre',e.target.value)} placeholder={t('namePlaceholder')} autoFocus /></div>
                     <div className="form-group"><label>Tipo</label>
                       <select name="tipo" className="form-input" value={form.tipo} onChange={e=>f('tipo',e.target.value)}>
                         <option value="REGULAR">Regular</option>
@@ -382,7 +386,7 @@ export default function Grupos() {
                         {CULTOS.map(c=><option key={c} value={c}>{c||t('notAssigned')}</option>)}</select></div>
                     <div className="form-group"><label>{t('shiftLabel')}</label>
                       <select name="cultoTurno" className="form-input" value={form.cultoTurno} onChange={e=>f('cultoTurno',e.target.value)}>
-                        {[0,1,2,3].map(n=><option key={n} value={n}>{t('shiftLabel')} {n}</option>)}</select></div>
+                        {[0,1,2,3].map(n=><option key={n} value={n}>{t('shiftLabel')} {n+1}</option>)}</select></div>
                     <div className="form-group full"><label>{t('leader')}</label>
                       <select name="liderId" className="form-input" value={form.liderId} onChange={e=>f('liderId',e.target.value)}>
                         <option value="">{t('noLeader')}</option>

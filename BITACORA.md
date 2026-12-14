@@ -1,6 +1,29 @@
 # BITÁCORA — Church System
 ---
 
+## Grupos: «Turno 0» corregido + Nombre con placeholder y validación visible — 2026-12-14
+
+**Estado actual:** en el modal «Nuevo grupo» el turno se muestra como Turno 1 (no Turno 0), el campo Nombre trae ejemplo y foco automático, y si se guarda sin nombre aparece el aviso dentro del modal en vez del bloqueo silencioso del navegador.
+
+### Causa raíz (evidencia)
+- `cultoTurno` se guarda 0-based en DB (0 = primer turno), pero el select lo etiquetaba tal cual (`Turno {n}` con n=0..3) y la card del grupo mostraba `T${cultoTurno}`: para el usuario existía un «Turno 0» inexistente. El mismo off-by-one de etiqueta estaba en Usuarios (`Turno {t}`).
+- El input Nombre tenía `required` HTML sin placeholder: vacío, el navegador bloqueaba el submit con su burbuja sin ejecutar `handleSave` (mismo patrón silencioso ya corregido en Asistencia y Check-in). El backend sí valida (`400 Nombre requerido`), pero nunca se llegaba a ver ese error.
+
+### Cambios aplicados
+- `Grupos.jsx`: etiquetas de turno `n+1` en el select (el valor sigue 0-based, no cambian datos ni matching) y `T${turno+1}` en la card; placeholder i18n en Nombre («Ej: Grupo de jóvenes — Domingo mañana», es/pt/en) con `autoFocus`; fuera el `required` HTML y validación en `handleSave` con `msg` visible en el modal (`nameRequired` i18n).
+- `Users.jsx`: misma corrección de etiqueta (`Turno {t+1}`, valor intacto).
+- Service worker: caché `church-system-v42` → `v43` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Sin referencias a las etiquetas viejas (`Turno {t}`, `T${g.cultoTurno}`) en Grupos/Usuarios; build frontend OK en ambas copias; el chunk `Grupos-*.js` contiene el nuevo placeholder; producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Dashboard: branding Tahoe completo + más legible — 2026-12-14
 
 **Estado actual:** el Dashboard se lee mejor de un vistazo: KPI unificados en la paleta violeta de marca (salvo el % de asistencia, que conserva su color semántico), textos secundarios con más contraste (`--text-2` en vez de `--text-muted` en 10–11px), gráfico mensual visible, y cero colores hardcodeados en la página.

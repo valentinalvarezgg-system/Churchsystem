@@ -80,7 +80,7 @@ export default function Users() {
                         {CULTOS.map(c=><option key={c} value={c}>{c||'Sin asignar'}</option>)}</select></div>
                     <div className="form-group"><label>Turno</label>
                       <select name="cultoTurno" className="form-input" value={form.cultoTurno} onChange={e=>f('cultoTurno',e.target.value)}>
-                        {[0,1,2,3].map(t=><option key={t} value={t}>Turno {t}</option>)}</select></div>
+                        {[0,1,2,3].map(t=><option key={t} value={t}>Turno {t+1}</option>)}</select></div>
                   </div>
                 </div>
                 <div className="modal-footer">
