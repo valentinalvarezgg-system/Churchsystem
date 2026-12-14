@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import Icons from '../components/Icons.jsx'
 import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
@@ -22,7 +24,7 @@ function ProgressBar({ value, color }) {
   )
 }
 
-function PipelineCard({ item, onUpdate, onDelete, personas }) {
+function PipelineCard({ item, onUpdate, onDelete, personas, onVerArbol }) {
   const [expanded, setExpanded] = useState(false)
   const color = ETAPA_COLOR[item.etapa] || '#94A3B8'
   const etapaIdx = ETAPAS.indexOf(item.etapa)
@@ -60,8 +62,8 @@ function PipelineCard({ item, onUpdate, onDelete, personas }) {
             <span style={{ fontSize:11, padding:'2px 8px', borderRadius:20, background:color+'22', color, fontWeight:700 }}>
               {ETAPA_LABEL[item.etapa]}
             </span>
-            {item.grupoNombre && <span style={{ fontSize:11, color:'var(--text-muted)' }}>📍 {item.grupoNombre}</span>}
-            {item.mentorNombre && <span style={{ fontSize:11, color:'var(--text-muted)' }}>👤 Mentor: {item.mentorNombre}</span>}
+            {item.grupoNombre && <span style={{ fontSize:11, color:'var(--text-2)', display:'inline-flex', alignItems:'center', gap:4 }}><Icons.MapPin size={12} />{item.grupoNombre}</span>}
+            {item.mentorNombre && <span style={{ fontSize:11, color:'var(--text-2)', display:'inline-flex', alignItems:'center', gap:4 }}><Icons.Users size={12} />Mentor: {item.mentorNombre} {item.mentorApellido || ''}</span>}
           </div>
           <ProgressBar value={item.progreso} color={color} />
           <span style={{ fontSize:11, color:'var(--text-muted)', marginTop:3, display:'block' }}>{item.progreso}% completado</span>
@@ -75,6 +77,12 @@ function PipelineCard({ item, onUpdate, onDelete, personas }) {
             <button onClick={avanzarEtapa}
               style={{ fontSize:11, padding:'4px 10px', borderRadius:8, border:'none', background:color, color:'#fff', cursor:'pointer', fontWeight:600 }}>
               → {ETAPA_LABEL[ETAPAS[etapaIdx + 1]]}
+            </button>
+          )}
+          {item.mentorId && onVerArbol && (
+            <button onClick={() => onVerArbol(item)}
+              style={{ fontSize:11, padding:'4px 10px', borderRadius:8, border:'1px solid var(--border)', background:'var(--primary-soft)', color:'var(--primary)', cursor:'pointer', fontWeight:600 }}>
+              Ver en el árbol
             </button>
           )}
           <button onClick={() => onDelete(item.id)}
@@ -114,6 +122,7 @@ function PipelineCard({ item, onUpdate, onDelete, personas }) {
 }
 
 export default function Liderazgo() {
+  const navigate = useNavigate()
   const [data, setData]         = useState({ rows:[], etapas:[] })
   const [personas, setPersonas] = useState([])
   const [grupos, setGrupos]     = useState([])
@@ -161,7 +170,7 @@ export default function Liderazgo() {
       <main className="main">
         <div className="page-header">
           <div>
-            <h1 className="page-title">🌱 Pipeline de liderazgo</h1>
+            <h1 className="page-title"><Icons.TrendingUp size={22} /> Pipeline de liderazgo</h1>
             <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>Desarrollo y rotación de futuros líderes</p>
           </div>
           <button className="btn btn-primary" onClick={() => setModal(true)}>+ Agregar al pipeline</button>
@@ -185,12 +194,13 @@ export default function Liderazgo() {
         {loading ? <div className="empty"><p>Cargando...</p></div>
         : rows.length === 0 ? (
           <div className="empty">
-            <div style={{ fontSize:48 }}>🌱</div>
+            <div className="empty-icon"><Icons.TrendingUp size={40} color="var(--primary)" /></div>
             <p>{filtroEtapa ? `Sin personas en etapa ${ETAPA_LABEL[filtroEtapa]}` : 'El pipeline está vacío. Agregá futuros líderes.'}</p>
           </div>
         ) : rows.map(item => (
           <PipelineCard key={item.id} item={item} personas={personas}
-            onUpdate={load} onDelete={id => setConfirmDel(id)} />
+            onUpdate={load} onDelete={id => setConfirmDel(id)}
+            onVerArbol={it => navigate(`/mapa-grupos?persona=${it.personaId}`)} />
         ))}
 
         {/* Modal */}

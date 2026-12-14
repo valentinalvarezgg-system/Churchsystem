@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Grupos + Árbol + Pipeline de liderazgo unificados — 2026-12-14
+
+**Estado actual:** las tres áreas hablan del mismo dato: el **mentor** elegido en el pipeline se crea/actualiza como relación discipulador→discipulado en el Árbol genealógico, y el **grupo** elegido en el pipeline asigna de verdad a la persona a ese grupo. Desde cada card del pipeline con mentor se puede ir al Árbol con la persona preseleccionada. Las rutas `/grupos`, `/mapa-grupos` y `/liderazgo` se conservan.
+
+### Causa raíz (evidencia)
+- Eran tres sistemas desconectados sobre las mismas personas: `LiderazgoPipeline.mentorId/grupoId` no alimentaban ni `DiscipuladoRelacion` (el Árbol) ni `Persona.grupoId` (Grupos). Agregar a alguien al pipeline con mentor y grupo no tenía efecto en ninguna de las otras dos vistas.
+- Bug extra encontrado verificando: `GET /grupos/liderazgo` (y `/mapa`) quedaba interceptada por `GET /grupos/:id` definida antes (`id="liderazgo"` → 404): la lista del pipeline nunca cargaba aunque el POST sí creara filas. Y «Sin mentor» al editar nunca guardaba `null` porque el PUT resolvía `mentorId` con `COALESCE`.
+
+### Cambios aplicados
+- Backend (`routes/grupos.js`): helper `syncDiscipleship/unsyncDiscipleship` (misma regla de una relación activa por discipulado que Discipulado → Árbol, con auditoría `ARBOL_CREATE`). En `POST /liderazgo`: además del upsert (que ahora también actualiza `grupoId` en conflicto), sincroniza mentor→Árbol y grupo→`Persona.grupoId`. En `PUT /liderazgo/:id`: `mentorId` distingue ausente (no tocar) de `null` explícito (quitar mentor y desactivar la relación del árbol). Guardia `next()` en `GET /grupos/:id` para `liderazgo`/`mapa`, que ahora sí llegan a sus handlers.
+- Frontend (`Liderazgo.jsx`): emoji 📍/👤/🌱 fuera — iconos del sistema (`MapPin`, `Users`, `TrendingUp`) y mentor con nombre completo; botón «Ver en el árbol» por card con mentor que navega a `/mapa-grupos?persona=<id>`. `MapaGrupos.jsx`: lee `?persona=` al cargar y preselecciona ese nodo en el Árbol.
+- Service worker: caché `church-system-v46` → `v47` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + `grupos.js`); producción reiniciada por launchd.
+
+### Verificación
+- E2E en alpha (:4100) con grupo/personas temporales: POST pipeline con mentor+grupo → la relación aparece activa en `GET /discipulado/arbol` (mentor como raíz) y la persona queda asignada al grupo en DB; PUT con `mentorId:null` → el pipeline guarda `null` (vía el GET que antes no cargaba) y la relación del árbol queda desactivada; limpieza completa de filas temporales (pipeline, relación, grupo, membresía). Build frontend OK en ambas copias; producción `/health` 200 tras reinicio.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Crash en Asistencia: `Icons is not defined` en la búsqueda global — 2026-12-14
 
 **Estado actual:** abrir la búsqueda global del menú (sidebar «Buscar…» o ⌘K) ya no rompe la página: Asistencia y el resto de la app cargan normal.

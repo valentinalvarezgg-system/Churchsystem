@@ -29,7 +29,11 @@ router.get('/', requireAuth, async (req, res) => {
   res.json(rows)
 })
 
-router.get('/:id', requireAuth, async (req, res) => {
+// Las rutas específicas /liderazgo y /mapa están definidas más abajo:
+// sin esta guardia, /:id las intercepta (id="liderazgo" → 404) y el
+// pipeline nunca llega a cargar.
+router.get('/:id', requireAuth, async (req, res, next) => {
+  if (req.params.id === 'liderazgo' || req.params.id === 'mapa') return next()
   if (!req.user.iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   await ensureCoreTenantDataSynced(req.user.iglesiaId)
 
@@ -333,6 +337,52 @@ router.get('/liderazgo', requireAuth, async (req, res) => {
   res.json({ rows: rows.map(r => ({ ...r, checklist: checksMap[r.id] || [] })), etapas: ETAPAS_LIDERAZGO })
 })
 
+// ── Sincronización Grupos ⇄ Árbol ⇄ Pipeline ────────────────────────
+// Unificación: el mentor del pipeline ES el discipulador en el árbol, y
+// el grupo del pipeline ES el grupo real de la persona (Persona.grupoId).
+async function syncDiscipleship(iglesiaId, discipuladorId, discipuladoId, actor) {
+  const discipulador = Number(discipuladorId || 0)
+  const discipulado = Number(discipuladoId || 0)
+  if (!discipulador || !discipulado || discipulador === discipulado) return
+  await pgExec(`
+    CREATE TABLE IF NOT EXISTS "DiscipuladoRelacion" (
+      "id"             SERIAL PRIMARY KEY,
+      "iglesiaId"      INT NOT NULL,
+      "discipuladorId" INT NOT NULL,
+      "discipuladoId"  INT NOT NULL,
+      "fechaInicio"    DATE,
+      "activo"         BOOLEAN NOT NULL DEFAULT true,
+      "notas"          TEXT,
+      "createdAt"      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      "updatedAt"      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `)
+  await pgExec(`CREATE INDEX IF NOT EXISTS "DR_iglesia_idx" ON "DiscipuladoRelacion"("iglesiaId")`)
+  // Una sola relación activa por discipulado (misma regla que en Discipulado → Árbol)
+  await pgExec(
+    `UPDATE "DiscipuladoRelacion" SET "activo"=false, "updatedAt"=NOW()
+      WHERE "iglesiaId"=$1 AND "discipuladoId"=$2 AND "activo"=true AND "discipuladorId"<>$3`,
+    [iglesiaId, discipulado, discipulador],
+  )
+  await pgExec(
+    `INSERT INTO "DiscipuladoRelacion" ("iglesiaId","discipuladorId","discipuladoId")
+     SELECT $1,$2,$3
+      WHERE NOT EXISTS (SELECT 1 FROM "DiscipuladoRelacion"
+                         WHERE "iglesiaId"=$1 AND "discipuladorId"=$2 AND "discipuladoId"=$3 AND "activo"=true)`,
+    [iglesiaId, discipulador, discipulado],
+  )
+  registrar({ userId: actor?.id, email: actor?.email, rol: actor?.rol, accion: 'ARBOL_CREATE', entidad: 'DISCIPULADO', entidadId: `${discipulador}→${discipulado}`, detalle: `${discipulador}→${discipulado}`, iglesiaId })
+}
+
+async function unsyncDiscipleship(iglesiaId, discipuladorId, discipuladoId) {
+  if (!discipuladorId || !discipuladoId) return
+  await pgExec(
+    `UPDATE "DiscipuladoRelacion" SET "activo"=false, "updatedAt"=NOW()
+      WHERE "iglesiaId"=$1 AND "discipuladorId"=$2 AND "discipuladoId"=$3 AND "activo"=true`,
+    [iglesiaId, Number(discipuladorId), Number(discipuladoId)],
+  ).catch(() => {})
+}
+
 // POST /grupos/liderazgo — agregar al pipeline
 router.post('/liderazgo', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId)
@@ -343,7 +393,7 @@ router.post('/liderazgo', requireAuth, async (req, res) => {
     `INSERT INTO "LiderazgoPipeline"("iglesiaId","personaId","mentorId","grupoId","etapa","notas","fechaInicio")
      VALUES($1,$2,$3,$4,$5,$6,$7)
      ON CONFLICT("iglesiaId","personaId") DO UPDATE
-       SET "etapa"=EXCLUDED."etapa","mentorId"=EXCLUDED."mentorId","notas"=EXCLUDED."notas","updatedAt"=NOW()
+       SET "etapa"=EXCLUDED."etapa","mentorId"=EXCLUDED."mentorId","grupoId"=EXCLUDED."grupoId","notas"=EXCLUDED."notas","updatedAt"=NOW()
      RETURNING *`,
     [iglesiaId, Number(personaId), mentorId ? Number(mentorId) : null,
      grupoId ? Number(grupoId) : null, etapa, notas, fechaInicio || null]
@@ -355,21 +405,43 @@ router.post('/liderazgo', requireAuth, async (req, res) => {
       await pgExec('INSERT INTO "LiderazgoChecklist"("pipelineId","iglesiaId","item") VALUES($1,$2,$3)', [row.id, iglesiaId, item])
     }
   }
+  // Unificación con Grupos/Árbol: mentor → relación de discipulado;
+  // grupo elegido → membresía real de la persona en ese grupo.
+  if (mentorId) await syncDiscipleship(iglesiaId, mentorId, personaId, req.user)
+  if (grupoId) {
+    await pgExec(
+      `UPDATE "Persona" SET "grupoId"=$1, "updatedAt"=NOW() WHERE "id"=$2 AND "iglesiaId"=$3`,
+      [Number(grupoId), Number(personaId), iglesiaId],
+    )
+  }
   res.status(201).json(row)
 })
 
-// PUT /grupos/liderazgo/:id — actualizar etapa/progreso
+// PUT /grupos/liderazgo/:id — actualizar etapa/progreso/mentor
+// mentorId distingue «ausente» (no tocar) de null explícito (quitar mentor):
+// con COALESCE el «Sin mentor» nunca se podía guardar.
 router.put('/liderazgo/:id', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId)
   const { etapa, progreso, notas, mentorId } = req.body || {}
+  const hasMentor = !!req.body && 'mentorId' in req.body
+  const row = await pgOne(
+    'SELECT "personaId","mentorId" FROM "LiderazgoPipeline" WHERE "id"=$1 AND "iglesiaId"=$2',
+    [Number(req.params.id), iglesiaId],
+  )
+  const mentorNuevo = hasMentor ? (mentorId ? Number(mentorId) : null) : (row?.mentorId ?? null)
   await pgExec(
     `UPDATE "LiderazgoPipeline"
      SET "etapa"=COALESCE($1,"etapa"), "progreso"=COALESCE($2,"progreso"),
-         "notas"=COALESCE($3,"notas"), "mentorId"=COALESCE($4,"mentorId"), "updatedAt"=NOW()
+         "notas"=COALESCE($3,"notas"), "mentorId"=$4, "updatedAt"=NOW()
      WHERE "id"=$5 AND "iglesiaId"=$6`,
     [etapa||null, progreso!=null?Number(progreso):null, notas||null,
-     mentorId!=null?Number(mentorId):null, Number(req.params.id), iglesiaId]
+     mentorNuevo, Number(req.params.id), iglesiaId]
   )
+  // Unificación con el Árbol: mentor nuevo/afuera se refleja en DiscipuladoRelacion
+  if (hasMentor && row) {
+    if (mentorNuevo) await syncDiscipleship(iglesiaId, mentorNuevo, row.personaId, req.user)
+    else if (row.mentorId) await unsyncDiscipleship(iglesiaId, row.mentorId, row.personaId)
+  }
   res.json({ ok: true })
 })
 

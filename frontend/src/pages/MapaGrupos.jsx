@@ -81,7 +81,11 @@ export default function MapaGrupos() {
       try {
         const r = await apiFetch('/discipulado/arbol')
         if (vivo && r) setData({ nodos: r.nodos || [], links: r.links || [], raices: r.raices || [] })
-        if (vivo && r?.nodos?.length) setSelectedId(r.nodos[0].id)
+        if (vivo && r?.nodos?.length) {
+          const paramPersona = Number(new URLSearchParams(window.location.search).get('persona'))
+          const inicial = r.nodos.find(n => Number(n.id) === paramPersona)
+          setSelectedId(inicial ? inicial.id : r.nodos[0].id)
+        }
       } catch {}
       if (vivo) setLoading(false)
     })()
