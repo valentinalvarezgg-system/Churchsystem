@@ -2,7 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: '/app/',
+  // Web se sirve bajo /app/; el bundle nativo (Capacitor) va en la raíz:
+  // build:native usa VITE_BASE=./ (los assets con /app/ dan 404 en la webview).
+  base: process.env.VITE_BASE || '/app/',
   plugins: [react()],
   server: {
     port: 5173,

@@ -39,7 +39,7 @@ jobs:
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://churchsystem.com.ar' }}
         run: |
           pnpm --dir frontend install --frozen-lockfile
-          pnpm --dir frontend build
+          pnpm --dir frontend run build:native
       - name: Sincronizar proyecto Android (Capacitor)
         working-directory: frontend
         run: npx cap sync android
