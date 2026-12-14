@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Check-in: «Nuevo check-in» inmediato y tamaños grandes (uso de pie a 1,5 m) — 2026-12-14
+
+**Estado actual:** tras confirmar la asistencia, la pantalla pública del QR muestra al instante el botón grande **«Nuevo check-in»**, que limpia el formulario para la próxima persona (conserva el modo elegido y refresca el total). Toda la pantalla pública agrandó tipografías, inputs y botones para leerse de pie a ~1,5 m.
+
+### Causa / pedido
+- Pedido de Valentín tras ver la pantalla de éxito («¡Bienvenido!» sin salida): dar inmediatamente la opción de un nuevo check-in (flujo de puerta: una persona tras otra en el mismo teléfono) y aumentar las dimensiones de todo, porque se debe leer de pie a aprox. 1,5 m de distancia.
+- Detalle detectado de paso: el total de registrados del encabezado no se refrescaba tras registrar (la info solo cargaba al montar), así que quedaba «0 registrados» aunque la asistencia ya existía.
+
+### Cambios aplicados
+- `CheckIn.jsx` (solo pantalla pública): `cargarInfo()` extraído y reutilizado al montar, tras cada registro exitoso y al reiniciar. Nuevo `nuevoCheckin()`: limpia nombre/apellido/email/teléfono, selección, sugerencias y familiares, vuelve a `step='form'` conservando el modo (nuevo/existente) y refresca el total; botón «Nuevo check-in» grande bajo el éxito (y bajo los familiares sugeridos si los hay). Tamaños: card 380→460px con padding 40/36; título del culto 20→30px e icono 46px; labels 11→13px; inputs 15→18px con min-height 56px; botones de modo 12→15px; submit 16→19px; éxito con check verde de 80px, «¡Bienvenido!» 22→32px y caja de confirmación 13→17px; filas de sugerencias y familiares a 16–17px con targets ≥46px.
+- Service worker: caché `church-system-v37` → `v38` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios (sin reinicio).
+
+### Verificación
+- Build frontend OK en ambas copias; el bundle servido contiene «Nuevo check-in» (chunk principal). Producción `/health` 200. La lógica de reinicio es solo estado local + el `GET /checkin/info` ya existente (mismo endpoint verificado en la entrada anterior).
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in QR: registrados solo con nombre y apellido (+ sugerencia de familiares) — 2026-12-14
 
 **Estado actual:** en la pantalla pública del QR, quien ya está registrado se identifica **solo con nombre y apellido** (sin teléfono ni email obligatorios), eligiendo su nombre en las sugerencias que aparecen al escribir. Tras confirmar, la pantalla sugiere a sus familiares relacionados (tabla `Familiar`) para confirmarles la asistencia desde el mismo teléfono.

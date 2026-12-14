@@ -21,13 +21,24 @@ export function CheckInPublico() {
   const [familiares, setFamiliares] = useState([])
   const [agregando, setAgregando] = useState({})
 
-  useEffect(() => {
+  function cargarInfo() {
     const base = getApiUrl()
     fetch(`${base}/checkin/info/${cultoId}/${token}`)
       .then(r => r.json())
       .then(d => { if (d.error) setErr(d.error); else setCulto(d) })
       .catch(() => setErr('Sin conexión con el servidor'))
-  }, [cultoId, token])
+  }
+
+  useEffect(() => { cargarInfo() }, [cultoId, token])
+
+  // Reinicia el formulario para la próxima persona (uso en puerta, de pie):
+  // conserva el modo elegido y refresca el total de registrados.
+  function nuevoCheckin() {
+    setForm({ nombre: '', apellido: '', email: '', telefono: '' })
+    setSeleccionada(null); setSugerencias([]); setFamiliares([]); setAgregando({})
+    setResult(null); setStep('form')
+    cargarInfo()
+  }
 
   // Sugerencias de personas ya registradas mientras escribe nombre/apellido
   useEffect(() => {
@@ -89,7 +100,7 @@ export function CheckInPublico() {
         })
       }).then(r => r.json())
       if (r.error) { setErr(r.error); setStep('error') }
-      else          { setResult(r); setStep('ok') }
+      else          { setResult(r); setStep('ok'); cargarInfo() }
     } catch {
       setErr('Error de conexión')
       setStep('error')
@@ -113,64 +124,65 @@ export function CheckInPublico() {
     setAgregando(prev => ({ ...prev, [fam.id]: false }))
   }
 
+  // Tamaños grandes a propósito: la pantalla se usa de pie, a ~1,5 m de distancia.
   const s = {
     page: { minHeight:'100vh', background:'linear-gradient(135deg,#0A0F1E,#0F1E3C)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, fontFamily:'-apple-system,sans-serif' },
-    card: { background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.09)', borderRadius:16, padding:32, width:'100%', maxWidth:380, backdropFilter:'blur(20px)', boxShadow:'0 24px 64px rgba(0,0,0,0.4)' },
-    label: { fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.6, color:'rgba(255,255,255,0.35)', display:'block', marginBottom:5 },
-    input: { width:'100%', padding:'12px 14px', background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:8, color:'var(--surface)', fontSize:15, outline:'none', boxSizing:'border-box' },
-    btn: { width:'100%', padding:14, background:'linear-gradient(135deg,#2563EB,#7C3AED)', border:'none', borderRadius:8, color:'var(--surface)', fontSize:16, fontWeight:700, cursor:'pointer', marginTop:8 },
+    card: { background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.09)', borderRadius:20, padding:'40px 36px', width:'100%', maxWidth:460, backdropFilter:'blur(20px)', boxShadow:'0 24px 64px rgba(0,0,0,0.4)' },
+    label: { fontSize:13, fontWeight:700, textTransform:'uppercase', letterSpacing:.6, color:'rgba(255,255,255,0.5)', display:'block', marginBottom:6 },
+    input: { width:'100%', padding:'16px 16px', minHeight:56, background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:10, color:'var(--surface)', fontSize:18, outline:'none', boxSizing:'border-box' },
+    btn: { width:'100%', padding:18, background:'linear-gradient(135deg,#2563EB,#7C3AED)', border:'none', borderRadius:10, color:'var(--surface)', fontSize:19, fontWeight:700, cursor:'pointer', marginTop:8 },
   }
 
   if (err) return (
     <div style={s.page}><div style={{...s.card, textAlign:'center'}}>
-      <div style={{fontSize:48, marginBottom:12}}>Advertencia</div>
-      <h2 style={{color:'var(--surface)', fontSize:18, marginBottom:8}}>QR inválido</h2>
-      <p style={{color:'rgba(255,255,255,0.4)', fontSize:13}}>{err}</p>
+      <div style={{fontSize:56, marginBottom:12}}>Advertencia</div>
+      <h2 style={{color:'var(--surface)', fontSize:24, marginBottom:8}}>QR inválido</h2>
+      <p style={{color:'rgba(255,255,255,0.4)', fontSize:16}}>{err}</p>
     </div></div>
   )
 
   if (!culto) return (
     <div style={s.page}><div style={{...s.card, textAlign:'center'}}>
-      <div style={{fontSize:40, marginBottom:12, animation:'pulse 1s infinite'}}><Icons.Dashboard /></div>
-      <p style={{color:'rgba(255,255,255,0.4)'}}>Cargando...</p>
+      <div style={{marginBottom:12, animation:'pulse 1s infinite'}}><Icons.Dashboard size={48} /></div>
+      <p style={{color:'rgba(255,255,255,0.4)', fontSize:18}}>Cargando...</p>
     </div></div>
   )
 
   return (
     <div style={s.page}>
       <div style={s.card}>
-        <div style={{textAlign:'center', marginBottom:28}}>
-          <div style={{fontSize:40, marginBottom:8}}><Icons.Dashboard /></div>
-          <h1 style={{color:'var(--surface)', fontSize:20, fontWeight:800, marginBottom:4, letterSpacing:-.5}}>{culto.culto?.nombre}</h1>
-          <p style={{color:'rgba(255,255,255,0.4)', fontSize:13}}>{culto.culto?.fecha} · {culto.totalPresentes} registrados</p>
+        <div style={{textAlign:'center', marginBottom:32}}>
+          <div style={{marginBottom:10}}><Icons.Dashboard size={46} /></div>
+          <h1 style={{color:'var(--surface)', fontSize:30, fontWeight:800, marginBottom:6, letterSpacing:-.5}}>{culto.culto?.nombre}</h1>
+          <p style={{color:'rgba(255,255,255,0.5)', fontSize:17}}>{culto.culto?.fecha} · {culto.totalPresentes} registrados</p>
         </div>
 
         {step === 'ok' ? (
           <div style={{textAlign:'center'}}>
-            <div style={{fontSize:64, marginBottom:16}}></div>
-            <h2 style={{color:'var(--surface)', fontSize:22, fontWeight:800, marginBottom:8}}>
+            <div style={{marginBottom:14}}><Icons.CheckCircle size={80} color="#4ADE80" /></div>
+            <h2 style={{color:'var(--surface)', fontSize:32, fontWeight:800, marginBottom:10}}>
               ¡Bienvenido, {resultado?.persona?.nombre?.split(' ')[0]}!
             </h2>
-            <p style={{color:'rgba(255,255,255,0.5)', fontSize:14}}>Tu asistencia fue registrada.</p>
-            <div style={{marginTop:20, padding:'10px 16px', background:'rgba(22,163,74,0.15)', borderRadius:8, border:'1px solid rgba(22,163,74,0.3)'}}>
-              <p style={{color:'#86EFAC', fontSize:13, margin:0}}>
+            <p style={{color:'rgba(255,255,255,0.55)', fontSize:18}}>Tu asistencia fue registrada.</p>
+            <div style={{marginTop:22, padding:'14px 18px', background:'rgba(22,163,74,0.15)', borderRadius:10, border:'1px solid rgba(22,163,74,0.3)'}}>
+              <p style={{color:'#86EFAC', fontSize:17, fontWeight:700, margin:0}}>
                 {resultado?.persona?.estado === 'VISITANTE' ? 'Registrado como nuevo visitante' : 'OK Asistencia confirmada'}
               </p>
             </div>
             {familiares.length > 0 && (
               <div style={{marginTop:20, textAlign:'left'}}>
-                <p style={{color:'var(--surface)', fontSize:13, fontWeight:700, marginBottom:8}}>¿Vino alguien más de tu familia?</p>
-                <div style={{display:'flex', flexDirection:'column', gap:6}}>
+                <p style={{color:'var(--surface)', fontSize:17, fontWeight:700, marginBottom:10}}>¿Vino alguien más de tu familia?</p>
+                <div style={{display:'flex', flexDirection:'column', gap:8}}>
                   {familiares.map(f => (
-                    <div key={f.id} style={{display:'flex', alignItems:'center', gap:8, padding:'9px 12px', borderRadius:8, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)'}}>
+                    <div key={f.id} style={{display:'flex', alignItems:'center', gap:10, padding:'12px 14px', borderRadius:10, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)'}}>
                       <span style={{flex:1, minWidth:0}}>
-                        <span style={{display:'block', color:'var(--surface)', fontSize:13, fontWeight:600}}>{f.nombre} {f.apellido}</span>
-                        <span style={{display:'block', fontSize:11, color:'rgba(255,255,255,0.45)'}}>{f.relacionLabel}</span>
+                        <span style={{display:'block', color:'var(--surface)', fontSize:16, fontWeight:600}}>{f.nombre} {f.apellido}</span>
+                        <span style={{display:'block', fontSize:13, color:'rgba(255,255,255,0.5)'}}>{f.relacionLabel}</span>
                       </span>
                       {f.presente
-                        ? <span style={{fontSize:11, color:'#86EFAC', fontWeight:700}}>Ya registrado ✓</span>
+                        ? <span style={{fontSize:13, color:'#86EFAC', fontWeight:700}}>Ya registrado ✓</span>
                         : <button type="button" disabled={agregando[f.id]} onClick={() => agregarFamiliar(f)}
-                            style={{padding:'8px 12px', borderRadius:8, border:'none', background:'linear-gradient(135deg,#2563EB,#7C3AED)', color:'var(--surface)', fontSize:11, fontWeight:700, cursor:'pointer', minHeight:38, opacity: agregando[f.id] ? .6 : 1}}>
+                            style={{padding:'11px 16px', borderRadius:9, border:'none', background:'linear-gradient(135deg,#2563EB,#7C3AED)', color:'var(--surface)', fontSize:13, fontWeight:700, cursor:'pointer', minHeight:46, opacity: agregando[f.id] ? .6 : 1}}>
                             {agregando[f.id] ? '...' : 'Confirmar también'}
                           </button>}
                     </div>
@@ -178,31 +190,34 @@ export function CheckInPublico() {
                 </div>
               </div>
             )}
+            <button type="button" onClick={nuevoCheckin} style={{ ...s.btn, marginTop:24 }}>
+              Nuevo check-in
+            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:16}}>
+          <form onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:18}}>
             <div>
               <label style={s.label}>¿Cómo querés continuar? *</label>
               <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8}}>
                 <button type="button" onClick={() => setMode('nuevo')}
                   style={{
-                    padding:'10px 8px',
+                    padding:'15px 10px',
                     borderRadius:8,
                     border: mode === 'nuevo' ? '1px solid rgba(59,130,246,0.6)' : '1px solid rgba(255,255,255,0.12)',
                     background: mode === 'nuevo' ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.06)',
                     color:'var(--surface)',
-                    fontWeight:700, fontSize:12, cursor:'pointer'
+                    fontWeight:700, fontSize:15, cursor:'pointer'
                   }}>
                   Es mi primera vez
                 </button>
                 <button type="button" onClick={() => setMode('existente')}
                   style={{
-                    padding:'10px 8px',
+                    padding:'15px 10px',
                     borderRadius:8,
                     border: mode === 'existente' ? '1px solid rgba(59,130,246,0.6)' : '1px solid rgba(255,255,255,0.12)',
                     background: mode === 'existente' ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.06)',
                     color:'var(--surface)',
-                    fontWeight:700, fontSize:12, cursor:'pointer'
+                    fontWeight:700, fontSize:15, cursor:'pointer'
                   }}>
                   Ya estoy registrado/a
                 </button>
@@ -222,25 +237,25 @@ export function CheckInPublico() {
             </div>
             {mode === 'existente' && (
               seleccionada ? (
-                <div style={{display:'flex', alignItems:'center', gap:8, padding:'10px 12px', borderRadius:8, background:'rgba(22,163,74,0.15)', border:'1px solid rgba(22,163,74,0.35)'}}>
-                  <span style={{color:'#86EFAC', fontSize:13, fontWeight:700, flex:1}}>✓ {seleccionada.nombre} {seleccionada.apellido}</span>
+                <div style={{display:'flex', alignItems:'center', gap:8, padding:'13px 14px', borderRadius:10, background:'rgba(22,163,74,0.15)', border:'1px solid rgba(22,163,74,0.35)'}}>
+                  <span style={{color:'#86EFAC', fontSize:16, fontWeight:700, flex:1}}>✓ {seleccionada.nombre} {seleccionada.apellido}</span>
                   <button type="button" aria-label="Quitar selección" onClick={() => setSeleccionada(null)}
                     style={{background:'none', border:'none', color:'rgba(255,255,255,0.6)', fontSize:18, cursor:'pointer', lineHeight:1, padding:2}}>×</button>
                 </div>
               ) : (
                 <>
-                  <p style={{fontSize:11, color:'rgba(255,255,255,0.4)', margin:0}}>Solo te pedimos tu nombre y apellido. Escribilos y tocá tu nombre en las sugerencias.</p>
+                  <p style={{fontSize:13, color:'rgba(255,255,255,0.5)', margin:0}}>Solo te pedimos tu nombre y apellido. Escribilos y tocá tu nombre en las sugerencias.</p>
                   {(buscandoSuger || sugerencias.length > 0) && (
                     <div style={{display:'flex', flexDirection:'column', gap:6}}>
-                      {buscandoSuger && sugerencias.length === 0 && <p style={{fontSize:12, color:'rgba(255,255,255,0.4)', margin:0}}>Buscando…</p>}
+                      {buscandoSuger && sugerencias.length === 0 && <p style={{fontSize:14, color:'rgba(255,255,255,0.5)', margin:0}}>Buscando…</p>}
                       {sugerencias.map(p => (
                         <button key={p.id} type="button"
                           onClick={() => { setSeleccionada(p); setForm(f => ({ ...f, nombre: p.nombre, apellido: p.apellido || '' })); setSugerencias([]) }}
-                          style={{display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'10px 12px', borderRadius:8, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', color:'var(--surface)', cursor:'pointer', fontSize:14, minHeight:44}}>
+                          style={{display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', color:'var(--surface)', cursor:'pointer', fontSize:17, minHeight:54}}>
                           <span style={{flex:1, fontWeight:600}}>{p.nombre} {p.apellido}</span>
                           {p.presente
-                            ? <span style={{fontSize:11, color:'#86EFAC', fontWeight:700}}>Ya registrado</span>
-                            : <span style={{fontSize:11, color:'rgba(255,255,255,0.45)'}}>{String(p.estado || '').toLowerCase()}</span>}
+                            ? <span style={{fontSize:13, color:'#86EFAC', fontWeight:700}}>Ya registrado</span>
+                            : <span style={{fontSize:13, color:'rgba(255,255,255,0.5)'}}>{String(p.estado || '').toLowerCase()}</span>}
                         </button>
                       ))}
                     </div>
