@@ -190,6 +190,26 @@
 
 ---
 
+## Limpieza: fuera archivos muertos verificados (sin tocar la app) — 2026-12-14
+
+**Estado actual:** eliminados solo archivos demostrablemente sin uso; el bundle de producción no cambió (build idéntico), así que la app se comporta exactamente igual.
+
+### Auditoría
+- Las páginas/componentes/hooks/servicios del frontend sin ninguna referencia (resolviendo imports con y sin extensión, porque un primer barrido por nombre de archivo casi borra `useSync.js` — lo importa `OfflineBadge`, montado en `App.jsx`): **un solo huérfano real**, la página vieja `Consolidacion.jsx` (422 líneas del flujo anterior de consolidación; las rutas `/consolidacion` y `/discipulado` renderizan Discipulado vía el hub de Grupos desde la unificación).
+- Backend: todas las rutas están montadas en `server.js` y todas las libs se referencian (incl. el import dinámico legacy de `core-sync.js`). Nada que borrar ahí.
+- `frontend/ios/` (1,8 MB, 20 archivos): proyecto Capacitor intencional; su copia generada `App/public` está ignorada. Se conserva.
+- `frontend/public/`: los alias de logo (`logo-*.svg` + `church-system-logo-*.svg`, `icon.svg`/`favicon.svg`) están referenciados por enlaces existentes según `BRANDING-RULES.md`. Se conservan.
+- `frontend/dist/` **no es obsoleto**: está commiteado a propósito (Render lo sirve tal cual). No se toca.
+
+### Cambios aplicados
+- Borrados: `frontend/src/pages/Consolidacion.jsx`, `start.sh` y `launch.sh` (launchers de la Beta 2.4.1 con rutas hardcodeadas a `~/Desktop/...`, superados por los scripts launchd de `scripts/`), y el backup local sin trackear `landing/index.html.bak`.
+- Sin bump de service worker: el bundle compilado no cambió (código no referenciado), verificado por `git status` limpio en `dist/` tras el build.
+
+### Verificación
+- Build frontend OK tras la limpieza; `git status` solo muestra las eliminaciones (cero cambios en `dist/`, señal de que nada vivo dependía de ellas). El primer intento incluyó `useSync.js` por un audit incompleto: la build lo detectó, el archivo se restauró y el audit v2 (imports sin extensión) confirma que el resto está limpio.
+
+---
+
 ## Release v3.2.0-beta: versión, README y push al repo oficial — 2026-12-14
 
 **Estado actual:** versión subida a `3.2.0-beta` en los tres `package.json` y en `frontend/src/version.js` (el login muestra `v3.2.0-beta`); README actualizado a la estructura vigente; todo pusheado a `valentinalvarezgg-system/Churchsystem` (destino fast-forward, 90 commits) además de seguir en `origin`.
