@@ -65,6 +65,27 @@
 
 ---
 
+## Alertas mobile: WhatsApp abre el chat (wa.me) en vez de enviar por API — 2026-12-14
+
+**Estado actual:** el botón WhatsApp rápido de Alertas (card mobile y tabla desktop) ahora abre directamente la conversación con la persona — en el celular abre la app de WhatsApp — con el mensaje pastoral ya escrito. Temporal, hasta activar el proveedor de envío (Meta/Twilio): el envío masivo por API queda como estaba.
+
+### Causa / pedido
+- Pedido de Valentín con screenshot mobile: «per WhatsApp potremmo momentaneamente fare che il tasto ti porti alla app o alla chat sulla app». El botón llamaba a `POST /mensajes/enviar` (tipo WHATSAPP); sin proveedor configurado respondía error — en la captura se ve «Error» junto al botón, con el texto partido («WhatsAp p» / «Erro r») porque el estado de envío ocupaba lugar en el botón angosto de la card mobile.
+
+### Cambios aplicados
+- `Alertas.jsx`: helper `waLink(telefono, nombre)` — normaliza el número (local AR de 10 dígitos → `549…`, internacional si ya trae `54`, inválido <8 dígitos → sin botón) y arma `https://wa.me/<nro>?text=<mensaje pastoral existente codificado>`. El botón individual (mobile y desktop) pasa a ser un enlace `target="_blank"` que abre la app/chat con el mensaje listo para enviar; eliminados `enviarWA` y los estados `enviando`/`msgEnvio` de ese flujo. El envío masivo por API no cambia.
+- CSS (`index.css`/`theme.css`): `white-space: nowrap` en los botones de `.alert-mobile-actions` para que la etiqueta no se parta entre líneas.
+- Service worker: caché `church-system-v52` → `v53` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Sin referencias residuales a `enviarWA` en Alertas; lógica `waLink` corrida en node: `1170009835` → `wa.me/5491170009835?text=Hola%20Agustin!%20…`, internacional `+54 9 11 2682-4785` → `5491126824785`, corto inválido → null. Build frontend OK en ambas copias (el chunk `Alertas-*.js` contiene `wa.me`, mismo patrón ya usado en Calendario/Perfil); producción `/health` 200 sin reinicio.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Requisitos de discipulado personalizables (wizard + preferencias) — 2026-12-14
 
 **Estado actual:** los requisitos/materiales del discipulado (Biblia básica, Consolidación 1/2, Discipulado 1/2, Plan Ministerio) ya no son una lista fija del código: cada iglesia define la suya en el **paso 5 del wizard inicial** y la puede modificar después en **Configuración → Pastoral → Discipulado**. La lista elegida se refleja en el progreso de cada persona (modal de materiales y contador X/N).

@@ -682,6 +682,7 @@ table,
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
+  .alert-mobile-actions .btn { white-space: nowrap; min-width: 0; }
 
   .settings-nav {
     display: flex;

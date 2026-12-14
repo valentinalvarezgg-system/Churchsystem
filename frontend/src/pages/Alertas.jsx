@@ -65,6 +65,17 @@ const ALERT_I18N = {
   },
 }
 
+// Temporal: el botón WhatsApp abre el chat (app/Web) con el mensaje ya
+// escrito vía wa.me, en vez de enviar por API (proveedor aún no activo).
+// Normaliza números locales AR de 10 dígitos a 549…
+function waLink(telefono, nombre) {
+  const raw = String(telefono || '').replace(/\D/g, '')
+  if (raw.length < 8) return null
+  const digits = raw.startsWith('54') ? raw : raw.length === 10 ? `549${raw}` : raw
+  const mensaje = `Hola ${nombre || ''}! Estuvimos pensando en vos. ¿Cómo estás? Cuándo podemos conectar?`
+  return `https://wa.me/${digits}?text=${encodeURIComponent(mensaje)}`
+}
+
 export default function Alertas() {
   const t = makeI18n(ALERT_I18N)
   const { isPhone } = useOrientation()
@@ -73,8 +84,6 @@ export default function Alertas() {
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(null)
   const [tab, setTab]         = useState('sinAsistir')
-  const [enviando, setEnviando] = useState(null)
-  const [msgEnvio, setMsgEnvio] = useState({})
   const [enviandoMasivo, setEnviandoMasivo] = useState(false)
   const [msgMasivo, setMsgMasivo] = useState(null)
   const [seleccionados, setSeleccionados] = useState([])
@@ -87,20 +96,6 @@ export default function Alertas() {
   }, [])
 
   useEffect(() => { setSeleccionados([]) }, [tab])
-
-  async function enviarWA(personaId, nombre) {
-    setEnviando(personaId)
-    try {
-      const r = await apiFetch('/mensajes/enviar', {
-        method:'POST',
-        body: JSON.stringify({ personaId, tipo:'WHATSAPP',
-          mensaje: `Hola ${nombre}! Estuvimos pensando en vos. ¿Cómo estás? Cuándo podemos conectar?` })
-      })
-      setMsgEnvio(p => ({...p, [personaId]: r.enviado ? 'OK' : r.demo ? 'Historial' : 'Error'}))
-      setTimeout(() => setMsgEnvio(p => { const n={...p}; delete n[personaId]; return n }), 4000)
-    } catch { setMsgEnvio(p => ({...p, [personaId]: 'Error'})) }
-    setEnviando(null)
-  }
 
   async function enviarMasivo() {
     const personas = current.filter(p => seleccionados.includes(p.personaId||p.id))
@@ -259,11 +254,9 @@ export default function Alertas() {
             ? <div className="empty"><div className="empty-icon"></div><p>{t('noAlerts')}</p></div>
             : isPhone
               ? <AlertasPhone current={current} navigate={navigate} t={t} tab={tab}
-                  seleccionados={seleccionados} toggleSeleccion={toggleSeleccion}
-                  enviando={enviando} enviarWA={enviarWA} msgEnvio={msgEnvio} />
+                  seleccionados={seleccionados} toggleSeleccion={toggleSeleccion} />
               : <AlertasDesktop current={current} navigate={navigate} t={t} tab={tab}
-                  seleccionados={seleccionados} toggleSeleccion={toggleSeleccion}
-                  enviando={enviando} enviarWA={enviarWA} msgEnvio={msgEnvio} />
+                  seleccionados={seleccionados} toggleSeleccion={toggleSeleccion} />
           }
         </div>
       </main>
@@ -279,7 +272,7 @@ export default function Alertas() {
   )
 }
 
-function AlertasPhone({ current, navigate, t, tab, seleccionados, toggleSeleccion, enviando, enviarWA, msgEnvio }) {
+function AlertasPhone({ current, navigate, t, tab, seleccionados, toggleSeleccion }) {
   return (
     <div className="alerts-mobile-list">
       {current.map((p, i) => {
@@ -308,14 +301,12 @@ function AlertasPhone({ current, navigate, t, tab, seleccionados, toggleSeleccio
             </button>
             <div className="alert-mobile-actions">
               <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/personas/${pid}`)}>{t('profile')}</button>
-              {p.telefono && (
-                <button className="btn btn-sm"
-                  style={{background:'rgba(22,163,74,.08)',color:'var(--c-success)',border:'1px solid rgba(22,163,74,.2)',fontWeight:600}}
-                  disabled={enviando===pid}
-                  onClick={() => enviarWA(pid, p.nombre)}>
-                  {enviando===pid ? t('sending') : t('whatsapp')}
-                  {msgEnvio[pid] && <span style={{marginLeft:4}}>{msgEnvio[pid]}</span>}
-                </button>
+              {p.telefono && waLink(p.telefono, p.nombre) && (
+                <a className="btn btn-sm"
+                  style={{background:'rgba(22,163,74,.08)',color:'var(--c-success)',border:'1px solid rgba(22,163,74,.2)',fontWeight:600,whiteSpace:'nowrap',textDecoration:'none',display:'inline-flex',alignItems:'center',justifyContent:'center'}}
+                  href={waLink(p.telefono, p.nombre)} target="_blank" rel="noreferrer">
+                  {t('whatsapp')}
+                </a>
               )}
             </div>
           </article>
@@ -325,7 +316,7 @@ function AlertasPhone({ current, navigate, t, tab, seleccionados, toggleSeleccio
   )
 }
 
-function AlertasDesktop({ current, navigate, t, tab, seleccionados, toggleSeleccion, enviando, enviarWA, msgEnvio }) {
+function AlertasDesktop({ current, navigate, t, tab, seleccionados, toggleSeleccion }) {
   return (
     <div className="table-responsive">
       <table className="alerts-table" style={{minWidth:500}}>
@@ -406,15 +397,13 @@ function AlertasDesktop({ current, navigate, t, tab, seleccionados, toggleSelecc
                   <div style={{display:'flex',gap:5,alignItems:'center',flexWrap:'wrap'}}>
                     <button className="btn btn-ghost btn-xs" data-tip="Ver perfil"
                       onClick={() => navigate(`/personas/${pid}`)}>{t('profile')}</button>
-                    {p.telefono && (
-                      <button className="btn btn-xs"
-                        style={{background:'rgba(22,163,74,.08)',color:'var(--c-success)',border:'1px solid rgba(22,163,74,.2)',fontWeight:600}}
-                        data-tip="Enviar WhatsApp rápido"
-                        disabled={enviando===pid}
-                        onClick={() => enviarWA(pid, p.nombre)}>
-                        {enviando===pid ? '…' : t('whatsapp')}
-                        {msgEnvio[pid] && <span style={{marginLeft:4}}>{msgEnvio[pid]}</span>}
-                      </button>
+                    {p.telefono && waLink(p.telefono, p.nombre) && (
+                      <a className="btn btn-xs"
+                        style={{background:'rgba(22,163,74,.08)',color:'var(--c-success)',border:'1px solid rgba(22,163,74,.2)',fontWeight:600,whiteSpace:'nowrap',textDecoration:'none',display:'inline-flex',alignItems:'center'}}
+                        data-tip="Abrir chat de WhatsApp"
+                        href={waLink(p.telefono, p.nombre)} target="_blank" rel="noreferrer">
+                        {t('whatsapp')}
+                      </a>
                     )}
                   </div>
                 </td>
