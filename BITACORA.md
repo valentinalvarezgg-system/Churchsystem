@@ -45,6 +45,27 @@
 
 ---
 
+## Sensación nativa en Capacitor: status bar, splash, iconos y scroll de app — 2026-12-14
+
+**Estado actual:** la app en iPhone/Android ya no se siente web móvil: barra de estado del sistema sincronizada con el tema, splash oscuro sin flash blanco, iconos iOS completos en todas las resoluciones, safe-area respetada, sin rebote elástico ni callout en controles y sin scrollbars en la app instalada. Sigue siendo la misma web-app en webview (reescribirla nativa sería otro proyecto), pero el chrome es del sistema. Verificado en simulador (login con status bar clara sobre oscuro) y en el iPhone real (instalación por encima, proceso vivo).
+
+### Cambios aplicados
+- Plugins oficiales `@capacitor/status-bar` y `@capacitor/splash-screen` (8.x). `lib/native.js`: `syncNativeChrome(dark)` (estilo + color de fondo según tema; la pantalla de login, siempre oscura, fuerza chrome clara al abrir y al cerrar sesión) y `hideNativeSplash()` (fade-out al quedar la app lista). Cableado en `main.jsx` (arranque + `dataset.native`), `App.jsx` (hide tras boot) y `Menu.jsx` (sync al cambiar de tema).
+- CSS (`index.css`, bloque final): `overscroll-behavior: none`, `-webkit-touch-callout: none` en botones/enlaces/imágenes, scrollbars ocultas solo con `data-native` (web conserva las suyas). Los safe-area parciales existentes se mantienen.
+- Iconos iOS: set completo de 17 slots generado con `sips` desde el SVG del Nodo-C (iPhone/iPad/marketing 1024) en `AppIcon.appiconset` (antes había una sola imagen). Splash: imágenes 2732×2732 sólidas `#08090D` (sin logo: componerlo sin herramientas de imagen no valía la complejidad; el fondo continuo evita el flash blanco).
+- Service worker: caché `v70` → `v71`.
+
+### Verificación
+- Simulador (iPhone 17 Pro): build OK, launch con splash oscuro → login completo con iconos de status bar blancos sobre oscuro; screenshot en `local-edition/ios-simulator-login.png`.
+- iPhone real: build firmada + install por encima de la anterior (sin desinstalar; trust conservado) → launch OK y proceso vivo.
+- Android: `cap sync android` con los plugins nuevos; CI Android verde y el APK nuevo en `pacchetti-test/05-Android-APK/` contiene `src="./assets/..."`.
+
+### Pendiente
+- Probar en el teléfono: abrir la app (splash oscuro → login sin flash), rotar tema claro/oscuro y ver la barra de estado acompañar, y el login Google/scanner que ya estaban pendientes.
+- Háptics (vibración al tocar acciones clave) queda como mejora opcional con `@capacitor/haptics` si se quiere más tacto nativo.
+
+---
+
 ## iOS en iPhone real: pantalla blanca por base de assets (resuelto) — 2026-12-14
 
 **Estado actual:** la app corre en el iPhone con el bundle correcto. La pantalla blanca inicial en el dispositivo era la misma causa raíz del fix de assets, pero reintroducida por un `cap sync ios` intermedio con el dist web: la secuencia segura es **build:native → cap sync → build**, nunca sincronizar después de un build web.
