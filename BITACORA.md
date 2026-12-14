@@ -209,6 +209,7 @@
 
 ### Verificación
 - Script completo verde en esta Mac (Intel): DMGs `3.2.0-beta` generados, binario ARM64 confirmado dentro del DMG ARM, smoke del DMG Intel real con `/health` OK (intento ~90 bajo carga post-build; presupuesto de 120s), `pacchetti-test/` actualizado y `shasum -a 256 -c` OK en los 5 archivos. Producción web intacta (`/health` 200).
+- CI: el workflow Desktop Release pasó tras 3 tropiezos corregidos en camino (`pnpm/action-setup` → corepack; `desktop/build/` ignorado por el `.gitignore` genérico; `electronDist` con el árbol extraído en la raíz del desktop). Run verde de 11m y **Release `v3.2.0-beta` publicada** en `valentinalvarezgg-system/Churchsystem` con los 5 artefactos + `SHA256SUMS.txt` (los assets corresponden al código del tag; este apunte va en un commit posterior solo-docs).
 
 ### Pendiente
 - El primer run del workflow de CI en GitHub (se dispara con el tag `v3.2.0-beta`): revisar que el ensamblaje (descargas de runtime/Postgres) pase en el runner; los caches/URLs están pineados a lo verificado localmente.
