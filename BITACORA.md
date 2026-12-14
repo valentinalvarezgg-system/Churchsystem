@@ -45,6 +45,22 @@
 
 ---
 
+## Háptics en acciones clave — 2026-12-14
+
+**Estado actual:** las acciones principales de la app nativa (cambio de tab en Dashboard y Grupos, toggle de tema) vibran suave vía `@capacitor/haptics`. En web es no-op. Verificado en simulador y en el iPhone real (build+install por encima, proceso vivo), y el APK de Android ya lo trae.
+
+### Cambios aplicados
+- Plugin oficial `@capacitor/haptics` (8.x) en `frontend/package.json`; `hapticTap()` en `lib/native.js` (impacto Light, silencioso si el plugin no está).
+- Puntos de uso: tabs del hub en `Dashboard.jsx` y `Grupos.jsx`, y los dos botones de tema en `Menu.jsx`. Nada más: vibración en cada toque sería ruido.
+- Service worker: caché `v71` → `v72`.
+
+### Verificación
+- `cap sync ios/android` detectan el plugin; build de simulador OK (sin errores al cargar).
+- iPhone real: build firmada + install por encima de la anterior (sin pedir trust de nuevo) → launch OK y proceso vivo. La vibración en sí se percibe en el teléfono al tocar las tabs (no verificable por screenshot).
+- CI Android verde; el APK nuevo en `pacchetti-test/05-Android-APK/` lista Haptics entre sus plugins.
+
+---
+
 ## Sensación nativa en Capacitor: status bar, splash, iconos y scroll de app — 2026-12-14
 
 **Estado actual:** la app en iPhone/Android ya no se siente web móvil: barra de estado del sistema sincronizada con el tema, splash oscuro sin flash blanco, iconos iOS completos en todas las resoluciones, safe-area respetada, sin rebote elástico ni callout en controles y sin scrollbars en la app instalada. Sigue siendo la misma web-app en webview (reescribirla nativa sería otro proyecto), pero el chrome es del sistema. Verificado en simulador (login con status bar clara sobre oscuro) y en el iPhone real (instalación por encima, proceso vivo).
