@@ -111,7 +111,7 @@ const I18N = {
     iglesiaWaOficial:'La iglesia ya puede enviar por WhatsApp oficial',
     mensajesRegistrados:'Los mensajes se registran; podés seguir con Twilio solo como legado temporal',
     irAMeta:'Ir a Meta →',
-    recomendadoProduccion:'Recomendado para producción. Cada iglesia puede conectar su propio número y sus propios templates, dejando Twilio solo como compatibilidad de transición.',
+    recomendadoProduccion:'Necesitás solo estos 3 datos de tu app en Meta Developers. Sin guardarlos, los mensajes quedan registrados en modo demo.',
     provider:'Provider',
     placeholderProvider:'meta_cloud',
     phoneNumberId:'Phone Number ID',
@@ -129,6 +129,9 @@ const I18N = {
     placeholderDisplayPhone:'+54 9 11 0000 0000',
     verifiedName:'Verified Name',
     placeholderVerifiedName:'Church System',
+    waAvanzado:'Configuración avanzada',
+    waAvanzadoAyuda:'Verify token, número visible y nombre verificado. Solo si los necesitás al configurar el webhook en Meta.',
+    placeholderVerifyConfig:'••••••••••••',
     webhookOficial:'Webhook oficial',
     getPost:'GET / POST',
     ayudaWebhook:'Si querés usar un verify token distinto por iglesia, cargalo acá y luego verificá el endpoint con esa conexión.',
@@ -336,7 +339,7 @@ const I18N = {
     igrejaWaOficial:'A igreja já pode enviar pelo WhatsApp oficial',
     mensajesRegistrados:'As mensagens são registradas; você pode continuar com o Twilio apenas como legado temporário',
     irAMeta:'Ir para Meta →',
-    recomendadoProduccion:'Recomendado para produção. Cada igreja pode conectar seu próprio número e seus próprios templates, deixando o Twilio apenas como compatibilidade de transição.',
+    recomendadoProduccion:'Você só precisa destes 3 dados do seu app no Meta Developers. Sem salvá-los, as mensagens ficam registradas em modo demo.',
     provider:'Provedor',
     placeholderProvider:'meta_cloud',
     phoneNumberId:'Phone Number ID',
@@ -354,6 +357,9 @@ const I18N = {
     placeholderDisplayPhone:'+55 9 11 0000 0000',
     verifiedName:'Verified Name',
     placeholderVerifiedName:'Church System',
+    waAvanzado:'Configuração avançada',
+    waAvanzadoAyuda:'Verify token, número visível e nome verificado. Só se precisar deles ao configurar o webhook no Meta.',
+    placeholderVerifyConfig:'••••••••••••',
     webhookOficial:'Webhook oficial',
     getPost:'GET / POST',
     ayudaWebhook:'Se quiser usar um verify token diferente por igreja, carregue aqui e depois verifique o endpoint com essa conexão.',
@@ -553,7 +559,7 @@ const I18N = {
     igrejaWaOficial:'The church can now send via official WhatsApp',
     mensajesRegistrados:'Messages are registered; you can keep using Twilio as a temporary legacy',
     irAMeta:'Go to Meta →',
-    recomendadoProduccion:'Recommended for production. Each church can connect its own number and templates, leaving Twilio as transition compatibility only.',
+    recomendadoProduccion:'You only need these 3 details from your app in Meta Developers. Without saving them, messages are recorded in demo mode.',
     provider:'Provider',
     placeholderProvider:'meta_cloud',
     phoneNumberId:'Phone Number ID',
@@ -571,6 +577,9 @@ const I18N = {
     placeholderDisplayPhone:'+1 555 000 0000',
     verifiedName:'Verified Name',
     placeholderVerifiedName:'Church System',
+    waAvanzado:'Advanced settings',
+    waAvanzadoAyuda:'Verify token, display number and verified name. Only if you need them when setting up the webhook in Meta.',
+    placeholderVerifyConfig:'••••••••••••',
     webhookOficial:'Official webhook',
     getPost:'GET / POST',
     ayudaWebhook:'If you want to use a different verify token per church, load it here and then verify the endpoint with that connection.',
@@ -685,7 +694,7 @@ const CAMPOS = {
   general:     ['nombre_iglesia','direccion','telefono_iglesia','email_iglesia','pastor_nombre','sitio_web'],
   cultos:      ['cultos_dias','cultos_turnos','culto_duracion','culto_capacidad'],
   apariencia:  ['color_primario','logo_url','modo_oscuro_default'],
-  whatsapp:    ['wa_phone_number_id','wa_business_account_id','wa_status'],
+  whatsapp:    ['wa_phone_number_id','wa_business_account_id','wa_display_phone_number','wa_verified_name'],
   ia:          ['ia_proveedor'],
   email:       ['resend_key','email_from','email_nombre'],
   alertas:     ['alerta_sin_asistir','alerta_sin_seguimiento','alerta_visitante','alerta_cumple'],
@@ -1005,6 +1014,13 @@ export default function Configuracion() {
         email_from:        cfg.email_from     || '',
         email_nombre:      cfg.email_nombre   || '',
         twilio_from:       cfg.twilio_from       || '',
+        wa_provider:             'meta_cloud',
+        wa_phone_number_id:      cfg.wa_phone_number_id      || '',
+        wa_business_account_id:  cfg.wa_business_account_id  || '',
+        wa_access_token:         '',
+        wa_verify_token:         '',
+        wa_display_phone_number: cfg.wa_display_phone_number || '',
+        wa_verified_name:        cfg.wa_verified_name        || '',
         ia_proveedor:      'groq',
         anthropic_key:     '',
         openai_key:        '',
@@ -1040,6 +1056,11 @@ export default function Configuracion() {
     const payload = {}
     for (const k of (CAMPOS[sec] || [])) if (form[k] !== undefined && form[k] !== '') payload[k] = form[k]
     if (sec === 'whatsapp' && form.twilio_token) payload.twilio_token = form.twilio_token
+    if (sec === 'whatsapp') {
+      payload.wa_provider = 'meta_cloud'
+      if (form.wa_access_token) payload.wa_access_token = form.wa_access_token
+      if (form.wa_verify_token) payload.wa_verify_token = form.wa_verify_token
+    }
     if (sec === 'email' && form.resend_key) payload.resend_key = form.resend_key
     if (sec === 'ia') {
       payload.ia_proveedor = 'groq'
@@ -1265,9 +1286,9 @@ export default function Configuracion() {
 
               {/* WHATSAPP */}
               {sec==='whatsapp' && <>
-                <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',marginBottom:20,borderRadius:'var(--r)',background:config.whatsapp_cloud_configurado?'#F0FDF4':'#FFFBEB',border:`1px solid ${config.whatsapp_cloud_configurado?'#86EFAC':'#FDE68A'}`}}>
-                  <span style={{fontSize:20}}>{config.whatsapp_cloud_configurado?t('ok'):t('advertencia')}</span>
-                  <div>
+                <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',marginBottom:20,borderRadius:'var(--r)',background:config.whatsapp_cloud_configurado?'var(--c-success-bg)':'var(--c-warning-bg)',border:`1px solid ${config.whatsapp_cloud_configurado?'var(--c-success-brd)':'var(--c-warning-brd)'}`}}>
+                  <span style={{display:'inline-flex',flexShrink:0}}>{config.whatsapp_cloud_configurado ? <Icons.CheckCircle size={20} color="var(--c-success)" /> : <Icons.AlertTriangle size={20} color="var(--c-warning)" />}</span>
+                  <div style={{minWidth:0}}>
                     <div style={{fontSize:13,fontWeight:600,color:config.whatsapp_cloud_configurado?'var(--c-success)':'var(--c-warning)'}}>{config.whatsapp_cloud_configurado?t('metaCloudActiva'):t('sinConfigurarDemo')}</div>
                     <div style={{fontSize:11,color:'var(--text-muted)'}}>{config.whatsapp_cloud_configurado?t('iglesiaWaOficial'):t('mensajesRegistrados')}</div>
                   </div>
@@ -1277,20 +1298,26 @@ export default function Configuracion() {
                   {t('recomendadoProduccion')}
                 </p>
                 <div className="form-grid">
-                  <div className="form-group full"><label>{t('provider')}</label><input name="wa_provider" className="form-input" value={form.wa_provider} onChange={e=>f('wa_provider',e.target.value)} placeholder={t('placeholderProvider')}/></div>
-                  <div className="form-group full"><label>{t('phoneNumberId')}</label><input name="wa_phone_number_id" className="form-input" value={form.wa_phone_number_id} onChange={e=>f('wa_phone_number_id',e.target.value)} placeholder={t('placeholderPhoneId')}/></div>
-                  <div className="form-group full"><label>{t('waBusinessId')}</label><input name="wa_business_account_id" className="form-input" value={form.wa_business_account_id} onChange={e=>f('wa_business_account_id',e.target.value)} placeholder={t('placeholderBusinessId')}/></div>
+                  <div className="form-group"><label>{t('phoneNumberId')}</label><input name="wa_phone_number_id" className="form-input" value={form.wa_phone_number_id} onChange={e=>f('wa_phone_number_id',e.target.value)} placeholder={t('placeholderPhoneId')}/></div>
+                  <div className="form-group"><label>{t('waBusinessId')}</label><input name="wa_business_account_id" className="form-input" value={form.wa_business_account_id} onChange={e=>f('wa_business_account_id',e.target.value)} placeholder={t('placeholderBusinessId')}/></div>
                   <div className="form-group full"><label>{t('accessToken')}{config.whatsapp_cloud_configurado&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label><input name="wa_access_token" className="form-input" type="password" value={form.wa_access_token} onChange={e=>f('wa_access_token',e.target.value)} placeholder={config.whatsapp_cloud_configurado?t('placeholderTokenConfig'):t('placeholderTokenNuevo')} /></div>
-                  <div className="form-group"><label>{t('verifyToken')}</label><input name="wa_verify_token" className="form-input" value={form.wa_verify_token} onChange={e=>f('wa_verify_token',e.target.value)} placeholder={t('placeholderVerifyToken')}/></div>
-                  <div className="form-group"><label>{t('estadoLabel')}</label><input name="wa_status" className="form-input" value={form.wa_status} onChange={e=>f('wa_status',e.target.value)} placeholder={t('placeholderEstado')}/></div>
-                  <div className="form-group"><label>{t('displayPhone')}</label><input name="wa_display_phone_number" className="form-input" value={form.wa_display_phone_number} onChange={e=>f('wa_display_phone_number',e.target.value)} placeholder={t('placeholderDisplayPhone')}/></div>
-                  <div className="form-group"><label>{t('verifiedName')}</label><input name="wa_verified_name" className="form-input" value={form.wa_verified_name} onChange={e=>f('wa_verified_name',e.target.value)} placeholder={t('placeholderVerifiedName')}/></div>
                 </div>
-                <div style={{marginTop:16,padding:'14px 16px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
-                  <div style={{fontSize:11,fontWeight:600,marginBottom:8,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('webhookOficial')}</div>
-                  <div style={{fontSize:13,color:'var(--text)',marginBottom:6}}><strong>{t('getPost')}</strong> {publicOrigin}/whatsapp/webhook</div>
-                  <div style={{fontSize:11,color:'var(--text-muted)'}}>{t('ayudaWebhook')}</div>
-                </div>
+                <details style={{marginTop:18,background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
+                  <summary style={{padding:'12px 16px',cursor:'pointer',fontSize:13,fontWeight:600}}>{t('waAvanzado')}</summary>
+                  <div style={{padding:'0 16px 16px'}}>
+                    <p style={{fontSize:12,color:'var(--text-muted)',marginBottom:14}}>{t('waAvanzadoAyuda')}</p>
+                    <div className="form-grid">
+                      <div className="form-group full"><label>{t('verifyToken')}{config.wa_verify_ok&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label><input name="wa_verify_token" className="form-input" type="password" value={form.wa_verify_token} onChange={e=>f('wa_verify_token',e.target.value)} placeholder={config.wa_verify_ok?t('placeholderVerifyConfig'):t('placeholderVerifyToken')}/></div>
+                      <div className="form-group"><label>{t('displayPhone')}</label><input name="wa_display_phone_number" className="form-input" value={form.wa_display_phone_number} onChange={e=>f('wa_display_phone_number',e.target.value)} placeholder={t('placeholderDisplayPhone')}/></div>
+                      <div className="form-group"><label>{t('verifiedName')}</label><input name="wa_verified_name" className="form-input" value={form.wa_verified_name} onChange={e=>f('wa_verified_name',e.target.value)} placeholder={t('placeholderVerifiedName')}/></div>
+                    </div>
+                    <div style={{marginTop:16,padding:'14px 16px',background:'var(--surface)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
+                      <div style={{fontSize:11,fontWeight:600,marginBottom:8,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('webhookOficial')}</div>
+                      <div style={{fontSize:13,color:'var(--text)',marginBottom:6}}><strong>{t('getPost')}</strong> {publicOrigin}/whatsapp/webhook</div>
+                      <div style={{fontSize:11,color:'var(--text-muted)'}}>{t('ayudaWebhook')}</div>
+                    </div>
+                  </div>
+                </details>
               </>}
 
               {/* GOOGLE DRIVE */}

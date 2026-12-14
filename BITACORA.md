@@ -1,6 +1,31 @@
 # BITÁCORA — Church System
 ---
 
+## Configuración → WhatsApp: simplificada a 3 campos (y el token nunca se guardaba) — 2026-12-14
+
+**Estado actual:** la sección WhatsApp de `/app/configuracion` quedó reducida a los 3 datos esenciales de Meta; el resto vive en «Configuración avanzada» cerrada. La iglesia 2 sigue sin datos de WhatsApp cargados (modo demo), ahora con el alta posible desde la UI. Repo y producción, verificado en vivo.
+
+### Causa raíz (evidencia)
+- **El formulario nunca inicializaba los campos `wa_*`**: `setForm` no incluía `wa_phone_number_id`, `wa_business_account_id`, `wa_access_token`, etc., así que los inputs nacían uncontrolled y los valores ya guardados jamás se mostraban; los placeholders (`meta_cloud`, `123456789012345`, `connected`…) parecían valores reales cargados.
+- **El guardado ignoraba casi todo**: `CAMPOS.whatsapp` solo enviaba `wa_phone_number_id`, `wa_business_account_id` y `wa_status`; el payload nunca incluía `wa_access_token`, `wa_verify_token`, `wa_display_phone_number`, `wa_verified_name` ni `wa_provider` — cargar el token desde el panel era imposible aunque el backend (`ALLOWED` en `config.js`) sí los aceptaba.
+- **Provider y Estado editables sin sentido**: el provider es fijo (`meta_cloud`, default también en diagnostics del backend) y el estado real lo deriva `whatsapp_cloud_configurado`; el campo «Estado: connected» era solo un placeholder que sugería una conexión inexistente.
+- El banner de estado usaba fondos claros hardcodeados (`#FFFBEB`/`#F0FDF4`) con el texto `Advertencia` fantasma en oscuro — mismo patrón ya corregido en Google Drive.
+
+### Cambios aplicados
+- `Configuracion.jsx`: visibles solo **Phone Number ID**, **WhatsApp Business Account ID** y **Access Token** (password, vacío = no cambiar); Verify Token, Display Phone, Verified Name y la caja del webhook oficial pasan a un `<details>` «Configuración avanzada» cerrado. Banner con tokens `--c-warning*`/`--c-success*` e iconos `AlertTriangle`/`CheckCircle`. Fuera los inputs Provider (se envía fijo `meta_cloud`) y Estado. El form ahora inicializa los `wa_*` desde `/config` (tokens en blanco a propósito). `CAMPOS.whatsapp` actualizado y el payload incluye token/verify token solo si no están vacíos. i18n es/pt/en: intro corta de «solo estos 3 datos», `waAvanzado`, `waAvanzadoAyuda`, `placeholderVerifyConfig`.
+- Backend (`config.js`): `GET /config` ya no devuelve `wa_access_token` ni `wa_verify_token` en claro (como ya ocurría con Twilio/Groq/Resend); agrega `wa_token_ok` y `wa_verify_ok`. El `PUT` no cambia (la whitelist ya aceptaba los campos).
+- Service worker: caché `church-system-v28` → `v29` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + `config.js`); producción reiniciada por launchd.
+
+### Verificación
+- Script diagnóstico contra alpha (:4100) con snapshot/restauración de la DB: `PUT` con los 7 campos de prueba → `GET /config` devuelve phone/business/display/verified/provider guardados, `whatsapp_cloud_configurado:true`, `wa_token_ok`/`wa_verify_ok:true` y **ningún token expuesto**; DB restaurada al snapshot (sin claves `wa_*`). En producción (:4000): `GET /config` 200 con flags en `false` (todavía sin datos) y tokens no expuestos; `/health` 200.
+- `node --test backend/tests/*.test.js` → 15/15 OK; `node --check backend/src/routes/config.js` OK; build frontend OK en ambas copias.
+
+### Pendiente
+- Pegar los 3 datos reales de la app de Meta (Phone Number ID, Business Account ID, Access Token permanente) en Configuración → WhatsApp para salir del modo demo.
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Wizard reaparecía tras quitar el flag: '1' volvía como número — 2026-12-13
 
 **Estado actual:** el wizard ya no reaparece en recargas completas para iglesias con setup completo, en repo y producción. Quedaba una segunda causa detrás de la entrada anterior del flag.

@@ -206,6 +206,8 @@ router.get('/', requireAuth, wrap(async (req, res) => {
   const cfg = await readTenantConfig(req.user.iglesiaId || 0)
   const {
     twilio_token,
+    wa_access_token,
+    wa_verify_token,
     anthropic_key,
     openai_key,
     groq_key,
@@ -220,6 +222,8 @@ router.get('/', requireAuth, wrap(async (req, res) => {
     ...safe,
     twilio_configurado: !!cfg.twilio_token,
     whatsapp_cloud_configurado: !!(cfg.wa_phone_number_id || process.env.META_PHONE_NUMBER_ID) && !!(cfg.wa_access_token || process.env.META_SYSTEM_TOKEN || process.env.META_ACCESS_TOKEN),
+    wa_token_ok: !!(cfg.wa_access_token || process.env.META_SYSTEM_TOKEN || process.env.META_ACCESS_TOKEN),
+    wa_verify_ok: !!(cfg.wa_verify_token || process.env.META_WEBHOOK_VERIFY_TOKEN || process.env.META_VERIFY_TOKEN),
     email_configurado: !!(cfg.resend_key || process.env.RESEND_API_KEY),
     ia_configurada: !!(cfg.anthropic_key || cfg.openai_key || cfg.groq_key),
     ia_proveedor: cfg.ia_proveedor || 'groq',
