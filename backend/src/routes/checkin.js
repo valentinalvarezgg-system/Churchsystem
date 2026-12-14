@@ -254,6 +254,7 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
 router.get('/descriptores', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+  await pgExec(`ALTER TABLE "Persona" ADD COLUMN IF NOT EXISTS "fotoUrl" TEXT`).catch(() => {})
 
   const personas = await pgMany(
     `SELECT "id","nombre","apellido","fotoUrl","estado"

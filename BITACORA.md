@@ -65,6 +65,27 @@
 
 ---
 
+## Perfil: «No encontrada» era un 500 por la columna fotoUrl faltante — 2026-12-14
+
+**Estado actual:** tocar una persona (desde Alertas en móvil, Personas, etc.) abre su perfil completo. La columna `Persona.fotoUrl` se crea sola al primer uso en bancos viejos.
+
+### Causa raíz (evidencia)
+- `GET /perfil/:id` devolvía 500 en todas las personas válidas: el log del server muestra `column p.fotoUrl does not exist`. Las queries de familiares en `persona_perfil.js` seleccionaban `p."fotoUrl"`, pero esa columna nunca se creaba en ningún lado (ni esquema ni migración; otros endpoints usan el patrón lazy `ADD COLUMN IF NOT EXISTS` para `lat/lng`, este no). El frontend además tragaba el error (`catch {}` en `load()`) y renderizaba «No encontrada» para cualquier fallo, confundiendo error de servidor con persona inexistente. Verificado: `/personas/:id` OK (200) vs `/perfil/:id` 500 para los mismos ids de las alertas.
+
+### Cambios aplicados
+- Backend (`persona_perfil.js`): `ensureFotoUrlColumn()` con `ALTER TABLE "Persona" ADD COLUMN IF NOT EXISTS "fotoUrl" TEXT` al inicio del GET de perfil y de subir/borrar foto; mismo `ALTER` defensivo en `GET /checkin/descriptores`, que también selecciona la columna.
+- Frontend (`Perfil.jsx`): `load()` guarda el error real (`loadError`) y la pantalla distingue «error al cargar» con botón Reintentar de «No encontrada» (solo cuando el backend responde que no existe).
+- Service worker: caché `church-system-v53` → `v54` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + ambos backends); producción reiniciada por launchd.
+
+### Verificación
+- Diagnóstico en alpha (:4100) y producción (:4000) con token de la iglesia 2: antes `GET /perfil/18` → 500 `fotoUrl does not exist`; después → 200 con la persona, en los tres ids de prueba. Builds OK en ambas copias.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Alertas mobile: WhatsApp abre el chat (wa.me) en vez de enviar por API — 2026-12-14
 
 **Estado actual:** el botón WhatsApp rápido de Alertas (card mobile y tabla desktop) ahora abre directamente la conversación con la persona — en el celular abre la app de WhatsApp — con el mensaje pastoral ya escrito. Temporal, hasta activar el proveedor de envío (Meta/Twilio): el envío masivo por API queda como estaba.

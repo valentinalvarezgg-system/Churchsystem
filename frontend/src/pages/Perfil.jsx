@@ -134,6 +134,7 @@ export default function Perfil() {
   const user = getUser()
   const [data, setData]         = useState(null)
   const [loading, setLoading]   = useState(true)
+  const [loadError, setLoadError] = useState(null)
   const [tab, setTab]           = useState('info')
   const [editando, setEditando] = useState(false)
   const [editForm, setEditForm] = useState({})
@@ -162,6 +163,7 @@ export default function Perfil() {
   const [personas, setPersonas] = useState([])
 
   async function load() {
+    setLoadError(null)
     try {
       const res = await apiFetch(`/perfil/${id}`)
       setData(res)
@@ -183,7 +185,7 @@ export default function Perfil() {
         fecha:           res.origen?.fecha           || '',
         notas:           res.origen?.notas           || '',
       })
-    } catch {}
+    } catch (e) { setLoadError(e.message || 'Error al cargar el perfil') }
     setLoading(false)
   }
 
@@ -273,7 +275,7 @@ export default function Perfil() {
   }
 
   if (loading) return <div className="layout"><Menu /><main className="main"><div className="empty"><p>Cargando...</p></div></main></div>
-  if (!data)   return <div className="layout"><Menu /><main className="main"><div className="empty"><p>No encontrada</p></div></main></div>
+  if (!data)   return <div className="layout"><Menu /><main className="main"><div className="empty">{loadError ? (<><p>{loadError}</p><button className="btn btn-ghost btn-sm" onClick={() => { setLoading(true); load() }}>Reintentar</button></>) : <p>No encontrada</p>}</div></main></div>
 
   const { persona, seguimientos, asistencias, mensajes, familiares, contactosExtra, origen, stats } = data
   const asistPct = stats.totalCultos > 0 ? Math.round(stats.presencias / stats.totalCultos * 100) : 0

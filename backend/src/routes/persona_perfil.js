@@ -7,9 +7,16 @@ import { registrar } from '../utils/auditoria.js'
 
 const router = Router()
 
+// La columna fotoUrl puede no existir en tenants viejos: sin ella las
+// queries de familiares explotaban (500) y el perfil entero caía.
+async function ensureFotoUrlColumn() {
+  await pgExec(`ALTER TABLE "Persona" ADD COLUMN IF NOT EXISTS "fotoUrl" TEXT`).catch(() => {})
+}
+
 router.get('/:id', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+  await ensureFotoUrlColumn()
 
   const persona = await pgOne(
     `SELECT p.*, u."nombre" as "liderNombre", g."nombre" as "grupoNombre"
@@ -178,6 +185,7 @@ router.post('/:id/foto', requireAuth, async (req, res) => {
   if (!persona) return res.status(404).json({ error: 'Persona no encontrada' })
 
   try {
+    await ensureFotoUrlColumn()
     const dir = path.join(process.cwd(), 'uploads', 'fotos')
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
     const fotoPath = path.join(dir, `${id}.jpg`)
@@ -195,6 +203,7 @@ router.delete('/:id/foto', requireAuth, async (req, res) => {
 
   const { id } = req.params
   try {
+    await ensureFotoUrlColumn()
     const fotoPath = path.join(process.cwd(), 'uploads', 'fotos', `${id}.jpg`)
     if (fs.existsSync(fotoPath)) fs.unlinkSync(fotoPath)
     await pgExec('UPDATE "Persona" SET "fotoUrl"=\'\',"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$1 AND "iglesiaId"=$2', [Number(id), iglesiaId])
