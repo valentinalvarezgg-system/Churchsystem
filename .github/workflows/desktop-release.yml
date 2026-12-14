@@ -17,13 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
+      - name: Activar pnpm 9 (corepack)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.5 --activate
+          pnpm --version
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
 
       - name: Instalar dependencias y compilar frontend
         run: |
