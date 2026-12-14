@@ -91,14 +91,26 @@ async function getIAConfig(iglesiaId) {
   const c = {}
   for (const r of rows) c[r.clave] = r.valor
   return {
-    proveedor:       c.ia_proveedor   || 'anthropic',
+    proveedor:       c.ia_proveedor   || 'groq',
     anthropic_key:   c.anthropic_key  || process.env.ANTHROPIC_API_KEY || '',
     openai_key:      c.openai_key     || process.env.OPENAI_API_KEY    || '',
     groq_key:        c.groq_key       || process.env.GROQ_API_KEY      || '',
     modelo_anthropic: c.modelo_anthropic || 'claude-haiku-4-5-20251001',
     modelo_openai:    c.modelo_openai   || 'gpt-4o-mini',
-    modelo_groq:      c.modelo_groq     || 'llama-3.3-70b-versatile',
+    modelo_groq:      c.modelo_groq     || 'openai/gpt-oss-20b',
   }
+}
+
+// Proveedor efectivo: el configurado si tiene key; si no, el primero con key
+// (prioridad Groq). Evita que iglesias viejas guardadas con otro proveedor
+// queden bloqueadas teniendo solo la key de Groq cargada.
+function resolveProveedor(config) {
+  const keyMap = { anthropic: config.anthropic_key, openai: config.openai_key, groq: config.groq_key }
+  if (keyMap[config.proveedor]) return config.proveedor
+  if (config.groq_key) return 'groq'
+  if (config.anthropic_key) return 'anthropic'
+  if (config.openai_key) return 'openai'
+  return config.proveedor
 }
 
 // ── Llamar al proveedor correcto ──────────────────────────────────────────────
@@ -175,13 +187,13 @@ router.post('/chat', requireAuth, async (req, res) => {
   if (!pregunta?.trim()) return res.status(400).json({ error: 'pregunta requerida' })
 
   const config    = await getIAConfig(req.user.iglesiaId)
-  const proveedor = config.proveedor
+  const proveedor = resolveProveedor(config)
 
-  // Verificar que el proveedor tiene key configurada
+  // Verificar que el proveedor efectivo tiene key configurada
   const keyMap = { anthropic: config.anthropic_key, openai: config.openai_key, groq: config.groq_key }
   if (!keyMap[proveedor]) {
     return res.json({
-      respuesta: `Advertencia IA no configurada. Andá a **Configuración → IA**, elegí un proveedor y pegá tu API key.\n\n**Opciones disponibles:**\n• **Groq** — Gratuito, muy rápido (recomendado para empezar)\n• **Anthropic Claude** — El mejor para análisis pastoral\n• **OpenAI ChatGPT** — GPT-4o-mini es económico`,
+      respuesta: `Advertencia IA no configurada. Andá a **Configuración → IA** y pegá tu API key de **Groq** (gratuito, sin tarjeta de crédito) para activar el asistente.`,
       proveedor: null,
     })
   }
@@ -240,11 +252,12 @@ router.get('/sugerencias', requireAuth, async (req, res) => {
 router.get('/estado', requireAuth, async (req, res) => {
   const config    = await getIAConfig(req.user.iglesiaId)
   const keyMap    = { anthropic: config.anthropic_key, openai: config.openai_key, groq: config.groq_key }
-  const activa    = !!keyMap[config.proveedor]
+  const proveedor = resolveProveedor(config)
+  const activa    = !!keyMap[proveedor]
   res.json({
     activa,
-    proveedor:        config.proveedor,
-    modelo:           config[`modelo_${config.proveedor}`],
+    proveedor,
+    modelo:           config[`modelo_${proveedor}`],
     anthropic_ok:     !!config.anthropic_key,
     openai_ok:        !!config.openai_key,
     groq_ok:          !!config.groq_key,

@@ -152,8 +152,8 @@ const I18N = {
     googleCloudConsole:'Google Cloud Console',
     agregaRedirect:'Agregá este redirect URI en tu cliente OAuth:',
     // IA
-    elegirProveedor:'Elegí un proveedor. Groq es gratuito y no necesita tarjeta de crédito.',
-    groq:'Groq', groqSub:'Gratis · Llama 3.1', groqUrl:'https://console.groq.com',
+    elegirProveedor:'Groq es tu proveedor de IA: gratuito y sin tarjeta de crédito. Pegá tu API key para activarlo.',
+    groq:'Groq', groqSub:'Gratis · GPT-OSS 20B', groqUrl:'https://console.groq.com',
     anthropic:'Anthropic', anthropicSub:'Claude · Más preciso', anthropicUrl:'https://console.anthropic.com',
     openai:'OpenAI', openaiSub:'ChatGPT · Popular', openaiUrl:'https://platform.openai.com',
     configurado:'● Configurado',
@@ -166,7 +166,7 @@ const I18N = {
     openaiApiKey:'OpenAI API Key',
     placeholderOpenaiConfig:'sk-•••', placeholderOpenaiNuevo:'sk-proj-...',
     modelos:'Modelos',
-    modeloGroq:'llama-3.1-8b-instant', modeloGroqDesc:'Gratis · Muy rápido',
+    modeloGroq:'openai/gpt-oss-20b', modeloGroqDesc:'Gratis · Muy rápido',
     modeloAnthropic:'claude-haiku-4-5-20251001', modeloAnthropicDesc:'Económico · Preciso',
     modeloOpenai:'gpt-4o-mini', modeloOpenaiDesc:'Equilibrado · Popular',
     activo:'ACTIVO',
@@ -375,8 +375,8 @@ const I18N = {
     passo3Drive:'O app lerá PDFs, Docs, Sheets e arquivos comuns em modo somente leitura.',
     googleCloudConsole:'Google Cloud Console',
     agregaRedirect:'Adicione este redirect URI no seu cliente OAuth:',
-    elegirProveedor:'Escolha um provedor. O Groq é gratuito e não precisa de cartão de crédito.',
-    groq:'Groq', groqSub:'Grátis · Llama 3.1', groqUrl:'https://console.groq.com',
+    elegirProveedor:'O Groq é seu provedor de IA: grátis e sem cartão de crédito. Cole sua API key para ativá-lo.',
+    groq:'Groq', groqSub:'Grátis · GPT-OSS 20B', groqUrl:'https://console.groq.com',
     anthropic:'Anthropic', anthropicSub:'Claude · Mais preciso', anthropicUrl:'https://console.anthropic.com',
     openai:'OpenAI', openaiSub:'ChatGPT · Popular', openaiUrl:'https://platform.openai.com',
     configurado:'● Configurado',
@@ -389,7 +389,7 @@ const I18N = {
     openaiApiKey:'OpenAI API Key',
     placeholderOpenaiConfig:'sk-•••', placeholderOpenaiNuevo:'sk-proj-...',
     modelos:'Modelos',
-    modeloGroq:'llama-3.1-8b-instant', modeloGroqDesc:'Grátis · Muito rápido',
+    modeloGroq:'openai/gpt-oss-20b', modeloGroqDesc:'Grátis · Muito rápido',
     modeloAnthropic:'claude-haiku-4-5-20251001', modeloAnthropicDesc:'Econômico · Preciso',
     modeloOpenai:'gpt-4o-mini', modeloOpenaiDesc:'Equilibrado · Popular',
     activo:'ATIVO',
@@ -592,8 +592,8 @@ const I18N = {
     passo3Drive:'The app will read PDFs, Docs, Sheets and common files in read-only mode.',
     googleCloudConsole:'Google Cloud Console',
     agregaRedirect:'Add this redirect URI in your OAuth client:',
-    elegirProveedor:'Choose a provider. Groq is free and requires no credit card.',
-    groq:'Groq', groqSub:'Free · Llama 3.1', groqUrl:'https://console.groq.com',
+    elegirProveedor:'Groq is your AI provider: free and no credit card required. Paste your API key to enable it.',
+    groq:'Groq', groqSub:'Free · GPT-OSS 20B', groqUrl:'https://console.groq.com',
     anthropic:'Anthropic', anthropicSub:'Claude · More precise', anthropicUrl:'https://console.anthropic.com',
     openai:'OpenAI', openaiSub:'ChatGPT · Popular', openaiUrl:'https://platform.openai.com',
     configurado:'● Configured',
@@ -606,7 +606,7 @@ const I18N = {
     openaiApiKey:'OpenAI API Key',
     placeholderOpenaiConfig:'sk-•••', placeholderOpenaiNuevo:'sk-proj-...',
     modelos:'Models',
-    modeloGroq:'llama-3.1-8b-instant', modeloGroqDesc:'Free · Very fast',
+    modeloGroq:'openai/gpt-oss-20b', modeloGroqDesc:'Free · Very fast',
     modeloAnthropic:'claude-haiku-4-5-20251001', modeloAnthropicDesc:'Economical · Precise',
     modeloOpenai:'gpt-4o-mini', modeloOpenaiDesc:'Balanced · Popular',
     activo:'ACTIVE',
@@ -1005,7 +1005,7 @@ export default function Configuracion() {
         email_from:        cfg.email_from     || '',
         email_nombre:      cfg.email_nombre   || '',
         twilio_from:       cfg.twilio_from       || '',
-        ia_proveedor:      cfg.ia_proveedor      || 'groq',
+        ia_proveedor:      'groq',
         anthropic_key:     '',
         openai_key:        '',
         groq_key:          '',
@@ -1042,8 +1042,7 @@ export default function Configuracion() {
     if (sec === 'whatsapp' && form.twilio_token) payload.twilio_token = form.twilio_token
     if (sec === 'email' && form.resend_key) payload.resend_key = form.resend_key
     if (sec === 'ia') {
-      if (form.anthropic_key) payload.anthropic_key = form.anthropic_key
-      if (form.openai_key)    payload.openai_key    = form.openai_key
+      payload.ia_proveedor = 'groq'
       if (form.groq_key)      payload.groq_key      = form.groq_key
     }
     try {
@@ -1343,62 +1342,29 @@ export default function Configuracion() {
                 </div>
               </>}
 
-              {/* IA */}
+              {/* IA — único proveedor configurado: Groq (gratis, sin tarjeta) */}
               {sec==='ia' && <>
                 <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:20}}>{t('elegirProveedor')}</p>
-                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:24}}>
-                  {[
-                    {key:'groq',      icon:'Groq',name:t('groq'),      sub:t('groqSub'),     url:t('groqUrl'),       ok:config.groq_ok},
-                    {key:'anthropic', icon:'',name:t('anthropic'), sub:t('anthropicSub'), url:t('anthropicUrl'),  ok:config.anthropic_ok},
-                    {key:'openai',    icon:'',name:t('openai'),    sub:t('openaiSub'),    url:t('openaiUrl'),    ok:config.openai_ok},
-                  ].map(p=>{
-                    const sel = form.ia_proveedor===p.key
-                    return (
-                      <div key={p.key} onClick={()=>f('ia_proveedor',p.key)}
-                        style={{padding:'14px 12px',borderRadius:'var(--r-lg)',cursor:'pointer',textAlign:'center',border:`2px solid ${sel?'var(--primary)':'var(--border)'}`,background:sel?'var(--primary-soft)':'var(--surface)',transition:'var(--t)'}}>
-                        <div style={{fontSize:24,marginBottom:6}}>{p.icon}</div>
-                        <div style={{fontSize:13,fontWeight:700,color:sel?'var(--primary)':'var(--text)'}}>{p.name}</div>
-                        <div style={{fontSize:11,color:'var(--text-muted)',marginTop:2}}>{p.sub}</div>
-                        {p.ok&&<div style={{fontSize:10,marginTop:6,color:'var(--c-success)',fontWeight:600}}>{t('configurado')}</div>}
-                        <a href={p.url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()} style={{fontSize:10,color:'var(--primary)',display:'block',marginTop:4}}>{t('obtenerKey')}</a>
-                      </div>
-                    )
-                  })}
+                <div style={{maxWidth:420,padding:'14px 12px',borderRadius:'var(--r-lg)',border:'2px solid var(--primary)',background:'var(--primary-soft)',textAlign:'center',marginBottom:24}}>
+                  <div style={{fontSize:24,marginBottom:6}}>Groq</div>
+                  <div style={{fontSize:13,fontWeight:700,color:'var(--primary)'}}>{t('groq')}</div>
+                  <div style={{fontSize:11,color:'var(--text-muted)',marginTop:2}}>{t('groqSub')}</div>
+                  {config.groq_ok&&<div style={{fontSize:10,marginTop:6,color:'var(--c-success)',fontWeight:600}}>{t('configurado')}</div>}
+                  <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" style={{fontSize:10,color:'var(--primary)',display:'block',marginTop:4}}>{t('obtenerKey')}</a>
                 </div>
-                {form.ia_proveedor==='groq' && (
-                  <div className="form-group" style={{marginBottom:16}}>
-                    <label>{t('groqApiKey')}{config.groq_ok&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label>
-                    <input name="groq_key" className="form-input" type="password" value={form.groq_key} onChange={e=>f('groq_key',e.target.value)} placeholder={config.groq_ok?t('placeholderGroqConfig'):t('placeholderGroqNuevo')}/>
-                    <span style={{fontSize:11,color:'var(--text-muted)',marginTop:4,display:'block'}}>{t('gratisGroq')}</span>
-                  </div>
-                )}
-                {form.ia_proveedor==='anthropic' && (
-                  <div className="form-group" style={{marginBottom:16}}>
-                    <label>{t('anthropicApiKey')}{config.anthropic_ok&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label>
-                    <input name="anthropic_key" className="form-input" type="password" value={form.anthropic_key} onChange={e=>f('anthropic_key',e.target.value)} placeholder={config.anthropic_ok?t('placeholderAnthropicConfig'):t('placeholderAnthropicNuevo')}/>
-                  </div>
-                )}
-                {form.ia_proveedor==='openai' && (
-                  <div className="form-group" style={{marginBottom:16}}>
-                    <label>{t('openaiApiKey')}{config.openai_ok&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label>
-                    <input name="openai_key" className="form-input" type="password" value={form.openai_key} onChange={e=>f('openai_key',e.target.value)} placeholder={config.openai_ok?t('placeholderOpenaiConfig'):t('placeholderOpenaiNuevo')}/>
-                  </div>
-                )}
+                <div className="form-group" style={{marginBottom:16}}>
+                  <label>{t('groqApiKey')}{config.groq_ok&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label>
+                  <input name="groq_key" className="form-input" type="password" value={form.groq_key} onChange={e=>f('groq_key',e.target.value)} placeholder={config.groq_ok?t('placeholderGroqConfig'):t('placeholderGroqNuevo')}/>
+                  <span style={{fontSize:11,color:'var(--text-muted)',marginTop:4,display:'block'}}>{t('gratisGroq')}</span>
+                </div>
                 <div style={{background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)',overflow:'hidden'}}>
                   <div style={{padding:'8px 14px',borderBottom:'1px solid var(--border)',fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('modelos')}</div>
-                  {[
-                    {prov:'groq',      modelo:t('modeloGroq'),    desc:t('modeloGroqDesc')},
-                    {prov:'anthropic', modelo:t('modeloAnthropic'), desc:t('modeloAnthropicDesc')},
-                    {prov:'openai',    modelo:t('modeloOpenai'),    desc:t('modeloOpenaiDesc')},
-                  ].map(m=>(
-                    <div key={m.prov} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 14px',borderBottom:'1px solid var(--border)',fontSize:13,background:form.ia_proveedor===m.prov?'var(--primary-soft)':'transparent'}}>
-                      <div><span style={{fontWeight:600,color:form.ia_proveedor===m.prov?'var(--primary)':'var(--text)'}}>{m.modelo}</span><span style={{fontSize:11,color:'var(--text-muted)',marginLeft:8}}>{m.desc}</span></div>
-                      {form.ia_proveedor===m.prov&&<span style={{fontSize:10,color:'var(--primary)',fontWeight:700}}>{t('activo')}</span>}
-                    </div>
-                  ))}
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 14px',fontSize:13,background:'var(--primary-soft)'}}>
+                    <div><span style={{fontWeight:600,color:'var(--primary)'}}>{t('modeloGroq')}</span><span style={{fontSize:11,color:'var(--text-muted)',marginLeft:8}}>{t('modeloGroqDesc')}</span></div>
+                    <span style={{fontSize:10,color:'var(--primary)',fontWeight:700}}>{t('activo')}</span>
+                  </div>
                 </div>
               </>}
-
 
               {/* EMAIL */}
               {sec==='email' && <>

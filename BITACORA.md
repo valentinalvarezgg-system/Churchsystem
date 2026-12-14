@@ -246,6 +246,31 @@
 
 ---
 
+## IA: un solo proveedor (Groq gratis) ya configurado — 2026-12-14
+
+**Estado actual:** la IA del sistema quedó con **un único proveedor visible y predeterminado: Groq** (gratis, sin tarjeta), modelo `openai/gpt-oss-20b`. Anthropic/OpenAI ya no se ofrecen en Configuración; el backend los sigue aceptando como respaldo silencioso si hubiera una clave cargada, pero nada los selecciona por defecto. Falta solo que cada iglesia pegue su API key gratuita de Groq en Configuración → IA (no existe ninguna clave en DB ni en `.env`, verificado sin leer valores).
+
+### Por qué Groq y ese modelo (verificado en docs oficiales, 2026-12-14)
+- Groq ya estaba integrado (endpoint compatible OpenAI en `ia.js`): cero código nuevo de transporte, solo constantes.
+- Límites del plan gratuito de Groq para `openai/gpt-oss-20b`: 30 RPM, 1.000 solicitudes/día, 8K TPM, 200K tokens/día — sobrado para el asistente pastoral (consultas con contexto de congregación acotado). Es un modelo **open-weight** (20B MoE, muy rápido ~1000 tps).
+- Los `llama-3.1-8b-instant`/`3.3-70b` que el panel nombraba figuran hoy como Enterprise en la tabla de modelos y fuera de la tabla de límites gratuitos: no se dejan como único camino.
+- Alternativas descartadas como única opción: Gemini free (datos usados para mejorar productos en el tier gratuito; requiere proveedor nuevo) y OpenRouter free variants (50 solicitudes/día sin compra de créditos: insuficiente).
+
+### Cambios aplicados
+- Backend (`ia.js`): proveedor por defecto `groq`, modelo por defecto `openai/gpt-oss-20b`; nuevo `resolveProveedor`: usa el configurado si tiene key o, si no, Groq → Anthropic → OpenAI (clave presente) — aplicado en `/chat` y `/estado`; mensaje sin configurar ahora nombra solo a Groq. `config.js`: `ia_proveedor` por defecto `groq`.
+- DB (ambas iglesias GODHOUSE, ids 2 y 3): upsert `ia_proveedor=groq`, `modelo_groq=openai/gpt-oss-20b` (no había filas de claves ni de modelo; no se tocó ninguna clave).
+- Frontend (`Configuracion.jsx`): la sección IA muestra solo la tarjeta Groq (seleccionada), el input de su clave y el modelo activo; fuera los selectores/inputs de Anthropic y OpenAI. El form fuerza `ia_proveedor:'groq'` al cargar y al guardar (ignora el `anthropic` histórico en DB). Textos i18n es/pt/en actualizados (`GPT-OSS 20B`).
+- Service worker: caché `church-system-v26` → `v27` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Mismos cambios en la copia de producción `~/.local` (reinicio launchd).
+
+### Verificación
+- Servidor real con token diagnóstico: `GET /ia/estado` → `{activa:false, proveedor:"groq", modelo:"openai/gpt-oss-20b", groq_ok:false}` y `POST /ia/chat` → aviso solo-Groq, en `alpha` (:4100) y producción (:4000). `node --test backend/tests/*.test.js` → 15/15 OK; build frontend OK en ambas copias; producción `/health` 200.
+
+### Pendiente
+- Pegar la API key gratuita de Groq (console.groq.com/keys, sin tarjeta) en Configuración → IA para activar el asistente. Sin clave, la pantalla lo indica y deshabilita los controles (entrada anterior).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Asistente IA sin configurar: controles activos, link roto y contrastes — 2026-12-14
 
 **Estado actual:** corregida la pantalla del Asistente IA cuando no hay proveedor configurado, en repo y producción. El asistente sigue sin API key (pendiente de configuración): ahora se entiende y no deja enviar.

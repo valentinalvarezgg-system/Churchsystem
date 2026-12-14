@@ -222,7 +222,7 @@ router.get('/', requireAuth, wrap(async (req, res) => {
     whatsapp_cloud_configurado: !!(cfg.wa_phone_number_id || process.env.META_PHONE_NUMBER_ID) && !!(cfg.wa_access_token || process.env.META_SYSTEM_TOKEN || process.env.META_ACCESS_TOKEN),
     email_configurado: !!(cfg.resend_key || process.env.RESEND_API_KEY),
     ia_configurada: !!(cfg.anthropic_key || cfg.openai_key || cfg.groq_key),
-    ia_proveedor: cfg.ia_proveedor || 'anthropic',
+    ia_proveedor: cfg.ia_proveedor || 'groq',
     anthropic_ok: !!cfg.anthropic_key,
     openai_ok: !!cfg.openai_key,
     groq_ok: !!cfg.groq_key,
