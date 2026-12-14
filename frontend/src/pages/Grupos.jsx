@@ -433,7 +433,13 @@ export default function Grupos({ initialTab }) {
         </>)}
 
         {tabHub==='discipulado' && <DiscipuladoContenido />}
-        {tabHub==='arbol' && <MapaGruposContenido />}
+        {tabHub==='arbol' && (
+          <MapaGruposContenido onAbrirGrupo={grupoId => {
+            setTabHub('grupos')
+            const g = grupos.find(x => Number(x.id) === Number(grupoId))
+            if (g) openDetalle(g)
+          }} />
+        )}
         {tabHub==='liderazgo' && <LiderazgoContenido />}
 
         {/* ── Modal editar/crear ── */}

@@ -150,6 +150,28 @@
 
 ---
 
+## Red: «Abrir en Grupos» no hacía nada y −/+ estaban invertidos — 2026-12-14
+
+**Estado actual:** desde el resumen de un grupo en la vista Red, «Abrir en Grupos» cambia al tab Grupos y abre el detalle de ese grupo; los botones −/+ acercan/alejan como se espera (la rueda ya estaba bien).
+
+### Causa raíz (evidencia)
+- El botón hacía `navigate('/grupos')`, pero contenido del Árbol vive embebido en la página Grupos (hub): navegar a la misma ruta no disparaba ningún cambio de tab ni de estado, así que parecía muerto.
+- `zoomBy(factor)` multiplica el ancho del `viewBox`: factor <1 = vista más chica = zoom in. El botón «−» llamaba `zoomBy(0.8)` (acerca) y el «+» `zoomBy(1.25)` (aleja): invertidos respecto de sus etiquetas/aria-labels («Alejar»/«Acercar»).
+
+### Cambios aplicados
+- `MapaGrupos.jsx`: `MapaGruposContenido` acepta `onAbrirGrupo(grupoId)`; el botón del panel de grupo lo usa si está presente (fallback a `navigate('/grupos')` en la página standalone). Botones de zoom intercambiados: «−» = `zoomBy(1.25)` (alejar), «+» = `zoomBy(0.8)` (acercar); la rueda no cambia.
+- `Grupos.jsx`: al montar el contenido del Árbol le pasa `onAbrirGrupo`, que vuelve al tab Grupos y abre el detalle (`openDetalle`) del grupo tocado en la red.
+- Service worker: caché `church-system-v55` → `v56` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Build frontend OK en ambas copias; el chunk `Grupos-*.js` contiene el nuevo handler. Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Discipulado (tab en Grupos): lista legible y fuera el árbol D3 duplicado — 2026-12-14
 
 **Estado actual:** la tab Discipulado del hub muestra solo la Lista, con KPI sobrios de marca, estadísticas compactas y bautismos etiquetados. Desapareció el sub-toggle Lista/Árbol interno: el árbol D3 viejo quedó eliminado porque el hub ya tiene el tab Árbol genealógico (con vistas Árbol y Red, superiores); el alta de relaciones sigue disponible con el botón «+ Agregar relación» en la cabecera de la lista.

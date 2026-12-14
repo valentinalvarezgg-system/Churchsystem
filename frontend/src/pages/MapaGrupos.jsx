@@ -176,7 +176,7 @@ function boundsDe(pos) {
   return { x: minx - pad, y: miny - pad, w: (maxx - minx) + pad * 2, h: (maxy - miny) + pad * 2 }
 }
 
-export function MapaGruposContenido() {
+export function MapaGruposContenido({ onAbrirGrupo }) {
   const navigate = useNavigate()
   const { isPhone } = useOrientation()
   const [data, setData] = useState({ nodos: [], links: [], raices: [] })
@@ -595,8 +595,8 @@ export function MapaGruposContenido() {
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--primary)', display: 'inline-block' }} />Grupo (n.º de miembros)</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(0.8)} aria-label="Alejar">−</button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(1.25)} aria-label="Acercar">+</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(1.25)} aria-label="Alejar">−</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(0.8)} aria-label="Acercar">+</button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => posiciones && setVb(boundsDe(posiciones))}>Reiniciar vista</button>
                 </div>
               </div>
@@ -773,7 +773,7 @@ export function MapaGruposContenido() {
                   ))}
                 </div>
 
-                <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={() => navigate('/grupos')}>
+                <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={() => (onAbrirGrupo ? onAbrirGrupo(redSelNode.id) : navigate('/grupos'))}>
                   Abrir en Grupos
                 </button>
               </aside>
