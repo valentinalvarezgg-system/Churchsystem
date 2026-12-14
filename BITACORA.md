@@ -21,9 +21,10 @@
 
 ### Verificación
 - `pnpm build` OK; el chunk principal contiene la API de producción y `dist/sw.js` quedó en `v62`. `cap sync android` OK (1 plugin detectado: MLKit). Icono generado verificado visualmente (Nodo-C blanco sobre violeta). Dist espejado a producción y payloads desktop sincronizados; producción `/health` 200 (sin reinicio de backend, solo estático).
+- CI Android: primer run falló por Node 20 (Capacitor CLI 8.7 exige ≥22) → workflow a Node 22; segundo run **verde en 1m25s** con APK debug (27 MB) como artifact `church-system-android`, copiado a `pacchetti-test/05-Android-APK/` para sideload inmediato. El adjunto automático a la Release GitHub ocurre en el próximo tag `v*`.
 
 ### Pendiente
-- Primer run del workflow Android en CI y prueba del APK en un Android real (sideload): login email/password, scanner QR, navegación.
+- Probar el APK debug en un Android real (sideload desde `pacchetti-test/05-Android-APK/`): login email/password, scanner QR, navegación y re-login tras matar la app.
 - Firma release + AAB y Play Console cuando haya ingresos (cuenta de desarrollador 25 USD una sola vez; hoy gratis con el debug).
 - OAuth Google/Apple nativo vía deeplink + browser del sistema (hoy oculto en la webview); token en storage seguro (Keystore/Keychain) en lugar de localStorage; push nativo FCM/APNs.
 - iOS: proyecto ya existe; falta Apple Developer (99 USD/año) — se retoma cuando el proyecto genere ingresos.
