@@ -65,6 +65,26 @@
 
 ---
 
+## Discipulado (tab en Grupos): lista legible y fuera el árbol D3 duplicado — 2026-12-14
+
+**Estado actual:** la tab Discipulado del hub muestra solo la Lista, con KPI sobrios de marca, estadísticas compactas y bautismos etiquetados. Desapareció el sub-toggle Lista/Árbol interno: el árbol D3 viejo quedó eliminado porque el hub ya tiene el tab Árbol genealógico (con vistas Árbol y Red, superiores); el alta de relaciones sigue disponible con el botón «+ Agregar relación» en la cabecera de la lista.
+
+### Causa / pedido
+- Pedido de Valentín («sistemalo meglio») con screenshot de la tab Discipulado recién unificada: números KPI de un color por tile (azul/ámbar/verde/violeta/rojo hardcodeados), cards de bautizados enormes y vacías con un «0» violeta perdido, checkboxes de bautismo sin etiqueta (no se distinguía agua de Espíritu), barra de materiales invisible sobre el fondo oscuro, y doble navegación redundante (tab del hub + toggle Lista/Árbol interno con su árbol D3 duplicado del tab Árbol).
+
+### Cambios aplicados
+- `Discipulado.jsx`: fuera el sub-toggle Lista/Árbol, el bloque del árbol D3, `ArbolDiscipulado`, `NodoPanel`, `TREE_COLORS` y su estado asociado (~310 líneas menos; el panel viejo además mostraba «ID #…» en vez de nombres). La lista queda directa con botón «+ Agregar relación» (mismo modal con buscador de la entrada anterior). Tiles de etapa: número en tinta `--text` salvo el filtro activo (que conserva su color semántico de etapa), radio `--r-lg`, etiqueta `--text-2`. Cards de bautizados compactas (número `--font-title`, etiqueta `--text-2`, sin el span de icono vacío). Tabla: encabezados `--text-2` 11px uppercase, select de etapa pill 12px, checkboxes con etiqueta «Agua»/«Espíritu» y tamaño 16px, barra de materiales con track `--border` visible y contador `--text-2`.
+- Service worker: caché `church-system-v50` → `v51` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Sin referencias residuales (`tab===`, `loadArbol`, `selectedNodo`, `TREE_COLORS`, `ConfirmModal` = 0 en el archivo); `Discipulado.jsx` bajó de 869 a 557 líneas. Build frontend OK en ambas copias; producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Grupos es el hub: Discipulado, Árbol y Liderazgo adentro como tabs — 2026-12-14
 
 **Estado actual:** la página **Grupos** reúne las cuatro áreas relacionadas en tabs — **Grupos · Discipulado · Árbol genealógico · Liderazgo** — reutilizando las páginas existentes como contenidos (`DiscipuladoContenido`, `MapaGruposContenido`, `LiderazgoContenido`, cada una con su wrapper de página conservado). Las rutas viejas siguen funcionando y abren el tab correspondiente; del menú lateral salieron las entradas separadas de Consolidación/Discipulado, Liderazgo y Árbol (queda solo Grupos).
