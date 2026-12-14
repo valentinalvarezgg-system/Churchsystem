@@ -86,6 +86,27 @@
 
 ---
 
+## Check-in público verificado sin cuenta + impresión pulida — 2026-12-14
+
+**Estado actual:** cualquier persona con el link/QR del culto puede registrarse sin crear cuenta: la pantalla pública (info, búsqueda de registrados, registro y familiares) funciona sin sesión, y solo el token QR válido del culto habilita el acceso. La página de impresión del QR quedó alineada a la marca.
+
+### Verificación (pregunta de Valentín: «¿funciona si cualquier persona lo escanea y se registra? ¿la UI del link está cuidada?»)
+- E2E en alpha (:4100) simulando a un escaneante sin credenciales sobre un culto temporal: `GET /checkin/info/:culto/:tok` público OK; `GET /checkin/buscar` encuentra a la persona sin sesión; `POST /checkin/registrar` modo existente solo con `personaId` OK y la asistencia queda en DB; token inválido → 403. Limpieza completa del culto temporal. Es decir: sí, funciona para cualquier persona con el link.
+- La UI que abre el link es la pantalla pública con branding Tahoe de la entrada «Check-in público: branding…» (logo Nodo-C, card translúcida violeta, tamaños grandes de pie, «Nuevo check-in», familiares tras confirmar).
+
+### Cambios aplicados en esta entrada (página de impresión)
+- `CheckIn.jsx` (`imprimir()`, la página blanca de la captura): título en Sora con tinta violeta profunda, fecha en formato local dd/mm/aaaa, llamada y botón «Imprimir» en el violeta de marca `#6D4AFF`, URL con ancho máximo mayor (460px, ya no se corta a mitad del token en 280px), y fuera la interpolación `<Icons.Dashboard />` dentro del string HTML (quedaba un objeto React coercionado en el título). Solo presentación; el QR y su contenido no cambian.
+- Service worker: caché `church-system-v57` → `v58` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- E2E público descripto arriba (8/8 checks, con limpieza). Builds OK en ambas copias; producción `/health` 200 sin reinicio.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in QR (admin): lista de cultos accionable y placeholder compacto — 2026-12-14
 
 **Estado actual:** en la página del QR, cada culto se puede tocar en toda su fila para generar su código, el seleccionado queda resaltado, y el panel derecho sin selección es una placeholder compacta con icono QR en vez de un cajón oscuro vacío de 320px.

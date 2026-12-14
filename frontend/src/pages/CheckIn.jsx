@@ -388,21 +388,22 @@ export default function CheckInAdmin() {
 
   function imprimir() {
     const w = window.open('', '_blank')
+    const fechaFmt = qrData.culto?.fecha ? String(qrData.culto.fecha).slice(0, 10).split('-').reverse().join('/') : ''
     w.document.write(`<!DOCTYPE html><html><head><title>QR ${qrData.culto?.nombre}</title>
     <style>
       body { font-family:-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; margin:0; background:#fff; }
-      h1 { font-size:28px; font-weight:800; margin:0 0 8px; color:#0F172A; }
+      h1 { font-size:30px; font-weight:800; margin:0 0 8px; color:#1E1B4B; font-family:'Sora',sans-serif; letter-spacing:-.5px; }
       p  { color:#64748B; margin:4px 0; font-size:15px; }
-      img { margin:24px 0; border:2px solid #E2E8F0; border-radius:8px; padding:8px; }
-      .url { font-size:12px; color:#94A3B8; word-break:break-all; max-width:280px; text-align:center; }
+      img { margin:24px 0; border:2px solid #E2E8F0; border-radius:12px; padding:8px; }
+      .url { font-size:12px; color:#94A3B8; word-break:break-all; max-width:460px; text-align:center; }
       @media print { button { display:none } }
     </style></head><body>
-    <h1><Icons.Dashboard /> ${qrData.culto?.nombre}</h1>
-    <p>${qrData.culto?.fecha}</p>
-    <p style="font-size:14px;color:#2563EB;font-weight:600">Escaneá para registrar tu asistencia</p>
+    <h1>${qrData.culto?.nombre}</h1>
+    <p>${fechaFmt}</p>
+    <p style="font-size:15px;color:#6D4AFF;font-weight:700">Escaneá para registrar tu asistencia</p>
     <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrData.url)}" width="300" height="300"/>
     <p class="url">${qrData.url}</p>
-    <button onclick="window.print()" style="margin-top:20px;padding:10px 24px;background:#2563EB;color:white;border:none;border-radius:6px;font-size:15px;cursor:pointer"> Imprimir</button>
+    <button onclick="window.print()" style="margin-top:20px;padding:12px 28px;background:#6D4AFF;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Imprimir</button>
     </body></html>`)
     w.document.close()
     setTimeout(() => w.print(), 400)
