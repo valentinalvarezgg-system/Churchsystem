@@ -135,6 +135,28 @@
 
 ---
 
+## Términos versionados para módulos opcionales (Finanzas y Oración) — 2026-12-14
+
+**Estado actual:** Finanzas y Oración quedan como módulos **opcionales con consentimiento informado**: sin aceptación de los términos vigentes por un Pastor General, el backend responde 403 `TERMINOS_PENDIENTES` y la UI muestra el texto completo para leer y aceptar. En producción además sigue activo el flag legal (`LEGAL_HIDE_FINANZAS_ORACION`, oculto por defecto con `NODE_ENV=production`): activar en prod = poner esa env en `false` + aceptación registrada. Los textos viven en un único lugar (`lib/terminos.js`, versión `1.0` por módulo); subir la versión vuelve a bloquear hasta re-aceptar.
+
+### Cambios aplicados
+- Textos legales detallados en `backend/src/lib/terminos.js`: Finanzas (8 secciones: objeto opcional, responsabilidad contable/impositiva exclusiva de la iglesia y que la plataforma no emite comprobantes fiscales, exactitud de registros, datos personales en descripciones y anonimato, acceso por roles y auditoría, conservación/exportación/baja, sin garantía de adecuación fiscal, versionado) y Oración (7: consentimiento para datos sensibles de terceros —especialmente menores—, modo privado y sus límites reales, moderación a cargo de la iglesia, naturaleza del servicio sin garantías ni sustitución de ayuda profesional, conservación/baja, versionado).
+- Backend: tabla perezosa `aceptacion_terminos` (iglesia, módulo, versión, usuario, IP, fecha; única por iglesia+módulo+versión); `GET /terminos/estado` (cualquier rol, con texto vigente) y `POST /terminos/aceptar` (solo `PASTOR_GENERAL`); middleware `requireTerminos(modulo)` cableado con `router.use` en los routers de finanzas y oración (la aceptación es por iglesia y por módulo).
+- Frontend: componente compartido `TerminosGate` (texto scrolleable desde el backend, checkbox de lectura, botón deshabilitado sin marcar; no-Pastor-General ve el aviso de que debe aceptar un Pastor General) envolviendo ambas páginas; al aceptar recarga los datos del módulo.
+- Refresh nativo persistente incluido en esta pasada: el refresh token se guarda en el dispositivo (solo nativo) y renueva en silencio al abrir la app y ante 401 — antes la sesión nativa moría a los 15 minutos del access token (verificado: refresh por body 200 en test de APIs). Service worker: caché `v74` → `v75`.
+
+### Verificación
+- Suite completa local contra DB real: **28/28** (incluye el nuevo `terminos-http.test.js`: sin aceptación 403 con código, STAFF no puede aceptar, PASTOR_GENERAL sí, tras aceptar la ruta gateada responde 200, otra iglesia sigue bloqueada, y Oración sigue pendiente aunque Finanzas esté aceptado) y contra DB recién creada (misma ruta de carga del fixture que en CI).
+- CI verde (run 49390101793 + la del push de este cambio): el gate pasa en Postgres 16 efímero.
+- Producción: `GET /terminos/estado` sin token → 401 (router montado); `GET /finanzas` sin token → 404 por el flag legal (comportamiento esperado hasta activar).
+
+### Pendiente
+- Activación en producción cuando se decida: `LEGAL_HIDE_FINANZAS_ORACION=false` en la env de producción + aceptación del Pastor General en la UI. Antes de ofrecerlos a iglesias reales, revisión profesional (legal/contable) de los textos — son textos operativos redactados para el producto, no asesoría legal.
+- Endurecer el refresh nativo a storage seguro (Keychain/Keystore) con plugin dedicado.
+- Probar en el iPhone: login con la sesión persistente (reabrir tras los 15 minutos sin caer al login).
+
+---
+
 ## Refresh nativo persistente + UI de Finanzas y Oración — 2026-12-14
 
 **Estado actual:** dos cierres en una pasada. (1) Las apps nativas ya no pierden la sesión a los 15 minutos: el refresh token se guarda en el dispositivo (solo nativo) y renueva en silencio al arrancar y ante cada 401 — antes la webview no tenía cookie persistente ni refresh guardado, así que el access vencido echaba al login. (2) Finanzas y Oración tienen UI completa sobre sus APIs existentes; en producción siguen **ocultos por el flag legal** (`LEGAL_HIDE_FINANZAS_ORACION` default true con `NODE_ENV=production`): las páginas se construyeron con estado «módulo no habilitado» graceful y se encienden poniendo esa env en `false` cuando se decida.
