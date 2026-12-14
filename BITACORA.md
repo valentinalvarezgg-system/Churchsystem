@@ -1,6 +1,23 @@
 # BITÁCORA — Church System
 ---
 
+## Precios: escalera corregida + sectores Individual/Congregacional — 2026-12-14
+
+**Estado actual:** el billing tenía la escalera invertida (Starter US$19 > Pro US$12, un plan superior más barato). Por decisión del usuario se reasignaron los valores ya decididos (sin inventar números nuevos): Starter queda US$12 y Pro US$19 en todas las monedas → escalera individual 0/12/19/25 monótona. La tabla de `/descargar` se separó en sectores **Individual | Congregacional** con selector. El notch del teléfono ya no tapa la captura.
+
+### Cambios aplicados
+- `backend/src/lib/billing.js`: intercambio de los mapas `prices` de STARTER ↔ PRO (checkout: Starter pasa a US$12/ARS14400…, Pro a US$19/ARS19000…). Verificado por script: escalera monótona en las 8 monedas (0/12/19/25/129/249/499).
+- `landing/index.html` (objeto `PRICES`), `landing/registro.html` (Starter/Pro) y `landing/descargar.html` (encabezados Starter US$12, Pro US$19) alineados al nuevo billing y entre sí (`LANDING == BILLING OK` por script).
+- `landing/descargar.html`: selector segmentado **Individual | Congregacional** que muestra una tabla por grupo (Individual: Free/Starter/Pro/Max; Congregacional: Church 100/500/1000+, con nota de segmento). Esto explica la no-monotonía aparente entre segmentos (Church 100 tiene 100 personas pero 2.000 WhatsApp: prioriza comunicación de equipo, no capacidad individual).
+- Frame de teléfono: el pill (Dynamic Island) salió de la pantalla (tapaba el encabezado de la captura) a la bisagra superior negra del marco (`padding-top` del frame + `.island`), con botones laterales; la imagen queda completa.
+- Sincronizado `billing.js` y landing a template, payloads y copia de producción `~/.local/church-system`; backend reiniciado con launchd (el precio de checkout se carga al arrancar).
+
+### Verificación
+- Script de monotonía y de igualdad landing/registro/descargar contra `COMMERCIAL_PLANS` OK; sintaxis billing OK.
+- Público: `/descargar` muestra US$12/US$19 y el selector Individual/Congregacional (click verificado en navegador in-app); home con `PRO:{USD:19}`/`STARTER:{USD:12}`; health OK tras el restart.
+
+---
+
 ## Página /descargar para clientes potenciales — 2026-12-14
 
 **Estado actual:** nueva landing comercial en `https://churchsystem.com.ar/descargar` enfocada en conversión: hero para pastores/líderes, screenshots reales en frames (dashboard desktop, móvil, tablet), descargas de apps (Windows ZIP portable, DMG macOS Apple Silicon/Intel beta 3.2.0, APK Android beta 3.2.1), uso en iPhone/iPad como PWA instalable, tabla comparativa de los 7 planes y FAQ acordeón. Ya servida en producción y en sitemap.

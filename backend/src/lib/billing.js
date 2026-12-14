@@ -73,7 +73,7 @@ export const COMMERCIAL_PLANS = {
       pt: 'Base operacional para líderes e equipes pastorais.',
       en: 'Operational base for leaders and pastoral teams.',
     },
-    prices: { USD: 19, ARS: 19000, BRL: 99, CLP: 18000, COP: 79000, MXN: 360, PEN: 72, UYU: 790 },
+    prices: { USD: 12, ARS: 14400, BRL: 60, CLP: 11000, COP: 49000, MXN: 230, PEN: 45, UYU: 490 },
   },
   PRO: {
     key: 'PRO',
@@ -92,7 +92,7 @@ export const COMMERCIAL_PLANS = {
       pt: 'Operação semanal completa para liderança ativa.',
       en: 'Complete weekly operations for active leadership.',
     },
-    prices: { USD: 12, ARS: 14400, BRL: 60, CLP: 11000, COP: 49000, MXN: 230, PEN: 45, UYU: 490 },
+    prices: { USD: 19, ARS: 19000, BRL: 99, CLP: 18000, COP: 79000, MXN: 360, PEN: 72, UYU: 790 },
   },
   MAX: {
     key: 'MAX',

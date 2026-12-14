@@ -88,11 +88,11 @@
   .browser-url{flex:1;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 14px;font-size:13px;color:var(--text2)}
   .browser-frame img{display:block;width:100%;height:auto;aspect-ratio:1275/757;object-fit:cover;object-position:top}
   .device-row{display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start}
-  .phone-frame{position:relative;width:min(300px,100%);margin:0 auto;background:#000;border:1px solid rgba(255,255,255,.18);border-radius:52px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .phone-frame{position:relative;width:min(300px,100%);margin:0 auto;background:#000;border:1px solid rgba(255,255,255,.18);border-radius:52px;padding:38px 12px 12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .phone-frame .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:82px;height:24px;border-radius:999px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);z-index:3}
   .phone-frame::before{content:"";position:absolute;left:-2px;top:120px;width:3px;height:56px;border-radius:3px;background:#2a2f3a}
   .phone-frame::after{content:"";position:absolute;right:-2px;top:150px;width:3px;height:84px;border-radius:3px;background:#2a2f3a}
   .phone-frame .screen{position:relative;border-radius:42px;overflow:hidden;aspect-ratio:390/844;background:#0A0E1A}
-  .phone-frame .screen::after{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:82px;height:24px;border-radius:999px;background:#000;z-index:2}
   .phone-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
   .tablet-frame{position:relative;width:min(520px,100%);margin:0 auto;background:#111827;border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
   .tablet-frame::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#39415a}
@@ -124,6 +124,10 @@
   .plan-cta{display:inline-block;margin-top:6px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
   .plan-cta:hover{background:var(--primary);color:#fff}
   .table-note{font-size:13px;color:var(--muted);margin-top:14px;text-align:center}
+  .segmented{display:flex;justify-content:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:5px;width:fit-content;max-width:100%;margin:0 auto 14px}
+  .seg-btn{border:none;background:transparent;color:var(--text2);font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:10px 28px;border-radius:999px;cursor:pointer}
+  .seg-btn.active{background:var(--primary);color:#fff}
+  .group-note{text-align:center;color:var(--muted);font-size:14px;margin-bottom:18px}
   /* FAQ */
   .faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
   details{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 22px}
@@ -192,7 +196,7 @@
 
     <div class="device-row" style="margin-top:36px">
       <div>
-        <div class="phone-frame"><div class="screen"><img src="/img/app-mobile.png" alt="Church System en el teléfono: navegación móvil de la aplicación" loading="lazy" width="390" height="844"></div></div>
+        <div class="phone-frame"><span class="island" aria-hidden="true"></span><div class="screen"><img src="/img/app-mobile.png" alt="Church System en el teléfono: navegación móvil de la aplicación" loading="lazy" width="390" height="844"></div></div>
         <p class="frame-caption">Teléfono (iPhone y Android): asistencia, seguimiento y alertas desde cualquier lugar.</p>
       </div>
       <div>
@@ -269,39 +273,73 @@
     <h2 class="section-title">Compará los planes en una tabla</h2>
     <p class="section-sub">Empezá gratis con hasta 50 personas y crecé sin migrar: cambian la capacidad y la comunicación, nunca tus datos.</p>
 
-    <div class="table-wrap">
-      <table>
+    <div class="segmented" role="tablist" aria-label="Tipo de plan">
+      <button type="button" class="seg-btn active" data-group="individual" role="tab" aria-selected="true">Individual</button>
+      <button type="button" class="seg-btn" data-group="congregacional" role="tab" aria-selected="false">Congregacional</button>
+    </div>
+    <p class="group-note" id="group-note-individual">Para pastores, líderes y equipos chicos: operación personal con capacidad de hasta 1.000 personas.</p>
+    <p class="group-note" id="group-note-congregacional" hidden>Para iglesias completas: más comunicación (WhatsApp/SMS) y equipo extendido, con la misma operación central.</p>
+
+    <div class="table-wrap" id="table-individual">
+      <table style="min-width:640px">
         <thead>
           <tr>
             <th>Característica</th>
             <th>Free<span class="price">US$0/mes</span></th>
-            <th>Starter<span class="price">US$19/mes</span></th>
-            <th class="featured">Pro<span class="price">US$12/mes</span></th>
+            <th>Starter<span class="price">US$12/mes</span></th>
+            <th class="featured">Pro<span class="price">US$19/mes</span></th>
             <th>Max<span class="price">US$25/mes</span></th>
-            <th>Church 100<span class="price">US$129/mes</span></th>
-            <th class="featured">Church 500<span class="price">US$249/mes</span></th>
-            <th>Church 1000+<span class="price">US$499/mes</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>Para</td><td>Probar sin riesgo</td><td>Líderes y equipos chicos</td><td class="featured">Operación semanal completa</td><td>Liderazgo avanzado</td><td>Iglesias pequeñas</td><td class="featured">Iglesias medianas</td><td>Grandes o multisede</td></tr>
-          <tr><td>Personas hasta</td><td>50</td><td>150</td><td class="featured">500</td><td>1.000</td><td>100</td><td class="featured">500</td><td>1.000+</td></tr>
-          <tr><td>WhatsApp incluidos / mes</td><td>0</td><td>150</td><td class="featured">500</td><td>1.500</td><td>2.000</td><td class="featured">8.000</td><td>20.000</td></tr>
-          <tr><td>SMS fallback / mes</td><td class="no">—</td><td class="no">—</td><td class="featured no">—</td><td>50</td><td>100</td><td class="featured">300</td><td>800</td></tr>
-          <tr><td>Check-in QR</td><td>Básico</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Asistencia y cultos (módulo completo)</td><td class="no">—</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Mensajes, alertas y seguimiento</td><td class="no">—</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Reportes y estadísticas</td><td class="no">—</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Usuarios, roles y permisos avanzados</td><td>1 administrador</td><td class="no">—</td><td class="featured no">—</td><td class="yes">✓</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Excel + IA (importar planillas)</td><td class="no">—</td><td class="no">—</td><td class="featured no">—</td><td class="yes">✓</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Asistente IA</td><td class="no">—</td><td class="no">—</td><td class="featured no">—</td><td class="yes">✓</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Sin marca Church System</td><td class="no">—</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Para</td><td>Probar sin riesgo</td><td>Líderes y equipos chicos</td><td class="featured">Operación semanal completa</td><td>Liderazgo avanzado</td></tr>
+          <tr><td>Personas hasta</td><td>50</td><td>150</td><td class="featured">500</td><td>1.000</td></tr>
+          <tr><td>WhatsApp incluidos / mes</td><td>0</td><td>150</td><td class="featured">500</td><td>1.500</td></tr>
+          <tr><td>SMS fallback / mes</td><td class="no">—</td><td class="no">—</td><td class="featured no">—</td><td>50</td></tr>
+          <tr><td>Check-in QR</td><td>Básico</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Asistencia y cultos (módulo completo)</td><td class="no">—</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Mensajes, alertas y seguimiento</td><td class="no">—</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Reportes y estadísticas</td><td class="no">—</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Usuarios, roles y permisos avanzados</td><td>1 administrador</td><td class="no">—</td><td class="featured no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Excel + IA (importar planillas)</td><td class="no">—</td><td class="no">—</td><td class="featured no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Asistente IA</td><td class="no">—</td><td class="no">—</td><td class="featured no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Sin marca Church System</td><td class="no">—</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
           <tr>
             <td></td>
             <td><a class="plan-cta" href="/app/registro?plan=free">Empezar gratis</a></td>
             <td><a class="plan-cta" href="/app/registro?plan=starter">Comenzar ahora</a></td>
             <td class="featured"><a class="plan-cta" href="/app/registro?plan=pro">Comenzar ahora</a></td>
             <td><a class="plan-cta" href="/app/registro?plan=max">Comenzar ahora</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap" id="table-congregacional" hidden>
+      <table style="min-width:560px">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Church 100<span class="price">US$129/mes</span></th>
+            <th class="featured">Church 500<span class="price">US$249/mes</span></th>
+            <th>Church 1000+<span class="price">US$499/mes</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Para</td><td>Iglesias pequeñas</td><td class="featured">Iglesias medianas</td><td>Grandes o multisede</td></tr>
+          <tr><td>Personas hasta</td><td>100</td><td class="featured">500</td><td>1.000+</td></tr>
+          <tr><td>WhatsApp incluidos / mes</td><td>2.000</td><td class="featured">8.000</td><td>20.000</td></tr>
+          <tr><td>SMS fallback / mes</td><td>100</td><td class="featured">300</td><td>800</td></tr>
+          <tr><td>Check-in QR</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Asistencia y cultos (módulo completo)</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Mensajes, alertas y seguimiento</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Reportes y estadísticas</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Usuarios, roles y permisos avanzados</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Excel + IA (importar planillas)</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Asistente IA</td><td class="no">—</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Sin marca Church System</td><td class="yes">✓</td><td class="featured yes">✓</td><td class="yes">✓</td></tr>
+          <tr>
+            <td></td>
             <td><a class="plan-cta" href="/app/registro?plan=church_100">Comenzar ahora</a></td>
             <td class="featured"><a class="plan-cta" href="/app/registro?plan=church_500">Comenzar ahora</a></td>
             <td><a class="plan-cta" href="/app/registro?plan=church_1000">Comenzar ahora</a></td>
@@ -382,5 +420,21 @@
   <div style="font-size:13px;color:var(--muted)">© 2026 Church System</div>
 </footer>
 
+<script>
+document.querySelectorAll('.seg-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var group = btn.dataset.group
+    document.querySelectorAll('.seg-btn').forEach(function (b) {
+      var active = b === btn
+      b.classList.toggle('active', active)
+      b.setAttribute('aria-selected', active ? 'true' : 'false')
+    })
+    document.getElementById('table-individual').hidden = group !== 'individual'
+    document.getElementById('table-congregacional').hidden = group !== 'congregacional'
+    document.getElementById('group-note-individual').hidden = group !== 'individual'
+    document.getElementById('group-note-congregacional').hidden = group !== 'congregacional'
+  })
+})
+</script>
 </body>
 </html>
