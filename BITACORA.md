@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Check-in: el Nombre no es obligatorio si ya hay seleccionados — 2026-12-14
+
+**Estado actual:** con familiares seleccionados desde las sugerencias, el campo Nombre puede quedar vacío (basta el apellido buscado): la confirmación de grupo ya no se bloquea.
+
+### Causa raíz (evidencia)
+- Los inputs Nombre/Apellido tenían `required` HTML. Con 3 personas seleccionadas y solo el apellido escrito («lo»), al enviar el navegador mostraba su burbuja «Compila questo campo» y el submit ni siquiera llegaba a `handleSubmit` — mismo patrón de bloqueo silencioso ya corregido en Asistencia («Crear» no creaba). La validación real ya existía en JS (toast según modo/selección); el `required` solo estorbaba.
+
+### Cambios aplicados
+- `CheckIn.jsx`: fuera `required` de nombre, apellido y teléfono en la pantalla pública (0 ocurrencias en el archivo); la validación queda en `handleSubmit` con toasts por modo: nuevo exige nombre+apellido+teléfono, existente sin selección exige nombre+apellido escritos, y con seleccionados no exige ningún campo escrito. El asterisco de Nombre/Apellido se muestra solo cuando el campo es necesario (modo nuevo o existente sin selección). Backend sin cambios.
+- Service worker: caché `church-system-v39` → `v40` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin reinicio de backend.
+
+### Verificación
+- `grep required` en `CheckIn.jsx` → 0 ocurrencias; build frontend OK en ambas copias; el bundle contiene el nuevo mensaje de validación; producción `/health` 200.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in: selección múltiple para familias con el mismo apellido — 2026-12-14
 
 **Estado actual:** en modo «Ya estoy registrado/a», las sugerencias ahora se pueden **seleccionar en grupo**: tocar varios nombres (típico: familia con el mismo apellido, como en la captura con los López/Pedrozo a partir de «pe») los suma con ✓, un resumen «Seleccionados (N)» permite quitarlos uno por uno, y un solo botón «Confirmar asistencia (N)» registra a todos. La confirmación de familiares relacionados tras el éxito sigue disponible, sin duplicar a los ya confirmados en grupo.

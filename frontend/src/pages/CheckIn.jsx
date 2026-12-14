@@ -88,7 +88,7 @@ export function CheckInPublico() {
       return
     }
     if (mode === 'existente' && seleccionados.length === 0 && (!form.nombre.trim() || !form.apellido.trim())) {
-      toast.error('Escribí tu nombre y apellido')
+      toast.error('Tocá tu nombre en las sugerencias o escribí nombre y apellido')
       return
     }
     // Grupo familiar: confirmar a cada seleccionado (uno por POST, el mismo
@@ -264,14 +264,14 @@ export function CheckInPublico() {
               </div>
             </div>
             <div>
-              <label style={s.label}>Nombre *</label>
-              <input name="nombre" required style={s.input} value={form.nombre}
+              <label style={s.label}>Nombre{(mode === 'nuevo' || seleccionados.length === 0) ? ' *' : ''}</label>
+              <input name="nombre" style={s.input} value={form.nombre}
                 onChange={e => setForm(f=>({...f, nombre:e.target.value}))}
                 placeholder="Juan" autoComplete="given-name" autoFocus/>
             </div>
             <div>
-              <label style={s.label}>Apellido *</label>
-              <input name="apellido" required style={s.input} value={form.apellido}
+              <label style={s.label}>Apellido{(mode === 'nuevo' || seleccionados.length === 0) ? ' *' : ''}</label>
+              <input name="apellido" style={s.input} value={form.apellido}
                 onChange={e => setForm(f=>({...f, apellido:e.target.value}))}
                 placeholder="Pérez" autoComplete="family-name"/>
             </div>
@@ -315,7 +315,7 @@ export function CheckInPublico() {
               <>
                 <div>
                   <label style={s.label}>Teléfono *</label>
-                  <input name="telefono" required style={s.input} value={form.telefono}
+                  <input name="telefono" style={s.input} value={form.telefono}
                     onChange={e => setForm(f=>({...f, telefono:e.target.value}))}
                     placeholder="11 1234-5678" type="tel" autoComplete="tel"/>
                 </div>
