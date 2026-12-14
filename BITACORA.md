@@ -45,6 +45,23 @@
 
 ---
 
+## iOS en iPhone real: pantalla blanca por base de assets (resuelto) — 2026-12-14
+
+**Estado actual:** la app corre en el iPhone con el bundle correcto. La pantalla blanca inicial en el dispositivo era la misma causa raíz del fix de assets, pero reintroducida por un `cap sync ios` intermedio con el dist web: la secuencia segura es **build:native → cap sync → build**, nunca sincronizar después de un build web.
+
+### Diagnóstico
+- El primer install en el iPhone quedó en blanco. Al inspeccionar el `.app` instalado: `src="/app/assets/index-*.js"` — el sync previo había copiado el dist web (base `/app/`) sobre la copia nativa (`./assets/`) que el simulador había validado. Mismo 404 de assets, distinto origen.
+
+### Corrección y verificación
+- Secuencia repetida: `build:native` → `cap sync ios` → build firmada → verificación dentro del `.app` (`src="./assets/index-*.js"`) → uninstall/install limpios.
+- Tras reinstalar, iOS pidió de nuevo el trust del Developer App (el perfil se regeneró). Con el trust hecho: `devicectl process launch` OK y el proceso `App.app/App` vivo en el teléfono. El dist web del repo quedó restaurado intacto (`/app/`), verificado por git sin cambios.
+
+### Pendiente
+- Prueba del usuario en el teléfono: login, Google por deeplink y scanner QR.
+- Al vencer la firma gratuita (~7 días): repetir la secuencia de arriba (build:native → sync → build con destino específico → install; trust solo si iOS lo vuelve a pedir).
+
+---
+
 ## iOS en iPhone real: instalado y corriendo (firma gratuita) — 2026-12-14
 
 **Estado actual:** la app quedó instalada y ejecutándose en el iPhone 12 de Valentín, firmada con el Personal Team gratuito (`KP9747AYZG`, en el `project.pbxproj`). Sin cuenta Apple Developer paga: la firma vence a los ~7 días, momento en el que hay que recompilar/reinstalar (un comando).
