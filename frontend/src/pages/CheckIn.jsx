@@ -416,7 +416,7 @@ export default function CheckInAdmin() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.CheckIn /> Check-in QR</h1>
-            <p style={{fontSize:13, color:'var(--text-muted)', marginTop:3}}>
+            <p style={{fontSize:14, color:'var(--text-2)', marginTop:3}}>
               Los miembros escanean el QR y se registran solos desde su celular
             </p>
           </div>
@@ -442,7 +442,7 @@ export default function CheckInAdmin() {
               </>
             ) : (
               <>
-                <code style={{fontSize:12, color: baseUrl ? 'var(--c-success)' : 'var(--text-muted)', background:'var(--bg)', padding:'3px 8px', borderRadius:4}}>
+                <code style={{fontSize:12, fontWeight:600, color: baseUrl ? 'var(--c-success)' : 'var(--text-2)', background:'var(--bg-2)', border:'1px solid var(--border)', padding:'4px 9px', borderRadius:6}}>
                   {baseUrl || 'auto-detectar'}
                 </code>
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditingBase(true)}>
@@ -453,7 +453,7 @@ export default function CheckInAdmin() {
             )}
           </div>
           {!baseUrl && (
-            <p style={{fontSize:11, color:'var(--c-warning)', marginTop:6}}>
+            <p style={{fontSize:12.5, fontWeight:600, color:'var(--c-warning)', marginTop:8}}>
               Sin URL configurada los QR usan la URL detectada automáticamente (puede ser efímera si usás Cloudflare Tunnel). Configurá <strong>https://churchsystem.com.ar</strong> para QR permanentes.
             </p>
           )}
@@ -467,31 +467,34 @@ export default function CheckInAdmin() {
               Seleccioná un culto
             </h3>
             {cultos.length === 0
-              ? <div className="empty"><div className="empty-icon"></div><p>Sin cultos.<br/>Creá uno en Asistencia.</p></div>
-              : cultos.map(c => (
-                <div key={c.id} style={{display:'flex', justifyContent:'space-between', alignItems:'center', padding:'11px 0', borderBottom:'1px solid var(--border)'}}>
-                  <div>
-                    <div style={{fontWeight:600, fontSize:13}}>{c.nombre}</div>
-                    <div style={{fontSize:11, color:'var(--text-muted)'}}>{c.fecha} · {c.presentes||0} presentes</div>
+              ? <div className="empty"><div className="empty-icon"><Icons.CheckIn size={28} color="var(--primary)" /></div><p>Sin cultos.<br/>Creá uno en Asistencia.</p></div>
+              : cultos.map(c => {
+                const esSel = qrData?.culto?.id === c.id
+                const fechaFmt = c.fecha ? String(c.fecha).slice(0, 10).split('-').reverse().join('/') : ''
+                return (
+                <div key={c.id} onClick={() => !loading && generarQR(c.id)}
+                  style={{display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'10px 10px', margin:'0 -10px', borderRadius:'var(--r)', cursor:'pointer', border:`1px solid ${esSel ? 'var(--primary)' : 'transparent'}`, background: esSel ? 'var(--primary-soft)' : 'transparent', borderBottom:`1px solid ${esSel ? 'var(--primary)' : 'var(--border)'}`, transition:'background .15s'}}>
+                  <div style={{minWidth:0}}>
+                    <div style={{fontWeight:700, fontSize:14}}>{c.nombre}</div>
+                    <div style={{fontSize:12, color:'var(--text-2)'}}>{fechaFmt} · {c.presentes||0} presentes</div>
                   </div>
-                  <div style={{display:'flex',gap:6}}>
-                    <button className="btn btn-primary btn-sm"
-                      data-tip="Generar código QR para este culto"
-                      onClick={() => generarQR(c.id)}
-                      disabled={loading}>
-                      {loading ? '…' : 'QR'}
-                    </button>
-                  </div>
+                  <button type="button" className="btn btn-primary btn-sm" style={{flexShrink:0}}
+                    data-tip="Generar código QR para este culto"
+                    onClick={e => { e.stopPropagation(); generarQR(c.id) }}
+                    disabled={loading}>
+                    {loading && esSel ? '…' : 'Generar QR'}
+                  </button>
                 </div>
-              ))
+                )
+              })
             }
           </div>
 
           {/* QR generado */}
           {qrData ? (
             <div className="card" style={{textAlign:'center'}}>
-              <h3 style={{fontSize:15, fontWeight:800, marginBottom:4}}>{qrData.culto?.nombre}</h3>
-              <p style={{fontSize:12, color:'var(--text-muted)', marginBottom:20}}>{qrData.culto?.fecha}</p>
+              <h3 style={{fontSize:17, fontWeight:800, marginBottom:4, fontFamily:'var(--font-title)'}}>{qrData.culto?.nombre}</h3>
+              <p style={{fontSize:13, color:'var(--text-2)', marginBottom:20}}>{qrData.culto?.fecha}</p>
 
               {/* QR image */}
               <div style={{
@@ -514,10 +517,10 @@ export default function CheckInAdmin() {
                 const bdr   = qrData.isPublic && !isTempTunnel ? 'rgba(22,163,74,0.2)' : 'rgba(217,119,6,0.25)'
                 const color = qrData.isPublic && !isTempTunnel ? 'var(--c-success)' : 'var(--c-warning)'
                 const label = !qrData.isPublic
-                  ? 'Advertencia Solo WiFi local'
+                  ? 'Solo WiFi local'
                   : isTempTunnel
-                  ? 'Advertencia URL temporal (Cloudflare)'
-                  : ' Acceso público'
+                  ? 'URL temporal (Cloudflare)'
+                  : 'Acceso público'
                 const msg = !qrData.isPublic
                   ? 'Solo funciona en la misma red WiFi. Para acceso público configurá FRONTEND_URL en Render.'
                   : isTempTunnel
@@ -536,7 +539,7 @@ export default function CheckInAdmin() {
               <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))', gap:8}}>
                 <button className="btn btn-primary btn-sm" onClick={copiar}
                   data-tip="Copiar link para compartir por WhatsApp">
-                  {copied ? 'OK Copiado' : 'Historial Copiar link'}
+                  {copied ? '¡Copiado!' : 'Copiar link'}
                 </button>
                 <button className="btn btn-ghost btn-sm" onClick={imprimir}
                   data-tip="Imprimir el QR en papel para el culto">
@@ -554,9 +557,12 @@ export default function CheckInAdmin() {
               </p>
             </div>
           ) : (
-            <div className="card" style={{display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', minHeight:320, color:'var(--text-muted)'}}>
-              <div style={{fontSize:64, marginBottom:16, opacity:.2}}><Icons.CheckIn /></div>
-              <p style={{fontSize:14}}>Seleccioná un culto para generar el QR</p>
+            <div className="card" style={{display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'44px 24px', textAlign:'center'}}>
+              <div style={{width:68, height:68, borderRadius:'50%', background:'var(--primary-soft)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:16}}>
+                <Icons.QrCode size={32} color="var(--primary)" />
+              </div>
+              <p style={{fontSize:15, fontWeight:600, color:'var(--text-2)', margin:'0 0 6px'}}>Seleccioná un culto para generar el QR</p>
+              <p style={{fontSize:13, color:'var(--text-muted)', margin:0}}>Tocá «Generar QR» en un culto de la lista y el código aparece acá.</p>
             </div>
           )}
         </div>
@@ -573,10 +579,10 @@ export default function CheckInAdmin() {
               ['3', 'Mostralo en la entrada', 'Imprimilo o proyectalo'],
               ['4', 'Los miembros escanean', 'Con la app nativa o la cámara del celular'],
             ].map(([num, title, desc]) => (
-              <div key={num} style={{textAlign:'center', padding:'14px 10px', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)'}}>
-                <div style={{fontSize:24, marginBottom:6}}>{num}</div>
-                <div style={{fontSize:13, fontWeight:700, marginBottom:3}}>{title}</div>
-                <div style={{fontSize:11, color:'var(--text-muted)'}}>{desc}</div>
+              <div key={num} style={{textAlign:'center', padding:'16px 10px', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)'}}>
+                <div style={{width:34, height:34, margin:'0 auto 8px', borderRadius:'50%', background:'var(--primary-soft)', color:'var(--primary)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:15, fontWeight:800}}>{num}</div>
+                <div style={{fontSize:14, fontWeight:700, marginBottom:3}}>{title}</div>
+                <div style={{fontSize:12, color:'var(--text-2)'}}>{desc}</div>
               </div>
             ))}
           </div>

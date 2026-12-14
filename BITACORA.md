@@ -86,6 +86,26 @@
 
 ---
 
+## Check-in QR (admin): lista de cultos accionable y placeholder compacto — 2026-12-14
+
+**Estado actual:** en la página del QR, cada culto se puede tocar en toda su fila para generar su código, el seleccionado queda resaltado, y el panel derecho sin selección es una placeholder compacta con icono QR en vez de un cajón oscuro vacío de 320px.
+
+### Causa / pedido
+- Pedido de Valentín («questo e da sistemare meglio») con screenshot: dos cultos con el mismo nombre/fecha indistinguibles salvo por el contador, botón críptico «QR», fila no accionable fuera del botón, panel derecho vacío enorme con un icono diminuto al 20% de opacidad, barra de URL base con el aviso en naranja apagado, y textos de estado «Advertencia Solo WiFi local» / «Historial Copiar link» con palabras pegadas de iconos anteriores.
+
+### Cambios aplicados
+- `CheckIn.jsx` (solo panel admin): filas de culto clicables completas con estado seleccionado (`--primary-soft` + borde `--primary`), botón «Generar QR» explícito (detiene propagación, muestra «…» solo en la fila en curso), fecha en formato local dd/mm/aaaa; placeholder sin selección compacto (círculo `--primary-soft`, `Icons.QrCode`, título y ayuda en `--text-2`); chip de URL base con fondo/borde de sistema y aviso con más peso/tamaño en `--c-warning`; pasos numerados en círculos `--primary-soft`; textos de estado de red limpios («Solo WiFi local», «Acceso público») y botón «¡Copiado!» al copiar. El empty state de «Sin cultos» ahora muestra su icono (estaba vacío).
+- Service worker: caché `church-system-v56` → `v57` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin cambios de lógica ni backend.
+
+### Verificación
+- Build frontend OK en ambas copias; el bundle contiene las nuevas etiquetas («Generar QR»). Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Perfil: «No encontrada» era un 500 por la columna fotoUrl faltante — 2026-12-14
 
 **Estado actual:** tocar una persona (desde Alertas en móvil, Personas, etc.) abre su perfil completo. La columna `Persona.fotoUrl` se crea sola al primer uso en bancos viejos.
