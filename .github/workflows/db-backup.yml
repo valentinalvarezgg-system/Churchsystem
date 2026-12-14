@@ -67,7 +67,9 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16
+        # 18 a juego con el cliente pg_dump 18 del paso de dump (trae
+        # directivas como transaction_timeout que PG16 no entiende).
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: test
         options: >-
