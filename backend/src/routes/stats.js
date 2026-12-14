@@ -402,8 +402,6 @@ async function premiumDashboardStats(iglesiaId) {
     ),
   ])
 
-  const tendencia = await weeklyTrendStats(iglesiaId, 12)
-
   return {
     kpis: {
       personas: { total: n(totalPersonasRow), variacion: variation(n(nuevosMesRow), n(nuevosMesPasadoRow)) },
@@ -412,7 +410,6 @@ async function premiumDashboardStats(iglesiaId) {
       seg: { mes: n(seguimientosMesRow), variacion: variation(n(seguimientosMesRow), n(seguimientosPrevRow)) },
       consol: { totalConsolidados: n(consolidadosRow), variacion: 0 },
     },
-    tendencia,
     actividad: {
       personas: personasRecientes,
       seguimientos: seguimientosRecientes,

@@ -285,13 +285,13 @@ export function AnalyticsContenido() {
 
         {/* ── KPIs STARTER (todos) ─────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
-          <KPI icon={<Icons.Users />}         label="Total personas"    value={kpis.totalPersonas ?? 0}       color={C.primary} delta={pk.personas?.variacion} />
+          <KPI icon={<Icons.Users />}         label="Total personas"    value={kpis.totalPersonas ?? 0}       color={C.primary} />
           <KPI icon={<Icons.CheckCircle />}   label="Activos"           value={kpis.personasActivas ?? 0}     color={C.success} />
           <KPI icon={<Icons.UserPlus />}      label="Visitantes"        value={kpis.visitantes ?? 0}          color={C.info} />
-          <KPI icon={<Icons.Groups />}        label="Grupos"            value={kpis.totalGrupos ?? 0}         color={C.purple} delta={pk.grupos?.variacion} />
-          <KPI icon={<Icons.Heart />}         label="Seguimientos (30d)" value={kpis.seguimientosActivos ?? 0} color={C.warning} delta={pk.seg?.variacion} />
+          <KPI icon={<Icons.Groups />}        label="Grupos"            value={kpis.totalGrupos ?? 0}         color={C.purple} />
+          <KPI icon={<Icons.Heart />}         label="Seguimientos (30d)" value={kpis.seguimientosActivos ?? 0} color={C.warning} />
           {pk.consol && (
-            <KPI icon={<Icons.CheckIn />}      label="Consolidados"      value={pk.consol.totalConsolidados ?? 0} color={C.purple} delta={pk.consol.variacion} />
+            <KPI icon={<Icons.CheckIn />}      label="Consolidados"      value={pk.consol.totalConsolidados ?? 0} color={C.purple} />
           )}
           {typeof kpis.sinSeguimiento === 'number' && (
             <KPI icon={<Icons.AlertTriangle />} label="Sin contacto (30d)" value={kpis.sinSeguimiento} color={C.danger}
@@ -303,7 +303,7 @@ export function AnalyticsContenido() {
         {(plan === 'PRO' || plan === 'MAX') && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
             <KPI icon={<Icons.Attendance />}    label="Cultos accesibles"   value={kpis.totalCultos ?? 0}        color={C.teal} />
-            <KPI icon={<Icons.TrendingUp />}    label="Promedio asistencia" value={kpis.promedioAsistencia ?? 0} color={C.success} delta={pk.asist?.variacion} />
+            <KPI icon={<Icons.TrendingUp />}    label="Promedio asistencia" value={kpis.promedioAsistencia ?? 0} color={C.success} />
             <KPI icon={<Icons.Calendar />}      label="Última asistencia"   value={kpis.ultimaAsistencia ?? 0}   color={C.info} />
             <KPI icon={<Icons.UserPlus />}      label="Nuevos este mes"     value={kpis.nuevosMes ?? 0}          color={C.primary} />
             <KPI icon={<Icons.Mail />}          label="Mensajes (30d)"      value={kpis.mensajesMes ?? 0}        color={C.warning} />

@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Fase 0 del plan post-audit: check-in, QR, rate limits y limpieza — 2026-12-14
+
+**Estado actual:** ejecutada la Fase 0 del plan de acción (post audit + review): el check-in público ya no matchea personas por nombre solo, el QR vence fuera del día del culto, no hay más límite global por IP, los 5 delta KPI con ventana equivocada salieron de Analytics, y se borraron el middleware de tenant muerto, la duplicación SSE y el cálculo de `tendencia` que nadie leía. Nada de esto cambia el flujo normal de uso.
+
+### Cambios aplicados
+- Check-in (`routes/checkin.js`): eliminado el fallback por primer nombre en modo `nuevo` (matcheaba a cualquier persona y le sobrescribía teléfono/email). Ahora el match es solo por email o teléfono; sin match se crea visitante nuevo. `QR_SECRET` es obligatorio fuera de la edición local (antes: secreto efímero por proceso si faltaba la env; en Render ya está en el blueprint). Ventana de fecha: `cultoEnVentana()` (±1 día) en info/buscar/familiares/registrar — un QR viejo ya no sirve.
+- Rate limits (`server.js`): fuera el límite global 500/15min por IP (una iglesia comparte una IP y el dashboard polea cada 10s por tab: se agotaba en horario pico). `/ia` y `/godmode` limitan por hash del token de usuario; `/auth/login` por cuenta intentada (email del body) con fallback a IP.
+- Limpieza: `middlewares/tenant.js` eliminado (nadie leía `req.tenantId`); `requireAuthSSE` delega en `requireAuth` (~40 líneas duplicadas menos); `premiumDashboardStats` ya no calcula `tendencia` (sin consumidor tras la fusión). Los 5 badges delta de Analytics salieron (el código del badge queda para los delta correctos de la Fase 3). Service worker: caché `v66` → `v67`.
+- CI (`deploy.yml`): paso nuevo que falla si el `frontend/dist` commiteado no coincide con un build fresco.
+
+### Verificación
+- Sintaxis backend OK (`node --check` en los 4 archivos tocados), `pnpm build` OK, 0 usos de `delta={` en Analytics.
+- Deploy: **incidente detectado y corregido en el momento** — al espejar solo archivos sueltos, el `server.js` nuevo importó `lib/local-network.js`, que nunca había llegado a la copia de producción y el backend quedó en loop de error (logs de launchd). Solución: espejo completo de `backend/src/` con rsync (lección: espejar el árbol entero, no archivos). Producción recuperada (`/health` 200 local y público).
+- Test en vivo con usuario/culto/persona temporales (creados y eliminados, fecha del culto restaurada): `info` con culto de hoy → 200; `registrar` modo nuevo con el primer nombre de una persona real y teléfono nuevo → 200 **crea persona nueva** (no matchea a la existente) y el teléfono de la existente quedó **intacto**; login del usuario temporal → 200 y `/auth/me` → 200 (refactor auth); 12 intentos de login fallidos seguidos → 10×401 y **429** desde el 11° (límite por cuenta).
+
+### Pendiente
+- Fase 1: rotación refresh atómica (CAS), conteo y baja de sesiones legacy, SSL fail-closed + `query_timeout` en el pool, monto verificado en webhook MP, cache de stats.
+- Fase 3: delta KPI correctos calculados en `/analytics/resumen` con la misma ventana del valor; decisión de roles para los datos ex Vista Ejecutiva.
+
+---
+
 ## Dashboard: Vista Ejecutiva fusionada en Analytics — 2026-12-14
 
 **Estado actual:** el hub del dashboard queda en dos tabs — Resumen y **Analytics** — porque Vista Ejecutiva repetía los mismos KPI y gráficos. Lo único propio de esa vista (variación % de los KPI, total de consolidados y el feed de actividad) ahora vive dentro de Analytics; `/premium` redirige a `/analytics` y el archivo duplicado se eliminó.

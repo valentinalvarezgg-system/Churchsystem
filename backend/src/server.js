@@ -3,6 +3,7 @@ import express from 'express'
 import os from 'os'
 import path from 'path'
 import fs from 'fs'
+import crypto from 'node:crypto'
 import cors from 'cors'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
@@ -12,7 +13,6 @@ import { pgOne } from './lib/pg.js'
 import { isLocalRequest } from './lib/local-network.js'
 import { requireLaunchEnvironment } from './lib/env.js'
 import { sanitizeBody, securityLogger, errorHandler } from './middlewares/security.js'
-import { tenantMiddleware } from './middlewares/tenant.js'
 import authRouter from './routes/auth.js'
 import personasRouter from './routes/personas.js'
 import gruposRouter from './routes/grupos.js'
@@ -192,17 +192,22 @@ if (isLocalEdition) {
   })
 }
 
-app.use(tenantMiddleware)
-
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 500, message: { error: 'Demasiadas solicitudes.' } }))
+// Sin límite global por IP: una iglesia entera comparte una sola IP (Wi-Fi)
+// y el dashboard polea cada 10s por tab. Los límites van por usuario
+// (hash del token) o, en login, por cuenta intentada.
+const clavePorUsuarioOIp = (req) => {
+  const auth = req.headers.authorization || ''
+  return auth ? crypto.createHash('sha256').update(auth).digest('hex') : (req.ip || 'sin-ip')
+}
 app.use('/auth/login', rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 10,
   skipSuccessfulRequests: true,
+  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || req.ip || 'sin-ip',
   message: { error: 'Demasiados intentos.' },
 }))
-app.use('/ia', rateLimit({ windowMs: 60 * 1000, max: 20, message: { error: 'Límite de IA.' } }))
-app.use('/godmode', rateLimit({ windowMs: 60 * 1000, max: 30, message: { error: 'Demasiadas solicitudes en GodMode.' } }))
+app.use('/ia', rateLimit({ windowMs: 60 * 1000, max: 20, keyGenerator: clavePorUsuarioOIp, message: { error: 'Límite de IA.' } }))
+app.use('/godmode', rateLimit({ windowMs: 60 * 1000, max: 30, keyGenerator: clavePorUsuarioOIp, message: { error: 'Demasiadas solicitudes en GodMode.' } }))
 
 function blockLegalModule(req, res, next) {
   if (!LEGAL_HIDE_FINANZAS_ORACION) return next()

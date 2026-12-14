@@ -5,7 +5,11 @@ import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 
 const router = Router()
-const SECRET_QR = process.env.QR_SECRET || randomBytes(32).toString('hex')
+// En producción el secreto es obligatorio: sin él, cada reinicio rota
+// todos los QR ya impresos. En edición local se genera uno por proceso.
+const SECRET_QR = process.env.QR_SECRET || (process.env.CHURCH_LOCAL_EDITION === '1'
+  ? randomBytes(32).toString('hex')
+  : (() => { throw new Error('QR_SECRET no configurado') })())
 const FRONTEND_PORT = process.env.FRONTEND_PORT || process.env.PORT || '4000'
 
 function getLocalIP() {
@@ -14,6 +18,16 @@ function getLocalIP() {
 }
 
 const token = (id) => createHash('sha256').update(`${id}:${SECRET_QR}`).digest('hex').slice(0, 16)
+
+// Ventana del QR: solo el día del culto (±1 por diferencia horaria).
+// Sin esto, la foto de un QR viejo servía para marcar asistencia siempre.
+function cultoEnVentana(culto) {
+  const fecha = String(culto?.fecha || '').slice(0, 10)
+  const dia = (d) => { const x = new Date(`${d}T12:00:00`); x.setHours(0, 0, 0, 0); return x }
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0)
+  const diff = Math.round((dia(fecha) - hoy) / 86400000)
+  return Number.isFinite(diff) && Math.abs(diff) <= 1
+}
 
 router.get('/token/:cultoId', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
@@ -50,6 +64,7 @@ router.get('/info/:cultoId/:tok', async (req, res) => {
     [Number(req.params.cultoId)]
   )
   if (!culto) return res.status(404).json({ error: 'No encontrado' })
+  if (!cultoEnVentana(culto)) return res.status(403).json({ error: 'QR vencido' })
 
   const totalRow = await pgOne(
     'SELECT COUNT(*)::int AS c FROM "Asistencia" WHERE "cultoId"=$1 AND "presente"=true',
@@ -65,10 +80,11 @@ router.get('/buscar/:cultoId/:tok', async (req, res) => {
   if (req.params.tok !== token(req.params.cultoId)) return res.status(403).json({ error: 'QR inválido' })
 
   const culto = await pgOne(
-    'SELECT "id","iglesiaId" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
+    'SELECT "id","iglesiaId","fecha" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
     [Number(req.params.cultoId)]
   )
   if (!culto) return res.status(404).json({ error: 'No encontrado' })
+  if (!cultoEnVentana(culto)) return res.status(403).json({ error: 'QR vencido' })
 
   const q = String(req.query.q || '').trim()
   if (q.length < 2) return res.json([])
@@ -101,10 +117,11 @@ router.get('/familiares/:cultoId/:tok', async (req, res) => {
   if (req.params.tok !== token(req.params.cultoId)) return res.status(403).json({ error: 'QR inválido' })
 
   const culto = await pgOne(
-    'SELECT "id","iglesiaId" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
+    'SELECT "id","iglesiaId","fecha" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
     [Number(req.params.cultoId)]
   )
   if (!culto) return res.status(404).json({ error: 'No encontrado' })
+  if (!cultoEnVentana(culto)) return res.status(403).json({ error: 'QR vencido' })
 
   const personaId = Number(req.query.personaId || 0)
   const persona = personaId ? await pgOne(
@@ -133,10 +150,11 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
   if (req.params.tok !== token(req.params.cultoId)) return res.status(403).json({ error: 'QR inválido' })
 
   const culto = await pgOne(
-    'SELECT "id","iglesiaId" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
+    'SELECT "id","iglesiaId","fecha" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
     [Number(req.params.cultoId)]
   )
   if (!culto) return res.status(404).json({ error: 'Culto no encontrado' })
+  if (!cultoEnVentana(culto)) return res.status(403).json({ error: 'QR vencido' })
 
   const {
     modo = 'nuevo', // nuevo | existente
@@ -193,7 +211,8 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
       return res.status(400).json({ error: 'No encontramos a nadie con ese nombre y apellido. Si es tu primera vez, elegí «Es mi primera vez».' })
     }
   } else {
-  // Match order (primer registro): email (if provided) -> phone -> name hint
+  // Match order (primer registro): email (if provided) -> phone. Nada por nombre:
+  // matchear por nombre solo tocó datos de otra persona.
   if (cleanEmail) {
     persona = await pgOne(
       `SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND lower("email")=lower($2) AND "deletedAt" IS NULL LIMIT 1`,
@@ -207,12 +226,7 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
       [iglesiaId, `%${digits}`]
     ).catch(() => null)
   }
-  if (!persona && cleanNombre) {
-    persona = await pgOne(
-      `SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND "nombre" ILIKE $2 AND "deletedAt" IS NULL LIMIT 1`,
-      [iglesiaId, `%${cleanNombre.split(' ')[0]}%`]
-    )
-  }
+  // Sin match por email/teléfono: abajo se crea un visitante nuevo.
   }
   if (!persona) {
     const row = await pgOne(
