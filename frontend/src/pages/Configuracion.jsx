@@ -22,7 +22,7 @@ const I18N = {
     // Descripciones de secciones
     descGeneral:'Nombre, pastor, contacto', descCultos:'Días, turnos y horarios',
     descApariencia:'Color y logo', descWhatsapp:'Meta Cloud API oficial',
-    descDrive:'Carpetas y archivos por ministerio', descIa:'Groq · Anthropic · OpenAI',
+    descDrive:'Carpetas y archivos por ministerio', descIa:'Groq · GPT-OSS 20B',
     descEmail:'Resend — emails masivos', descAlertas:'Umbrales automáticos',
     descSeguimiento:'Frecuencias', descSeguridad:'Sesiones y acceso',
     descBackup:'PostgreSQL · Neon',
@@ -254,7 +254,7 @@ const I18N = {
     secSeguridad:'Segurança', secBackup:'Backup e dados',
     descGeneral:'Nome, pastor, contato', descCultos:'Dias, turnos e horários',
     descApariencia:'Cor e logo', descWhatsapp:'Meta Cloud API oficial',
-    descDrive:'Pastas e arquivos por ministério', descIa:'Groq · Anthropic · OpenAI',
+    descDrive:'Pastas e arquivos por ministério', descIa:'Groq · GPT-OSS 20B',
     descEmail:'Resend — emails em massa', descAlertas:'Limiares automáticos',
     descSeguimento:'Frequências', descSeguridad:'Sessões e acesso',
     descBackup:'PostgreSQL · Neon',
@@ -370,9 +370,9 @@ const I18N = {
     ultimaConexion:'Última conexão',
     pendienteLabel:'Pendente',
     comoSeUsa:'Como usar',
-    passo1Drive:'Conecte uma única vez a conta do Google Drive da igreja.',
-    passo2Drive:'Depois, em cada ministério, cole a pasta correspondente.',
-    passo3Drive:'O app lerá PDFs, Docs, Sheets e arquivos comuns em modo somente leitura.',
+    paso1Drive:'Conecte uma única vez a conta do Google Drive da igreja.',
+    paso2Drive:'Depois, em cada ministério, cole a pasta correspondente.',
+    paso3Drive:'O app lerá PDFs, Docs, Sheets e arquivos comuns em modo somente leitura.',
     googleCloudConsole:'Google Cloud Console',
     agregaRedirect:'Adicione este redirect URI no seu cliente OAuth:',
     elegirProveedor:'O Groq é seu provedor de IA: grátis e sem cartão de crédito. Cole sua API key para ativá-lo.',
@@ -420,10 +420,10 @@ const I18N = {
     fallbackActivo:'Fallback admin ativo',
     configuradoVia:'Configurado via {from}',
     activarResend:'Para ativar o Resend',
-    passo1Resend:'Crie conta grátis em resend.com',
-    passo2Resend:'Verifique seu domínio (ou use o sandbox do Resend para testes)',
-    passo3Resend:'Copie sua API key e cole acima',
-    passo4Resend:'Configure o email remetente com seu domínio verificado',
+    paso1Resend:'Crie conta grátis em resend.com',
+    paso2Resend:'Verifique seu domínio (ou use o sandbox do Resend para testes)',
+    paso3Resend:'Copie sua API key e cole acima',
+    paso4Resend:'Configure o email remetente com seu domínio verificado',
     cuandoAlertas:'Quando os alertas pastorais automáticos são disparados.',
     sinAsistir:'Sem presença', cultosConsecutivos:'cultos consecutivos',
     sinSeguimiento:'Sem acompanhamento', diasSinContacto:'dias sem contato',
@@ -471,7 +471,7 @@ const I18N = {
     secSeguridad:'Security', secBackup:'Backup & data',
     descGeneral:'Name, pastor, contact', descCultos:'Days, shifts and schedules',
     descApariencia:'Color and logo', descWhatsapp:'Official Meta Cloud API',
-    descDrive:'Folders and files by ministry', descIa:'Groq · Anthropic · OpenAI',
+    descDrive:'Folders and files by ministry', descIa:'Groq · GPT-OSS 20B',
     descEmail:'Resend — bulk emails', descAlertas:'Automatic thresholds',
     descSeguimento:'Frequencies', descSeguridad:'Sessions and access',
     descBackup:'PostgreSQL · Neon',
@@ -587,9 +587,9 @@ const I18N = {
     ultimaConexion:'Last connection',
     pendienteLabel:'Pending',
     comoSeUsa:'How it works',
-    passo1Drive:'Connect the church\'s Google Drive account once.',
-    passo2Drive:'Then, in each ministry, paste the corresponding folder.',
-    passo3Drive:'The app will read PDFs, Docs, Sheets and common files in read-only mode.',
+    paso1Drive:'Connect the church\'s Google Drive account once.',
+    paso2Drive:'Then, in each ministry, paste the corresponding folder.',
+    paso3Drive:'The app will read PDFs, Docs, Sheets and common files in read-only mode.',
     googleCloudConsole:'Google Cloud Console',
     agregaRedirect:'Add this redirect URI in your OAuth client:',
     elegirProveedor:'Groq is your AI provider: free and no credit card required. Paste your API key to enable it.',
@@ -637,10 +637,10 @@ const I18N = {
     fallbackActivo:'Admin fallback active',
     configuradoVia:'Configured via {from}',
     activarResend:'To activate Resend',
-    passo1Resend:'Create a free account at resend.com',
-    passo2Resend:'Verify your domain (or use the Resend sandbox for tests)',
-    passo3Resend:'Copy your API key and paste it above',
-    passo4Resend:'Configure the sender email with your verified domain',
+    paso1Resend:'Create a free account at resend.com',
+    paso2Resend:'Verify your domain (or use the Resend sandbox for tests)',
+    paso3Resend:'Copy your API key and paste it above',
+    paso4Resend:'Configure the sender email with your verified domain',
     cuandoAlertas:'When automatic pastoral alerts are triggered.',
     sinAsistir:'Not attending', cultosConsecutivos:'consecutive services',
     sinSeguimiento:'No follow-up', diasSinContacto:'days without contact',
@@ -1295,10 +1295,10 @@ export default function Configuracion() {
 
               {/* GOOGLE DRIVE */}
               {sec==='drive' && <>
-                <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',marginBottom:20,borderRadius:'var(--r)',background:config.google_drive_configurado?'#F0FDF4':'#EFF6FF',border:`1px solid ${config.google_drive_configurado?'#86EFAC':'#BFDBFE'}`}}>
-                  <span style={{fontSize:20}}>{config.google_drive_configurado ? t('ok') : t('drive')}</span>
+                <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',marginBottom:20,borderRadius:'var(--r)',background:config.google_drive_configurado?'var(--c-success-bg)':'var(--c-warning-bg)',border:`1px solid ${config.google_drive_configurado?'var(--c-success-brd)':'var(--c-warning-brd)'}`}}>
+                  <span style={{display:'inline-flex',flexShrink:0}}>{config.google_drive_configurado ? <Icons.CheckCircle size={20} color="var(--c-success)" /> : <Icons.AlertTriangle size={20} color="var(--c-warning)" />}</span>
                   <div style={{minWidth:0}}>
-                    <div style={{fontSize:13,fontWeight:600,color:config.google_drive_configurado?'var(--c-success)':'var(--primary)'}}>
+                    <div style={{fontSize:13,fontWeight:600,color:config.google_drive_configurado?'var(--c-success)':'var(--c-warning)'}}>
                       {config.google_drive_configurado ? t('driveConectadoLabel') : t('driveNoConectado')}
                     </div>
                     <div style={{fontSize:11,color:'var(--text-muted)'}}>
@@ -1312,7 +1312,7 @@ export default function Configuracion() {
                 <div className="form-grid">
                   <div className="form-group full">
                     <label>{t('estadoConexion')}</label>
-                    <input className="form-input" value={config.google_drive_status || t('disconnected')} readOnly />
+                    <input className="form-input" value={config.google_drive_configurado ? t('driveConectadoLabel') : t('driveNoConectado')} readOnly />
                   </div>
                   <div className="form-group full">
                     <label>{t('correoConectado')}</label>
@@ -1326,9 +1326,9 @@ export default function Configuracion() {
                 <div style={{marginTop:16,padding:'14px 16px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
                   <p style={{fontSize:11,fontWeight:600,marginBottom:8,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('comoSeUsa')}</p>
                   <ol style={{paddingLeft:16,fontSize:13,color:'var(--text-2)',lineHeight:1.9,margin:0}}>
-                    <li>{t('passo1Drive')}</li>
-                    <li>{t('passo2Drive')}</li>
-                    <li>{t('passo3Drive')}</li>
+                    <li>{t('paso1Drive')}</li>
+                    <li>{t('paso2Drive')}</li>
+                    <li>{t('paso3Drive')}</li>
                   </ol>
                 </div>
                 <div style={{marginTop:12,padding:'14px 16px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
@@ -1468,10 +1468,10 @@ export default function Configuracion() {
                 <div style={{marginTop:16,padding:'14px 16px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
                   <p style={{fontSize:11,fontWeight:600,marginBottom:8,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('activarResend')}</p>
                   <ol style={{paddingLeft:16,fontSize:13,color:'var(--text-2)',lineHeight:2}}>
-                    <li>{t('passo1Resend')}</li>
-                    <li>{t('passo2Resend')}</li>
-                    <li>{t('passo3Resend')}</li>
-                    <li>{t('passo4Resend')}</li>
+                    <li>{t('paso1Resend')}</li>
+                    <li>{t('paso2Resend')}</li>
+                    <li>{t('paso3Resend')}</li>
+                    <li>{t('paso4Resend')}</li>
                   </ol>
                 </div>
               </>}

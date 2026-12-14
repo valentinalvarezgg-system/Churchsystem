@@ -263,6 +263,26 @@
 
 ---
 
+## Configuración → Google Drive: pasos con clave cruda y banner claro en dark — 2026-12-14
+
+**Estado actual:** corregidos los errores visuales de la sección Google Drive en `/app/configuracion`, en repo y producción.
+
+### Causa raíz (evidencia)
+- Los pasos se veían como `1. passo1Drive / 2. passo2Drive / 3. passo3Drive`: el diccionario ES define las claves como `paso*Drive` (una s, grafía española) mientras PT/EN y el componente usan `passo*Drive` (doble s). En español la clave no existe y `makeI18n` devuelve la propia clave. El mismo desajuste afectaba a los pasos de Resend (`passo*Resend` vs ES `paso*Resend`).
+- El banner de estado usaba fondos hardcodeados claros (`#EFF6FF`/`#F0FDF4`) en tema oscuro, con el texto «Drive» fantasma en blanco; el estado de conexión mostraba el enum crudo en inglés (`disconnected`); el subtítulo de IA en la nav seguía diciendo «Groq · Anthropic · OpenAI» tras dejar solo Groq.
+
+### Cambios aplicados
+- `Configuracion.jsx`: claves unificadas a `paso*Drive`/`paso*Resend` en los tres diccionarios y en el componente (3 ocurrencias por clave: PT, EN y uso); banner con tokens `--c-warning*`/`--c-success*` e iconos `AlertTriangle`/`CheckCircle` según estado; campo Estado de conexión con la etiqueta localizada (`driveNoConectado`/`driveConectadoLabel`) en vez del enum crudo; `descIa` actualizado a «Groq · GPT-OSS 20B» en los tres idiomas.
+- Service worker: caché `church-system-v27` → `v28` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados desde `alpha`. Backend sin cambios.
+
+### Verificación
+- `pnpm --dir frontend build` → OK en ambas copias; el chunk de Configuración contiene `paso1Drive` alineado; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## IA: un solo proveedor (Groq gratis) ya configurado — 2026-12-14
 
 **Estado actual:** la IA del sistema quedó con **un único proveedor visible y predeterminado: Groq** (gratis, sin tarjeta), modelo `openai/gpt-oss-20b`. Anthropic/OpenAI ya no se ofrecen en Configuración; el backend los sigue aceptando como respaldo silencioso si hubiera una clave cargada, pero nada los selecciona por defecto. Falta solo que cada iglesia pegue su API key gratuita de Groq en Configuración → IA (no existe ninguna clave en DB ni en `.env`, verificado sin leer valores).
