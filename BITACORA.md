@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## SEO: fondamenta tecniche per visibilità Google — 2026-12-14
+
+**Estado actual:** la landing comercial ahora es descubrible: sitemap XML real (antes `/sitemap.xml` caía en el fallback SPA y devolvía HTML), title/meta con los términos que la gente busca (“software para iglesias evangélicas”), canonical/OG/Twitter/JSON-LD y redirect www → apex en el server. Cambios en el mismo server compartido (alpha), sincronizados a `local-edition/template` y a los 3 payloads.
+
+### Cambios aplicados
+- `landing/index.html`: title `Software para iglesias evangélicas | Church System`, meta description con beneficio + gratis/sin tarjeta, canonical `https://churchsystem.com.ar/`, Open Graph/Twitter Card (imagen `icon-512.png`, la única real servida: `/logo.png` no existía y caía en el fallback), JSON-LD `@graph` Organization/WebSite/SoftwareApplication con offers (USD 0–249, 7 planes) y featureList; sin `aggregateRating` (sin reseñas reales verificables). Los textos `TEXT` es/pt/en de metaTitle/metaDescription alineados (`Software para igrejas…`, `Church management software…`).
+- `landing/sitemap.xml` (nuevo): urlset con la home (lastmod 2026-12-14). `backend/src/server.js`: route `GET /sitemap.xml` con `Content-Type: application/xml` **antes** del fallback SPA; middleware host canónico que redirige `www.churchsystem.com.ar` → apex con 301 conservando path/query.
+- Sincronizados `server.js`, `landing/index.html` y `landing/sitemap.xml` a template y payloads (la landing no se usa en edición local: la raíz redirige a `/app/`).
+
+### Verificación
+- XML de sitemap parseado OK; JSON-LD parseado OK; `node --check` en las 5 copias de `server.js` OK.
+- Vivo en local (template, datos limpios): `GET /sitemap.xml` → 200 `application/xml` con el cuerpo esperado; `Host: www.churchsystem.com.ar` → 301 a `https://churchsystem.com.ar/...`; host normal `/` sigue 302 a `/app/`.
+- Auditoría previa verificata por curl en producción: `/sitemap.xml` → `text/html` (fallback SPA), `/logo.png` → `text/html`, `www.` → 404, sin canonical/OG/JSON-LD en el head.
+
+### Pendiente / despliegue
+- **Para verlo online**: commit + push del alpha a `master` (Render despliega desde git) y tras el deploy enviar `sitemap.xml` en Google Search Console (+ Bing Webmaster). El redirect www del código actúa si el host www llega al origen; si el DNS/cert de `www` no apunta al origen, hace falta el registro/redirect en Cloudflare o Render.
+- Los ZIP/DMG de `local-edition/dist` **no** se reconstruyeron en esta vuelta (los payloads sí están sincronizados; la landing SEO no afecta a la edición local): se incluyen en la próxima reconstrucción de artefactos.
+- Fase 2 (contenido): páginas por intención (asistencia QR, base de miembros + plantilla gratuita, WhatsApp, finanzas) y tutoriales; hoy todo el marketing vive en un solo URL `/`. Fase 3: URLs reales `/pt/` y `/en/` con hreflang (hoy el cambio de idioma es swap JS en el mismo URL y Google ve español).
+
+---
+
 ## Token en memoria: refresh silencioso y logout con revocación — 2026-12-14
 
 **Estado actual:** en web el token de acceso (15 min) ya no se guarda en `localStorage`: vive solo en memoria y se renueva en silencio desde la cookie httpOnly de refresh — al arrancar la app y ante cualquier 401 (un reintento). De paso quedó corregido que la sesión no se renovaba nunca en silencio (solo había refresh en el retorno OAuth): con el token vencido, el 401 cerraba la sesión. En nativo (Capacitor) el token sigue en `localStorage` como antes, porque la cookie cross-origin de la webview no persiste entre reinicios.

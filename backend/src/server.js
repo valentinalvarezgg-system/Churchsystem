@@ -128,6 +128,12 @@ const allowedOrigins = [
 ]
 
 app.set('trust proxy', 1) // Cloudflare Tunnel pasa X-Forwarded-For — necesario para rate-limit y logs de IP reales
+// Host canónico SEO: www redirige al dominio raíz (solo el dominio público).
+app.use((req, res, next) => {
+  const host = String(req.headers.host || '').split(':')[0].toLowerCase()
+  if (host === 'www.churchsystem.com.ar') return res.redirect(301, `https://churchsystem.com.ar${req.originalUrl}`)
+  return next()
+})
 // CSP Fase 2: arrancó en report-only; sin violaciones reales en los
 // reportes, pasa a enforce (los reportes siguen llegando a /csp-report).
 app.use(helmet({
@@ -314,6 +320,7 @@ app.use('/', subscriptionsRouter)
 const distDir = path.join(process.cwd(), '..', 'frontend', 'dist')
 const landingFile = path.join(process.cwd(), '..', 'landing', 'index.html')
 const registroFile = path.join(process.cwd(), '..', 'landing', 'registro.html')
+const sitemapFile = path.join(process.cwd(), '..', 'landing', 'sitemap.xml')
 
 // Cache-Control helpers
 function noCache(res) {
@@ -389,6 +396,16 @@ if (fs.existsSync(landingFile)) {
   app.get('/app/*', (_req, res) => { noCache(res); res.sendFile(path.join(distDir, 'index.html')) })
   logger.info({ route: '/', mode: 'landing' }, 'Landing activa')
   logger.info({ route: '/app', mode: 'spa' }, 'App React activa')
+}
+
+// Sitemap real para buscadores: tiene que ir antes del fallback SPA de abajo,
+// si no /sitemap.xml devuelve el index.html de la app como text/html.
+if (fs.existsSync(sitemapFile)) {
+  app.get('/sitemap.xml', (_req, res) => {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8')
+    res.setHeader('Cache-Control', 'public, max-age=3600')
+    return res.sendFile(sitemapFile)
+  })
 }
 
 if (fs.existsSync(distDir)) {
