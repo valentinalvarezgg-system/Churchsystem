@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Login Google nativo en Android (navegador + deeplink) — 2026-12-14
+
+**Estado actual:** en la app Android el botón de Google vuelve a aparecer y funciona: abre el navegador del sistema (Google bloquea OAuth dentro de webviews embebidas) y al terminar el backend redirige a `churchsystem://auth` con un bridge monouso que la app canjea por su sesión. En web el flujo OAuth quedó intacto. Apple sigue solo en web hasta la fase iOS.
+
+### Cambios aplicados
+- Backend (`routes/oauth.js`): claim `app` en el state firmado (solo con `?app=1`, verificado por firma JWT). En el callback de Google, con canal app se emite el mismo bridge de siempre (`issueOAuthBridge`: token de 5 min, hash en DB, un solo uso) y se redirige al deeplink en vez de a `/app/login`. Nuevo `POST /oauth/app-exchange {code}`: consume el bridge (`consumeOAuthBridge`) y devuelve `{token, refreshToken, expiresIn, user}`, la misma respuesta que `/auth/oauth-bridge` en web.
+- Frontend: `Login.jsx` muestra Google en nativo (Apple no); en nativo `handleGoogle` abre la URL con `@capacitor/browser` y agrega `app=1`. `main.jsx` escucha `appUrlOpen`: al llegar `churchsystem://auth?code=…` cierra la pestaña del navegador, canjea el código, guarda `token`/`user` (y `church_force_setup` si viene `setup=1`) y entra a `/`; sin código o con error vuelve a `/login`.
+- Android: plugins `@capacitor/browser` + `@capacitor/app` (8.x, misma línea que core 8.7), intent-filter `VIEW/BROWSABLE churchsystem://auth` en `MainActivity`. Service worker web: caché `v62` → `v63`.
+
+### Verificación
+- `node --check` del backend OK; `pnpm build` OK (listener en el chunk principal); `cap sync android` detecta los 3 plugins (MLKit, App, Browser).
+- Producción: backend reiniciado vía launchd (`com.churchsystem.backend`), `/health` 200. `POST /oauth/app-exchange` con código inválido → **401** «Código inválido o expirado». El redirect de `/oauth/google?app=1` lleva el claim `app='1'` en el state (payload decodificado) y sin `app` queda `''`: el flujo web no cambió.
+- CI Android run 49294728508 **verde en 1m47s** (APK+AAB firmados con los plugins nuevos); artefactos en `pacchetti-test/05-Android-APK/`, dist y payloads desktop sincronizados.
+
+### Pendiente
+- Probar en un Android real: tocar Google en la app → se abre Chrome → elegir cuenta → vuelve sola a la app ya logueado (Chrome puede pedir confirmación «abrir app», es el comportamiento estándar).
+- Los errores anteriores a `issueSession` en canal app redirigen a `/app/login` web dentro del navegador (v1 aceptable; la pestaña se cierra a mano).
+- El refresh token rotado en el canje no persiste en la webview (cookie cross-origin): al expirar el access token hay que re-loguear. Storage seguro queda para una fase posterior.
+- Play Console (25 USD) cuando haya ingresos; push nativo FCM; iOS sin Apple Developer por ahora.
+
+---
+
 ## Android: firma release estable + AAB en CI — 2026-12-14
 
 **Estado actual:** la CI compila APK **y AAB firmados con la misma keystore en cada build** (identidad estable: el teléfono acepta actualizaciones sin desinstalar), generados desde las fuentes del repo y listos para sideload / Play Store. El APK+AAB actuales están en `pacchetti-test/05-Android-APK/`.
