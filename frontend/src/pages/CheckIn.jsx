@@ -92,6 +92,10 @@ export function CheckInPublico() {
       toast.error('Tocá tu nombre en las sugerencias o escribí nombre y apellido')
       return
     }
+    if (mode === 'visitante' && (!form.nombre.trim() || !form.apellido.trim())) {
+      toast.error('Escribí tu nombre y apellido')
+      return
+    }
     // Grupo familiar: confirmar a cada seleccionado (uno por POST, el mismo
     // endpoint por personaId de la selección simple), con aviso si alguno falla.
     if (mode === 'existente' && seleccionados.length > 0) {
@@ -129,12 +133,12 @@ export function CheckInPublico() {
           nombre: form.nombre,
           apellido: form.apellido,
           email: mode === 'nuevo' ? form.email : '',
-          telefono: mode === 'nuevo' ? form.telefono : '',
+          telefono: (mode === 'nuevo' || mode === 'visitante') ? form.telefono : '',
           modo: mode,
         })
       }).then(r => r.json())
       if (r.error) { setErr(r.error); setStep('error') }
-      else          { setResult(r); setStep('ok'); cargarInfo() }
+      else          { setResult(r); setStep('ok'); cargarInfo(); window.dispatchEvent(new Event('church:data-changed')) }
     } catch {
       setErr('Error de conexión')
       setStep('error')
@@ -153,6 +157,7 @@ export function CheckInPublico() {
       else {
         setFamiliares(prev => prev.map(x => x.id === fam.id ? { ...x, presente: true } : x))
         toast.success(`${fam.nombre} ya quedó registrado`)
+        window.dispatchEvent(new Event('church:data-changed'))
       }
     } catch { toast.error('Error de conexión') }
     setAgregando(prev => ({ ...prev, [fam.id]: false }))
@@ -249,7 +254,7 @@ export function CheckInPublico() {
           <form onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:18}}>
             <div>
               <label style={s.label}>¿Cómo querés continuar? *</label>
-              <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8}}>
+              <div style={{display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:8}}>
                 <button type="button" onClick={() => setMode('nuevo')}
                   style={{
                     padding:'15px 10px',
@@ -260,6 +265,17 @@ export function CheckInPublico() {
                     fontWeight:700, fontSize:15, cursor:'pointer'
                   }}>
                   Es mi primera vez
+                </button>
+                <button type="button" onClick={() => setMode('visitante')}
+                  style={{
+                    padding:'13px 6px',
+                    borderRadius:8,
+                    border: mode === 'visitante' ? '1px solid rgba(139,124,255,0.65)' : '1px solid rgba(255,255,255,0.12)',
+                    background: mode === 'visitante' ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.06)',
+                    color:'#F7F8FC',
+                    fontWeight:700, fontSize:13, cursor:'pointer'
+                  }}>
+                  Visitante
                 </button>
                 <button type="button" onClick={() => setMode('existente')}
                   style={{
@@ -275,13 +291,13 @@ export function CheckInPublico() {
               </div>
             </div>
             <div>
-              <label style={s.label}>Nombre{(mode === 'nuevo' || seleccionados.length === 0) ? ' *' : ''}</label>
+              <label style={s.label}>Nombre{(mode !== 'existente' || seleccionados.length === 0) ? ' *' : ''}</label>
               <input name="nombre" style={s.input} value={form.nombre}
                 onChange={e => setForm(f=>({...f, nombre:e.target.value}))}
                 placeholder="Juan" autoComplete="given-name" autoFocus/>
             </div>
             <div>
-              <label style={s.label}>Apellido{(mode === 'nuevo' || seleccionados.length === 0) ? ' *' : ''}</label>
+              <label style={s.label}>Apellido{(mode !== 'existente' || seleccionados.length === 0) ? ' *' : ''}</label>
               <input name="apellido" style={s.input} value={form.apellido}
                 onChange={e => setForm(f=>({...f, apellido:e.target.value}))}
                 placeholder="Pérez" autoComplete="family-name"/>
@@ -338,8 +354,16 @@ export function CheckInPublico() {
                 </div>
               </>
             )}
+            {mode === 'visitante' && (
+              <div>
+                <label style={s.label}>Teléfono (opcional)</label>
+                <input name="telefono" style={s.input} value={form.telefono}
+                  onChange={e => setForm(f=>({...f, telefono:e.target.value}))}
+                  placeholder="11 1234-5678" type="tel" autoComplete="tel"/>
+              </div>
+            )}
             <button type="submit" style={{...s.btn, opacity: step==='loading'?.6:1}} disabled={step==='loading'}>
-              {step === 'loading' ? 'Registrando...' : mode === 'nuevo' ? 'Registrarme y confirmar asistencia OK' : seleccionados.length > 0 ? `Confirmar asistencia (${seleccionados.length})` : 'Confirmar asistencia OK'}
+              {step === 'loading' ? 'Registrando...' : mode === 'nuevo' ? 'Registrarme y confirmar asistencia OK' : mode === 'visitante' ? 'Registrarme como visitante' : seleccionados.length > 0 ? `Confirmar asistencia (${seleccionados.length})` : 'Confirmar asistencia OK'}
             </button>
           </form>
         )}

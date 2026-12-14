@@ -86,6 +86,28 @@
 
 ---
 
+## Check-in: opción Visitante + el Dashboard lo refleja casi al instante — 2026-12-14
+
+**Estado actual:** la pantalla pública del QR tiene tres caminos — **Es mi primera vez** (nuevo integrante, con teléfono requerido), **Visitante** (solo nombre y apellido, teléfono opcional; se crea como `VISITANTE` si no existe) y **Ya estoy registrado/a** (sugerencias, selección múltiple). Un visitante nuevo se ve en el Dashboard apenas recarga: suben Visitantes, «+N este mes» y el total.
+
+### Causa / pedido
+- Pedido de Valentín: en el check-in debe haber opción para visitante, y en el Dashboard debe aparecer enseguida si entra un integrante nuevo. Antes solo había dos modos (`nuevo` creaba siempre `VISITANTE` pero exigiendo teléfono, y `existente`); y el Dashboard consultaba cada 20–30s, sin evento que avisara de altas hechas desde otro teléfono.
+
+### Cambios aplicados
+- Backend (`routes/checkin.js`): modo `visitante` en `POST /registrar` — reconoce por `personaId` o nombre+apellido exactos (sin duplicar si ya existe; homónimos → 400 para tocar la sugerencia), y si no existe crea la persona como `VISITANTE` sin exigir teléfono. El modo `existente` mantiene su 400 sin coincidencia; `nuevo` no cambia.
+- Frontend (`CheckIn.jsx`): tercer botón **Visitante** en el selector de modo; campos nombre/apellido siempre, teléfono opcional solo en visitante (sin email), botón «Registrarme como visitante»; la pantalla de éxito ya distinguía al visitante. Tras cada registro exitoso se emite `church:data-changed` (mismo evento que escucha `useRealtimeQuery`) para refresco inmediato en el mismo dispositivo.
+- `Dashboard.jsx`: polling del overview de 20s/30s a 10s/15s (desktop/móvil). Los conteos ya incluían a los visitantes (`nuevosMes` cuenta toda alta del mes y el KPI Visitantes a los `VISITANTE`), así que no hubo cambio de backend en stats.
+- Service worker: caché `church-system-v59` → `v60` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + `checkin.js`); producción reiniciada por launchd.
+
+### Verificación
+- E2E en alpha (:4100) sin credenciales, con culto temporal: visitante con nombre existente → reconocido sin duplicar; visitante nuevo solo con nombre+apellido → creado `VISITANTE` y presente en la asistencia; sin nombre → 400; `/stats/overview` sube Visitantes y nuevosMes en +1 tras el alta; limpieza completa. Build OK en ambas copias; producción `/health` 200 tras reinicio.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Scan QR caía en el login: el redirect global del 401 secuestraba la ruta pública — 2026-12-14
 
 **Estado actual:** escanear el QR abre directamente la página pública separada del check-in (sin menú ni login), para cualquier persona aunque tenga una sesión vencida guardada en ese navegador.

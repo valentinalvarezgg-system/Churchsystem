@@ -196,7 +196,7 @@ export default function Dashboard() {
   const navigate   = useNavigate()
   const user       = getUser()
   const ori = useDevice()
-  const { data: overview, loading, error } = useRealtimeQuery('stats-overview', () => apiFetch('/stats/overview'), [], { intervalMs: ori.isPhone ? 30000 : 20000 })
+  const { data: overview, loading, error } = useRealtimeQuery('stats-overview', () => apiFetch('/stats/overview'), [], { intervalMs: ori.isPhone ? 15000 : 10000 })
   const lang = (localStorage.getItem('church_lang') || user?.idioma || getStoredContext().lang || 'es').slice(0, 2)
   const copy = DASH_I18N[lang] || DASH_I18N.es
   const txt = key => copy[key] || DASH_I18N.es[key] || key

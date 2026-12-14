@@ -165,7 +165,7 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
   const iglesiaId = culto.iglesiaId
 
   let persona = null
-  if (cleanModo === 'existente') {
+  if (cleanModo === 'existente' || cleanModo === 'visitante') {
     // Ya registrado: alcanza nombre + apellido, o la persona elegida en las
     // sugerencias (personaId). Sin coincidencia NO se crea un visitante.
     if (personaId) {
@@ -187,7 +187,9 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
       }
       persona = matches[0] || null
     }
-    if (!persona) {
+    // En modo visitante, sin coincidencia se crea el visitante (abajo);
+    // en modo existente es un error (nunca crear un Visitante fantasma).
+    if (!persona && cleanModo === 'existente') {
       return res.status(400).json({ error: 'No encontramos a nadie con ese nombre y apellido. Si es tu primera vez, elegí «Es mi primera vez».' })
     }
   } else {
