@@ -15,6 +15,7 @@ const ASIS_I18N = {
         newServiceModal:'Nuevo culto', nameLabel:'Nombre *', dateLabel:'Fecha *',
         typeLabel:'Tipo', regular:'Culto regular', special:'Culto especial',
         dayLabel:'Día', timeLabel:'Horario', selectLabel:'Seleccioná...', horariosFrecuentes:'Horarios frecuentes', especialLabel:'Reunión especial',
+        nombreRequerido:'El nombre es requerido', fechaRequerida:'La fecha es requerida', especialRequerido:'Seleccioná una reunión especial',
         create:'Crear', delServiceTitle:'¿Eliminar culto?',
         delServiceMsg:'Se eliminará el culto y todo su registro de asistencia. Esta acción es permanente.',
         attendSaved:'Asistencia guardada:',
@@ -29,6 +30,7 @@ const ASIS_I18N = {
         newServiceModal:'Novo culto', nameLabel:'Nome *', dateLabel:'Data *',
         typeLabel:'Tipo', regular:'Culto regular', special:'Culto especial',
         dayLabel:'Dia', timeLabel:'Horário', selectLabel:'Selecione...', horariosFrecuentes:'Horários frequentes', especialLabel:'Reunião especial',
+        nombreRequerido:'O nome é obrigatório', fechaRequerida:'A data é obrigatória', especialRequerido:'Selecione uma reunião especial',
         create:'Criar', delServiceTitle:'Excluir culto?',
         delServiceMsg:'O culto e todo o seu registro de presença serão excluídos. Esta ação é permanente.',
         attendSaved:'Presença salva:',
@@ -43,6 +45,7 @@ const ASIS_I18N = {
         newServiceModal:'New service', nameLabel:'Name *', dateLabel:'Date *',
         typeLabel:'Type', regular:'Regular service', special:'Special service',
         dayLabel:'Day', timeLabel:'Time', selectLabel:'Select...', horariosFrecuentes:'Common times', especialLabel:'Special service',
+        nombreRequerido:'Name is required', fechaRequerida:'Date is required', especialRequerido:'Select a special service',
         create:'Create', delServiceTitle:'Delete service?',
         delServiceMsg:'The service and all its attendance records will be deleted. This action is permanent.',
         attendSaved:'Attendance saved:',
@@ -141,7 +144,7 @@ export default function Asistencia() {
   const [saving, setSaving]       = useState(false)
   const [modal, setModal]         = useState(false)
   const [horaAbierta, setHoraAbierta] = useState(false)
-  const [form, setForm]           = useState({ nombre:'', fecha:new Date().toISOString().slice(0,10), cultoDia:'DOMINGO', cultoTurno:0, observaciones:'', esEspecial:false, nombreEspecial:'', horario:'18hs' })
+  const [form, setForm]           = useState({ nombre:'DOMINGO 18hs', fecha:new Date().toISOString().slice(0,10), cultoDia:'DOMINGO', cultoTurno:0, observaciones:'', esEspecial:false, nombreEspecial:'', horario:'18hs' })
   const [msg, setMsg]             = useState(null)
   const [confirmDelCulto, setConfirmDelCulto] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -191,9 +194,20 @@ export default function Asistencia() {
 
   async function crearCulto(e) {
     e.preventDefault()
+    // El nombre arranca compuesto ('DOMINGO 18hs') y puede venir vacío si el
+    // usuario lo borró: se recompone acá en vez de depender del onChange de
+    // los selects (con los defaults ya correctos, nombre quedaba '' y el
+    // required del HTML bloqueaba el envío sin ningún aviso).
+    const nombreFinal = (form.nombre || '').trim() || (form.esEspecial ? (form.nombreEspecial || '').trim() : `${form.cultoDia} ${form.horario}`)
+    if (form.esEspecial && !form.nombreEspecial) return toast.error(t('especialRequerido'))
+    if (!nombreFinal) return toast.error(t('nombreRequerido'))
+    const fechaFinal = form.esEspecial ? form.fecha : proximaFechaParaDia(form.cultoDia)
+    if (!fechaFinal) return toast.error(t('fechaRequerida'))
     try {
-      await apiFetch('/cultos', { method:'POST', body:JSON.stringify({...form, fecha: form.esEspecial ? form.fecha : proximaFechaParaDia(form.cultoDia), cultoTurno:Number(form.cultoTurno)||0}) })
-      setModal(false); loadCultos()
+      await apiFetch('/cultos', { method:'POST', body:JSON.stringify({...form, nombre:nombreFinal, fecha:fechaFinal, cultoTurno:Number(form.cultoTurno)||0}) })
+      setModal(false); setHoraAbierta(false)
+      setForm({ nombre:'DOMINGO 18hs', fecha:new Date().toISOString().slice(0,10), cultoDia:'DOMINGO', cultoTurno:0, observaciones:'', esEspecial:false, nombreEspecial:'', horario:'18hs' })
+      loadCultos()
     } catch(e) { toast.error(e.message) }
   }
 
@@ -374,7 +388,7 @@ export default function Asistencia() {
               <form onSubmit={crearCulto}>
                 <div className="modal-body">
                   <div className="form-grid">
-                    <div className="form-group full"><label>{t('nameLabel')}</label><input name="nombre" className="form-input" value={form.nombre} onChange={e=>setForm(f=>({...f,nombre:e.target.value}))} required placeholder={form.esEspecial ? form.nombreEspecial || "Oración" : `${form.cultoDia||"DOMINGO"} ${form.horario||"18hs"}`}/></div>
+                    <div className="form-group full"><label>{t('nameLabel')}</label><input name="nombre" className="form-input" value={form.nombre} onChange={e=>setForm(f=>({...f,nombre:e.target.value}))} placeholder={form.esEspecial ? form.nombreEspecial || "Oración" : `${form.cultoDia||"DOMINGO"} ${form.horario||"18hs"}`}/></div>
                     <div className="form-group full">
                       <label>{t('typeLabel')}</label>
                       <div className="radio-culto-group" style={{display:'flex',gap:10,marginBottom:10}}>
@@ -398,7 +412,7 @@ export default function Asistencia() {
                       ) : (
                         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:10}}>
                           <div><label style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,display:'block',marginBottom:4}}>{t('dateLabel')}</label>
-                            <input name="fecha" className="form-input" type="date" value={form.fecha} onChange={e=>setForm(f=>({...f,fecha:e.target.value}))} required/>{form.fecha&&<span style={{fontSize:11,color:'var(--text-muted)',marginTop:3,display:'block'}}>{new Date(form.fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>}</div>
+                            <input name="fecha" className="form-input" type="date" value={form.fecha} onChange={e=>setForm(f=>({...f,fecha:e.target.value}))} />{form.fecha&&<span style={{fontSize:11,color:'var(--text-muted)',marginTop:3,display:'block'}}>{new Date(form.fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>}</div>
                           <div><label style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,display:'block',marginBottom:4}}>{t('especialLabel')}</label>
                             <select name="nombreEspecial" className="form-input" value={form.nombreEspecial} onChange={e=>setForm(f=>({...f,nombreEspecial:e.target.value,nombre:e.target.value}))}>
                               <option value="">{t('selectLabel')}</option>

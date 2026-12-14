@@ -3,14 +3,17 @@ import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { ensureOperationalTenantDataSynced } from '../lib/core-sync.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
-import { resolvePlan } from '../middlewares/plan.js'
+import { effectivePlan } from '../middlewares/plan.js'
 
 const router = Router()
 
 // Devuelve IDs de cultos accesibles para el usuario:
-// MAX/GODMODE → todos; PRO → solo los asignados; STARTER → [] (sin acceso)
-async function getCultosPermitidos(userId, iglesiaId, plan) {
+// MAX/GODMODE → todos; PRO → solo los asignados; STARTER → [] (sin acceso).
+// El PASTOR_GENERAL (con plan distinto de STARTER, p. ej. trial PRO) ve
+// todos los cultos de su iglesia: las asignaciones son para colaboradores.
+async function getCultosPermitidos(userId, iglesiaId, plan, rol) {
   if (plan === 'MAX' || plan === 'GODMODE') return null // null = sin filtro
+  if (rol === 'PASTOR_GENERAL' && plan !== 'STARTER') return null
   if (plan === 'PRO') {
     const rows = await pgMany(
       'SELECT "cultoId" FROM "CultoAsignado" WHERE "userId"=$1 AND "iglesiaId"=$2',
@@ -26,8 +29,8 @@ router.get('/', requireAuth, async (req, res) => {
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   await ensureOperationalTenantDataSynced(iglesiaId)
 
-  const plan = resolvePlan(req.user?.plan)
-  const permitidos = await getCultosPermitidos(req.user.id, iglesiaId, plan)
+  const plan = await effectivePlan(iglesiaId, req.user?.plan)
+  const permitidos = await getCultosPermitidos(req.user.id, iglesiaId, plan, req.user.rol)
 
   // STARTER no tiene acceso al módulo de asistencia — igual devuelve [] para no romper
   if (Array.isArray(permitidos) && permitidos.length === 0 && plan === 'STARTER') {
@@ -112,6 +115,15 @@ router.post('/', requireAuth, async (req, res) => {
      RETURNING "id"`,
     [iglesiaId, nombre.trim(), fecha, cultoDia, Number(cultoTurno || 0), observaciones]
   )
+  // El creador queda asignado a su culto (si no, en PRO no lo vería en su lista)
+  try {
+    await pgExec(
+      `INSERT INTO "CultoAsignado" ("userId","cultoId","iglesiaId","asignadoPor","createdAt")
+       VALUES ($1,$2,$3,$4,CURRENT_TIMESTAMP)
+       ON CONFLICT ("userId","cultoId","iglesiaId") DO NOTHING`,
+      [req.user.id, created.id, iglesiaId, req.user.id]
+    )
+  } catch { /* sin tabla en tenants viejos: no bloquear la creación */ }
   registrar({
     userId: req.user.id,
     email: req.user.email,
@@ -128,7 +140,7 @@ router.post('/', requireAuth, async (req, res) => {
 router.delete('/:id', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
-  const plan = resolvePlan(req.user?.plan)
+  const plan = await effectivePlan(iglesiaId, req.user?.plan)
   if (plan !== 'MAX' && !['PASTOR_GENERAL'].includes(req.user.rol))
     return res.status(403).json({ error: 'Solo usuarios MAX pueden eliminar cultos' })
 
@@ -143,11 +155,11 @@ router.get('/:id/asistencia', requireAuth, async (req, res) => {
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   await ensureOperationalTenantDataSynced(iglesiaId)
 
-  const plan = resolvePlan(req.user?.plan)
+  const plan = await effectivePlan(iglesiaId, req.user?.plan)
   const cultoId = Number(req.params.id)
 
-  // PRO solo puede acceder a sus cultos asignados
-  if (plan === 'PRO') {
+  // PRO solo puede acceder a sus cultos asignados (el PASTOR_GENERAL ve todos)
+  if (plan === 'PRO' && req.user.rol !== 'PASTOR_GENERAL') {
     const asignado = await pgOne(
       'SELECT "id" FROM "CultoAsignado" WHERE "userId"=$1 AND "cultoId"=$2 AND "iglesiaId"=$3 LIMIT 1',
       [req.user.id, cultoId, iglesiaId]

@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Asistencia: «Crear» no creaba (nombre vacío + lista oculta por plan) — 2026-12-14
+
+**Estado actual:** el modal «Nuevo culto» crea el culto y el culto aparece en el listado. Verificado de punta a punta (POST → DB → GET) en alpha y producción.
+
+### Causas raíz (evidencia, dos)
+1. **Frontend — el nombre arrancaba vacío:** `form.nombre` iniciaba en `''` y solo se componía en el `onChange` de Día/Horario/Tipo. Con los defaults ya correctos (DOMINGO/18hs), si el usuario no tocaba nada y presionaba Crear, el `required` HTML del input bloqueaba el envío sin ejecutar `crearCulto` ni mostrar aviso: «no pasa nada». El backend confirma la mitad del problema: POST con nombre vacío → 400 `nombre y fecha requeridos`. Lo que se veía («DOMINGO 18hs») era solo el placeholder.
+2. **Backend — la lista ocultaba los cultos:** `GET /cultos` resolvía el plan con `resolvePlan(user.plan)` crudo (`FREE` → STARTER) ignorando el trial PRO activo, y retornaba `[]` siempre. Reproducción: POST 201 y la fila existía en DB (`DOMINGO 18hs`, fecha derivada correcta), pero `GET /cultos` devolvía 0. Además, con PRO efectivo el filtro era solo-asignados sin excepción para el Pastor General, y el POST no asignaba al creador: ni así se hubiera visto. Misma clase de bug que el ya corregido en `/plan/me` (trial ignorado).
+
+### Cambios aplicados
+- Frontend (`Asistencia.jsx`): el nombre inicial ahora sí es el compuesto (`DOMINGO 18hs`, valor real y no placeholder); `crearCulto` recompone `nombreFinal` como fallback y valida con toast (`nombreRequerido`/`fechaRequerida`/`especialRequerido`, i18n es/pt/en) en vez del `required` silencioso del HTML (quitados de nombre y fecha); tras crear, el form se resetea a los defaults.
+- Backend (`routes/cultos.js`): `effectivePlan()` (trial-aware) en `GET /`, `GET /:id/asistencia` y `DELETE /:id`; `getCultosPermitidos` exime al PASTOR_GENERAL con plan distinto de STARTER (las asignaciones son para colaboradores) y el detalle de asistencia exime al pastor general del chequeo de asignado; el POST auto-asigna al creador en `CultoAsignado` (`ON CONFLICT DO NOTHING`, sin bloquear la creación si la tabla no existiera).
+- Service worker: caché `church-system-v35` → `v36` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + `cultos.js`); producción reiniciada por launchd.
+
+### Verificación
+- E2E en alpha (:4100) con culto temporal: antes del fix, POST 201 con fila en DB pero `GET /cultos` len=0; después, POST 201, el culto aparece en el listado con nombre/fecha (2026-12-20 para DOMINGO)/día correctos, y la fila de prueba se eliminó. En producción: `GET /cultos` 200 con cantidad=2 (los cultos existentes, antes invisibles) y `/health` 200. Builds OK en ambas copias.
+
+### Pendiente
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Asistencia: Fecha solo para especiales; horario compacto — 2026-12-14
 
 **Estado actual:** en el modal «Nuevo culto», el campo Fecha aparece **solo para Culto especial**. Para los cultos regulares el formulario es Día + Horario, y la fecha se deriva sola al guardar. El panel del horario quedó compacto (frecuentes + hora libre), sin la grilla larga que cortaba el modal.
