@@ -10,25 +10,25 @@
   /* ── Primario — Violeta marca ──────────────────────────── */
   --primary:        #6D4AFF;
   --primary-hover:  #5A3AEF;
-  --primary-soft:   #EDEBFF;
+  --primary-soft:   #E3DFFF;
   --primary-dark:   #8B5CFF;
   --primary-glow:   rgba(109,74,255,0.2);
   --gradient:       linear-gradient(135deg, #6D4AFF 0%, #8B5CFF 100%);
 
   /* ── Sidebar ───────────────────────────────────────────── */
-  --sidebar-bg:     #FFFFFF;
+  --sidebar-bg:     #F4F4F7;
   --sidebar-w:      240px;
   --sidebar-border: #E5E7EB;
 
-  /* ── Fondos ────────────────────────────────────────────── */
-  --bg:             #F8F8FB;
-  --bg-2:           #F0F1F7;
-  --surface:        #FFFFFF;
+  /* ── Fondos ─── suavizado: menos luminancia que blanco puro ── */
+  --bg:             #E9EAEF;
+  --bg-2:           #DEE0E8;
+  --surface:        #F7F7F9;
   --surface-raised: #FFFFFF;
 
   /* ── Bordes ────────────────────────────────────────────── */
-  --border:         #E5E7EB;
-  --border-med:     #D1D5DB;
+  --border:         #D8DAE2;
+  --border-med:     #C4C7D3;
   --border-strong:  #9CA3AF;
 
   /* ── Texto ─────────────────────────────────────────────── */
@@ -62,27 +62,27 @@
 
   /* ── Semánticos light ──────────────────────────────────── */
   --c-success:     #15803D;
-  --c-success-bg:  #EAFBF1;
+  --c-success-bg:  #DFF5E7;
   --c-success-brd: rgba(34,197,94,0.25);
   --c-warning:     #B45309;
-  --c-warning-bg:  #FFF7E6;
+  --c-warning-bg:  #FCEFD3;
   --c-warning-brd: rgba(245,158,11,0.25);
   --c-danger:      #DC2626;
-  --c-danger-bg:   #FEECEC;
+  --c-danger-bg:   #FBD9D9;
   --c-danger-brd:  rgba(239,68,68,0.25);
   --c-info:        #1D4ED8;
-  --c-info-bg:     #EAF2FF;
+  --c-info-bg:     #DCE8FD;
   --c-info-brd:    rgba(59,130,246,0.25);
   --c-purple:      #6D4AFF;
-  --c-purple-bg:   #EDEBFF;
+  --c-purple-bg:   #E3DFFF;
   --c-purple-brd:  rgba(109,74,255,0.25);
   --c-muted:       #6B7280;
 
   /* ── Nav active (light) ────────────────────────────────── */
-  --nav-active-bg:   #EDEBFF;
+  --nav-active-bg:   #E1DCFF;
   --nav-active-text: #6D4AFF;
   --nav-active-icon: #6D4AFF;
-  --nav-hover-bg:    #F3F4F6;
+  --nav-hover-bg:    #E3E4EB;
 }
 
 /* ══ TOKENS DARK ═════════════════════════════════════════════ */

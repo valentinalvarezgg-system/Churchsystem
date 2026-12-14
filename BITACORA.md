@@ -1,6 +1,23 @@
 # BITÁCORA — Church System
 ---
 
+## Tema claro suavizado: menos brillo — 2026-12-14
+
+**Estado actual:** a pedido de Valentín/captura del dashboard («la veo demasiado brillante»), el modo claro bajó de luminancia en toda la app sin tocar el modo oscuro: fondo gris suave, tarjetas off-white y bordes/chips un paso más profundos. Se ajusta desde un solo lugar (`frontend/src/index.css`, tokens light).
+
+### Cambios aplicados
+- Tokens light en `index.css`: `--bg #F8F8FB→#E9EAEF`, `--bg-2 #F0F1F7→#DEE0E8`, `--surface #FFFFFF→#F7F7F9` (las superficies elevadas/modales siguen `#FFFFFF` para conservar jerarquía), `--sidebar-bg →#F4F4F7`, `--border →#D8DAE2`, `--border-med →#C4C7D3`.
+- Tintes claros un paso más profundos para que no resalten sobre el fondo nuevo: `--primary-soft/--c-purple-bg #EDEBFF→#E3DFFF`, `--nav-active-bg →#E1DCFF`, `--nav-hover-bg →#E3E4EB` y fondos semánticos (success/warning/danger/info) apenas más saturados. Texto y acentos de marca sin cambios; tema oscuro intacto.
+- Service worker: caché `v64` → `v65`.
+
+### Verificación
+- `pnpm build` OK; el token nuevo `#E9EAEF` está en el CSS compilado y producción ya sirve los assets nuevos (`/health` 200, sin reinicio de backend). Dist espejado y payloads desktop sincronizados.
+
+### Pendiente
+- Si algún fondo quedó más blanco que el resto, probablemente sea un `#fff` hardcodeado en una página puntual no migrada a tokens: reportar la página y se ajusta. Si se quiere más/menos suave, se mueven estos tokens (un solo lugar).
+
+---
+
 ## Login: opción «stay logged» + toggle de tema sol/luna — 2026-12-14
 
 **Estado actual:** el login web tiene el checkbox «Mantener sesión iniciada» (marcado por defecto, para no cambiar el comportamiento actual): marcado = sesión de 30 días como siempre; desmarcado = sesión de 1 día y al vencer hay que entrar de nuevo. El toggle de modo claro/oscuro del menú ahora muestra una **luna** (en claro) y un **sol** (en oscuro) en vez del texto «CL/OS». Android queda en pausa tal como estaba.
