@@ -226,9 +226,22 @@ export default function Login() {
       lang,
       plan: searchParams.get('plan') || 'FREE',
       promo: searchParams.get('promo') || storedContext.promo || '',
+      app: isNativeApp() ? '1' : '',
     }).toString()
   }
-  function handleGoogle() { window.location.href = `${API_BASE}/oauth/google?${oauthQuery()}` }
+  async function handleGoogle() {
+    const url = `${API_BASE}/oauth/google?${oauthQuery()}`
+    if (isNativeApp()) {
+      // Google bloquea OAuth dentro de webviews embebidas: se abre el
+      // navegador del sistema y el backend vuelve por churchsystem://auth.
+      try {
+        const { Browser } = await import('@capacitor/browser')
+        await Browser.open({ url })
+      } catch { window.location.href = url }
+      return
+    }
+    window.location.href = url
+  }
   function handleApple()  { window.location.href = `${API_BASE}/oauth/apple?${oauthQuery()}` }
 
   return (
@@ -247,10 +260,9 @@ export default function Login() {
           <p style={S.sub}>{APP_VERSION_LABEL} · {t('subtitle')}</p>
         </div>
 
-        {/* OAuth primero — más prominente. En webview nativa se oculta:
-            Google bloquea el OAuth dentro de webviews embebidas; vuelve
-            con deeplink + Browser del sistema en fase posterior. */}
-        {!isNativeApp() && (<>
+        {/* OAuth primero — más prominente. En nativo Google abre el
+            navegador del sistema y vuelve por deeplink (ver main.jsx);
+            Apple queda solo web hasta la fase iOS. */}
         <div style={S.oauthGrid}>
           <button onClick={handleGoogle} disabled={loading}
             style={{...S.oauthBtn, ...(hoverGoogle ? {background:'rgba(66,133,244,.12)', borderColor:'rgba(66,133,244,.4)'} : {})}}
@@ -263,21 +275,20 @@ export default function Login() {
             </svg>
             Google
           </button>
-          <button onClick={handleApple} disabled={loading}
+          {!isNativeApp() && (<button onClick={handleApple} disabled={loading}
             style={{...S.oauthBtn, ...(hoverApple ? {background:'rgba(255,255,255,.06)', borderColor:'rgba(255,255,255,.2)'} : {})}}
             onMouseEnter={()=>setHA(true)} onMouseLeave={()=>setHA(false)}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
               <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zm-3.02-17c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
             </svg>
             Apple
-          </button>
+          </button>)}
         </div>
 
         {/* Divider */}
         <div style={S.divider}>
           <div style={S.divLine}/><span style={S.divText}>{t('divider')}</span><div style={S.divLine}/>
         </div>
-        </>)}
 
         {/* Form */}
         <form onSubmit={handleSubmit} autoComplete="on">

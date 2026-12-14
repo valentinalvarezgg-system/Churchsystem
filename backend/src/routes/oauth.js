@@ -7,7 +7,7 @@ import { sendNotificationEmail } from '../lib/email.js'
 import { exchangeGoogleDriveCode, fetchGoogleUserInfo } from '../lib/google-drive.js'
 import { readTenantConfig, upsertTenantConfig } from '../lib/tenant-config.js'
 import { getPlanPrice, normalizeCountry, normalizeLanguage, normalizePlan, PLANES } from '../lib/billing.js'
-import { setOAuthBridgeCookie, issueSession } from '../lib/sessions.js'
+import { setOAuthBridgeCookie, issueSession, issueOAuthBridge, consumeOAuthBridge } from '../lib/sessions.js'
 
 const router = Router()
 const SECRET     = () => {
@@ -110,6 +110,9 @@ function signedOAuthState(req, provider = 'google') {
     currency,
     lang: idioma,
     promo: String(req.query.promo || '').trim().toUpperCase().slice(0, 40),
+    // Canal app nativa: el callback redirige a churchsystem://auth con un
+    // bridge monouso en vez de dejar la sesión en una cookie web.
+    app: req.query.app === '1' ? '1' : '',
   }, SECRET(), { expiresIn: '15m' })
 }
 
@@ -124,6 +127,7 @@ function readOAuthState(raw = '') {
       currency: String(decoded.currency || countryInfo.currency || 'USD').toUpperCase(),
       lang: normalizeLanguage(decoded.lang || '', countryInfo),
       promo: String(decoded.promo || '').trim().toUpperCase().slice(0, 40),
+      app: decoded.app === '1' ? '1' : '',
     }
   } catch {
     return {}
@@ -398,6 +402,38 @@ router.get('/google/callback', async (req, res) => {
   } catch(err) {
     logger.error({ err: err?.message }, 'OAuth Google error')
     res.redirect(`${front}/app/login?error=oauth_failed`)
+  }
+})
+
+// ── Canje para app nativa ─────────────────────────────────────────────────────
+// POST /oauth/app-exchange {code}: code = bridge token monouso recibido por
+// el deeplink churchsystem://auth. Misma respuesta que /auth/oauth-bridge,
+// para que la webview guarde token+user igual que en web.
+router.post('/app-exchange', async (req, res) => {
+  const code = String(req.body?.code || '').trim()
+  if (!code) return res.status(400).json({ error: 'code requerido' })
+  try {
+    const session = await consumeOAuthBridge(code, req, null)
+    return res.json({ token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user })
+  } catch (err) {
+    logger.error({ err: err?.message }, 'OAuth app-exchange error')
+    return res.status(401).json({ error: 'Código inválido o expirado' })
+  }
+})
+
+// ── Canje para app nativa ─────────────────────────────────────────────────────
+// POST /oauth/app-exchange {code}: code = bridge token monouso recibido por
+// el deeplink churchsystem://auth. Misma respuesta que /auth/oauth-bridge,
+// para que la webview guarde token+user igual que en web.
+router.post('/app-exchange', async (req, res) => {
+  const code = String(req.body?.code || '').trim()
+  if (!code) return res.status(400).json({ error: 'code requerido' })
+  try {
+    const session = await consumeOAuthBridge(code, req, null)
+    return res.json({ token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user })
+  } catch (err) {
+    logger.error({ err: err?.message }, 'OAuth app-exchange error')
+    return res.status(401).json({ error: 'Código inválido o expirado' })
   }
 })
 
