@@ -41,4 +41,20 @@ if [ "${USERS_COPY:-0}" -lt 1 ]; then
 fi
 
 find "$BACKUP_DIR" -name 'churchsystem_*.sql.gz' -mtime "+$RETENTION_DAYS" -delete
+# Copia externa opcional a Cloudflare R2 (si existe la config local):
+# ~/.config/church-system/backup-r2.env con R2_ACCOUNT_ID=..., R2_BUCKET=...,
+# R2_ACCESS_KEY_ID=..., R2_SECRET_ACCESS_KEY=... (requiere aws CLI).
+R2_ENV="$HOME/.config/church-system/backup-r2.env"
+if [ -f "$R2_ENV" ]; then
+  # shellcheck disable=SC1090
+  set -a; . "$R2_ENV"; set +a
+  if command -v aws >/dev/null 2>&1 && [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_BUCKET:-}" ]; then
+    AWS_DEFAULT_REGION=auto aws --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" s3 cp "$FILE" "s3://${R2_BUCKET}/$(basename "$FILE")" \
+      && echo "OK copia R2 s3://$R2_BUCKET/$(basename "$FILE")" \
+      || echo "WARN subida R2 falló (el backup local quedó guardado)" >&2
+  else
+    echo "WARN backup-r2.env existe pero falta aws CLI o variables R2 — solo copia local" >&2
+  fi
+fi
+
 echo "OK backup $FILE tablas=$TABLES usercopy=$USERS_COPY bytes=$(stat -f%z "$FILE" 2>/dev/null || stat -c%s "$FILE")"

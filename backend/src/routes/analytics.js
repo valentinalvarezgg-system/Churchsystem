@@ -12,6 +12,7 @@ import { pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { resolvePlan } from '../middlewares/plan.js'
 import logger from '../lib/logger.js'
+import { variation } from '../lib/variation.js'
 
 const router = Router()
 
@@ -36,13 +37,20 @@ router.get('/resumen', requireAuth, async (req, res) => {
   const userId = Number(req.user.id)
 
   // ── Datos STARTER (todos los planes los reciben) ──────────────────
-  const [totalPersonas, personasActivas, visitantes, totalGrupos, seguimientosActivos] = await Promise.all([
+  const [totalPersonas, personasActivas, visitantes, totalGrupos, seguimientosActivos, totalPrev30, segPrev30, consolidadosRow] = await Promise.all([
     pgOne('SELECT COUNT(*)::int AS c FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL', [iglesiaId]),
     pgOne('SELECT COUNT(*)::int AS c FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL AND "estado"=\'ACTIVO\'', [iglesiaId]),
     pgOne('SELECT COUNT(*)::int AS c FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL AND "estado"=\'VISITANTE\'', [iglesiaId]),
     pgOne('SELECT COUNT(*)::int AS c FROM "Grupo" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL', [iglesiaId]),
     pgOne(`SELECT COUNT(*)::int AS c FROM "Seguimiento" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
            AND "createdAt" >= NOW() - INTERVAL '30 days'`, [iglesiaId]),
+    // Ventanas previas para deltas: misma definición que el valor actual.
+    pgOne(`SELECT COUNT(*)::int AS c FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
+           AND "createdAt" < NOW() - INTERVAL '30 days'`, [iglesiaId]),
+    pgOne(`SELECT COUNT(*)::int AS c FROM "Seguimiento" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
+           AND "createdAt" >= NOW() - INTERVAL '60 days' AND "createdAt" < NOW() - INTERVAL '30 days'`, [iglesiaId]),
+    pgOne(`SELECT COUNT(*)::int AS c FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
+           AND "estadoEspiritual" IN ('CONSOLIDADO','MINISTERIO')`, [iglesiaId]),
   ])
 
   // Seguimiento trend últimas 8 semanas
@@ -98,6 +106,11 @@ router.get('/resumen', requireAuth, async (req, res) => {
       totalGrupos: n(totalGrupos),
       seguimientosActivos: n(seguimientosActivos),
       sinSeguimiento: n(sinSeguimiento),
+      consolidados: n(consolidadosRow),
+      deltas: {
+        totalPersonas: variation(n(totalPersonas), n(totalPrev30)),
+        seguimientos: variation(n(seguimientosActivos), n(segPrev30)),
+      },
     },
     seguimientoTrend,
     estadoEspiritual,
@@ -177,6 +190,20 @@ router.get('/resumen', requireAuth, async (req, res) => {
     filterParams
   )
 
+  // Delta de promedio: misma métrica (presentes por culto), últimos 30d vs 30d previos.
+  const promVentana = (desdeDias, hastaDias) => pgOne(
+    `SELECT AVG(sub.presentes)::numeric(10,1) AS avg FROM (
+       SELECT COUNT(a."id") FILTER (WHERE a."presente"=true) AS presentes
+         FROM "Culto" c
+         LEFT JOIN "Asistencia" a ON a."cultoId"=c."id"
+        WHERE ${cultoFilter} AND c."fecha" >= TO_CHAR(NOW() - INTERVAL '${desdeDias} days','YYYY-MM-DD')${hastaDias ? ` AND c."fecha" < TO_CHAR(NOW() - INTERVAL '${hastaDias} days','YYYY-MM-DD')` : ''}
+        GROUP BY c."id"
+      ) sub`,
+    filterParams
+  )
+  const prom30 = await promVentana(30, null)
+  const promPrev30 = await promVentana(60, 30)
+
   // Consolidación por estado
   const consolidacionEstados = await pgMany(
     `SELECT "estado", COUNT(*)::int AS total
@@ -198,6 +225,7 @@ router.get('/resumen', requireAuth, async (req, res) => {
     kpis: {
       totalCultos: n(totalCultos),
       promedioAsistencia: Number(promedioRow?.avg || 0),
+      deltaPromedioAsistencia: (prom30?.avg == null && promPrev30?.avg == null) ? null : variation(Number(prom30?.avg || 0), Number(promPrev30?.avg || 0)),
       ultimaAsistencia: ultimoCulto?.presentes || 0,
       nuevosMes: n(nuevosMes),
       mensajesMes: n(mensajesMes),
@@ -206,7 +234,7 @@ router.get('/resumen', requireAuth, async (req, res) => {
     consolidacionEstados,
   }
 
-  if (plan === 'PRO') return res.json({ plan, ...starter, ...pro })
+  if (plan === 'PRO') return res.json({ plan, ...starter, ...pro, kpis: { ...starter.kpis, ...pro.kpis } })
 
   // ── Datos MAX (solo MAX) ──────────────────────────────────────────
   const [totalUsuarios, crecimientoMensual] = await Promise.all([
@@ -228,7 +256,7 @@ router.get('/resumen', requireAuth, async (req, res) => {
     crecimientoMensual,
   }
 
-  return res.json({ plan, ...starter, ...pro, ...max })
+  return res.json({ plan, ...starter, ...pro, ...max, kpis: { ...starter.kpis, ...pro.kpis, ...max.kpis } })
  } catch (err) {
   logger.error({ err: err.message, stack: err.stack }, 'Error en /analytics/resumen')
   return res.status(500).json({ error: 'Error al cargar analytics', detalle: err.message })

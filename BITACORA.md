@@ -1,6 +1,31 @@
 # BITÁCORA — Church System
 ---
 
+## Fase 3 del plan post-audit: deltas correctos y limpieza de dependencias — 2026-12-14
+
+**Estado actual:** cerradas las Fases 0–3 del plan. Los badges delta volvieron a Analytics solo donde la medición es honesta (misma ventana y definición que el valor), Consolidados se sirve desde `/analytics/resumen` (sin pop-in ni dependencia del endpoint premium para ese KPI), Prisma salió de las dependencias, el proyecto iOS ya sincroniza desde un clone limpio, y el backup local quedó listo para subir a R2 cuando se creen las credenciales.
+
+### Cambios aplicados
+- Deltas correctos (`routes/analytics.js`): en el bloque STARTER se agregan las ventanas previas — total de personas vs hace 30 días, seguimientos 30d vs 30d anteriores — y el KPI `consolidados` (cuenta `estadoEspiritual IN ('CONSOLIDADO','MINISTERIO')`, la misma definición que tenía el KPI premium). En PRO, `deltaPromedioAsistencia`: presentes por culto últimos 30d vs 30d previos (misma unidad que el valor; `null` si no hubo cultos en 60 días → badge oculto). Frontend: badges solo en Total personas, Seguimientos y Promedio asistencia; Grupos y Consolidados sin badge.
+- Bug preexistente descubierto al verificar: los returns PRO/MAX de `/analytics/resumen` hacían spread de `pro`/`max` **después** de `starter`, pisando `kpis` completo — un usuario PRO/MAX recibía los KPI starter en 0/ausentes. Ahora los returns fusionan `kpis` explícitamente (`{...starter.kpis, ...pro.kpis, ...max.kpis}`).
+- Dependencias: fuera `@prisma/client` y `prisma` de `backend/package.json` (+lockfile); el schema y las migraciones se movieron a `docs/legacy-prisma/` como referencia histórica (ningún runtime/script/CI los usaba). `@capacitor/ios` (^8.7.0, misma línea que core 8.7) agregado a `frontend/package.json` y `cap sync ios` verificado (3 plugins).
+- Fallback SPA (`server.js`): el regex `isApi` suma `sesiones|inventario|chat|miembro|subscriptions|payments` (antes esas rutas API con `Accept: text/html` devolvían el `index.html`).
+- Poda de sesiones (`lib/sessions.js`): al emitir sesión/bridge se borran en segundo plano las filas vencidas hace más de 7 días.
+- Backup (`scripts/backup-local.sh`): upload opcional a Cloudflare R2 si existe `~/.config/church-system/backup-r2.env` (`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) y hay `aws` CLI; sin config, solo copia local. La copia desplegada en `~/.local/bin` quedó actualizada.
+- Service worker: caché `v68` → `v69`.
+
+### Verificación
+- Sintaxis y build OK; tests de comportamiento 3/3 en verde; `cap sync ios` OK.
+- En vivo (usuario temporal, plan MAX, limpio al final): `GET /analytics/resumen` → 200 con `consolidados` presente y `deltas` presentes (0/0 en esta iglesia: sin altas ni seguimientos nuevos en las ventanas); `deltaPromedioAsistencia` en `null` porque no hay cultos en 60 días (badge oculto por diseño). `GET /sesiones` con `Accept: text/html` → JSON (no más HTML). `/health` 200.
+
+### Pendiente
+- Credenciales R2 del usuario (bucket + token): al pasarlas, se escribe `backup-r2.env`, se instala `aws` CLI si falta y se verifica la primera subida real del dump de la Mac.
+- Enforce de CSP cuando los reportes dejen de mostrar violaciones reales (~1 semana de report-only).
+- Decisión abierta: los datos ex Vista Ejecutiva (feed de actividad) quedan visibles para todos los roles de la app como quedó en la fusión; restringirlos a admin es un gate puntual si se quiere volver al modelo anterior.
+- La carpeta `frontend/ios` sigue sin firma ni build de Xcode: sincroniza, pero la app iOS es Fase posterior (requiere Apple Developer).
+
+---
+
 ## Fase 2 del plan post-audit: tests, backup real y CSP — 2026-12-14
 
 **Estado actual:** ejecutada la Fase 2. Hay tests de comportamiento corriendo en CI (con Postgres efímero), CSP en modo report-only con colector de reportes, y — lo más importante — se descubrió que los backups de GitHub venían de la base equivocada: la DB de producción es el Postgres **local de la Mac** (`localhost:5432/church`, 60 tablas), no Neon. El backup real ahora corre diario en la Mac vía launchd y el restore quedó verificado en serio.

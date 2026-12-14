@@ -123,6 +123,8 @@ function signAccessToken(payload) {
 // res: Express response opcional (para setear cookie httpOnly)
 export async function issueSession(usuario, req, res = null, opciones = {}) {
   await ensureSessionsSchema()
+  // Poda perezosa: las filas vencidas hace más de 7 días no se acumulan para siempre.
+  pgExec(`DELETE FROM sesiones_auth WHERE expira_at < NOW() - INTERVAL '7 days'`).catch(() => {})
   const sessionId = crypto.randomUUID()
   const refreshToken = crypto.randomBytes(48).toString('base64url')
   const tokenHash = hash(refreshToken)
@@ -246,6 +248,7 @@ export async function listarSesiones(usuarioId, sesionActualHash = null) {
 
 export async function issueOAuthBridge(sessionId, userId, ttlMs = OAUTH_BRIDGE_TTL_MS) {
   await ensureOAuthBridgeSchema()
+  pgExec(`DELETE FROM oauth_bridge_tokens WHERE expira_at < NOW() - INTERVAL '7 days'`).catch(() => {})
   const bridgeToken = crypto.randomBytes(32).toString('base64url')
   const bridgeId = crypto.randomUUID()
   const expiraAt = new Date(Date.now() + ttlMs).toISOString()

@@ -14,7 +14,6 @@
     "verify:auth": "node ./scripts/verify-auth.mjs"
   },
   "dependencies": {
-    "@prisma/client": "^6.11.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -27,7 +26,6 @@
     "pdfkit": "^0.21.0",
     "pg": "^8.21.0",
     "pino": "^10.3.1",
-    "prisma": "^6.11.1",
     "resend": "^6.12.4",
     "stripe": "^22.2.0",
     "web-push": "^3.6.7"
