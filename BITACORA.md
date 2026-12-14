@@ -65,6 +65,26 @@
 
 ---
 
+## Organización: migrada al sistema Tahoe (fuera el tema custom separado) — 2026-12-14
+
+**Estado actual:** la página Organización usa el mismo sistema que el resto de la app — `<main className="main">` a ancho completo (sin la columna centrada de 960px que dejaba medio viewport vacío), cards/inputs/botones sobre tokens (`--surface`, `--border`, `--r-lg`, `--r-input`, `--gradient`, `--shadow-card`), y cero emoji como iconos.
+
+### Causa raíz (evidencia)
+- Era una isla visual completa: fondo propio hardcodeado `#070C18` con `padding:0`, contenedor `maxWidth:960` centrado, paleta slate/azul inventada en estilos inline (`S.*`), emojis como iconografía (👥🔐✉️🖥️ en tabs, 👑🎤🌱⚙️🙌 en roles, ⛪ en el header, 📱💻🔒✉️✅ en sesiones/invitaciones) y textos secundarios en grises de bajo contraste (`#475569/#64748B`) sobre cards casi negras. Por eso «se veía mal» y desconectada del resto (Dashboard/Menú ya en Tahoe).
+
+### Cambios aplicados
+- `ConfiguracionOrganizacion.jsx`: layout estándar de la app; estilos `S.*` re-tokenizados (cards `--surface`/`--r-lg`/`--shadow-card`, inputs `--bg`/`--border`/`--r-input`, botón primario `var(--gradient)` + `--shadow-btn`, secundarios `--text-2`); roles y niveles de permiso a tokens semánticos (`--c-*-bg/brd`); estadísticas y chips con tokens; focos de inputs en `var(--primary)`. Iconos del sistema en todos lados: tabs (`Users/Shield/Mail/Monitor`), roles (`Premium/Mic/Heart/Settings/Users`), header (`Building`), sesiones por dispositivo (`Smartphone/Tablet/Monitor` según UA), invitación/checks con `Mail/CheckCircle/Shield`. Avatar unificado violeta de marca (fuera la paleta multicolor por hash). Agregados `Mic/Monitor/Smartphone/Tablet` al set único `Icons.jsx`.
+- Service worker: caché `church-system-v48` → `v49` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin cambios de lógica ni backend.
+
+### Verificación
+- Auditoría del archivo: sin hex hardcodeados y sin emoji (quedan solo los símbolos tipográficos ✓/✕ usados en toda la app); build frontend OK en ambas copias (checklist `BRANDING-RULES.md` §7). Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Grupos → Estadísticas: donut recortado fuera del modal + leyendo mejor — 2026-12-14
 
 **Estado actual:** el tab Estadísticas del detalle de grupo ya no desborda: ambos donuts entran completos en el modal, con ejes y leyendas legibles en tema oscuro, y KPI sobrios en tinta de marca.

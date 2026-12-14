@@ -11,7 +11,8 @@ import {
   Upload, Eye, EyeOff, Copy, ExternalLink,
   ArrowLeft, ArrowRight, ArrowUp, TrendingUp, TrendingDown,
   Building2, UserPlus, QrCode, Zap, Crown,
-  FileText, Send, Archive, ChevronLeft, Package, Folder, FolderPlus, Wrench
+  FileText, Send, Archive, ChevronLeft, Package, Folder, FolderPlus, Wrench,
+  Mic, Monitor, Smartphone, Tablet
 } from 'lucide-react'
 
 const size = { width: 18, height: 18, strokeWidth: 1.8 }
@@ -72,6 +73,10 @@ export const Icons = {
   TrendingUp:   (p) => <TrendingUp        {...size} {...p} />,
   TrendingDown: (p) => <TrendingDown      {...size} {...p} />,
   Building:     (p) => <Building2         {...size} {...p} />,
+  Mic:          (p) => <Mic               {...size} {...p} />,
+  Monitor:      (p) => <Monitor           {...size} {...p} />,
+  Smartphone:   (p) => <Smartphone        {...size} {...p} />,
+  Tablet:       (p) => <Tablet            {...size} {...p} />,
   UserPlus:     (p) => <UserPlus          {...size} {...p} />,
   QrCode:       (p) => <QrCode            {...size} {...p} />,
   Zap:          (p) => <Zap               {...size} {...p} />,

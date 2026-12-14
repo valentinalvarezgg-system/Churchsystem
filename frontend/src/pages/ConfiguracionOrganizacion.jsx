@@ -4,15 +4,16 @@ import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { ConfirmModal } from '../components/Modal.jsx'
+import Icons from '../components/Icons.jsx'
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
 const ROLES = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION','STAFF','LIDER']
 const ROLE_META = {
-  PASTOR_GENERAL: { label:'Pastor General', color:'#A78BFA', bg:'rgba(167,139,250,.15)', icon:'👑' },
-  PASTOR_CULTO:   { label:'Pastor de Culto', color:'#60A5FA', bg:'rgba(96,165,250,.15)',  icon:'🎤' },
-  CONSOLIDACION:  { label:'Consolidación',   color:'#34D399', bg:'rgba(52,211,153,.15)',  icon:'🌱' },
-  STAFF:          { label:'Staff',           color:'#FBBF24', bg:'rgba(251,191,36,.15)',  icon:'⚙️' },
-  LIDER:          { label:'Líder',           color:'#F87171', bg:'rgba(248,113,113,.15)', icon:'🙌' },
+  PASTOR_GENERAL: { label:'Pastor General', color:'var(--c-purple)', bg:'var(--c-purple-bg)', icon:Icons.Premium },
+  PASTOR_CULTO:   { label:'Pastor de Culto', color:'var(--c-info)', bg:'var(--c-info-bg)',  icon:Icons.Mic },
+  CONSOLIDACION:  { label:'Consolidación',   color:'var(--c-success)', bg:'var(--c-success-bg)',  icon:Icons.Heart },
+  STAFF:          { label:'Staff',           color:'var(--c-warning)', bg:'var(--c-warning-bg)',  icon:Icons.Settings },
+  LIDER:          { label:'Líder',           color:'var(--c-danger)', bg:'var(--c-danger-bg)', icon:Icons.Users },
 }
 const MODULOS = [
   { key:'personas',      label:'Personas',      desc:'Ver y editar miembros' },
@@ -31,56 +32,56 @@ const MODULOS = [
   { key:'finanzas',      label:'Finanzas',       desc:'Ver finanzas' },
 ]
 const NIVELES = [
-  { val:0, label:'Sin acceso', short:'—',    color:'#EF4444', bg:'rgba(239,68,68,.12)' },
-  { val:1, label:'Solo ver',   short:'Ver',  color:'#F59E0B', bg:'rgba(245,158,11,.12)' },
-  { val:2, label:'Ver+editar', short:'Edit', color:'#3B82F6', bg:'rgba(59,130,246,.12)' },
-  { val:3, label:'Total',      short:'Full', color:'#10B981', bg:'rgba(16,185,129,.12)' },
+  { val:0, label:'Sin acceso', short:'—',    color:'var(--c-danger)', bg:'var(--c-danger-bg)' },
+  { val:1, label:'Solo ver',   short:'Ver',  color:'var(--c-warning)', bg:'var(--c-warning-bg)' },
+  { val:2, label:'Ver+editar', short:'Edit', color:'var(--c-info)', bg:'var(--c-info-bg)' },
+  { val:3, label:'Total',      short:'Full', color:'var(--c-success)', bg:'var(--c-success-bg)' },
 ]
 const TABS = [
-  { id:'miembros',    label:'Miembros',     icon:'👥' },
-  { id:'roles',       label:'Roles',        icon:'🔐' },
-  { id:'invitaciones',label:'Invitaciones', icon:'✉️' },
-  { id:'sesiones',    label:'Sesiones',     icon:'🖥️' },
+  { id:'miembros',    label:'Miembros',     icon:Icons.Users },
+  { id:'roles',       label:'Roles',        icon:Icons.Shield },
+  { id:'invitaciones',label:'Invitaciones', icon:Icons.Mail },
+  { id:'sesiones',    label:'Sesiones',     icon:Icons.Monitor },
 ]
 
 // ─── Estilos base ───────────────────────────────────────────────────────────────
 const S = {
-  page:   { minHeight:'100vh', background:'#070C18', color:'#E2E8F0', fontFamily:"'Inter','Sora',sans-serif" },
+  page:   { minHeight:'100vh', background:'var(--bg)', color:'var(--text)', fontFamily:'var(--font)' },
   inner:  { maxWidth:960, margin:'0 auto', padding:'32px 24px 80px' },
   header: { marginBottom:32 },
   headerTop: { display:'flex', alignItems:'center', gap:12, marginBottom:6 },
-  backBtn: { background:'none', border:'none', color:'#64748B', cursor:'pointer', fontSize:14,
+  backBtn: { background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:14,
              display:'flex', alignItems:'center', gap:6, padding:'6px 0', transition:'color .15s' },
-  title:  { fontSize:26, fontWeight:800, color:'#F1F5F9', margin:0, fontFamily:"'Sora',sans-serif" },
-  subtitle:{ fontSize:14, color:'#64748B', margin:'4px 0 0' },
+  title:  { fontSize:28, fontWeight:800, color:'var(--text)', margin:0, fontFamily:'var(--font-title)' },
+  subtitle:{ fontSize:14, color:'var(--text-2)', margin:'4px 0 0' },
   // Tab bar
-  tabBar: { display:'flex', gap:4, borderBottom:'1px solid rgba(255,255,255,.07)',
+  tabBar: { display:'flex', gap:4, borderBottom:'1px solid var(--border)',
             marginBottom:32, overflowX:'auto', paddingBottom:0 },
   tab:    { padding:'10px 18px', background:'none', border:'none', cursor:'pointer',
-            fontSize:14, fontWeight:500, color:'#64748B', display:'flex', alignItems:'center',
+            fontSize:14, fontWeight:500, color:'var(--text-muted)', display:'flex', alignItems:'center',
             gap:7, whiteSpace:'nowrap', borderBottom:'2px solid transparent',
             transition:'all .15s', marginBottom:'-1px' },
-  tabActive: { color:'#A78BFA', borderBottomColor:'#A78BFA' },
+  tabActive: { color:'var(--primary)', borderBottomColor:'var(--primary)' },
   // Cards
-  card:   { background:'rgba(15,23,42,.8)', border:'1px solid rgba(255,255,255,.07)',
-            borderRadius:16, padding:'20px 24px', marginBottom:16 },
-  cardSm: { background:'rgba(15,23,42,.8)', border:'1px solid rgba(255,255,255,.07)',
-            borderRadius:12, padding:'14px 18px', marginBottom:10 },
+  card:   { background:'var(--surface)', border:'1px solid var(--border)', boxShadow:'var(--shadow-card)',
+            borderRadius:'var(--r-lg)', padding:'20px 24px', marginBottom:16 },
+  cardSm: { background:'var(--surface)', border:'1px solid var(--border)',
+            borderRadius:'var(--r)', padding:'14px 18px', marginBottom:10 },
   // Inputs
-  input:  { width:'100%', padding:'11px 14px', fontSize:14, background:'rgba(15,23,42,.9)',
-            border:'1.5px solid rgba(255,255,255,.08)', borderRadius:10, color:'#F1F5F9',
+  input:  { width:'100%', padding:'11px 14px', fontSize:14, background:'var(--bg)',
+            border:'1px solid var(--border)', borderRadius:'var(--r-input)', color:'var(--text)',
             outline:'none', boxSizing:'border-box', fontFamily:'inherit', transition:'border-color .2s' },
-  label:  { display:'block', fontSize:11, fontWeight:700, color:'#94A3B8', marginBottom:6,
+  label:  { display:'block', fontSize:11, fontWeight:700, color:'var(--text-2)', marginBottom:6,
             textTransform:'uppercase', letterSpacing:'.8px' },
   // Buttons
   btnPrimary: { padding:'10px 20px', fontSize:14, fontWeight:700,
-    background:'linear-gradient(135deg,#6B5CFF,#4845D2)', color:'white',
-    border:'none', borderRadius:10, cursor:'pointer', transition:'opacity .15s' },
+    background:'var(--gradient)', color:'white', boxShadow:'var(--shadow-btn)',
+    border:'none', borderRadius:'var(--r-input)', cursor:'pointer', transition:'opacity .15s' },
   btnGhost: { padding:'9px 18px', fontSize:13, fontWeight:600, background:'transparent',
-    color:'#94A3B8', border:'1px solid rgba(255,255,255,.1)', borderRadius:10,
+    color:'var(--text-2)', border:'1px solid var(--border)', borderRadius:'var(--r-input)',
     cursor:'pointer', transition:'all .15s' },
-  btnDanger: { padding:'9px 18px', fontSize:13, fontWeight:600, background:'rgba(239,68,68,.1)',
-    color:'#F87171', border:'1px solid rgba(239,68,68,.25)', borderRadius:10,
+  btnDanger: { padding:'9px 18px', fontSize:13, fontWeight:600, background:'var(--c-danger-bg)',
+    color:'var(--c-danger)', border:'1px solid var(--c-danger-brd)', borderRadius:'var(--r-input)',
     cursor:'pointer', transition:'all .15s' },
   // Avatar
   avatar: { width:40, height:40, borderRadius:'50%', display:'flex', alignItems:'center',
@@ -90,43 +91,43 @@ const S = {
             padding:'3px 10px', borderRadius:99, letterSpacing:'.3px' },
   // Row
   row:    { display:'flex', alignItems:'center', gap:14, padding:'14px 0',
-            borderBottom:'1px solid rgba(255,255,255,.05)' },
+            borderBottom:'1px solid var(--border)' },
   // Section label
-  sectionLabel: { fontSize:11, fontWeight:700, color:'#475569', textTransform:'uppercase',
+  sectionLabel: { fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase',
                   letterSpacing:'1px', marginBottom:12 },
   // Nivel chip
   nivelChip: { display:'inline-flex', alignItems:'center', justifyContent:'center',
                width:64, padding:'4px 0', borderRadius:6, fontSize:11, fontWeight:700,
                cursor:'pointer', transition:'all .15s', userSelect:'none' },
   // Stat box
-  stat: { background:'rgba(255,255,255,.03)', borderRadius:10, padding:'12px 16px',
+  stat: { background:'var(--surface)', border:'1px solid var(--border)', boxShadow:'var(--shadow-card)', borderRadius:'var(--r-lg)', padding:'16px 18px',
           flex:1, minWidth:100 },
-  statNum: { fontSize:24, fontWeight:800, color:'#A78BFA', lineHeight:1 },
-  statLabel: { fontSize:11, color:'#64748B', marginTop:4, textTransform:'uppercase', letterSpacing:'.5px' },
+  statNum: { fontSize:26, fontWeight:800, color:'var(--primary)', lineHeight:1, fontFamily:'var(--font-title)' },
+  statLabel: { fontSize:11, fontWeight:600, color:'var(--text-2)', marginTop:5, textTransform:'uppercase', letterSpacing:'.5px' },
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 function Avatar({ nombre, email, size=40 }) {
   const initials = (nombre || email || '?').slice(0,2).toUpperCase()
-  const colors = [
-    ['#6B5CFF','#1e1b4b'],['#3B82F6','#1e3a5f'],['#10B981','#064e3b'],
-    ['#F59E0B','#451a03'],['#EC4899','#500724'],['#8B5CF6','#2e1065'],
-  ]
-  const idx = (nombre||email||'').charCodeAt(0) % colors.length
-  const [fg, bg] = colors[idx]
   return (
     <div style={{...S.avatar, width:size, height:size, fontSize:size*.38,
-      background:bg, color:fg, border:`1.5px solid ${fg}33`}}>
+      background:'var(--primary-soft)', color:'var(--primary)', border:'1px solid var(--border-med)'}}>
       {initials}
     </div>
   )
 }
 
+function RolIcono({ rol }) {
+  const Ic = ROLE_META[rol]?.icon || Icons.User
+  return <Ic size={12} />
+}
+
 function RolBadge({ rol }) {
-  const m = ROLE_META[rol] || { label:rol, color:'#94A3B8', bg:'rgba(148,163,184,.15)', icon:'👤' }
+  const m = ROLE_META[rol] || { label:rol, color:'var(--text-muted)', bg:'var(--bg-2)', icon:Icons.User }
+  const Ic = m.icon
   return (
     <span style={{...S.badge, color:m.color, background:m.bg}}>
-      <span>{m.icon}</span> {m.label}
+      <Ic size={12} /> {m.label}
     </span>
   )
 }
@@ -137,7 +138,7 @@ function NivelButton({ val, current, onChange }) {
   return (
     <span
       onClick={() => onChange(val)}
-      style={{...S.nivelChip, color:active?n.color:'#475569',
+      style={{...S.nivelChip, color:active?n.color:'var(--text-muted)',
         background:active?n.bg:'transparent',
         border:`1px solid ${active?n.color+'44':'rgba(255,255,255,.07)'}`,
         transform:active?'scale(1.05)':'scale(1)'}}
@@ -224,8 +225,8 @@ function TabMiembros({ users, currentUser, onRefresh }) {
           placeholder="Buscar por nombre o email..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          onFocus={e => e.target.style.borderColor='#6B5CFF'}
-          onBlur={e => e.target.style.borderColor='rgba(255,255,255,.08)'}
+          onFocus={e => e.target.style.borderColor='var(--primary)'}
+          onBlur={e => e.target.style.borderColor='var(--border)'}
         />
         <select
           value={filterRol}
@@ -241,7 +242,7 @@ function TabMiembros({ users, currentUser, onRefresh }) {
       <div style={S.card}>
         <div style={S.sectionLabel}>{filtered.length} usuario{filtered.length !== 1 ? 's' : ''}</div>
         {filtered.length === 0 && (
-          <p style={{ color:'#475569', fontSize:14, textAlign:'center', padding:'24px 0' }}>
+          <p style={{ color:'var(--text-muted)', fontSize:14, textAlign:'center', padding:'24px 0' }}>
             No se encontraron usuarios con ese criterio.
           </p>
         )}
@@ -249,24 +250,24 @@ function TabMiembros({ users, currentUser, onRefresh }) {
           <div key={u.id} style={{ ...S.row, opacity: u.activo === 0 ? .45 : 1 }}>
             <Avatar nombre={u.nombre} email={u.email} />
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontWeight:600, fontSize:14, color:'#F1F5F9', display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
+              <div style={{ fontWeight:600, fontSize:14, color:'var(--text)', display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
                 {u.nombre || '—'}
                 {u.id === currentUser?.id && (
-                  <span style={{ fontSize:10, background:'rgba(167,139,250,.15)', color:'#A78BFA', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Vos</span>
+                  <span style={{ fontSize:10, background:'var(--primary-soft)', color:'var(--primary)', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Vos</span>
                 )}
                 {!u.activo && (
-                  <span style={{ fontSize:10, background:'rgba(239,68,68,.1)', color:'#F87171', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Inactivo</span>
+                  <span style={{ fontSize:10, background:'var(--c-danger-bg)', color:'var(--c-danger)', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Inactivo</span>
                 )}
               </div>
-              <div style={{ fontSize:12, color:'#475569', marginTop:2 }}>{u.email}</div>
+              <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{u.email}</div>
             </div>
             <RolBadge rol={u.rol} />
             <div style={{ display:'flex', gap:8, flexShrink:0 }}>
               <button style={S.btnGhost} onClick={() => openEdit(u)}>Editar</button>
               {u.id !== currentUser?.id && (
                 <button
-                  style={{ ...S.btnGhost, color: u.activo ? '#F87171' : '#10B981',
-                    borderColor: u.activo ? 'rgba(239,68,68,.25)' : 'rgba(16,185,129,.25)' }}
+                  style={{ ...S.btnGhost, color: u.activo ? 'var(--c-danger)' : 'var(--c-success)',
+                    borderColor: u.activo ? 'var(--c-danger-brd)' : 'var(--c-success-brd)' }}
                   onClick={() => toggleActivo(u)}
                 >
                   {u.activo ? 'Desactivar' : 'Activar'}
@@ -283,8 +284,8 @@ function TabMiembros({ users, currentUser, onRefresh }) {
           alignItems:'center', justifyContent:'center', zIndex:1000, padding:20 }}>
           <div style={{ ...S.card, width:'100%', maxWidth:440, margin:0 }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
-              <h3 style={{ margin:0, fontSize:17, fontWeight:700, color:'#F1F5F9' }}>Editar usuario</h3>
-              <button style={{ background:'none', border:'none', color:'#64748B', cursor:'pointer', fontSize:20 }}
+              <h3 style={{ margin:0, fontSize:17, fontWeight:700, color:'var(--text)' }}>Editar usuario</h3>
+              <button style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:20 }}
                 onClick={() => setEditUser(null)}>✕</button>
             </div>
             <form onSubmit={saveEdit}>
@@ -292,8 +293,8 @@ function TabMiembros({ users, currentUser, onRefresh }) {
                 <label style={S.label}>Nombre</label>
                 <input style={S.input} value={editForm.nombre}
                   onChange={e => setEditForm(f => ({...f, nombre:e.target.value}))}
-                  onFocus={e => e.target.style.borderColor='#6B5CFF'}
-                  onBlur={e => e.target.style.borderColor='rgba(255,255,255,.08)'} />
+                  onFocus={e => e.target.style.borderColor='var(--primary)'}
+                  onBlur={e => e.target.style.borderColor='var(--border)'} />
               </div>
               <div style={{ marginBottom:20 }}>
                 <label style={S.label}>Rol</label>
@@ -374,8 +375,8 @@ function TabRoles({ users }) {
             placeholder="Buscar usuario..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onFocus={e => e.target.style.borderColor='#6B5CFF'}
-            onBlur={e => e.target.style.borderColor='rgba(255,255,255,.08)'}
+            onFocus={e => e.target.style.borderColor='var(--primary)'}
+            onBlur={e => e.target.style.borderColor='var(--border)'}
           />
         </div>
         <div style={S.card}>
@@ -386,19 +387,19 @@ function TabRoles({ users }) {
               style={{
                 ...S.row, cursor:'pointer', borderRadius:8, padding:'10px 12px',
                 margin:'2px 0', border:'1px solid transparent',
-                background: selUser?.id === u.id ? 'rgba(107,92,255,.1)' : 'transparent',
-                borderColor: selUser?.id === u.id ? 'rgba(107,92,255,.3)' : 'transparent',
+                background: selUser?.id === u.id ? 'var(--primary-soft)' : 'transparent',
+                borderColor: selUser?.id === u.id ? 'var(--primary)' : 'transparent',
                 transition:'all .15s',
               }}
             >
               <Avatar nombre={u.nombre} email={u.email} size={32} />
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ fontSize:13, fontWeight:600, color:'#F1F5F9',
+                <div style={{ fontSize:13, fontWeight:600, color:'var(--text)',
                   overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                   {u.nombre || u.email}
                 </div>
-                <div style={{ fontSize:11, color: ROLE_META[u.rol]?.color || '#94A3B8' }}>
-                  {ROLE_META[u.rol]?.icon} {ROLE_META[u.rol]?.label || u.rol}
+                <div style={{ fontSize:11, color: ROLE_META[u.rol]?.color || 'var(--text-2)' }}>
+                  <RolIcono rol={u.rol} /> {ROLE_META[u.rol]?.label || u.rol}
                 </div>
               </div>
             </div>
@@ -410,8 +411,8 @@ function TabRoles({ users }) {
       <div>
         {!selUser ? (
           <div style={{ ...S.card, textAlign:'center', padding:'48px 24px' }}>
-            <div style={{ fontSize:36, marginBottom:12 }}>🔐</div>
-            <p style={{ color:'#475569', fontSize:14, margin:0 }}>
+            <div style={{ marginBottom:12 }}><Icons.Shield size={40} color="var(--primary)" /></div>
+            <p style={{ color:'var(--text-muted)', fontSize:14, margin:0 }}>
               Seleccioná un usuario para gestionar sus permisos de módulo
             </p>
           </div>
@@ -422,7 +423,7 @@ function TabRoles({ users }) {
               <div style={{ display:'flex', gap:12, alignItems:'center' }}>
                 <Avatar nombre={selUser.nombre} email={selUser.email} size={44} />
                 <div>
-                  <div style={{ fontWeight:700, fontSize:16, color:'#F1F5F9' }}>{selUser.nombre || selUser.email}</div>
+                  <div style={{ fontWeight:700, fontSize:16, color:'var(--text)' }}>{selUser.nombre || selUser.email}</div>
                   <RolBadge rol={selUser.rol} />
                 </div>
               </div>
@@ -452,11 +453,11 @@ function TabRoles({ users }) {
                 const current = permisos[m.key] ?? 0
                 return (
                   <div key={m.key} style={{ display:'flex', alignItems:'center', gap:12,
-                    padding:'10px 14px', borderRadius:10, background:'rgba(255,255,255,.02)',
-                    border:'1px solid rgba(255,255,255,.05)' }}>
+                    padding:'10px 14px', borderRadius:'var(--r)', background:'var(--bg)',
+                    border:'1px solid var(--border)' }}>
                     <div style={{ flex:1 }}>
-                      <div style={{ fontSize:13, fontWeight:600, color:'#E2E8F0' }}>{m.label}</div>
-                      <div style={{ fontSize:11, color:'#475569' }}>{m.desc}</div>
+                      <div style={{ fontSize:13, fontWeight:600, color:'var(--text)' }}>{m.label}</div>
+                      <div style={{ fontSize:11, color:'var(--text-muted)' }}>{m.desc}</div>
                     </div>
                     <div style={{ display:'flex', gap:6 }}>
                       {NIVELES.map(n => (
@@ -542,8 +543,8 @@ function TabInvitaciones() {
               placeholder="lider@iglesia.com"
               value={form.email}
               onChange={e => setForm(f => ({...f, email:e.target.value}))}
-              onFocus={e => e.target.style.borderColor='#6B5CFF'}
-              onBlur={e => e.target.style.borderColor='rgba(255,255,255,.08)'}
+              onFocus={e => e.target.style.borderColor='var(--primary)'}
+              onBlur={e => e.target.style.borderColor='var(--border)'}
             />
           </div>
           <div style={{ flex:1, minWidth:160 }}>
@@ -557,19 +558,19 @@ function TabInvitaciones() {
             </select>
           </div>
           <button type="submit" style={{ ...S.btnPrimary, height:42, flexShrink:0 }} disabled={sending}>
-            {sending ? 'Enviando...' : '✉️ Invitar'}
+            {sending ? 'Enviando...' : 'Invitar'}
           </button>
         </form>
 
         {/* Link generado */}
         {linkGenerado && (
-          <div style={{ marginTop:16, background:'rgba(16,185,129,.07)', border:'1px solid rgba(16,185,129,.2)',
-            borderRadius:10, padding:'12px 16px', display:'flex', alignItems:'center', gap:12 }}>
-            <div style={{ flex:1, fontSize:12, color:'#34D399', fontFamily:'monospace',
+          <div style={{ marginTop:16, background:'var(--c-success-bg)', border:'1px solid var(--c-success-brd)',
+            borderRadius:'var(--r)', padding:'12px 16px', display:'flex', alignItems:'center', gap:12 }}>
+            <div style={{ flex:1, fontSize:12, color:'var(--c-success)', fontFamily:'monospace',
               overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
               {linkGenerado}
             </div>
-            <button style={{ ...S.btnGhost, color:'#34D399', borderColor:'rgba(52,211,153,.3)', flexShrink:0 }}
+            <button style={{ ...S.btnGhost, color:'var(--c-success)', borderColor:'var(--c-success-brd)', flexShrink:0 }}
               onClick={() => copiarLink(linkGenerado)}>
               {copiado ? '✓ Copiado' : 'Copiar link'}
             </button>
@@ -584,18 +585,18 @@ function TabInvitaciones() {
             Pendientes ({pendientes.length})
           </div>
           {pendientes.length === 0 && (
-            <p style={{ color:'#475569', fontSize:13, padding:'12px 0', margin:0 }}>
+            <p style={{ color:'var(--text-muted)', fontSize:13, padding:'12px 0', margin:0 }}>
               No hay invitaciones pendientes.
             </p>
           )}
           {pendientes.map(inv => (
             <div key={inv.id} style={S.row}>
-              <div style={{ width:36, height:36, borderRadius:'50%', background:'rgba(107,92,255,.15)',
-                display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, flexShrink:0 }}>✉️</div>
+              <div style={{ width:36, height:36, borderRadius:'50%', background:'var(--primary-soft)',
+                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><Icons.Mail size={17} color="var(--primary)" /></div>
               <div style={{ flex:1 }}>
-                <div style={{ fontSize:14, fontWeight:600, color:'#F1F5F9' }}>{inv.email}</div>
-                <div style={{ fontSize:11, color:'#475569', marginTop:2 }}>
-                  {ROLE_META[inv.rol]?.icon} {ROLE_META[inv.rol]?.label || inv.rol}
+                <div style={{ fontSize:14, fontWeight:600, color:'var(--text)' }}>{inv.email}</div>
+                <div style={{ fontSize:11, color:'var(--text-muted)', marginTop:2, display:'flex', alignItems:'center', gap:4 }}>
+                  <RolIcono rol={inv.rol} /> {ROLE_META[inv.rol]?.label || inv.rol}
                   {inv.createdAt && ` · Enviada ${new Date(inv.createdAt).toLocaleDateString('es-AR')}`}
                 </div>
               </div>
@@ -616,10 +617,10 @@ function TabInvitaciones() {
           <div style={S.sectionLabel}>Aceptadas ({aceptadas.length})</div>
           {aceptadas.map(inv => (
             <div key={inv.id} style={{ ...S.row, opacity:.6 }}>
-              <span style={{ fontSize:16 }}>✅</span>
+              <Icons.CheckCircle size={18} color="var(--c-success)" />
               <div>
-                <div style={{ fontSize:13, fontWeight:600, color:'#F1F5F9' }}>{inv.email}</div>
-                <div style={{ fontSize:11, color:'#475569' }}>
+                <div style={{ fontSize:13, fontWeight:600, color:'var(--text)' }}>{inv.email}</div>
+                <div style={{ fontSize:11, color:'var(--text-muted)' }}>
                   {inv.acceptedAt && `Aceptada ${new Date(inv.acceptedAt).toLocaleDateString('es-AR')}`}
                 </div>
               </div>
@@ -644,7 +645,7 @@ function TabSesiones() {
       const user = JSON.parse(localStorage.getItem('user') || '{}')
       setSesiones([{
         id: 'current',
-        dispositivo: navigator.userAgent.includes('Mobile') ? '📱 Móvil' : '💻 Desktop',
+        dispositivo: navigator.userAgent.includes('Mobile') ? 'Móvil' : 'Desktop',
         navegador: navigator.userAgent.includes('Chrome') ? 'Chrome' : navigator.userAgent.includes('Safari') ? 'Safari' : 'Otro',
         ip: '—',
         lastActive: new Date().toISOString(),
@@ -677,11 +678,12 @@ function TabSesiones() {
     return d.toLocaleDateString('es-AR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })
   }
 
-  const deviceIcon = (s) => {
+  function DeviceIcon({ s }) {
     const ua = (s.dispositivo || s.userAgent || '').toLowerCase()
-    if (ua.includes('móvil') || ua.includes('mobile') || ua.includes('android') || ua.includes('iphone')) return '📱'
-    if (ua.includes('tablet') || ua.includes('ipad')) return '📟'
-    return '💻'
+    const I = (ua.includes('móvil') || ua.includes('mobile') || ua.includes('android') || ua.includes('iphone'))
+      ? Icons.Smartphone
+      : (ua.includes('tablet') || ua.includes('ipad')) ? Icons.Tablet : Icons.Monitor
+    return <I size={22} color={s.current ? 'var(--c-success)' : 'var(--text-2)'} />
   }
 
   return (
@@ -696,36 +698,36 @@ function TabSesiones() {
           )}
         </div>
 
-        {loading && <p style={{ color:'#475569', fontSize:13 }}>Cargando sesiones...</p>}
+        {loading && <p style={{ color:'var(--text-muted)', fontSize:13 }}>Cargando sesiones...</p>}
 
         {!loading && sesiones.length === 0 && (
-          <p style={{ color:'#475569', fontSize:13, padding:'12px 0' }}>No hay sesiones registradas.</p>
+          <p style={{ color:'var(--text-muted)', fontSize:13, padding:'12px 0' }}>No hay sesiones registradas.</p>
         )}
 
         {sesiones.map(s => (
           <div key={s.id} style={{ ...S.row, alignItems:'flex-start' }}>
-            <div style={{ width:40, height:40, borderRadius:10,
-              background: s.current ? 'rgba(16,185,129,.12)' : 'rgba(255,255,255,.04)',
-              border: s.current ? '1px solid rgba(16,185,129,.25)' : '1px solid rgba(255,255,255,.06)',
-              display:'flex', alignItems:'center', justifyContent:'center', fontSize:20, flexShrink:0 }}>
-              {deviceIcon(s)}
+            <div style={{ width:44, height:44, borderRadius:'var(--r)',
+              background: s.current ? 'var(--c-success-bg)' : 'var(--bg)',
+              border: s.current ? '1px solid var(--c-success-brd)' : '1px solid var(--border)',
+              display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+              <DeviceIcon s={s} />
             </div>
             <div style={{ flex:1 }}>
               <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
-                <span style={{ fontSize:14, fontWeight:600, color:'#F1F5F9' }}>
+                <span style={{ fontSize:14, fontWeight:600, color:'var(--text)' }}>
                   {s.dispositivo || s.navegador || 'Dispositivo desconocido'}
                 </span>
                 {s.current && (
-                  <span style={{ fontSize:10, background:'rgba(16,185,129,.15)', color:'#34D399',
+                  <span style={{ fontSize:10, background:'var(--c-success-bg)', color:'var(--c-success)',
                     padding:'2px 8px', borderRadius:99, fontWeight:700 }}>
                     Esta sesión
                   </span>
                 )}
               </div>
-              <div style={{ fontSize:12, color:'#475569', marginTop:3, display:'flex', gap:12, flexWrap:'wrap' }}>
+              <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:3, display:'flex', gap:12, flexWrap:'wrap' }}>
                 {s.ip && s.ip !== '—' && <span>IP: {s.ip}</span>}
-                {s.pais && <span>📍 {s.pais}</span>}
-                <span>⏱ {formatFecha(s.lastActive || s.updatedAt || s.createdAt)}</span>
+                {s.pais && <span style={{display:'inline-flex',alignItems:'center',gap:4}}><Icons.MapPin size={12} />{s.pais}</span>}
+                <span style={{display:'inline-flex',alignItems:'center',gap:4}}><Icons.Clock size={12} />{formatFecha(s.lastActive || s.updatedAt || s.createdAt)}</span>
               </div>
             </div>
             {!s.current && (
@@ -742,9 +744,9 @@ function TabSesiones() {
       </div>
 
       {/* Info de seguridad */}
-      <div style={{ ...S.cardSm, background:'rgba(107,92,255,.05)', border:'1px solid rgba(107,92,255,.15)' }}>
-        <div style={{ fontSize:13, color:'#A78BFA', fontWeight:600, marginBottom:4 }}>🔒 Sobre la seguridad de sesiones</div>
-        <p style={{ fontSize:12, color:'#64748B', margin:0, lineHeight:1.6 }}>
+      <div style={{ ...S.cardSm, background:'var(--primary-soft)', border:'1px solid var(--border-med)' }}>
+        <div style={{ fontSize:13, color:'var(--primary)', fontWeight:700, marginBottom:4, display:'flex', alignItems:'center', gap:6 }}><Icons.Shield size={15} />Sobre la seguridad de sesiones</div>
+        <p style={{ fontSize:12, color:'var(--text-2)', margin:0, lineHeight:1.6 }}>
           Cerrá sesiones que no reconocés. Si ves una sesión sospechosa, cambiá tu contraseña inmediatamente.
           Las sesiones expiran automáticamente si no se usan por 30 días.
         </p>
@@ -783,9 +785,9 @@ export default function ConfiguracionOrganizacion() {
         <Menu />
         <main className="main">
           <div style={{ textAlign:'center', padding:'80px 24px' }}>
-            <div style={{ fontSize:48, marginBottom:16 }}>🔐</div>
-            <h2 style={{ color:'#F1F5F9', fontSize:20, fontWeight:700 }}>Acceso restringido</h2>
-            <p style={{ color:'#64748B' }}>Esta sección es solo para pastores y administradores.</p>
+            <div style={{ marginBottom:16 }}><Icons.Shield size={48} color="var(--primary)" /></div>
+            <h2 style={{ color:'var(--text)', fontSize:20, fontWeight:700 }}>Acceso restringido</h2>
+            <p style={{ color:'var(--text-muted)' }}>Esta sección es solo para pastores y administradores.</p>
             <button style={S.btnGhost} onClick={() => navigate('/')}>← Volver al inicio</button>
           </div>
         </main>
@@ -796,24 +798,24 @@ export default function ConfiguracionOrganizacion() {
   return (
     <div className="layout">
       <Menu />
-      <main className="main" style={{ padding:0, background:'#070C18', minHeight:'100vh' }}>
-        <div style={S.inner}>
+      <main className="main">
+        <div>
 
           {/* Header */}
           <div style={S.header}>
             <div style={S.headerTop}>
               <button style={S.backBtn} onClick={() => navigate(-1)}
-                onMouseEnter={e => e.currentTarget.style.color='#A78BFA'}
-                onMouseLeave={e => e.currentTarget.style.color='#64748B'}>
+                onMouseEnter={e => e.currentTarget.style.color='var(--primary)'}
+                onMouseLeave={e => e.currentTarget.style.color='var(--text-muted)'}>
                 ← Volver
               </button>
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:16, flexWrap:'wrap' }}>
-              <div style={{ width:52, height:52, borderRadius:14,
-                background:'linear-gradient(135deg,#6B5CFF22,#4845D222)',
-                border:'1.5px solid rgba(107,92,255,.3)',
-                display:'flex', alignItems:'center', justifyContent:'center', fontSize:24 }}>
-                ⛪
+              <div style={{ width:56, height:56, borderRadius:'var(--r-lg)',
+                background:'var(--primary-soft)',
+                border:'1px solid var(--border-med)',
+                display:'flex', alignItems:'center', justifyContent:'center' }}>
+                <Icons.Building size={28} color="var(--primary)" />
               </div>
               <div>
                 <h1 style={S.title}>{iglesia?.nombre || 'Organización'}</h1>
@@ -834,10 +836,10 @@ export default function ConfiguracionOrganizacion() {
                   ...S.tab,
                   ...(tab === t.id ? S.tabActive : {}),
                 }}
-                onMouseEnter={e => { if (tab !== t.id) e.currentTarget.style.color='#E2E8F0' }}
-                onMouseLeave={e => { if (tab !== t.id) e.currentTarget.style.color='#64748B' }}
+                onMouseEnter={e => { if (tab !== t.id) e.currentTarget.style.color='var(--text)' }}
+                onMouseLeave={e => { if (tab !== t.id) e.currentTarget.style.color='var(--text-muted)' }}
               >
-                <span>{t.icon}</span> {t.label}
+                <t.icon size={16} /> {t.label}
               </button>
             ))}
           </div>
