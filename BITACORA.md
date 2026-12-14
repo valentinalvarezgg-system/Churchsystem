@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Discipulado: buscador dentro de los menús de personas — 2026-12-14
+
+**Estado actual:** el modal «Agregar relación de discipulado» ya no usa `<select>` nativos: cada campo (Discipulador / Discipulado) abre un menú con **su propio buscador adentro**. La lista queda acotada a 230px con scroll, en vez de la lista interminable de la screenshot.
+
+### Causa raíz (evidencia)
+- Los dos campos eran `<select>` nativos: un select del navegador no puede contener un input de búsqueda, y al abrirlo desplegaba la lista completa de personas (198 en la iglesia 2; el endpoint liviano devuelve hasta 60 en orden alfabético) desbordando sobre el modal, como en la captura del usuario.
+- El único filtro existente era un input global arriba del modal («Filtrar por nombre…») compartido por ambos campos: había que escribir ahí y después recorrer igual la lista desplegada. Valentín pidió la búsqueda adentro del menú.
+
+### Cambios aplicados
+- `Discipulado.jsx`: nuevo componente `PersonaSelect` — botón de 44px con la persona elegida (o «— Seleccionar —») y chevron; al abrir, un panel en flujo (el modal scrollea, no se recorta) con input `autoFocus` «Filtrar por nombre…», consulta con debounce de 180ms a `/discipulado/arbol/personas?search=`, lista `maxHeight:230px` con scroll, etapa en muted a la derecha y «✓» en la elegida. Excluye automáticamente a la persona ya elegida en el otro campo, y solo un panel puede estar abierto a la vez (`openSelect` en el modal). Fuera: el input global de búsqueda, los `<select>` y los estados `personas`/`search` del modal. Las validaciones de `guardar()` (ambos elegidos, personas distintas) no cambian. Backend sin cambios.
+- Service worker: caché `church-system-v32` → `v33` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin reinicio de backend.
+
+### Verificación
+- Build frontend OK en ambas copias; el chunk `Discipulado-*.js` contiene la consulta `arbol/personas` del nuevo componente. E2E en alpha (:4100) con relación temporal: POST 201 + GET del árbol correctos, limpieza de la fila de prueba hecha. Producción `/health` 200.
+
+### Pendiente
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Mapa de grupos → Árbol genealógico de discipulado — 2026-12-14
 
 **Estado actual:** la página `/mapa-grupos` ya no es un mapa geográfico: es el **árbol genealógico de las relaciones de discipulado** (quién discipuló a quién), construido desde `GET /discipulado/arbol`. En el menú lateral la entrada pasó a llamarse «Árbol genealógico». La iglesia 2 todavía no tiene relaciones registradas (198 personas, 0 grupos en DB), así que la página muestra su estado vacío con acceso directo a Discipulado para cargar la primera relación.

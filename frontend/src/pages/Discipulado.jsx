@@ -461,20 +461,79 @@ function NodoPanel({ nodo, links, onClose, onEliminarLink, t }) {
   )
 }
 
+// ── Select con búsqueda integrada ────────────────────────────────────
+// Reemplaza al <select> nativo (lista interminable sin buscador): el menú
+// trae su propio input para filtrar personas por nombre, con debounce.
+function PersonaSelect({ label, value, onChange, excludeId, open, onToggle, t }) {
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState([])
+  const [labelSel, setLabelSel] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setCargando(true)
+    const timer = setTimeout(() => {
+      apiFetch(`/discipulado/arbol/personas${q ? `?search=${encodeURIComponent(q)}` : ''}`)
+        .then(r => setResults((r || []).filter(p => String(p.id) !== String(excludeId || ''))))
+        .catch(() => setResults([]))
+        .finally(() => setCargando(false))
+    }, 180)
+    return () => clearTimeout(timer)
+  }, [open, q, excludeId])
+
+  function elegir(p) {
+    onChange(String(p.id))
+    setLabelSel(`${p.nombre} ${p.apellido || ''}`.trim())
+    setQ('')
+    if (onToggle) onToggle(false)
+  }
+
+  const btnStyle = {
+    padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border)',
+    background: 'var(--bg)', color: value ? 'var(--text)' : 'var(--text-muted)',
+    fontSize: 14, width: '100%', display: 'flex', justifyContent: 'space-between',
+    alignItems: 'center', gap: 8, cursor: 'pointer', minHeight: 44, textAlign: 'left',
+  }
+
+  return (
+    <div>
+      <label style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>{label}</label>
+      <button type="button" style={btnStyle} onClick={() => onToggle && onToggle(!open)}>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labelSel || t('selectPlaceholder')}</span>
+        <span style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>▾</span>
+      </button>
+      {open && (
+        <div style={{ marginTop: 6, border: '1px solid var(--border)', borderRadius: 10, background: 'var(--surface)', padding: 6 }}>
+          <input className="form-input" autoFocus placeholder={t('filterByName')} value={q} onChange={e => setQ(e.target.value)} style={{ marginBottom: 6 }} />
+          <div style={{ maxHeight: 230, overflowY: 'auto' }}>
+            {cargando && results.length === 0 ? (
+              <p style={{ padding: '8px 10px', fontSize: 12, color: 'var(--text-muted)' }}>{t('loading')}</p>
+            ) : results.length === 0 ? (
+              <p style={{ padding: '8px 10px', fontSize: 12, color: 'var(--text-muted)' }}>{t('noResults')}</p>
+            ) : results.map(p => (
+              <button key={p.id} type="button" onClick={() => elegir(p)}
+                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', background: String(p.id) === String(value) ? 'var(--primary-soft)' : 'transparent', border: 'none', borderRadius: 8, padding: '9px 10px', cursor: 'pointer', color: 'var(--text)', fontSize: 13, minHeight: 40 }}>
+                <span style={{ flex: 1 }}>{p.nombre} {p.apellido}</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{stageLabel(t, p.estadoEspiritual || '')}</span>
+                {String(p.id) === String(value) && <span style={{ color: 'var(--primary)', fontWeight: 700 }}>✓</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ── Modal agregar relación ───────────────────────────────────
 function ModalAgregarRelacion({ onClose, onGuardar, t }) {
-  const [personas, setPersonas] = useState([])
   const [discipulador, setDiscipulador] = useState('')
   const [discipulado, setDiscipulado]   = useState('')
   const [fechaInicio, setFechaInicio]   = useState('')
   const [notas, setNotas]               = useState('')
   const [loading, setLoading]           = useState(false)
-  const [search, setSearch]             = useState('')
-
-  useEffect(() => {
-    apiFetch(`/discipulado/arbol/personas${search ? `?search=${encodeURIComponent(search)}` : ''}`)
-      .then(setPersonas).catch(() => {})
-  }, [search])
+  const [openSelect, setOpenSelect]     = useState(null)
 
   async function guardar() {
     if (!discipulador || !discipulado) return toast.error(t('selectBoth'))
@@ -488,8 +547,6 @@ function ModalAgregarRelacion({ onClose, onGuardar, t }) {
     setLoading(false)
   }
 
-  const pSelect = { padding:'8px 12px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg)', color:'var(--text)', fontSize:14, width:'100%' }
-
   return (
     <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
       <div className="modal">
@@ -498,24 +555,10 @@ function ModalAgregarRelacion({ onClose, onGuardar, t }) {
           <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
         </div>
         <div className="modal-body" style={{display:'flex',flexDirection:'column',gap:14}}>
-          <div>
-            <label style={{fontSize:12,color:'var(--text-muted)',marginBottom:4,display:'block'}}>{t('searchPerson')}</label>
-            <input className="input" placeholder={t('filterByName')} value={search} onChange={e=>setSearch(e.target.value)} style={{marginBottom:10}}/>
-          </div>
-          <div>
-            <label style={{fontSize:12,color:'var(--text-muted)',marginBottom:4,display:'block'}}>{t('discipler')}</label>
-            <select style={pSelect} value={discipulador} onChange={e=>setDiscipulador(e.target.value)}>
-              <option value="">{t('selectPlaceholder')}</option>
-              {personas.map(p => <option key={p.id} value={p.id}>{p.nombre} {p.apellido} — {stageLabel(t, p.estadoEspiritual || '')}</option>)}
-            </select>
-          </div>
-          <div>
-            <label style={{fontSize:12,color:'var(--text-muted)',marginBottom:4,display:'block'}}>{t('discipled')}</label>
-            <select style={pSelect} value={discipulado} onChange={e=>setDiscipulado(e.target.value)}>
-              <option value="">{t('selectPlaceholder')}</option>
-              {personas.map(p => <option key={p.id} value={p.id}>{p.nombre} {p.apellido} — {stageLabel(t, p.estadoEspiritual || '')}</option>)}
-            </select>
-          </div>
+          <PersonaSelect label={t('discipler')} value={discipulador} onChange={setDiscipulador} excludeId={discipulado}
+            open={openSelect==='discipulador'} onToggle={o => setOpenSelect(o ? 'discipulador' : null)} t={t} />
+          <PersonaSelect label={t('discipled')} value={discipulado} onChange={setDiscipulado} excludeId={discipulador}
+            open={openSelect==='discipulado'} onToggle={o => setOpenSelect(o ? 'discipulado' : null)} t={t} />
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
             <div>
               <label style={{fontSize:12,color:'var(--text-muted)',marginBottom:4,display:'block'}}>{t('startDate')}</label>
