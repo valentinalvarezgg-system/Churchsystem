@@ -29,7 +29,7 @@ jobs:
             exit 1
           fi
 
-      - name: Guard: la DB no puede ser localhost
+      - name: Guard DB local no permitida en CI
         run: |
           case "$DATABASE_URL" in
             *localhost*|*127.0.0.1*)
