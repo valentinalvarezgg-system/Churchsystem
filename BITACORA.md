@@ -65,6 +65,29 @@
 
 ---
 
+## Grupos es el hub: Discipulado, Árbol y Liderazgo adentro como tabs — 2026-12-14
+
+**Estado actual:** la página **Grupos** reúne las cuatro áreas relacionadas en tabs — **Grupos · Discipulado · Árbol genealógico · Liderazgo** — reutilizando las páginas existentes como contenidos (`DiscipuladoContenido`, `MapaGruposContenido`, `LiderazgoContenido`, cada una con su wrapper de página conservado). Las rutas viejas siguen funcionando y abren el tab correspondiente; del menú lateral salieron las entradas separadas de Consolidación/Discipulado, Liderazgo y Árbol (queda solo Grupos).
+
+### Causa / pedido
+- Pedido de Valentín: «dentro de grupos va también discipulado y árbol genealógico», en continuidad con la unificación de datos anterior. Eran tres páginas/rutas separadas (más el pipeline) sobre las mismas personas y relaciones.
+
+### Cambios aplicados
+- `Discipulado.jsx`, `MapaGrupos.jsx`, `Liderazgo.jsx`: cada página exporta además su contenido sin layout (`*Contenido`) reutilizable dentro de otra página; el `default` sigue siendo la página completa con `Menu` para compatibilidad.
+- `Grupos.jsx`: barra de tabs Árbol/Discipulado/Liderazgo/Grupos (estado inicial por prop `initialTab` o `?tab=`), cabecera+nuevo grupo solo en su tab, y montaje por tab de cada contenido (sus datos cargan al entrar). Los modales de grupo no cambian.
+- `App.jsx`: `/discipulado` y `/consolidacion` → `<Grupos initialTab="discipulado">` conservando `AUDIT_ROLES` + `UpgradeGate modulo="consolidacion"`; `/mapa-grupos` → tab `arbol` con `MANAGEMENT_ROLES`; `/liderazgo` → tab `liderazgo` con `AUDIT_ROLES`. Fuera los imports lazy ya sin uso.
+- `Menu.jsx`: fuera las entradas separadas (Consolidación en PRO/MAX, Liderazgo y Árbol genealógico en MAX); Grupos queda como única entrada al hub en los tres tiers donde ya estaba. Los enlaces internos existentes (`navigate('/discipulado')`, «Ver en el árbol» con `?persona=`) aterrizan en el tab correcto.
+- Service worker: caché `church-system-v49` → `v50` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Build frontend OK en ambas copias; el chunk `Grupos-*.js` ahora contiene los tres contenidos («Red de personas y grupos», «Pipeline de liderazgo») y ya no se emiten chunks separados para Discipulado/MapaGrupos/Liderazgo desde App. Producción `/health` 200 y shell de `/app/grupos` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Organización: migrada al sistema Tahoe (fuera el tema custom separado) — 2026-12-14
 
 **Estado actual:** la página Organización usa el mismo sistema que el resto de la app — `<main className="main">` a ancho completo (sin la columna centrada de 960px que dejaba medio viewport vacío), cards/inputs/botones sobre tokens (`--surface`, `--border`, `--r-lg`, `--r-input`, `--gradient`, `--shadow-card`), y cero emoji como iconos.

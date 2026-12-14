@@ -30,7 +30,6 @@ const Calendario       = lazy(() => import('./pages/Calendario.jsx'))
 const Mensajes         = lazy(() => import('./pages/Mensajes.jsx'))
 const Alertas          = lazy(() => import('./pages/Alertas.jsx'))
 const Reportes         = lazy(() => import('./pages/Reportes.jsx'))
-const Consolidacion    = lazy(() => import('./pages/Discipulado.jsx'))
 const Comunicados      = lazy(() => import('./pages/Comunicados.jsx'))
 const ExcelIA          = lazy(() => import('./pages/ExcelIA.jsx'))
 const MiPerfil         = lazy(() => import('./pages/MiPerfil.jsx'))
@@ -44,8 +43,6 @@ const GodMode          = lazy(() => import('./pages/GodMode.jsx'))
 const GodModeLogin     = lazy(() => import('./pages/GodModeLogin.jsx'))
 const Analytics        = lazy(() => import('./pages/Analytics.jsx'))
 const Documentos       = lazy(() => import('./pages/Documentos.jsx'))
-const Liderazgo        = lazy(() => import('./pages/Liderazgo.jsx'))
-const MapaGrupos       = lazy(() => import('./pages/MapaGrupos.jsx'))
 const PortalMiembro    = lazy(() => import('./pages/PortalMiembro.jsx'))
 const Billing           = lazy(() => import('./pages/Billing.jsx'))
 const Checkout          = lazy(() => import('./pages/Checkout.jsx'))
@@ -179,8 +176,8 @@ export default function App() {
           <Route path="/mensajes"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="mensajes"><Mensajes /></UpgradeGate>} />} />
           <Route path="/alertas"       element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="alertas"><Alertas /></UpgradeGate>} />} />
           <Route path="/reportes"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="reportes"><Reportes /></UpgradeGate>} />} />
-          <Route path="/discipulado"   element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Consolidacion title="Discipulado" /></UpgradeGate>} />} />
-          <Route path="/consolidacion" element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Consolidacion title="Consolidación" /></UpgradeGate>} />} />
+          <Route path="/discipulado"   element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
+          <Route path="/consolidacion" element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
           <Route path="/finanzas"      element={<Navigate to="/" replace />} />
           <Route path="/oracion"       element={<Navigate to="/" replace />} />
           <Route path="/comunicados"   element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Comunicados />} />} />
@@ -198,8 +195,8 @@ export default function App() {
           <Route path="/historial"     element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="historial"><Historial /></UpgradeGate>} />} />
           <Route path="/documentos"    element={<ProtectedRoute roles={AUDIT_ROLES} element={<Documentos />} />} />
           <Route path="/inventario"    element={<ProtectedRoute roles={APP_ROLES} element={<Inventario />} />} />
-          <Route path="/liderazgo"     element={<ProtectedRoute roles={AUDIT_ROLES} element={<Liderazgo />} />} />
-          <Route path="/mapa-grupos"   element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<MapaGrupos />} />} />
+          <Route path="/liderazgo"     element={<ProtectedRoute roles={AUDIT_ROLES} element={<Grupos initialTab="liderazgo" />} />} />
+          <Route path="/mapa-grupos"   element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Grupos initialTab="arbol" />} />} />
           {/* Portal del miembro — ruta pública con auth propia */}
           <Route path="/portal"        element={<PortalMiembro />} />
           <Route path="/portal/*"      element={<PortalMiembro />} />

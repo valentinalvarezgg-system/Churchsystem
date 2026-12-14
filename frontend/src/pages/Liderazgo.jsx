@@ -121,7 +121,7 @@ function PipelineCard({ item, onUpdate, onDelete, personas, onVerArbol }) {
   )
 }
 
-export default function Liderazgo() {
+export function LiderazgoContenido() {
   const navigate = useNavigate()
   const [data, setData]         = useState({ rows:[], etapas:[] })
   const [personas, setPersonas] = useState([])
@@ -166,8 +166,7 @@ export default function Liderazgo() {
   const porEtapa = ETAPAS.reduce((acc, e) => ({ ...acc, [e]: data.rows.filter(r => r.etapa === e).length }), {})
 
   return (
-    <div className="layout"><Menu />
-      <main className="main">
+    <>
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.TrendingUp size={22} /> Pipeline de liderazgo</h1>
@@ -248,10 +247,17 @@ export default function Liderazgo() {
             </div>
           </div>
         )}
-      </main>
       <ConfirmModal open={!!confirmDel} onClose={() => setConfirmDel(null)} onConfirm={eliminar}
         title="¿Eliminar del pipeline?" danger message="Esta persona será removida del pipeline de liderazgo."
         confirmLabel="Eliminar" cancelLabel="Cancelar" />
+    </>
+  )
+}
+
+export default function Liderazgo() {
+  return (
+    <div className="layout"><Menu />
+      <main className="main"><LiderazgoContenido /></main>
     </div>
   )
 }

@@ -63,7 +63,6 @@ const NAV_SECTIONS_BY_TIER = {
       { to:'/asistencia', icon:'Attendance', labelKey:'attendance' },
       { to:'/checkin', icon:'CheckIn', labelKey:'checkin' },
       { to:'/calendario', icon:'Calendar', labelKey:'calendar' },
-      { to:'/consolidacion', icon:'Users', labelKey:'consolidation' },
     ] },
     { titleKey:'areas', links:AREAS_LINKS },
     { titleKey:'management', links:[
@@ -81,7 +80,6 @@ const NAV_SECTIONS_BY_TIER = {
       { to:'/asistencia', icon:'Attendance', labelKey:'attendance' },
       { to:'/checkin', icon:'CheckIn', labelKey:'checkin' },
       { to:'/calendario', icon:'Calendar', labelKey:'calendar' },
-      { to:'/consolidacion', icon:'Users', labelKey:'consolidation' },
     ] },
     { titleKey:'areas', links:AREAS_LINKS },
     { titleKey:'management', links:[
@@ -100,8 +98,6 @@ const NAV_SECTIONS_BY_TIER = {
       { to:'/permisos', icon:'Shield', labelKey:'permissions' },
       { to:'/historial', icon:'History', labelKey:'history' },
       { to:'/documentos', icon:'FileText', label:'Documentos' },
-      { to:'/liderazgo', icon:'TrendingUp', label:'Liderazgo' },
-      { to:'/mapa-grupos', icon:'Users', labelKey:'mapaGrupos' },
       { to:'/configuracion', icon:'Settings', labelKey:'settings' },
     ] },
   ],

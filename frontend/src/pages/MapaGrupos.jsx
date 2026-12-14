@@ -176,7 +176,7 @@ function boundsDe(pos) {
   return { x: minx - pad, y: miny - pad, w: (maxx - minx) + pad * 2, h: (maxy - miny) + pad * 2 }
 }
 
-export default function MapaGrupos() {
+export function MapaGruposContenido() {
   const navigate = useNavigate()
   const { isPhone } = useOrientation()
   const [data, setData] = useState({ nodos: [], links: [], raices: [] })
@@ -407,8 +407,7 @@ export default function MapaGrupos() {
   }
 
   return (
-    <div className="layout"><Menu />
-      <main className="main" style={{ padding: isPhone ? 16 : 24 }}>
+    <>
         <div className="page-header" style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 220 }}>
             <h1 className="page-title">
@@ -781,7 +780,14 @@ export default function MapaGrupos() {
             )}
           </div>
         )}
-      </main>
+    </>
+  )
+}
+
+export default function MapaGrupos() {
+  return (
+    <div className="layout"><Menu />
+      <main className="main"><MapaGruposContenido /></main>
     </div>
   )
 }

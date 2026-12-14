@@ -7,6 +7,9 @@ import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 import { makeI18n } from '../lib/i18n.js'
 import ChatGrupo from '../components/ChatGrupo.jsx'
+import { DiscipuladoContenido } from './Discipulado.jsx'
+import { MapaGruposContenido } from './MapaGrupos.jsx'
+import { LiderazgoContenido } from './Liderazgo.jsx'
 import { useOrientation } from '../hooks/useOrientation.js'
 
 const GRUP_I18N = {
@@ -16,6 +19,7 @@ const GRUP_I18N = {
         nameRequired:'El nombre del grupo es obligatorio', namePlaceholder:'Ej: Grupo de jóvenes — Domingo mañana',
         addMember:'Agregar miembro', add:'Agregar', searchMemberPh:'Buscar por nombre o apellido…', searchHint:'Escribí al menos 2 letras para buscar',
         memberAdded:'Miembro agregado al grupo', memberRemoved:'Miembro quitado del grupo', removeMember:'Quitar', currentlyIn:'Actualmente en',
+        tabGrupos:'Grupos', tabDiscipulado:'Discipulado', tabArbol:'Árbol genealógico', tabLiderazgo:'Liderazgo',
         members:'miembro(s)', noMembers:'Sin miembros asignados',
         specialCulto:'Sin culto', nameCol:'Nombre', phoneCol:'Teléfono', statusCol:'Estado',
         delTitle:'¿Eliminar grupo?', delSuffix:'será eliminado. Sus miembros quedarán sin grupo.',
@@ -26,6 +30,7 @@ const GRUP_I18N = {
         nameRequired:'O nome do grupo é obrigatório', namePlaceholder:'Ex: Grupo de jovens — Domingo de manhã',
         addMember:'Adicionar membro', add:'Adicionar', searchMemberPh:'Buscar por nome ou sobrenome…', searchHint:'Digite pelo menos 2 letras para buscar',
         memberAdded:'Membro adicionado ao grupo', memberRemoved:'Membro removido do grupo', removeMember:'Remover', currentlyIn:'Atualmente em',
+        tabGrupos:'Grupos', tabDiscipulado:'Discipulado', tabArbol:'Árvore genealógica', tabLiderazgo:'Liderança',
         members:'membro(s)', noMembers:'Sem membros atribuídos',
         specialCulto:'Sem culto', nameCol:'Nome', phoneCol:'Telefone', statusCol:'Estado',
         delTitle:'Excluir grupo?', delSuffix:'será excluído. Seus membros ficarão sem grupo.',
@@ -36,6 +41,7 @@ const GRUP_I18N = {
         nameRequired:'Group name is required', namePlaceholder:'E.g.: Youth group — Sunday morning',
         addMember:'Add member', add:'Add', searchMemberPh:'Search by first or last name…', searchHint:'Type at least 2 letters to search',
         memberAdded:'Member added to group', memberRemoved:'Member removed from group', removeMember:'Remove', currentlyIn:'Currently in',
+        tabGrupos:'Groups', tabDiscipulado:'Discipleship', tabArbol:'Family tree', tabLiderazgo:'Leadership',
         members:'member(s)', noMembers:'No assigned members',
         specialCulto:'No service', nameCol:'Name', phoneCol:'Phone', statusCol:'Status',
         delTitle:'Delete group?', delSuffix:'will be deleted. Its members will have no group.',
@@ -278,7 +284,7 @@ function StatsPanel({ grupoId }) {
 }
 
 // ── Componente principal ─────────────────────────────────────
-export default function Grupos() {
+export default function Grupos({ initialTab }) {
   const t = makeI18n(GRUP_I18N)
   const user = getUser()
   const canDelete = user?.rol === 'PASTOR_GENERAL'
@@ -289,6 +295,13 @@ export default function Grupos() {
   const [modal, setModal]           = useState(null)
   const [detalle, setDetalle]       = useState(null)
   const [detalleTab, setDetalleTab] = useState('members')
+  // Hub unificado: Grupos + Discipulado + Árbol + Liderazgo en una página.
+  // Las rutas viejas (/discipulado, /mapa-grupos, /liderazgo) abren acá con initialTab.
+  const [tabHub, setTabHub] = useState(() => {
+    if (initialTab) return initialTab
+    const p = new URLSearchParams(window.location.search).get('tab')
+    return ['grupos', 'discipulado', 'arbol', 'liderazgo'].includes(p) ? p : 'grupos'
+  })
   const [form, setForm]             = useState(EMPTY)
   const [msg, setMsg]               = useState(null)
   const [confirmDel, setConfirmDel] = useState(null)
@@ -376,10 +389,21 @@ export default function Grupos() {
     <div className="layout">
       <Menu />
       <main className="main">
-        <div className="page-header">
-          <h1 className="page-title"><Icons.Groups /> {t('title')} <span style={{fontSize:15,fontWeight:400,color:'var(--text-muted)'}}>({grupos.length})</span></h1>
-          <button className="btn btn-primary" onClick={()=>openModal()}>{t('newGroup')}</button>
+        {tabHub==='grupos' && (
+          <div className="page-header">
+            <h1 className="page-title"><Icons.Groups /> {t('title')} <span style={{fontSize:15,fontWeight:400,color:'var(--text-muted)'}}>({grupos.length})</span></h1>
+            <button className="btn btn-primary" onClick={()=>openModal()}>{t('newGroup')}</button>
+          </div>
+        )}
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
+          {[['grupos',Icons.Groups,t('tabGrupos')],['discipulado',Icons.Heart,t('tabDiscipulado')],['arbol',Icons.Users,t('tabArbol')],['liderazgo',Icons.TrendingUp,t('tabLiderazgo')]].map(([id,Ic,lbl])=>(
+            <button key={id} type="button" onClick={()=>setTabHub(id)}
+              style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 16px',borderRadius:20,fontSize:13,fontWeight:700,cursor:'pointer',minHeight:38,border:`1px solid ${tabHub===id?'var(--primary)':'var(--border)'}`,background:tabHub===id?'var(--primary-soft)':'transparent',color:tabHub===id?'var(--primary)':'var(--text-2)'}}>
+              <Ic size={16} />{lbl}
+            </button>
+          ))}
         </div>
+        {tabHub==='grupos' && (<>
         {msg && <div className={`alert alert-${msg.type}`}>{msg.text}</div>}
         {loading
           ? <div className="empty"><p>Cargando...</p></div>
@@ -406,6 +430,11 @@ export default function Grupos() {
               ))}
             </div>
         }
+        </>)}
+
+        {tabHub==='discipulado' && <DiscipuladoContenido />}
+        {tabHub==='arbol' && <MapaGruposContenido />}
+        {tabHub==='liderazgo' && <LiderazgoContenido />}
 
         {/* ── Modal editar/crear ── */}
         {modal && (

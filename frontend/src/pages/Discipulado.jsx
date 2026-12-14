@@ -580,7 +580,7 @@ function ModalAgregarRelacion({ onClose, onGuardar, t }) {
 }
 
 // ── Componente principal ─────────────────────────────────────
-export default function Discipulado({ title }) {
+export function DiscipuladoContenido({ title }) {
   const t = makeI18n(I18N)
   const navigate = useNavigate()
   const { isPhone } = useOrientation()
@@ -659,9 +659,7 @@ export default function Discipulado({ title }) {
   })
 
   return (
-    <div className="layout">
-      <Menu />
-      <main className="main">
+    <>
         <div className="page-header">
           <h1 className="page-title">{title || t('title')}</h1>
           <div style={{display:'flex',gap:4,background:'var(--bg-2)',borderRadius:10,padding:3}}>
@@ -805,7 +803,15 @@ export default function Discipulado({ title }) {
           message={t('confirmDeleteMsg')}
           danger
         />
-      </main>
+    </>
+  )
+}
+
+export default function Discipulado(props) {
+  return (
+    <div className="layout">
+      <Menu />
+      <main className="main"><DiscipuladoContenido {...props} /></main>
     </div>
   )
 }
