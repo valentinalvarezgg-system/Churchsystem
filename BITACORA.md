@@ -65,6 +65,27 @@
 
 ---
 
+## Asistencia mobile: check de presencia sobrio (fuera el «OK» fluorescente) — 2026-12-14
+
+**Estado actual:** en el modal de asistencia del celular, la persona presente se marca con una spunta blanca sobre verde de sistema y fondo `--c-success-bg` suave; la ausente muestra un cuadrado vacío con borde visible (antes era un bloque negro sin borde). La fila buscar + «Marcar todos» queda en una sola línea.
+
+### Causa / pedido
+- Pedido de Valentín («Da sistemare») con screenshot mobile: las cards presentes eran verde saturado entero con un cuadrado verde fluorescente y el texto «OK» en vez de una spunta; el cuadrado de los ausentes era un hueco negro sin borde; el buscador ocupaba todo el ancho y «Marcar todos» caía solo en la segunda línea. En desktop el checkbox iba en violeta (`--primary`) sobre fila verde, con header «OK» en texto.
+
+### Cambios aplicados
+- `Asistencia.jsx`: el indicador mobile usa `Icons.Check` (spunta, trazo 3) en vez del texto «OK»; el header desktop «OK» pasa a la misma spunta y el checkbox de escritorio a acento `--c-success`; buscador con `flex:1/min-width:140` para compartir renglón con «Marcar todos»; contador de presentes en `--text-2`.
+- `theme.css`: `.attendance-check` 36px con borde 2px `--border-med` y fondo transparente en reposo (el cuadrado vacío ahora se ve en ambos temas); presente con fondo/borde `--c-success` y spunta blanca. La card presente mantiene los tokens `--c-success-bg/brd` ya existentes.
+- Service worker: caché `church-system-v54` → `v55` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Build frontend OK en ambas copias; sin referencias al texto «OK» como indicador en el componente mobile/desktop. Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Perfil: «No encontrada» era un 500 por la columna fotoUrl faltante — 2026-12-14
 
 **Estado actual:** tocar una persona (desde Alertas en móvil, Personas, etc.) abre su perfil completo. La columna `Persona.fotoUrl` se crea sola al primer uso en bancos viejos.

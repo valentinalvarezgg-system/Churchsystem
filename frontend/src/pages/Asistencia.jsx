@@ -348,7 +348,7 @@ export default function Asistencia() {
           <div style={{display:'grid',gap:0}}>
             <div style={{padding:'14px 18px',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:10}}>
               <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
-                {detalle && <span style={{fontSize:13,color:'var(--text-muted)',fontWeight:700}}>{presentes.size}/{detalle.personas.length} presentes</span>}
+                {detalle && <span style={{fontSize:13,color:'var(--text-2)',fontWeight:700}}>{presentes.size}/{detalle.personas.length} presentes</span>}
                 {msg && <span className={`alert alert-${msg.type}`} style={{padding:'7px 10px',fontSize:12}}>{msg.text}</span>}
               </div>
               <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
@@ -361,7 +361,7 @@ export default function Asistencia() {
             </div>
 
             <div style={{padding:'12px 18px',borderBottom:'1px solid var(--border)',display:'flex',gap:10,flexWrap:'wrap'}}>
-              <input name="h" className="input input-search" placeholder="Buscar persona..." value={search} onChange={e=>setSearch(e.target.value)} style={{flex:'1 1 220px'}} />
+              <input name="h" className="input input-search" placeholder="Buscar persona..." value={search} onChange={e=>setSearch(e.target.value)} style={{flex:1,minWidth:140}} />
               {detalle && (
                 <button className="btn btn-ghost btn-sm" onClick={()=>setPresentes(p=>p.size===detalle.personas.length?new Set():new Set((detalle?.personas || []).map(x=>Number(x.id))))}>
                   {presentes.size===detalle.personas?.length ? t('unmarkAll') : t('markAll')}
@@ -447,7 +447,7 @@ function AsistenciaPhone({ personas, presentes, canManage, togglePresente }) {
         return (
           <button key={p.id} className={`attendance-person-card${checked ? ' is-present' : ''}`}
             onClick={() => canManage && togglePresente(Number(p.id))}>
-            <span className="attendance-check">{checked ? 'OK' : ''}</span>
+            <span className="attendance-check">{checked && <Icons.Check size={19} strokeWidth={3} />}</span>
             <span className="attendance-person-name">{p.nombre} {p.apellido}</span>
             <span className={`badge badge-${p.estado?.toLowerCase()}`}>{p.estado}</span>
           </button>
@@ -461,12 +461,12 @@ function AsistenciaDesktop({ personas, presentes, canManage, togglePresente }) {
   return (
     <div className="attendance-table-wrap" style={{maxHeight:'calc(88dvh - 250px)',overflowY:'auto',overflowX:'auto'}}>
       <table style={{minWidth:500}}>
-        <thead><tr><th style={{width:44}}>OK</th><th>Nombre</th><th>Estado</th></tr></thead>
+        <thead><tr><th style={{width:44}}><Icons.Check size={14} /></th><th>Nombre</th><th>Estado</th></tr></thead>
         <tbody>{(personas || []).map(p => {
           const checked = presentes.has(Number(p.id))
           return (
             <tr key={p.id} onClick={()=>canManage&&togglePresente(Number(p.id))} style={{cursor:canManage?'pointer':'default',background:checked?'var(--c-success-bg)':''}}>
-              <td><input name="has" type="checkbox" readOnly checked={checked} style={{width:16,height:16,accentColor:'var(--primary)'}}/></td>
+              <td><input name="has" type="checkbox" readOnly checked={checked} style={{width:17,height:17,accentColor:'var(--c-success)'}}/></td>
               <td><strong>{p.nombre} {p.apellido}</strong></td>
               <td><span className={`badge badge-${p.estado?.toLowerCase()}`}>{p.estado}</span></td>
             </tr>
