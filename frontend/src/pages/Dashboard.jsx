@@ -5,6 +5,8 @@ import Menu from '../components/Menu.jsx'
 import { apiFetch, getStoredContext, getUser } from '../services/api.js'
 import { useDevice } from '../hooks/useDevice.js'
 import { useRealtimeQuery } from '../hooks/useRealtimeQuery.js'
+import { AnalyticsContenido } from './Analytics.jsx'
+import { DashboardPremiumContenido } from './DashboardPremium.jsx'
 
 const DASH_I18N = {
   es: {
@@ -18,6 +20,7 @@ const DASH_I18N = {
     quick:'Acceso rápido', growth:'Crecimiento mensual', last12:'últimos 12 meses', noGrowth:'Sin datos de crecimiento aún',
     status:'Estado', consolidation:'Consolidación', activePrayer:'Oración activa', noTracking:'Sin seguimiento',
     recentActivity:'Actividad reciente', firstSteps:'Primeros pasos', trialDays:'{days} días de prueba restantes',
+    tabResumen:'Resumen', tabAnalytics:'Analytics', tabPremium:'Vista Ejecutiva',
     collapse:'Colapsar', loadError:'No se pudo cargar el dashboard.', retry:'Reintentar',
     setupSteps:['Registrá tu primera persona','Creá un grupo o célula','Registrá un culto','Enviá un comunicado','Invitá a un líder o colaborador'],
     actions:[
@@ -37,6 +40,7 @@ const DASH_I18N = {
     quick:'Acesso rápido', growth:'Crescimento mensal', last12:'últimos 12 meses', noGrowth:'Sem dados de crescimento ainda',
     status:'Estado', consolidation:'Consolidação', activePrayer:'Oração ativa', noTracking:'Sem acompanhamento',
     recentActivity:'Atividade recente', firstSteps:'Primeiros passos', trialDays:'{days} dias de teste restantes',
+    tabResumen:'Resumo', tabAnalytics:'Análises', tabPremium:'Visão Executiva',
     collapse:'Recolher', loadError:'Não foi possível carregar o dashboard.', retry:'Tentar novamente',
     setupSteps:['Registre sua primeira pessoa','Crie um grupo ou célula','Registre um culto','Envie um comunicado','Convide um líder ou colaborador'],
     actions:[
@@ -56,6 +60,7 @@ const DASH_I18N = {
     quick:'Quick access', growth:'Monthly growth', last12:'last 12 months', noGrowth:'No growth data yet',
     status:'Status', consolidation:'Consolidation', activePrayer:'Active prayer', noTracking:'No follow-up',
     recentActivity:'Recent activity', firstSteps:'First steps', trialDays:'{days} trial days left',
+    tabResumen:'Summary', tabAnalytics:'Analytics', tabPremium:'Executive View',
     collapse:'Collapse', loadError:'Could not load the dashboard.', retry:'Retry',
     setupSteps:['Register your first person','Create a group or cell','Register a service','Send an announcement','Invite a leader or collaborator'],
     actions:[
@@ -192,11 +197,18 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
   )
 }
 
-export default function Dashboard() {
+export default function Dashboard({ initialTab }) {
   const navigate   = useNavigate()
   const user       = getUser()
   const ori = useDevice()
   const { data: overview, loading, error } = useRealtimeQuery('stats-overview', () => apiFetch('/stats/overview'), [], { intervalMs: ori.isPhone ? 15000 : 10000 })
+  // Hub unificado: Resumen (dashboard clásico) + Analytics + Vista Ejecutiva.
+  // Las rutas viejas (/analytics, /premium) abren acá con initialTab.
+  const [tabHub, setTabHub] = useState(() => {
+    if (initialTab) return initialTab
+    const p = new URLSearchParams(window.location.search).get('tab')
+    return ['resumen', 'analytics', 'premium'].includes(p) ? p : 'resumen'
+  })
   const lang = (localStorage.getItem('church_lang') || user?.idioma || getStoredContext().lang || 'es').slice(0, 2)
   const copy = DASH_I18N[lang] || DASH_I18N.es
   const txt = key => copy[key] || DASH_I18N.es[key] || key
@@ -237,6 +249,17 @@ export default function Dashboard() {
     <div className="layout"><Menu />
       <main className="main">
 
+        {/* ── Tabs del hub ─────────────────────────────────────────── */}
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
+          {[['resumen',Icons.Dashboard,txt('tabResumen')],['analytics',Icons.Reports,txt('tabAnalytics')],['premium',Icons.Premium,txt('tabPremium')]].map(([id,Ic,lbl])=>(
+            <button key={id} type="button" onClick={()=>setTabHub(id)}
+              style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 16px',borderRadius:20,fontSize:13,fontWeight:700,cursor:'pointer',minHeight:38,border:`1px solid ${tabHub===id?'var(--primary)':'var(--border)'}`,background:tabHub===id?'var(--primary-soft)':'transparent',color:tabHub===id?'var(--primary)':'var(--text-2)'}}>
+              <Ic size={16} />{lbl}
+            </button>
+          ))}
+        </div>
+
+        {tabHub==='resumen' && (<>
         {/* ── Bienvenida ─────────────────────────────────────────── */}
         <div className="dashboard-welcome" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:24, flexWrap:'wrap', gap:12 }}>
           <div>
@@ -515,7 +538,10 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+        </>)}
 
+        {tabHub==='analytics' && <AnalyticsContenido />}
+        {tabHub==='premium' && <DashboardPremiumContenido />}
       </main>
     </div>
   )

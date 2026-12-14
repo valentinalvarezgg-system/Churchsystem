@@ -21,7 +21,6 @@ const Terminos         = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad       = lazy(() => import('./pages/Privacidad.jsx'))
 const FAQ              = lazy(() => import('./pages/FAQ.jsx'))
 const Dashboard        = lazy(() => import('./pages/Dashboard.jsx'))
-const DashboardPremium = lazy(() => import('./pages/DashboardPremium.jsx'))
 const Personas         = lazy(() => import('./pages/Personas.jsx'))
 const Perfil           = lazy(() => import('./pages/Perfil.jsx'))
 const Grupos           = lazy(() => import('./pages/Grupos.jsx'))
@@ -41,7 +40,6 @@ const Historial        = lazy(() => import('./pages/Historial.jsx'))
 const PromoCodes       = lazy(() => import('./pages/PromoCodes.jsx'))
 const GodMode          = lazy(() => import('./pages/GodMode.jsx'))
 const GodModeLogin     = lazy(() => import('./pages/GodModeLogin.jsx'))
-const Analytics        = lazy(() => import('./pages/Analytics.jsx'))
 const Documentos       = lazy(() => import('./pages/Documentos.jsx'))
 const PortalMiembro    = lazy(() => import('./pages/PortalMiembro.jsx'))
 const Billing           = lazy(() => import('./pages/Billing.jsx'))
@@ -162,7 +160,7 @@ export default function App() {
 
           {/* App — rutas protegidas */}
           <Route path="/"              element={<ProtectedRoute roles={APP_ROLES}   element={<Dashboard />} />} />
-          <Route path="/premium"       element={<ProtectedRoute roles={ADMIN_ROLES} element={<DashboardPremium />} />} />
+          <Route path="/premium"       element={<ProtectedRoute roles={ADMIN_ROLES} element={<Dashboard initialTab="premium" />} />} />
           <Route path="/personas"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Personas />} />} />
           <Route path="/personas/:id"  element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Perfil />} />} />
           <Route path="/grupos"            element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Grupos />} />} />
@@ -200,7 +198,7 @@ export default function App() {
           {/* Portal del miembro — ruta pública con auth propia */}
           <Route path="/portal"        element={<PortalMiembro />} />
           <Route path="/portal/*"      element={<PortalMiembro />} />
-          <Route path="/analytics"    element={<ProtectedRoute roles={APP_ROLES}   element={<Analytics />} />} />
+          <Route path="/analytics"    element={<ProtectedRoute roles={APP_ROLES}   element={<Dashboard initialTab="analytics" />} />} />
           <Route path="/billing"      element={<ProtectedRoute roles={ADMIN_ROLES} element={<Billing />} />} />
           <Route path="/checkout"     element={<ProtectedRoute roles={ADMIN_ROLES} element={<Checkout />} />} />
           <Route path="/app/checkout" element={<Navigate to="/checkout" replace />} />

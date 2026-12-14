@@ -100,7 +100,7 @@ function Card({ title, children, style: s }) {
   )
 }
 
-export default function DashboardPremium() {
+export function DashboardPremiumContenido() {
   const user = getUser()
   const { data, loading } = useRealtimeQuery(
     'stats-premium',
@@ -127,7 +127,7 @@ export default function DashboardPremium() {
   }
 
   if (loading) return (
-    <Layout title="Vista Ejecutiva">
+    <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 20 }}>
         {Array(5).fill(0).map((_, i) => (
           <div key={i} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 24, height: 130 }}>
@@ -137,14 +137,17 @@ export default function DashboardPremium() {
           </div>
         ))}
       </div>
-    </Layout>
+    </>
   )
 
   return (
-    <Layout
-      title={`${saludo}, ${user?.nombre?.split(' ')[0] || 'Pastor'}`}
-      subtitle={`Vista ejecutiva · ${mesLabel}`}
-    >
+    <>
+      <div className="page-header">
+        <div style={{ flex: 1 }}>
+          <h1 className="page-title">{`${saludo}, ${user?.nombre?.split(' ')[0] || 'Pastor'}`}</h1>
+          <p className="page-subtitle">{`Vista ejecutiva · ${mesLabel}`}</p>
+        </div>
+      </div>
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 24 }}>
         <KPI icon={<Icons.Users />} label="Total personas" value={personas.total || 0} delta={personas.variacion} color={COLORS.primary} />
@@ -210,6 +213,14 @@ export default function DashboardPremium() {
           </Card>
         </div>
       </div>
+    </>
+  )
+}
+
+export default function DashboardPremium() {
+  return (
+    <Layout title="Vista Ejecutiva">
+      <DashboardPremiumContenido />
     </Layout>
   )
 }

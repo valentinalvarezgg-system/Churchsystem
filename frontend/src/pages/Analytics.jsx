@@ -95,7 +95,7 @@ function InsightBadge({ icon, text, color = C.primary }) {
   )
 }
 
-export default function Analytics() {
+export function AnalyticsContenido() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -107,21 +107,21 @@ export default function Analytics() {
   }, [])
 
   if (loading) return (
-    <Layout>
+    <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300 }}>
         <div className="spinner" />
       </div>
-    </Layout>
+    </>
   )
 
   if (error) return (
-    <Layout>
+    <>
       <div className="empty">
         <div className="empty-icon"></div>
         <p>Error al cargar analytics: {error}</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>Reintentar</button>
       </div>
-    </Layout>
+    </>
   )
 
   const plan = data?.plan || 'STARTER'
@@ -221,7 +221,7 @@ export default function Analytics() {
     : null
 
   return (
-    <Layout>
+    <>
       <div style={{ padding: '0 0 40px' }}>
 
         {/* Header */}
@@ -356,6 +356,14 @@ export default function Analytics() {
           </div>
         )}
       </div>
+    </>
+  )
+}
+
+export default function Analytics() {
+  return (
+    <Layout>
+      <AnalyticsContenido />
     </Layout>
   )
 }

@@ -211,6 +211,29 @@
 
 ---
 
+## Dashboard = hub único: Resumen + Analytics + Vista Ejecutiva en tabs — 2026-12-14
+
+**Estado actual:** la página principal reúne las tres vistas de información en tabs — **Resumen** (el dashboard clásico), **Analytics** (KPIs por plan, insights y gráficos) y **Vista Ejecutiva** (KPIs con variación, tendencias semanales y actividad reciente) — sin repetir navegación entre páginas. Las rutas viejas `/analytics` y `/premium` abren el Dashboard en su tab, conservando roles y plan de acceso de antes.
+
+### Causa / pedido
+- Pedido de Valentín: «analytics, dashboard e vista premium non si possono compattare tutto in uno? mi perdo con tanta informazione ripetuta». Eran tres entradas de menú (Dashboard / Analytics / Vista Ejecutiva) con KPIs y tendencias solapadas entre sí.
+
+### Cambios aplicados
+- `Analytics.jsx` y `DashboardPremium.jsx`: exportan además su contenido sin layout (`AnalyticsContenido`, `DashboardPremiumContenido`); los `default` siguen siendo las páginas completas con `Layout`. En Vista Ejecutiva, el título/saludo que antes ponía `Layout` ahora vive dentro del contenido.
+- `Dashboard.jsx`: barra de tabs Resumen/Analytics/Vista Ejecutiva sobre el contenido (i18n es/pt/en), tab inicial por prop `initialTab` o `?tab=`; el resumen clásico (bienvenida, onboarding, KPIs, cultos, seguimientos, cumpleaños, acceso rápido, crecimiento y estado) queda intacto en su tab y solo se monta al estar activo.
+- `App.jsx`: `/analytics` → `<Dashboard initialTab="analytics">` con `APP_ROLES`; `/premium` → tab `premium` con `ADMIN_ROLES` (mismos gates de antes); fuera los imports lazy ya sin uso.
+- `Menu.jsx`: fuera las entradas Analytics y Vista Ejecutiva del menú principal (solo queda Dashboard como puerta única).
+- Service worker: caché `church-system-v60` → `v61` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Build frontend OK en ambas copias; el chunk `Dashboard-*.js` contiene los tres contenidos («Vista Ejecutiva», gráficos de Analytics) y ya no hay referencias huérfanas a `Analytics`/`DashboardPremium` en `App.jsx`. Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Requisitos de discipulado personalizables (wizard + preferencias) — 2026-12-14
 
 **Estado actual:** los requisitos/materiales del discipulado (Biblia básica, Consolidación 1/2, Discipulado 1/2, Plan Ministerio) ya no son una lista fija del código: cada iglesia define la suya en el **paso 5 del wizard inicial** y la puede modificar después en **Configuración → Pastoral → Discipulado**. La lista elegida se refleja en el progreso de cada persona (modal de materiales y contador X/N).

@@ -312,8 +312,6 @@ export default function Menu() {
         <nav className="sidebar-nav">
           <div className="nav-section">{tt('principal')}</div>
           {lnk('/', <Icons.Dashboard />, tt('dashboard'), true)}
-          {lnk('/analytics', <Icons.Reports />, 'Analytics')}
-          {isMax && lnk('/premium', <Icons.Premium />, tt('executive'))}
           {NAV_SECTIONS_BY_TIER[navTier].map(section => (
             <div key={section.titleKey}>
               {(() => {
