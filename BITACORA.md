@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Dashboard: branding Tahoe completo + más legible — 2026-12-14
+
+**Estado actual:** el Dashboard se lee mejor de un vistazo: KPI unificados en la paleta violeta de marca (salvo el % de asistencia, que conserva su color semántico), textos secundarios con más contraste (`--text-2` en vez de `--text-muted` en 10–11px), gráfico mensual visible, y cero colores hardcodeados en la página.
+
+### Causa / pedido
+- Pedido de Valentín con screenshot: «¿se puede arreglar mejor con el branding, de modo que se lea mejor todo?». En la captura: los 4 KPI de colores distintos hardcodeados (indigo/ámbar/cian/rojo, fuera de paleta), etiquetas de 10–11px en `--text-muted` sobre card oscura, barras de crecimiento casi invisibles (`--primary-soft` oscuro sobre superficie oscura, etiquetas de 9px), avatar multicolor por `hsl()` calculado, y radios/sombras inventados (14px, hex con alfa `${color}18`).
+
+### Cambios aplicados
+- `Dashboard.jsx` (sin cambios de lógica/datos): KPI con icono y número en `--primary` sobre tile `--primary-soft`, sombra `--shadow-card`/radio `--r-lg` del sistema y hover con tokens (el % de asistencia mantiene color semántico `pctColor`); bienvenida a 28px con `--font-title`, fecha en `--text-2` 14px y fuera el icono decorativo suelto; títulos de sección a 15px `--font-title` con icono `--primary` de 17px; textos secundarios 10–11px muted → 12–14px `--text-2` (seguimientos, cumpleaños, estados vacíos, metadatos); badges con más padding; filas y tiles de acceso rápido con radios `--r-lg`/`--r`, iconos `--primary` sobre `--primary-soft` (fuera `#2563EB/#16A34A/#0891B2`); gráfico mensual con barras `--primary` al 40% y última con `--gradient`, altura 96px y etiquetas 11–12px (fuera las de 9px); avatar con iniciales en `--primary-soft`/`--primary` (fuera el `hsl()` aleatorio); bordes semánticos a tokens (`--c-success-brd`, `--c-danger-brd`, `--border-med`) y barras de progreso con track `--border` visible. Verificado: `grep` de hex/`rgba(` numéricos en el archivo → 0.
+- Service worker: caché `church-system-v41` → `v42` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin cambios de backend.
+
+### Verificación
+- Build frontend OK en ambas copias (checklist de `BRANDING-RULES.md` §7: sin hex hardcodeados en la página, tokens en ambos temas, build OK). Producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in público: branding Tahoe aplicado (Nodo-C + paleta violeta) — 2026-12-14
 
 **Estado actual:** la pantalla pública del QR usa el sistema Tahoe del piloto Login/Registro: fondo degradé profundo con brillo violeta de marca y orbes, card translúcida con blur, **logo Nodo-C** (`BrandLogo`/`BrandMark`) en cabecera, estados de carga/error y éxito, y botones con el gradiente/token de marca. Los tamaños grandes de pie (turno anterior) se mantienen.

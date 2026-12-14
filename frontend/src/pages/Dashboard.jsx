@@ -69,8 +69,8 @@ const DASH_I18N = {
 // Mini barra de progreso inline
 function Bar({ pct, color = 'var(--primary)' }) {
   return (
-    <div style={{ height: 5, background: 'var(--bg-2)', borderRadius: 3, overflow: 'hidden', marginTop: 6 }}>
-      <div style={{ width: `${Math.min(pct, 100)}%`, height: '100%', background: color, borderRadius: 3, transition: 'width .5s ease' }} />
+    <div style={{ height: 7, background: 'var(--border)', borderRadius: 4, overflow: 'hidden', marginTop: 6 }}>
+      <div style={{ width: `${Math.min(pct, 100)}%`, height: '100%', background: color, borderRadius: 4, transition: 'width .5s ease' }} />
     </div>
   )
 }
@@ -78,13 +78,12 @@ function Bar({ pct, color = 'var(--primary)' }) {
 // Avatar con iniciales
 function Avatar({ nombre = '', apellido = '', size = 34 }) {
   const initials = `${nombre?.[0] || ''}${apellido?.[0] || ''}`.toUpperCase()
-  const hue = ((nombre.charCodeAt(0) || 0) * 7 + (apellido.charCodeAt(0) || 0) * 13) % 360
   return (
     <div style={{
-      width: size, height: size, borderRadius: 8, flexShrink: 0,
-      background: `hsl(${hue},55%,52%)`,
+      width: size, height: size, borderRadius: 'var(--r-sm)', flexShrink: 0,
+      background: 'var(--primary-soft)', border: '1px solid var(--border-med)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.36, fontWeight: 800, color: 'var(--surface)', letterSpacing: '-0.5px',
+      fontSize: size * 0.36, fontWeight: 800, color: 'var(--primary)', letterSpacing: '-0.5px',
     }}>{initials || '?'}</div>
   )
 }
@@ -142,15 +141,15 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
   if (done === steps.length) return null
 
   return (
-    <div className="card" style={{ marginBottom: 20, border: '1px solid rgba(99,102,241,0.25)' }}>
+    <div className="card" style={{ marginBottom: 20, border: '1px solid var(--border-med)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: collapsed ? 0 : 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(99,102,241,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 36, height: 36, borderRadius: 'var(--r-sm)', background: 'var(--primary-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icons.CheckCircle size={16} color="var(--primary)" />
           </div>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>{txt('firstSteps')} — {done}/{steps.length}</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-title)' }}>{txt('firstSteps')} — {done}/{steps.length}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-2)' }}>
               {txt('trialDays').replace('{days}', billingEstado.diasTrial ?? 0)}
             </div>
           </div>
@@ -162,7 +161,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
       </div>
       {!collapsed && (
         <>
-          <div style={{ height: 4, background: 'var(--bg-2)', borderRadius: 2, marginBottom: 14, overflow: 'hidden' }}>
+          <div style={{ height: 6, background: 'var(--border)', borderRadius: 3, marginBottom: 14, overflow: 'hidden' }}>
             <div style={{ width: `${(done / steps.length) * 100}%`, height: '100%', background: 'var(--primary)', borderRadius: 2, transition: 'width .4s ease' }} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -172,7 +171,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '8px 10px', borderRadius: 8,
                   background: s.done ? 'var(--c-success-bg)' : 'var(--bg)',
-                  border: `1px solid ${s.done ? 'rgba(22,163,74,0.15)' : 'var(--border)'}`,
+                  border: `1px solid ${s.done ? 'var(--c-success-brd)' : 'var(--border)'}`,
                   cursor: s.done ? 'default' : 'pointer',
                   transition: 'background .15s',
                 }}>
@@ -180,7 +179,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
                   ? <Icons.CheckCircle size={16} color="var(--c-success)" />
                   : <div style={{ width: 16, height: 16, borderRadius: '50%', border: '2px solid var(--border)', flexShrink: 0 }} />
                 }
-                <span style={{ fontSize: 13, color: s.done ? 'var(--c-success)' : 'var(--text)', textDecoration: s.done ? 'line-through' : 'none', flex: 1 }}>
+                <span style={{ fontSize: 14, color: s.done ? 'var(--c-success)' : 'var(--text)', textDecoration: s.done ? 'line-through' : 'none', flex: 1 }}>
                   {s.label}
                 </span>
                 {!s.done && <Icons.ChevronRight size={14} color="var(--text-muted)" />}
@@ -211,7 +210,7 @@ export default function Dashboard() {
       <main className="main">
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:12, marginTop:32 }}>
           {Array(6).fill(0).map((_,i) => (
-            <div key={i} style={{ height:88, borderRadius:12, background:'var(--bg-2)', animation:'pulse 1.5s ease-in-out infinite', animationDelay:`${i*0.1}s` }} />
+            <div key={i} style={{ height:88, borderRadius:'var(--r-lg)', background:'var(--bg-2)', animation:'pulse 1.5s ease-in-out infinite', animationDelay:`${i*0.1}s` }} />
           ))}
         </div>
       </main>
@@ -241,22 +240,21 @@ export default function Dashboard() {
         {/* ── Bienvenida ─────────────────────────────────────────── */}
         <div className="dashboard-welcome" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:24, flexWrap:'wrap', gap:12 }}>
           <div>
-            <h1 style={{ fontSize:23, fontWeight:800, letterSpacing:'-0.6px', margin:'0 0 3px', display:'flex', alignItems:'center', gap:8 }}>
+            <h1 style={{ fontSize:28, fontWeight:800, letterSpacing:'-0.6px', margin:'0 0 4px', fontFamily:'var(--font-title)' }}>
               {saludo}, {user?.nombre?.split(' ')[0] || txt('pastor')}
-              <Icons.Users size={20} color='var(--text-muted)' />
             </h1>
-            <p style={{ fontSize:13, color:'var(--text-muted)', margin:0 }}>{hoyStr.charAt(0).toUpperCase() + hoyStr.slice(1)}</p>
+            <p style={{ fontSize:14, color:'var(--text-2)', margin:0 }}>{hoyStr.charAt(0).toUpperCase() + hoyStr.slice(1)}</p>
           </div>
           {t.nuevosMes > 0 && (
             <div onClick={() => navigate('/personas')} style={{
-              padding:'8px 14px', borderRadius:8, cursor:'pointer',
-              background:'var(--c-success-bg)', border:'1px solid rgba(22,163,74,0.2)',
+              padding:'10px 16px', borderRadius:'var(--r)', cursor:'pointer',
+              background:'var(--c-success-bg)', border:'1px solid var(--c-success-brd)',
               display:'flex', alignItems:'center', gap:8,
             }}>
               <Icons.TrendingUp size={18} color='var(--c-success)' />
               <div>
-                <div style={{ fontSize:13, fontWeight:700, color:'var(--c-success)' }}>+{t.nuevosMes} {txt('newThisMonth')}</div>
-                <div style={{ fontSize:11, color:'var(--text-muted)' }}>{txt('newPeople')}</div>
+                <div style={{ fontSize:14, fontWeight:700, color:'var(--c-success)' }}>+{t.nuevosMes} {txt('newThisMonth')}</div>
+                <div style={{ fontSize:12, color:'var(--text-2)' }}>{txt('newPeople')}</div>
               </div>
             </div>
           )}
@@ -268,29 +266,29 @@ export default function Dashboard() {
         {/* ── Stats principales ──────────────────────────────────── */}
         <div style={{ display:'grid', gridTemplateColumns:`repeat(${ori.colsStats},1fr)`, gap: ori.isPhone ? 8 : 12, marginBottom: 20 }}>
           {[
-            { val: t.personas || 0,  lbl: txt('total'),      Ic: Icons.Users,       color:'#6366F1', path:'/personas' },
-            { val: t.visitantes||0,  lbl: txt('visitors'),   Ic: Icons.UserPlus,    color:'#D97706', path:'/personas' },
-            { val: t.grupos   || 0,  lbl: txt('groups'),     Ic: Icons.Groups,      color:'#0891B2', path:'/grupos' },
+            { val: t.personas || 0,  lbl: txt('total'),      Ic: Icons.Users,       color:'var(--primary)', path:'/personas' },
+            { val: t.visitantes||0,  lbl: txt('visitors'),   Ic: Icons.UserPlus,    color:'var(--primary)', path:'/personas' },
+            { val: t.grupos   || 0,  lbl: txt('groups'),     Ic: Icons.Groups,      color:'var(--primary)', path:'/grupos' },
             { val: pct+'%',          lbl: txt('attendance'), Ic: Icons.Reports,     color: pctColor, path:'/asistencia' },
           ].map(s => (
             <div key={s.lbl} onClick={() => navigate(s.path)}
               style={{
-                background:'var(--surface)', border:'1px solid var(--border)',
-                borderRadius:14, padding: ori.isPhone ? '14px 10px' : '18px 16px',
+                background:'var(--surface)', border:'1px solid var(--border)', boxShadow:'var(--shadow-card)',
+                borderRadius:'var(--r-lg)', padding: ori.isPhone ? '16px 10px' : '22px 16px',
                 display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
-                gap:6, cursor:'pointer', transition:'box-shadow .15s, transform .15s', textAlign:'center',
+                gap:8, cursor:'pointer', transition:'box-shadow .15s, transform .15s, border-color .15s', textAlign:'center',
               }}
-              onMouseEnter={e => { e.currentTarget.style.boxShadow=`0 0 0 2px ${s.color}40`; e.currentTarget.style.transform='translateY(-1px)' }}
-              onMouseLeave={e => { e.currentTarget.style.boxShadow=''; e.currentTarget.style.transform='' }}>
+              onMouseEnter={e => { e.currentTarget.style.boxShadow='var(--shadow-card-hover)'; e.currentTarget.style.borderColor='var(--primary)'; e.currentTarget.style.transform='translateY(-1px)' }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow='var(--shadow-card)'; e.currentTarget.style.borderColor='var(--border)'; e.currentTarget.style.transform='' }}>
               <div style={{
-                width:38, height:38, borderRadius:10,
-                background:`${s.color}18`,
+                width:44, height:44, borderRadius:'var(--r)',
+                background:'var(--primary-soft)',
                 display:'flex', alignItems:'center', justifyContent:'center',
               }}>
-                <s.Ic size={18} color={s.color} />
+                <s.Ic size={21} color="var(--primary)" />
               </div>
-              <div style={{ fontSize: ori.isPhone ? 22 : 26, fontWeight:800, color:s.color, lineHeight:1, letterSpacing:'-1px' }}>{s.val}</div>
-              <div style={{ fontSize:11, fontWeight:500, color:'var(--text-muted)', lineHeight:1.2 }}>{s.lbl}</div>
+              <div style={{ fontSize: ori.isPhone ? 24 : 29, fontWeight:800, color:s.color, lineHeight:1, letterSpacing:'-1px' }}>{s.val}</div>
+              <div style={{ fontSize:12, fontWeight:600, color:'var(--text-2)', lineHeight:1.2 }}>{s.lbl}</div>
             </div>
           ))}
         </div>
@@ -299,20 +297,20 @@ export default function Dashboard() {
         {(t.seguimientosVencidos > 0 || t.visitantesSinConsolidar > 0) && (
           <div onClick={() => navigate('/alertas')} style={{
             display:'flex', alignItems:'center', gap:12, padding:'11px 16px',
-            borderRadius:10, marginBottom:20, cursor:'pointer',
-            background:'var(--c-danger-bg)', border:'1px solid rgba(220,38,38,0.18)',
+            borderRadius:'var(--r-lg)', marginBottom:20, cursor:'pointer',
+            background:'var(--c-danger-bg)', border:'1px solid var(--c-danger-brd)',
             transition:'opacity .15s',
           }}>
             <Icons.AlertTriangle size={20} color='var(--c-danger)' />
             <div style={{ flex:1 }}>
-              <span style={{ fontSize:13, fontWeight:700, color:'var(--c-danger)' }}>
+              <span style={{ fontSize:14, fontWeight:700, color:'var(--c-danger)' }}>
                 {[
                   t.seguimientosVencidos   > 0 && `${t.seguimientosVencidos} ${txt('overdueFollowUps')}`,
                   t.visitantesSinConsolidar> 0 && `${t.visitantesSinConsolidar} ${txt('unconsolidatedVisitors')}`,
                 ].filter(Boolean).join(' · ')}
               </span>
             </div>
-            <span style={{ fontSize:12, color:'var(--c-danger)', fontWeight:600 }}>{txt('viewAlerts')}</span>
+            <span style={{ fontSize:13, color:'var(--c-danger)', fontWeight:700 }}>{txt('viewAlerts')}</span>
           </div>
         )}
 
@@ -322,17 +320,17 @@ export default function Dashboard() {
           {/* Últimos cultos */}
           <div className="card">
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
-              <h3 style={{ fontSize:13, fontWeight:700, margin:0 }}>{txt('recentServices')}</h3>
+              <h3 style={{ fontSize:15, fontWeight:700, margin:0, fontFamily:'var(--font-title)' }}>{txt('recentServices')}</h3>
               <button className="btn btn-ghost btn-xs" onClick={() => navigate('/asistencia')}>{txt('seeAll')}</button>
             </div>
             {(overview?.asistenciaReciente || []).length === 0
-              ? <div className="empty" style={{ padding:'20px 0' }}><p>{txt('noServices')}<br/>{txt('createFirstService')}</p></div>
+              ? <div className="empty" style={{ padding:'20px 0' }}><p style={{fontSize:14, color:'var(--text-2)'}}>{txt('noServices')}<br/>{txt('createFirstService')}</p></div>
               : (overview?.asistenciaReciente || []).slice(0, 5).map((c, i) => {
                   const p = c.total > 0 ? Math.round(c.presentes / c.total * 100) : 0
                   const col = p >= 70 ? 'var(--c-success)' : p >= 45 ? 'var(--c-warning)' : 'var(--c-danger)'
                   return (
                     <div key={i} style={{ marginBottom:10 }}>
-                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, marginBottom:3 }}>
+                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:14, marginBottom:4 }}>
                         <span style={{ fontWeight:600, color:'var(--text)' }}>{c.nombre}</span>
                         <span style={{ color:col, fontWeight:700 }}>{c.presentes}/{c.total} · {p}%</span>
                       </div>
@@ -346,13 +344,13 @@ export default function Dashboard() {
           {/* Próximos seguimientos */}
           <div className="card">
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
-              <h3 style={{ fontSize:13, fontWeight:700, margin:0, display:'flex', alignItems:'center', gap:6 }}><Icons.History size={14} />{txt('followUps')}</h3>
+              <h3 style={{ fontSize:15, fontWeight:700, margin:0, fontFamily:'var(--font-title)', display:'flex', alignItems:'center', gap:6 }}><Icons.History size={17} color="var(--primary)" />{txt('followUps')}</h3>
               <button className="btn btn-ghost btn-xs" onClick={() => navigate('/alertas')}>{txt('seeAll')}</button>
             </div>
             {(overview?.proximosContactos || []).length === 0
               ? <div className="empty" style={{ padding:'20px 0' }}>
-                  <div className="empty-icon"><Icons.History size={24} color='var(--text-muted)' /></div>
-                  <p>{txt('noFollowUps')}</p>
+                  <div className="empty-icon"><Icons.History size={28} color='var(--primary)' /></div>
+                  <p style={{fontSize:14, color:'var(--text-2)'}}>{txt('noFollowUps')}</p>
                 </div>
               : (overview?.proximosContactos || []).slice(0, 6).map((s, i) => {
                   const dias    = daysUntilDate(s.proximoContacto)
@@ -364,14 +362,14 @@ export default function Dashboard() {
                     <div key={i}
                       style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'7px 0', borderBottom:'1px solid var(--border)', cursor:'pointer' }}
                       onClick={() => navigate(`/personas/${s.personaId}`)}>
-                      <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                        <Avatar nombre={s.nombre} apellido={s.apellido} size={28} />
+                      <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                        <Avatar nombre={s.nombre} apellido={s.apellido} size={34} />
                         <div>
-                          <div style={{ fontSize:12, fontWeight:600 }}>{s.nombre} {s.apellido}</div>
-                          <div style={{ fontSize:10, color:'var(--text-muted)' }}>{s.tipo}</div>
+                          <div style={{ fontSize:14, fontWeight:600 }}>{s.nombre} {s.apellido}</div>
+                          <div style={{ fontSize:12, color:'var(--text-2)' }}>{s.tipo}</div>
                         </div>
                       </div>
-                      <span style={{ fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:20, background:bg, color:col, whiteSpace:'nowrap' }}>
+                      <span style={{ fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20, background:bg, color:col, whiteSpace:'nowrap' }}>
                         {urgente ? txt('overdue') : dias === 0 ? txt('today') : `${dias}d`}
                       </span>
                     </div>
@@ -383,26 +381,26 @@ export default function Dashboard() {
           {/* Cumpleaños */}
           <div className="card">
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
-              <h3 style={{ fontSize:13, fontWeight:700, margin:0, display:'flex', alignItems:'center', gap:6 }}><Icons.Heart size={14} />{txt('birthdays')}</h3>
-              <span style={{ fontSize:11, color:'var(--text-muted)' }}>{txt('next30')}</span>
+              <h3 style={{ fontSize:15, fontWeight:700, margin:0, fontFamily:'var(--font-title)', display:'flex', alignItems:'center', gap:6 }}><Icons.Heart size={17} color="var(--primary)" />{txt('birthdays')}</h3>
+              <span style={{ fontSize:12, color:'var(--text-2)' }}>{txt('next30')}</span>
             </div>
             {(overview?.cumpleanos || []).length === 0
-              ? <div className="empty" style={{ padding:'20px 0' }}><p>{txt('noBirthdays')}</p></div>
+              ? <div className="empty" style={{ padding:'20px 0' }}><p style={{fontSize:14, color:'var(--text-2)'}}>{txt('noBirthdays')}</p></div>
               : (overview?.cumpleanos || []).slice(0, 5).map((p, i) => {
                   const dias = Number.isFinite(Number(p.dias)) ? Number(p.dias) : daysUntilBirthday(p.cumDia)
                   return (
                     <div key={i}
                       style={{ display:'flex', alignItems:'center', gap:10, padding:'7px 0', borderBottom:'1px solid var(--border)', cursor:'pointer' }}
                       onClick={() => navigate(`/personas/${p.id}`)}>
-                      <Avatar nombre={p.nombre} apellido={p.apellido} size={32} />
+                      <Avatar nombre={p.nombre} apellido={p.apellido} size={36} />
                       <div style={{ flex:1 }}>
-                        <div style={{ fontSize:12, fontWeight:600 }}>{p.nombre} {p.apellido}</div>
-                        <div style={{ fontSize:11, color:'var(--text-muted)' }}>
+                        <div style={{ fontSize:14, fontWeight:600 }}>{p.nombre} {p.apellido}</div>
+                        <div style={{ fontSize:12, color:'var(--text-2)' }}>
                           {formatBirthday(p, txt('locale'))}
                         </div>
                       </div>
                       <span style={{
-                        fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:20, whiteSpace:'nowrap',
+                        fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20, whiteSpace:'nowrap',
                         background: dias === 0 ? 'var(--c-success-bg)' : 'var(--bg)',
                         color: dias === 0 ? 'var(--c-success)' : 'var(--text-muted)',
                       }}>
@@ -416,31 +414,31 @@ export default function Dashboard() {
 
           {/* Acceso rápido */}
           <div className="card">
-            <h3 style={{ fontSize:13, fontWeight:700, marginBottom:14 }}>{txt('quick')}</h3>
+            <h3 style={{ fontSize:15, fontWeight:700, marginBottom:14, fontFamily:'var(--font-title)' }}>{txt('quick')}</h3>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(100px,1fr))', gap:8 }}>
               {[
-                { Ic: Icons.UserPlus,   label:copy.actions[0][0], desc:copy.actions[0][1], path:'/personas',     color:'#2563EB' },
-                { Ic: Icons.Attendance, label:copy.actions[1][0], desc:copy.actions[1][1], path:'/asistencia',   color:'#16A34A' },
-                { Ic: Icons.QrCode,     label:copy.actions[2][0], desc:copy.actions[2][1], path:'/checkin',      color:'#0891B2' },
+                { Ic: Icons.UserPlus,   label:copy.actions[0][0], desc:copy.actions[0][1], path:'/personas',     color:'var(--primary)' },
+                { Ic: Icons.Attendance, label:copy.actions[1][0], desc:copy.actions[1][1], path:'/asistencia',   color:'var(--primary)' },
+                { Ic: Icons.QrCode,     label:copy.actions[2][0], desc:copy.actions[2][1], path:'/checkin',      color:'var(--primary)' },
               ].map(a => (
                 <button key={a.path} onClick={() => navigate(a.path)}
                   style={{
                     display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-start',
-                    gap:0, padding:'14px 8px 12px', borderRadius:12, cursor:'pointer',
+                    gap:0, padding:'16px 10px 14px', borderRadius:'var(--r-lg)', cursor:'pointer',
                     background:'var(--bg)', border:'1px solid var(--border)',
                     transition:'all .15s', textAlign:'center', width:'100%',
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = a.color; e.currentTarget.style.background = `${a.color}08` }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = 'var(--primary-soft)' }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg)' }}>
                   <div style={{
-                    width:40, height:40, borderRadius:12, marginBottom:8,
-                    background:`${a.color}18`,
+                    width:44, height:44, borderRadius:'var(--r)', marginBottom:8,
+                    background:'var(--primary-soft)',
                     display:'flex', alignItems:'center', justifyContent:'center',
                   }}>
-                    <a.Ic size={18} color={a.color} />
+                    <a.Ic size={21} color="var(--primary)" />
                   </div>
-                  <div style={{ fontSize:11, fontWeight:700, color:'var(--text)', lineHeight:1.3, marginBottom:2 }}>{a.label}</div>
-                  <div style={{ fontSize:10, fontWeight:400, color:'var(--text-muted)', lineHeight:1.3 }}>{a.desc}</div>
+                  <div style={{ fontSize:13, fontWeight:700, color:'var(--text)', lineHeight:1.3, marginBottom:2 }}>{a.label}</div>
+                  <div style={{ fontSize:12, fontWeight:400, color:'var(--text-2)', lineHeight:1.3 }}>{a.desc}</div>
                 </button>
               ))}
             </div>
@@ -453,33 +451,34 @@ export default function Dashboard() {
           {/* Crecimiento mensual (barras) */}
           <div className="card">
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
-              <h3 style={{ fontSize:13, fontWeight:700, margin:0, display:'flex', alignItems:'center', gap:6 }}><Icons.Reports size={14} />{txt('growth')}</h3>
-              <span style={{ fontSize:11, color:'var(--text-muted)' }}>{txt('last12')}</span>
+              <h3 style={{ fontSize:15, fontWeight:700, margin:0, fontFamily:'var(--font-title)', display:'flex', alignItems:'center', gap:6 }}><Icons.Reports size={17} color="var(--primary)" />{txt('growth')}</h3>
+              <span style={{ fontSize:12, color:'var(--text-2)' }}>{txt('last12')}</span>
             </div>
             {(overview?.crecimientoMensual || []).length === 0
-              ? <div className="empty" style={{ padding:'16px 0' }}><p>{txt('noGrowth')}</p></div>
+              ? <div className="empty" style={{ padding:'16px 0' }}><p style={{fontSize:14, color:'var(--text-2)'}}>{txt('noGrowth')}</p></div>
               : (() => {
                   const data = (overview?.crecimientoMensual || []).slice(-12)
                   const max  = Math.max(...data.map(m => m.nuevos || 0), 1)
                   return (
-                    <div style={{ display:'flex', alignItems:'flex-end', gap:5, height:80 }}>
+                    <div style={{ display:'flex', alignItems:'flex-end', gap:5, height:96 }}>
                       {data.map((m, i) => {
                         const h  = Math.max(Math.round((m.nuevos || 0) / max * 100), 4)
                         const esUltimo = i === data.length - 1
                         return (
                           <div key={i} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:3 }}>
                             {(m.nuevos || 0) > 0 && (
-                              <span style={{ fontSize:9, color: esUltimo ? 'var(--primary)' : 'var(--text-muted)', fontWeight:700 }}>
+                              <span style={{ fontSize:12, color: esUltimo ? 'var(--primary)' : 'var(--text-2)', fontWeight:700 }}>
                                 {m.nuevos}
                               </span>
                             )}
                             <div style={{
                               width:'100%', height:`${h}%`, minHeight:4,
-                              background: esUltimo ? 'var(--primary)' : 'var(--primary-soft)',
-                              borderRadius:'3px 3px 0 0',
+                              background: esUltimo ? 'var(--gradient)' : 'var(--primary)',
+                              opacity: esUltimo ? 1 : 0.4,
+                              borderRadius:'4px 4px 0 0',
                               transition:'height .4s ease',
                             }} />
-                            <span style={{ fontSize:9, color:'var(--text-muted)', writingMode:'initial' }}>
+                            <span style={{ fontSize:11, fontWeight:600, color:'var(--text-2)', writingMode:'initial' }}>
                               {(m.mes || '').slice(5)}
                             </span>
                           </div>
@@ -493,22 +492,22 @@ export default function Dashboard() {
 
           {/* Panel de estado */}
           <div className="card">
-            <h3 style={{ fontSize:13, fontWeight:700, marginBottom:14, display:'flex', alignItems:'center', gap:6 }}><Icons.Shield size={14} />{txt('status')}</h3>
+            <h3 style={{ fontSize:13, fontWeight:700, marginBottom:14, display:'flex', alignItems:'center', gap:6 }}><Icons.Shield size={17} color="var(--primary)" />{txt('status')}</h3>
             <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
               {[
-                { lbl:txt('consolidation'), val: t.consolidacionActiva || 0, icon:<Icons.Heart size={14} />,          path:'/consolidacion', warn: t.consolidacionActiva > 0 },
-                { lbl:txt('noTracking'), val: t.sinSeguimiento    || 0, icon:<Icons.AlertTriangle size={14} />,   path:'/alertas',       danger: t.sinSeguimiento > 0 },
+                { lbl:txt('consolidation'), val: t.consolidacionActiva || 0, icon:<Icons.Heart size={16} color="var(--c-danger)" />,          path:'/consolidacion', warn: t.consolidacionActiva > 0 },
+                { lbl:txt('noTracking'), val: t.sinSeguimiento    || 0, icon:<Icons.AlertTriangle size={16} color="var(--c-warning)" />,   path:'/alertas',       danger: t.sinSeguimiento > 0 },
               ].map(s => (
                 <div key={s.lbl} onClick={() => navigate(s.path)}
-                  style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'8px 10px', borderRadius:8, cursor:'pointer', background:'var(--bg)', border:'1px solid var(--border)', transition:'background .15s' }}
+                  style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'11px 12px', borderRadius:'var(--r)', cursor:'pointer', background:'var(--bg)', border:'1px solid var(--border)', transition:'background .15s' }}
                   onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-2)'}
                   onMouseLeave={e => e.currentTarget.style.background = 'var(--bg)'}>
-                  <div style={{ display:'flex', alignItems:'center', gap:7 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                     {s.icon}
-                    <span style={{ fontSize:12, fontWeight:500, color:'var(--text-2)' }}>{s.lbl}</span>
+                    <span style={{ fontSize:13, fontWeight:600, color:'var(--text)' }}>{s.lbl}</span>
                   </div>
                   <span style={{
-                    fontSize:13, fontWeight:800,
+                    fontSize:16, fontWeight:800,
                     color: s.danger && s.val > 0 ? 'var(--c-danger)' : s.ok && s.val > 0 ? 'var(--c-success)' : s.warn && s.val > 0 ? 'var(--c-warning)' : 'var(--text-muted)',
                   }}>{s.val}</span>
                 </div>
