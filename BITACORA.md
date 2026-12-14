@@ -14,7 +14,7 @@
 - El PKCS12 abre con su contraseña (`openssl pkcs12` OK) y los 4 secrets están cargados en el repo. CI run 49292398686 **verde** (primer intento cayó por un error transitorio de descarga en Maven Central — `error_prone_annotations` — el rerun pasó sin cambios). `apksigner`: esquema v2 verificado, 1 firmante, SHA-256 `50c09b7f41248a89be46325f44a5206663cc589abf061013541505dae2d28341`. Artefactos: `ChurchSystem-Android-3.2.0-beta.apk` (25,3 MB) y `.aab` (13,8 MB) en `pacchetti-test/05-Android-APK/`, reemplazando al debug anterior.
 
 ### Pendiente
-- **Backup urgente:** copiar la keystore y las contraseñas a un gestor de contraseñas o USB. Si se pierden, se pierde para siempre la identidad de firma (habría que reinstalar la app en todos los teléfonos).
+- **Backup:** creado `church-system-firma-backup.zip` en `../local-edition/android-signing/` (keystore + contraseñas + instrucciones de restauración en un único archivo para guardar en gestor de contraseñas/USB; el zip no está cifrado). Queda que Valentín lo copie a un lugar seguro.
 - Probar el APK release en un Android real (sideload).
 - Play Console (25 USD, una sola vez) cuando haya ingresos: el AAB ya se genera solo en cada tag.
 - OAuth Google/Apple nativo vía deeplink, token en storage seguro, push nativo FCM, iOS (sin Apple Developer por ahora).
