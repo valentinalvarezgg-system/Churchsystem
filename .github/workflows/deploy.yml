@@ -90,7 +90,7 @@ jobs:
       - name: Tests (unitarios + integración con Postgres efímero)
         env:
           DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
-        run: node --test backend/tests/*.test.js
+        run: node --test --test-concurrency=1 backend/tests/*.test.js
 
   # ── Deploy info ────────────────────────────────────────────
   deploy-info:
