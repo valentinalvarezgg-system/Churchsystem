@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Grupos → Estadísticas: donut recortado fuera del modal + leyendo mejor — 2026-12-14
+
+**Estado actual:** el tab Estadísticas del detalle de grupo ya no desborda: ambos donuts entran completos en el modal, con ejes y leyendas legibles en tema oscuro, y KPI sobrios en tinta de marca.
+
+### Causa raíz (evidencia)
+- Las celdas de la grilla `1fr 1fr` no tenían `minWidth:0`: el ancho intrínseco del canvas (Chart.js) fijaba el mínimo de la columna y la segunda columna empujaba el donut «Por estado» fuera del borde derecho del modal (screenshot: medio anillo cortado). Nada de los datos faltaba: era puro blowout de grid.
+- Chart.js dibujaba ejes y leyendas con sus colores por defecto (grises oscuros pensados para fondo claro) sobre la card oscura, y los KPI iban de un color por tile (violeta/azul/verde hardcodeados).
+
+### Cambios aplicados
+- `Grupos.jsx` (`StatsPanel`): `minWidth:0` en las celdas de donuts y en los contenedores de canvas (barras y donuts), modal de detalle 600→640px, alturas 170/180px. Colores de Chart.js resueltos desde los tokens del tema al crear los gráficos: ejes y leyendas en `--text-2` (11–12px, semibold), grilla suave, barras en `--primary` computado; categorías alineadas a marca (Visitantes y Nuevo creyente pasan del azul `#3B82F6` al violeta `#6D4AFF`, Líder a `#A78BFA`, resto semánticos). KPI en tinta `--text` sobre `--bg` con borde y radio `--r-lg` del sistema (fuera un color por tile), etiquetas 11px `--text-2`; «Último ingreso» con borde/radio de sistema.
+- Service worker: caché `church-system-v44` → `v45` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Build frontend OK en ambas copias; el chunk `Grupos-*.js` contiene los `minWidth:0` de los contenedores de gráficos. Producción `/health` 200 sin reinicio de backend (solo frontend estático). La causa del desborde es la conocida de grid (min-width:auto con canvas de ancho intrínseco), corregida en el contenedor.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Grupos: agregar/quitar miembros desde el detalle del grupo — 2026-12-14
 
 **Estado actual:** abrir un grupo ya no es un callejón sin salida («Sin miembros asignados» sin acciones): el tab Miembros suma un buscador **Agregar miembro** y cada miembro actual tiene **Quitar**. La pestaña Chat/Estadísticas/Inscripciones perdió las emoji por iconos del sistema.

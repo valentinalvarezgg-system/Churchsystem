@@ -130,10 +130,10 @@ function TabInscripciones({ grupoId, cupo }) {
 }
 
 const ETAPA_COLOR = {
-  NUEVO_CREYENTE:'#3B82F6', CONSOLIDADO:'#F59E0B', DISCIPULO:'#22C55E',
-  LIDER:'#8B5CF6', MINISTRO:'#F43F5E', null:'#94A3B8', undefined:'#94A3B8'
+  NUEVO_CREYENTE:'#6D4AFF', CONSOLIDADO:'#F59E0B', DISCIPULO:'#22C55E',
+  LIDER:'#A78BFA', MINISTRO:'#F43F5E', null:'#94A3B8', undefined:'#94A3B8'
 }
-const ESTADO_COLOR = { ACTIVO:'#22C55E', VISITANTE:'#3B82F6', INACTIVO:'#94A3B8' }
+const ESTADO_COLOR = { ACTIVO:'#22C55E', VISITANTE:'#6D4AFF', INACTIVO:'#94A3B8' }
 
 // ── Panel de estadísticas ────────────────────────────────────
 function StatsPanel({ grupoId }) {
@@ -168,6 +168,13 @@ function StatsPanel({ grupoId }) {
     chartsRef.current.forEach(c => { try { c.destroy() } catch {} })
     chartsRef.current = []
 
+    // Colores legibles sobre el tema actual (Chart.js dibuja en canvas:
+    // los var(--...) se resuelven a su valor computado acá).
+    const cs = getComputedStyle(document.documentElement)
+    const tickColor = cs.getPropertyValue('--text-2').trim() || '#A6AFBF'
+    const primaryColor = cs.getPropertyValue('--primary').trim() || '#6D4AFF'
+    const gridColor = 'rgba(128,128,128,0.15)'
+
     // 1. Barras — crecimiento mensual
     if (barRef.current && data?.crecimiento?.length) {
       chartsRef.current.push(new Chart(barRef.current, {
@@ -175,10 +182,13 @@ function StatsPanel({ grupoId }) {
         data: {
           labels: data.crecimiento.map(r => r.mes.slice(5)),
           datasets: [{ label: 'Nuevos miembros', data: data.crecimiento.map(r => r.nuevos),
-            backgroundColor: '#6D5DFB', borderRadius: 4 }]
+            backgroundColor: primaryColor, borderRadius: 4 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor, font: { size: 11 } }, grid: { color: gridColor } },
+            x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+          } }
       }))
     }
 
@@ -192,7 +202,7 @@ function StatsPanel({ grupoId }) {
             backgroundColor: data.porEtapa.map(r => ETAPA_COLOR[r.estadoEspiritual] || '#94A3B8'),
             borderWidth: 0 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } }, cutout: '65%' }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor, font: { size: 12, weight: '600' }, boxWidth: 12, padding: 14 } } }, cutout: '65%' }
       }))
     }
 
@@ -206,13 +216,13 @@ function StatsPanel({ grupoId }) {
             backgroundColor: data.porEstado.map(r => ESTADO_COLOR[r.estado] || '#94A3B8'),
             borderWidth: 0 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } }, cutout: '65%' }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor, font: { size: 12, weight: '600' }, boxWidth: 12, padding: 14 } } }, cutout: '65%' }
       }))
     }
   }
 
-  if (loading) return <div style={{padding:30,textAlign:'center',color:'var(--text-muted)'}}>Cargando estadísticas...</div>
-  if (!data)   return <div style={{padding:30,textAlign:'center',color:'var(--text-muted)'}}>Sin datos disponibles</div>
+  if (loading) return <div style={{padding:30,textAlign:'center',color:'var(--text-2)',fontSize:14}}>Cargando estadísticas...</div>
+  if (!data)   return <div style={{padding:30,textAlign:'center',color:'var(--text-2)',fontSize:14}}>Sin datos disponibles</div>
 
   const { resumen, ultimo } = data
 
@@ -221,44 +231,44 @@ function StatsPanel({ grupoId }) {
       {/* KPIs */}
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10}}>
         {[
-          ['Total', resumen.total || 0, 'var(--primary)'],
-          ['Bautizados', resumen.bautizados || 0, 'var(--c-info)'],
-          ['Discipulado completo', resumen.discipulados || 0, 'var(--c-success)'],
-        ].map(([l, v, c]) => (
-          <div key={l} style={{background:'var(--bg-2)',borderRadius:10,padding:'12px 10px',textAlign:'center'}}>
-            <div style={{fontSize:26,fontWeight:800,color:c}}>{v}</div>
-            <div style={{fontSize:10,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginTop:2}}>{l}</div>
+          ['Total', resumen.total || 0],
+          ['Bautizados', resumen.bautizados || 0],
+          ['Discipulado completo', resumen.discipulados || 0],
+        ].map(([l, v]) => (
+          <div key={l} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:'var(--r-lg)',padding:'14px 10px',textAlign:'center'}}>
+            <div style={{fontSize:28,fontWeight:800,color:'var(--text)'}}>{v}</div>
+            <div style={{fontSize:11,fontWeight:600,color:'var(--text-2)',textTransform:'uppercase',letterSpacing:.4,marginTop:3}}>{l}</div>
           </div>
         ))}
       </div>
 
       {/* Último miembro */}
       {ultimo && (
-        <div style={{fontSize:12,color:'var(--text-muted)',padding:'8px 12px',background:'var(--bg-2)',borderRadius:8}}>
+        <div style={{fontSize:13,color:'var(--text-2)',padding:'10px 12px',background:'var(--bg)',border:'1px solid var(--border)',borderRadius:'var(--r)'}}>
           Último ingreso: <strong style={{color:'var(--text)'}}>{ultimo.nombre} {ultimo.apellido}</strong>
           {' — '}{new Date(ultimo.createdAt).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'})}
         </div>
       )}
 
       {/* Barra crecimiento */}
-      <div>
-        <div style={{fontSize:12,fontWeight:600,marginBottom:8,color:'var(--text-muted)'}}>Nuevos miembros por mes (últimos 12)</div>
-        <div style={{position:'relative',height:160}}>
+      <div style={{minWidth:0}}>
+        <div style={{fontSize:13,fontWeight:700,marginBottom:8,color:'var(--text-2)'}}>Nuevos miembros por mes (últimos 12)</div>
+        <div style={{position:'relative',height:170,minWidth:0}}>
           <canvas ref={barRef} role="img" aria-label="Crecimiento mensual del grupo" />
         </div>
       </div>
 
-      {/* Donuts */}
+      {/* Donuts — minWidth:0 evita que el canvas fuerce la columna fuera del modal */}
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
-        <div>
-          <div style={{fontSize:12,fontWeight:600,marginBottom:6,color:'var(--text-muted)'}}>Por etapa espiritual</div>
-          <div style={{position:'relative',height:160}}>
+        <div style={{minWidth:0}}>
+          <div style={{fontSize:13,fontWeight:700,marginBottom:6,color:'var(--text-2)'}}>Por etapa espiritual</div>
+          <div style={{position:'relative',height:180,minWidth:0}}>
             <canvas ref={donutEtapaRef} role="img" aria-label="Distribución por etapa espiritual" />
           </div>
         </div>
-        <div>
-          <div style={{fontSize:12,fontWeight:600,marginBottom:6,color:'var(--text-muted)'}}>Por estado</div>
-          <div style={{position:'relative',height:160}}>
+        <div style={{minWidth:0}}>
+          <div style={{fontSize:13,fontWeight:700,marginBottom:6,color:'var(--text-2)'}}>Por estado</div>
+          <div style={{position:'relative',height:180,minWidth:0}}>
             <canvas ref={donutEstadoRef} role="img" aria-label="Distribución por estado" />
           </div>
         </div>
@@ -445,7 +455,7 @@ export default function Grupos() {
         {/* ── Modal detalle (Miembros + Estadísticas) ── */}
         {detalle && (
           <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setDetalle(null)}>
-            <div className="modal" style={{maxWidth:600}}>
+            <div className="modal" style={{maxWidth:640}}>
               <div className="modal-header" style={{flexDirection:'column',alignItems:'flex-start',gap:10}}>
                 <div style={{display:'flex',justifyContent:'space-between',width:'100%',alignItems:'center'}}>
                   <h3 className="modal-title">{detalle.nombre}</h3>
