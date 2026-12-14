@@ -42,7 +42,7 @@ const CHART_OPTS_NO_SCALE = {
   plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 12 } } },
 }
 
-function KPI({ icon, label, value, sub, color = C.primary }) {
+function KPI({ icon, label, value, sub, color = C.primary, delta }) {
   return (
     <div style={{
       background: 'var(--surface)', border: '1px solid var(--border)',
@@ -54,7 +54,19 @@ function KPI({ icon, label, value, sub, color = C.primary }) {
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontSize: 18, color,
       }}>{icon}</div>
-      <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--text)', letterSpacing: '-1px' }}>{value}</div>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--text)', letterSpacing: '-1px' }}>{value}</div>
+        {delta !== null && delta !== undefined && (
+          <span style={{
+            fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap',
+            color: delta > 0 ? C.success : delta < 0 ? C.danger : C.muted,
+            background: delta > 0 ? '#22c55e14' : delta < 0 ? '#ef444414' : '#94a3b814',
+            padding: '3px 8px', borderRadius: 20,
+          }}>
+            {delta > 0 ? '↑' : delta < 0 ? '↓' : '→'} {Math.abs(delta)}%
+          </span>
+        )}
+      </div>
       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginTop: 2 }}>{label}</div>
       {sub && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>{sub}</div>}
     </div>
@@ -95,6 +107,35 @@ function InsightBadge({ icon, text, color = C.primary }) {
   )
 }
 
+// Ex Vista Ejecutiva: feed de actividad reciente (fusionado en Analytics).
+function ActivityItem({ icon, title, subtitle, time, color }) {
+  return (
+    <div style={{ display: 'flex', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+      <div style={{
+        width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+        background: `${color || C.primary}14`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        color: color || C.primary,
+      }}>{icon}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{subtitle}</div>
+      </div>
+      {time && <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', flexShrink: 0 }}>{time}</span>}
+    </div>
+  )
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return ''
+  const diff = Date.now() - new Date(dateStr).getTime()
+  const mins = Math.floor(diff / 60000)
+  if (mins < 60) return `${mins}m`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h`
+  return `${Math.floor(hrs / 24)}d`
+}
+
 export function AnalyticsContenido() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -104,6 +145,13 @@ export function AnalyticsContenido() {
     apiFetch('/analytics/resumen')
       .then(r => { setData(r); setLoading(false) })
       .catch(e => { setError(e.message); setLoading(false) })
+  }, [])
+
+  // Datos de la ex Vista Ejecutiva: deltas de KPI + actividad reciente.
+  // Secundario: si falla, Analytics sigue con sus propios datos.
+  const [premium, setPremium] = useState(null)
+  useEffect(() => {
+    apiFetch('/stats/premium').then(setPremium).catch(() => {})
   }, [])
 
   if (loading) return (
@@ -126,6 +174,7 @@ export function AnalyticsContenido() {
 
   const plan = data?.plan || 'STARTER'
   const kpis = data?.kpis || {}
+  const pk = premium?.kpis || {}
 
   // ── Preparar datasets ───────────────────────────────────────────
   const segTrend = data?.seguimientoTrend || []
@@ -236,11 +285,14 @@ export function AnalyticsContenido() {
 
         {/* ── KPIs STARTER (todos) ─────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
-          <KPI icon={<Icons.Users />}         label="Total personas"    value={kpis.totalPersonas ?? 0}       color={C.primary} />
+          <KPI icon={<Icons.Users />}         label="Total personas"    value={kpis.totalPersonas ?? 0}       color={C.primary} delta={pk.personas?.variacion} />
           <KPI icon={<Icons.CheckCircle />}   label="Activos"           value={kpis.personasActivas ?? 0}     color={C.success} />
           <KPI icon={<Icons.UserPlus />}      label="Visitantes"        value={kpis.visitantes ?? 0}          color={C.info} />
-          <KPI icon={<Icons.Groups />}        label="Grupos"            value={kpis.totalGrupos ?? 0}         color={C.purple} />
-          <KPI icon={<Icons.Heart />}         label="Seguimientos (30d)" value={kpis.seguimientosActivos ?? 0} color={C.warning} />
+          <KPI icon={<Icons.Groups />}        label="Grupos"            value={kpis.totalGrupos ?? 0}         color={C.purple} delta={pk.grupos?.variacion} />
+          <KPI icon={<Icons.Heart />}         label="Seguimientos (30d)" value={kpis.seguimientosActivos ?? 0} color={C.warning} delta={pk.seg?.variacion} />
+          {pk.consol && (
+            <KPI icon={<Icons.CheckIn />}      label="Consolidados"      value={pk.consol.totalConsolidados ?? 0} color={C.purple} delta={pk.consol.variacion} />
+          )}
           {typeof kpis.sinSeguimiento === 'number' && (
             <KPI icon={<Icons.AlertTriangle />} label="Sin contacto (30d)" value={kpis.sinSeguimiento} color={C.danger}
               sub="personas activas sin seguimiento" />
@@ -251,7 +303,7 @@ export function AnalyticsContenido() {
         {(plan === 'PRO' || plan === 'MAX') && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
             <KPI icon={<Icons.Attendance />}    label="Cultos accesibles"   value={kpis.totalCultos ?? 0}        color={C.teal} />
-            <KPI icon={<Icons.TrendingUp />}    label="Promedio asistencia" value={kpis.promedioAsistencia ?? 0} color={C.success} />
+            <KPI icon={<Icons.TrendingUp />}    label="Promedio asistencia" value={kpis.promedioAsistencia ?? 0} color={C.success} delta={pk.asist?.variacion} />
             <KPI icon={<Icons.Calendar />}      label="Última asistencia"   value={kpis.ultimaAsistencia ?? 0}   color={C.info} />
             <KPI icon={<Icons.UserPlus />}      label="Nuevos este mes"     value={kpis.nuevosMes ?? 0}          color={C.primary} />
             <KPI icon={<Icons.Mail />}          label="Mensajes (30d)"      value={kpis.mensajesMes ?? 0}        color={C.warning} />
@@ -341,6 +393,41 @@ export function AnalyticsContenido() {
                 ? `Este mes: ${crecData.at(-1).total} personas nuevas vs ${crecData.at(-2).total} el mes anterior`
                 : undefined}>
               <Line data={crecChart} options={CHART_OPTS} />
+            </ChartCard>
+          </div>
+        )}
+
+        {/* ── Actividad reciente (ex Vista Ejecutiva) ─────────── */}
+        {premium?.actividad && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 16, marginBottom: 16 }}>
+            <ChartCard title="Personas recientes" height="auto">
+              {(premium.actividad.personas || []).length === 0
+                ? <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>Sin actividad reciente</p>
+                : premium.actividad.personas.map(p => (
+                    <ActivityItem
+                      key={p.id}
+                      icon={<Icons.Users />}
+                      title={`${p.nombre} ${p.apellido}`}
+                      subtitle={p.estado}
+                      time={timeAgo(p.createdAt)}
+                      color={C.primary}
+                    />
+                  ))}
+            </ChartCard>
+
+            <ChartCard title="Últimos seguimientos" height="auto">
+              {(premium.actividad.seguimientos || []).length === 0
+                ? <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>Sin seguimientos</p>
+                : premium.actividad.seguimientos.map(s => (
+                    <ActivityItem
+                      key={s.id}
+                      icon={<Icons.Messages />}
+                      title={`${s.nombre || ''} ${s.apellido || ''}`}
+                      subtitle={s.tipo}
+                      time={timeAgo(s.fecha)}
+                      color={C.warning}
+                    />
+                  ))}
             </ChartCard>
           </div>
         )}

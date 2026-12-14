@@ -1,6 +1,24 @@
 # BITÁCORA — Church System
 ---
 
+## Dashboard: Vista Ejecutiva fusionada en Analytics — 2026-12-14
+
+**Estado actual:** el hub del dashboard queda en dos tabs — Resumen y **Analytics** — porque Vista Ejecutiva repetía los mismos KPI y gráficos. Lo único propio de esa vista (variación % de los KPI, total de consolidados y el feed de actividad) ahora vive dentro de Analytics; `/premium` redirige a `/analytics` y el archivo duplicado se eliminó.
+
+### Cambios aplicados
+- `Analytics.jsx`: además de `/analytics/resumen`, consume `/stats/premium` como fuente secundaria (si falla, Analytics sigue igual). El componente KPI acepta `delta` (badge ↑/↓/→ con %): aplicado a Total de personas, Grupos, Seguimientos (30d) y Promedio de asistencia. Nuevo KPI «Consolidados» con su delta. Al final, sección **Actividad reciente**: tarjetas «Personas recientes» y «Últimos seguimientos» con tiempo relativo (antes estaba en Vista Ejecutiva). Los mini-gráficos semanales quedaron absorbidos por las tendencias que Analytics ya tenía (asistencia y crecimiento).
+- `Dashboard.jsx`: fuera la tab «Vista Ejecutiva» (import, tab bar, render e i18n `tabPremium` en 3 idiomas). `initialTab="premium"` y `?tab=premium` abren Analytics.
+- `App.jsx`: la ruta `/premium` ahora es `<Navigate to="/analytics" replace />` (antes exigía rol admin para abrir el hub; el contenido fusionado es el de Analytics, con sus propios controles por plan en el backend). Fuera también las claves i18n muertas `executive` del menú lateral.
+- `DashboardPremium.jsx` eliminado (226 líneas, sin otros imports en la app). Backend sin cambios: `/stats/premium` sigue existiendo y solo requiere estar logueado. Service worker: caché `v65` → `v66`.
+
+### Verificación
+- `pnpm build` OK; el bundle ya no contiene «Vista Ejecutiva» y el chunk del Dashboard sí contiene la sección «Personas recientes». El endpoint `/stats/premium` solo pide `requireAuth`, así que delta/actividad cargan para cualquier rol que pueda abrir Analytics. Producción `/health` 200, dist espejado y payloads desktop sincronizados (sin reinicio de backend).
+
+### Pendiente
+- El ícono `Icons.Premium` sigue en uso en Configuración/ExcelIA (no se tocó) y la clave `premium` de planes en `UpgradeGate`/`usePlan` es otra cosa (feature gating), intacta.
+
+---
+
 ## Tema claro suavizado: menos brillo — 2026-12-14
 
 **Estado actual:** a pedido de Valentín/captura del dashboard («la veo demasiado brillante»), el modo claro bajó de luminancia en toda la app sin tocar el modo oscuro: fondo gris suave, tarjetas off-white y bordes/chips un paso más profundos. Se ajusta desde un solo lugar (`frontend/src/index.css`, tokens light).
