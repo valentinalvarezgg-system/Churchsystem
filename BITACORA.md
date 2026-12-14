@@ -45,6 +45,27 @@
 
 ---
 
+## iOS en iPhone real: instalado y corriendo (firma gratuita) — 2026-12-14
+
+**Estado actual:** la app quedó instalada y ejecutándose en el iPhone 12 de Valentín, firmada con el Personal Team gratuito (`KP9747AYZG`, en el `project.pbxproj`). Sin cuenta Apple Developer paga: la firma vence a los ~7 días, momento en el que hay que recompilar/reinstalar (un comando).
+
+### Pasos que lo destrabaron (en orden)
+- Developer Mode activado en el iPhone (DDI montado: `connected (no DDI)` → `connected`).
+- Apple ID firmado en Xcode → Personal Team + certificado *Apple Development* creado.
+- Team seleccionado en la GUI de Xcode y guardado en el proyecto (`DEVELOPMENT_TEAM = KP9747AYZG` ×2 targets).
+- El build genérico fallaba con *"Your team has no devices…"*: la registración del UDID se disparó buildeando con destino específico (`-destination 'id=<UDID hardware>'` + `-allowProvisioningUpdates`). El portal web de dispositivos no sirve para teams gratuitos (exige programa pago).
+- Trust del Developer App en el iPhone (Ajustes → General → VPN y gestión de dispositivos).
+
+### Verificación
+- Build firmada `Debug-iphoneos` OK → `devicectl device install app` OK (bundle `ar.com.churchsystem.app` presente) → `devicectl device process launch` OK (*"Launched application"*) y el proceso `App.app/App` figura vivo en `devicectl device info processes`. La pantalla de login es la misma build ya verificada en simulador.
+
+### Pendiente
+- Prueba del usuario en el teléfono: login email/password, botón Google (vuelve por deeplink) y scanner QR de check-in.
+- Reinstalación semanal por vencimiento de la firma gratuita: recompilar con `xcodebuild … -destination 'id=<UDID>' -allowProvisioningUpdates DEVELOPMENT_TEAM=KP9747AYZG` + `devicectl device install app`.
+- Distribución/TestFlight recién con Apple Developer (99 USD/año) cuando haya ingresos.
+
+---
+
 ## iOS verificado en simulador + fix de base de assets nativos — 2026-12-14
 
 **Estado actual:** la app iOS compila y arranca en simulador (login completo renderizado), sin cuenta Apple paga. En el camino apareció y se corrigió la causa de que cualquier build Capacitor diera pantalla blanca: el bundle web usa assets bajo `/app/` pero la webview sirve desde la raíz.
@@ -1926,6 +1947,7 @@ Al fusionar Eventos en Calendario, la vista Lista heredó controles de la vista 
 - Gatekeeper en macOS (ZIP portátil): al descargar por navegador, Chrome propaga `com.apple.quarantine` a todo el paquete y el diálogo nuevo solo ofrece Cestino/Fine. Instrucciones precisas en `pacchetti-test/03/00-LEGGIMI-prima.txt` y `README.txt` (template+payloads): Fine → Ajustes > Privacidad y Seguridad → Abrir igualmente, o método Terminal `chmod +x start.command && xattr -dr com.apple.quarantine . && ./start.command`. El README interno de los ZIP ya distribuidos conserva el texto anterior hasta la próxima reconstrucción.
 - Fix `getFreePort`: DMG arm64 y x64 reconstruidos (definición presente en ambos `app.asar`); probado el DMG x64 con 4000 ocupada por el backend local y 55432 ocupada adrede, sin variables de puerto: la app eligió una puerto libre (49570), `/health` 200, `/setup` cargó, setup → `201`, login → `200`. Copias de `pacchetti-test/01` y `/02` actualizadas y `SHA256SUMS.txt` (dist + 4 carpetas) reverificado OK. Los hashes de los ZIP no cambiaron.
 - OAuth local PKCE: sintassi OK en alpha/template/3 payloads/desktop, `pnpm build` frontend OK y dist sincronizada (mensaje `oauth_not_registered_local` presente en el bundle). Con ID fittizio: redirect a Google con `code_challenge` S256 y callback con código falso → `invalid_client`. Con ID+secret reales embebidos (sin variables de entorno): template y DMG x64 → redirect loopback correcto y callback con código falso → Google responde `invalid_grant: Malformed auth code` (autenticación de cliente aceptada; ya no `client_secret is missing`), con vuelta a `127.0.0.1:{puerto}/app/login?error=no_token`. DMG x64 además eligió puerto libre (50411) con la 4000 ocupada. Verificación de hashes: `shasum -c` OK en `dist` y en las 4 carpetas de `pacchetti-test/`.
+- Diagnóstico screenshot `redirect_uri_mismatch` (2026-12-14): el `GET /oauth/google` actual de producción genera client Web de `.env` + redirect `https://churchsystem.com.ar/oauth/google/callback` y Google lo acepta (probe: va a signin; `www`/localhost no están registrados en ese client). El intento del screenshot no salió de ese flujo actual (sin hits en el log tras el restart; en Render da `oauth_not_configured`, no mismatch): origen distinto o momento anterior al cambio de credenciales en producción. Reintentar desde el apex exacto; si persiste, copiar la URL del error y la página origen del clic.
 
 ### Pendiente / seguridad
 - El secreto `GOCSPX-…` había quedado en artefactos de build viejos (no en el código actual). Los DMG/ZIP ya fueron reconstruidos sin el secreto, pero igual hay que **rotar el client secret de Google OAuth** en Google Cloud antes de redistribuir, porque el valor viejo circuló. Los instaladores viejos se retiraron de `dist`.
