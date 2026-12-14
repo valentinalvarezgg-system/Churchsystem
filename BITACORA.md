@@ -196,6 +196,7 @@
 
 ### Cambios aplicados
 - Versión `3.1.2` → `3.2.0-beta` en raíz, frontend y backend + `APP_VERSION`.
+- Push al repo oficial `valentinalvarezgg-system/Churchsystem`: fast-forward de 91 commits vía clave SSH dedicada `id_ed25519_cs` (alias `github-cs` en `~/.ssh/config`, remote `churchsystem`); la clave por defecto sigue siendo la de `origin`.
 - `README.md`: título/badge de versión, stack (Groq único proveedor, CSS Tahoe), env de IA, árbol de estructura de páginas (hubs Dashboard/Grupos con tabs, Checklist que dejó de existir como página separada), tabla de módulos con redirects, sección QR con los tres modos, y sección **Novedades v3.2.0-beta** con la nueva disposición y la lista de correcciones de bugs/defectos de este ciclo.
 - `dist` regenerada y commit incluido el resto del trabajo de la sesión ya pusheado a origin; SW sin cambios.
 
