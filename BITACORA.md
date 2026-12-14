@@ -50,7 +50,7 @@
 **Estado actual:** bump de versión a `3.2.1-beta` en los 4 `package.json` y `frontend/src/version.js` (README actualizado con sección Novedades v3.2.1-beta). El tag `v3.2.1-beta` en `valentinalvarezgg-system/Churchsystem` dispara las CI de Desktop y Android, que reconstruyen todo desde el tag: a partir de acá los assets de la Release corresponden 1:1 al código tagueado (hasta ahora los assets desktop eran de build local post-tag).
 
 ### Verificación
-- La Release `v3.2.1-beta` se confirma en GitHub con los assets de ambas CI (DMG arm/intel, ZIPs, APK, AAB y checksums) al cierre de esta entrada.
+- Release `v3.2.1-beta` publicada y verificada: CI Android verde en 2m y Desktop verde en 8m; la Release tiene los 8 assets (2 DMG, 3 ZIP, APK, AAB, `SHA256SUMS.txt`) generados por CI desde el tag.
 
 ---
 
