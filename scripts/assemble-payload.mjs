@@ -148,13 +148,20 @@ fs.writeFileSync(
   JSON.stringify({ clientId: process.env.GOOGLE_CLIENT_ID || '', clientSecret: process.env.GOOGLE_CLIENT_SECRET || '' }, null, 2) + '\n',
 )
 
-// Distribución de Electron darwin-arm64 para electron-builder.arm.json
+// Distribución de Electron darwin-arm64 para electron-builder.arm.json:
+// el config apunta a `electronDist: "electron-dist-arm64"` (raíz del desktop,
+// con Electron.app adentro), igual que en el workspace local.
 const electronVer = '45.7.0'
-const ezip = path.join(deskStage, 'build/electron-arm64-dl', `electron-v${electronVer}-darwin-arm64.zip`)
-if (reuseLocal && fs.existsSync(path.join(localEdition, 'desktop/build/electron-arm64-dl', `electron-v${electronVer}-darwin-arm64.zip`))) {
-  cp(path.join(localEdition, 'desktop/build/electron-arm64-dl', `electron-v${electronVer}-darwin-arm64.zip`), ezip)
+const electronDistDir = path.join(deskStage, 'electron-dist-arm64')
+const localDist = path.join(localEdition, 'desktop/electron-dist-arm64')
+if (reuseLocal && fs.existsSync(path.join(localDist, 'Electron.app'))) {
+  cp(localDist, electronDistDir)
+  console.log('electron-dist-arm64 reutilizado desde local-edition')
 } else {
+  const ezip = path.join(tmp, `electron-v${electronVer}-darwin-arm64.zip`)
   await download(`https://github.com/electron/electron/releases/download/v${electronVer}/electron-v${electronVer}-darwin-arm64.zip`, ezip)
+  fs.mkdirSync(electronDistDir, { recursive: true })
+  sh(`unzip -q -o "${ezip}" -d "${electronDistDir}"`)
 }
 
 rm(tmp)
