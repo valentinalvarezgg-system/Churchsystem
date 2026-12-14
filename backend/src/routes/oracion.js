@@ -16,6 +16,13 @@ router.get('/', requireAuth, async (req, res) => {
 
   if (estado) { where.push(`o."estado"=$${idx++}`); params.push(estado) }
 
+  // Privados: solo el autor o PASTOR_GENERAL (antes se filtraban en la UI, no acá).
+  params.push(req.user.id)
+  const userIdx = idx++
+  params.push(req.user.rol === 'PASTOR_GENERAL')
+  const adminIdx = idx++
+  where.push(`(o."privado" = false OR o."userId" = $${userIdx} OR $${adminIdx})`)
+
   const wStr = 'WHERE ' + where.join(' AND ')
   const offset = (Number(page) - 1) * Number(limit)
   const limitIdx = idx++

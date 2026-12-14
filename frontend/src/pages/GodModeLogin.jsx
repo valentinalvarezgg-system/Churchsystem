@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { apiFetch, setAuthToken } from '../services/api.js'
+import { apiFetch, setAuthToken, setRefreshToken } from '../services/api.js'
 import BrandLogo from '../components/BrandLogo.jsx'
 
 export default function GodModeLogin() {
@@ -23,7 +23,7 @@ export default function GodModeLogin() {
       if (!r || !r.token || !r.user) {
         throw new Error('Respuesta inválida del servidor en GodMode login.')
       }
-      setAuthToken(r.token)
+      setAuthToken(r.token); setRefreshToken(r.refreshToken)
       localStorage.setItem('user', JSON.stringify(r.user))
       navigate('/godmode')
     } catch (e2) { setErr(e2.message) }

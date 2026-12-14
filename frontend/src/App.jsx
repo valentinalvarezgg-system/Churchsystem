@@ -51,6 +51,8 @@ const Ministerios       = lazy(() => import('./pages/Ministerios.jsx'))
 const MinisterioDetalle = lazy(() => import('./pages/MinisterioDetalle.jsx'))
 const ConfiguracionOrganizacion = lazy(() => import('./pages/ConfiguracionOrganizacion.jsx'))
 const Inventario       = lazy(() => import('./pages/Inventario.jsx'))
+const Finanzas         = lazy(() => import('./pages/Finanzas.jsx'))
+const Oracion          = lazy(() => import('./pages/Oracion.jsx'))
 const NotFound         = lazy(() => import('./pages/NotFound.jsx'))
 
 function PageSpinner() {
@@ -192,8 +194,8 @@ export default function App() {
           <Route path="/reportes"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="reportes"><Reportes /></UpgradeGate>} />} />
           <Route path="/discipulado"   element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
           <Route path="/consolidacion" element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
-          <Route path="/finanzas"      element={<Navigate to="/" replace />} />
-          <Route path="/oracion"       element={<Navigate to="/" replace />} />
+          <Route path="/finanzas"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<Finanzas />} />} />
+          <Route path="/oracion"       element={<ProtectedRoute roles={APP_ROLES} element={<Oracion />} />} />
           <Route path="/comunicados"   element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Comunicados />} />} />
           <Route path="/checkin"       element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<CheckInAdmin />} />} />
           <Route path="/excel-ia"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<ExcelIA />} />} />

@@ -112,6 +112,29 @@
 
 ---
 
+## Refresh nativo persistente + UI de Finanzas y Oración — 2026-12-14
+
+**Estado actual:** dos cierres en una pasada. (1) Las apps nativas ya no pierden la sesión a los 15 minutos: el refresh token se guarda en el dispositivo (solo nativo) y renueva en silencio al arrancar y ante cada 401 — antes la webview no tenía cookie persistente ni refresh guardado, así que el access vencido echaba al login. (2) Finanzas y Oración tienen UI completa sobre sus APIs existentes; en producción siguen **ocultos por el flag legal** (`LEGAL_HIDE_FINANZAS_ORACION` default true con `NODE_ENV=production`): las páginas se construyeron con estado «módulo no habilitado» graceful y se encienden poniendo esa env en `false` cuando se decida.
+
+### Cambios aplicados
+- Sesión nativa (`services/api.js`): `setRefreshToken/getRefreshToken` (solo nativo, `localStorage.refreshToken`; va junto al access y se limpia con él). `refreshAccessToken()` manda el refresh por body en nativo (la cookie sigue en web) y guarda el rotado nuevo; `bootSession()` ya no saltea nativo; el retry único ante 401 también aplica en nativo. Escritores actualizados (Login, Registro, GodModeLogin, deeplink OAuth en `main.jsx`) y logout nativo con revocación por body (`extractRefreshToken` ya aceptaba body). Endurecer este guardado a Keychain/Keystore con plugin de storage seguro queda como mejora futura.
+- Privacidad Oración (backend): el `GET /` filtraba todo, incluidos los pedidos `privado=true` (el flag solo se guardaba). Ahora la query solo devuelve privados al autor o a `PASTOR_GENERAL`.
+- UI Finanzas (`pages/Finanzas.jsx`, ruta roles AUDIT — PASTOR_GENERAL/CONSOLIDACION): resumen del mes (ingresos/egresos/saldo), alta/edición con anónimo, filtro por mes/tipo, paginación, export Excel y borrado (solo PASTOR_GENERAL, como el backend).
+- UI Oración (`pages/Oracion.jsx`, ruta roles APP): alta con opción privada, filtro por estado, tarjetas con apoyo «Orando por esto» (toggle), cambio de estado y borrado (autor o PASTOR_GENERAL, como el backend).
+- Menú lateral: Oración en Áreas (todos los tiers, ícono Prayer) y Finanzas en Comunicación (PRO) y Administración (MAX), con labels es/pt/en.
+- Service worker: caché `v73` → `v74`.
+
+### Verificación
+- APIs contra server alpha (puerto 4101, flag legal desactivado solo en ese proceso): login ×2 200; Finanzas crear 201 y listar total=1; Oración privado creado 201 invisible para otro usuario de la misma iglesia (`OTRO_VE_PRIVADO=false`) pero visible para su autor, y el público visible para ambos; refresh por body → 200. Limpieza completa de filas temporales.
+- Build web OK; en producción el flag sigue ocultando ambos módulos (las páginas muestran el aviso graceful). iPhone: build firmada nueva instalada por encima de la anterior; el launch quedó pendiente de desbloqueo del teléfono al momento del intento.
+
+### Pendiente
+- Activar Finanzas/Oración en producción cuando se decida: `LEGAL_HIDE_FINANZAS_ORACION=false` en la env del backend de producción y reinicio.
+- Endurecer el refresh nativo a storage seguro (Keychain/Keystore) con plugin dedicado.
+- Probar en el iPhone: sesión que persiste tras reabrir la app pasados los 15 minutos, login Google por deeplink y scanner QR.
+
+---
+
 ## Háptics en acciones clave — 2026-12-14
 
 **Estado actual:** las acciones principales de la app nativa (cambio de tab en Dashboard y Grupos, toggle de tema) vibran suave vía `@capacitor/haptics`. En web es no-op. Verificado en simulador y en el iPhone real (build+install por encima, proceso vivo), y el APK de Android ya lo trae.

@@ -36,7 +36,7 @@ export function setAuthToken(t) {
   tokenMemoria = t || null
   if (isNativeApp()) {
     if (t) localStorage.setItem('token', t)
-    else localStorage.removeItem('token')
+    else { localStorage.removeItem('token'); localStorage.removeItem('refreshToken') }
   } else {
     // Limpia cualquier token legacy persistido antes de la migración a memoria.
     localStorage.removeItem('token')
@@ -44,13 +44,31 @@ export function setAuthToken(t) {
 }
 export function clearAuthToken() { setAuthToken(null) }
 
+// Refresh token: en web la cookie httpOnly alcanza; en nativo se guarda
+// junto al access (mismo nivel de exposición actual) para renovar sin
+// re-login. Endurecer con storage seguro (Keychain/Keystore) es mejora futura.
+export function getRefreshToken() {
+  return isNativeApp() ? localStorage.getItem('refreshToken') : null
+}
+export function setRefreshToken(r) {
+  if (!isNativeApp()) return
+  if (r) localStorage.setItem('refreshToken', r)
+  else localStorage.removeItem('refreshToken')
+}
+
 async function refreshAccessToken() {
   try {
-    const res = await fetch(`${API}/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' } })
+    const rt = getRefreshToken()
+    const res = await fetch(`${API}/auth/refresh`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: rt ? JSON.stringify({ refreshToken: rt }) : undefined,
+    })
     if (!res.ok) return false
     const data = await res.json().catch(() => null)
     if (!data?.token) return false
     setAuthToken(data.token)
+    setRefreshToken(data.refreshToken)
     if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
     return true
   } catch { return false }
@@ -60,7 +78,7 @@ let bootPromise = null
 export function bootSession() {
   if (!bootPromise) {
     bootPromise = (async () => {
-      if (isNativeApp() || getAuthToken()) return
+      if (getAuthToken()) return
       await refreshAccessToken()
     })()
   }
@@ -123,7 +141,7 @@ function getOrCreateSessionId() {
 }
 
 export async function apiFetch(path, options = {}) {
-  if (!isNativeApp()) await bootSession()
+  await bootSession()
   const token = getAuthToken()
   const url   = `${API}${path}`
   const method = (options.method || 'GET').toUpperCase()
@@ -155,7 +173,7 @@ export async function apiFetch(path, options = {}) {
   }
 
   // Access vencido pero refresh vivo: renovar una vez y reintentar.
-  if (res.status === 401 && token && !skipAuthRedirect && !options._sinReintentar && !isNativeApp()) {
+  if (res.status === 401 && token && !skipAuthRedirect && !options._sinReintentar) {
     if (await refreshAccessToken()) {
       return apiFetch(path, { ...options, _sinReintentar: true })
     }

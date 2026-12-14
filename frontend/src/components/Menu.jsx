@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken } from '../services/api.js'
+import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken, getRefreshToken } from '../services/api.js'
 import { syncNativeChrome, hapticTap } from '../lib/native.js'
 import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
@@ -46,6 +46,7 @@ const RAIL_LINKS_BY_ROLE = {
 const AREAS_LINKS = [
   { to:'/ministerios', icon:'Building', labelKey:'ministries' },
   { to:'/inventario', icon:'Inventory', labelKey:'inventory' },
+  { to:'/oracion', icon:'Prayer', labelKey:'oracion' },
 ]
 
 const NAV_SECTIONS_BY_TIER = {
@@ -71,6 +72,7 @@ const NAV_SECTIONS_BY_TIER = {
       { to:'/mensajes', icon:'Messages', labelKey:'messages' },
       { to:'/alertas', icon:'Comunicados', labelKey:'alerts', badgeKey:'alerts' },
       { to:'/reportes', icon:'Reports', labelKey:'reports' },
+      { to:'/finanzas', icon:'Reports', labelKey:'finanzas' },
       { to:'/comunicados', icon:'Comunicados', labelKey:'communications' },
     ] },
     { titleKey:'tools', links:[{ to:'/configuracion', icon:'Settings', labelKey:'settings' }] },
@@ -99,6 +101,7 @@ const NAV_SECTIONS_BY_TIER = {
       { to:'/users', icon:'Profile', labelKey:'users' },
       { to:'/permisos', icon:'Shield', labelKey:'permissions' },
       { to:'/historial', icon:'History', labelKey:'history' },
+      { to:'/finanzas', icon:'Reports', labelKey:'finanzas' },
       { to:'/documentos', icon:'FileText', label:'Documentos' },
       { to:'/configuracion', icon:'Settings', labelKey:'settings' },
     ] },
@@ -111,7 +114,7 @@ const I18N = {
     activeNotifications:'Notificaciones activas', enableNotifications:'Activar notificaciones',
     lightMode:'Modo claro', darkMode:'Modo oscuro', searchPlaceholder:'Buscar...', logout:'Cerrar sesión',
     principal:'Principal', congregation:'Personas y actividades', management:'Comunicación', tools:'Informes y herramientas', admin:'Administración',
-    home:'Inicio', dashboard:'Dashboard', communications:'Comunicados',
+    home:'Inicio', dashboard:'Dashboard', communications:'Comunicados', oracion:'Oración', finanzas:'Finanzas',
     people:'Personas', groups:'Grupos', attendance:'Asistencia', checkin:'Check-in QR', calendar:'Calendario',
     discipleship:'Discipulado', consolidation:'Consolidación', messages:'Mensajería', alerts:'Alertas', mapaGrupos:'Árbol genealógico',
     reports:'Reportes', finances:'Finanzas', excel:'Excel + IA', assistant:'Asistente IA', users:'Usuarios',
@@ -124,7 +127,7 @@ const I18N = {
     activeNotifications:'Notificações ativas', enableNotifications:'Ativar notificações',
     lightMode:'Modo claro', darkMode:'Modo escuro', searchPlaceholder:'Buscar...', logout:'Sair',
     principal:'Principal', congregation:'Pessoas e atividades', management:'Comunicação', tools:'Relatórios e ferramentas', admin:'Administração',
-    home:'Início', dashboard:'Dashboard', communications:'Comunicados',
+    home:'Início', dashboard:'Dashboard', communications:'Comunicados', oracion:'Oração', finanzas:'Finanças',
     people:'Pessoas', groups:'Grupos', attendance:'Presença', checkin:'Check-in QR', calendar:'Calendário',
     discipleship:'Discipulado', consolidation:'Consolidação', messages:'Mensagens', alerts:'Alertas', mapaGrupos:'Árvore genealógica',
     reports:'Relatórios', finances:'Finanças', excel:'Excel + IA', assistant:'Assistente IA', users:'Usuários',
@@ -137,7 +140,7 @@ const I18N = {
     activeNotifications:'Notifications active', enableNotifications:'Enable notifications',
     lightMode:'Light mode', darkMode:'Dark mode', searchPlaceholder:'Search...', logout:'Sign out',
     principal:'Main', congregation:'People and activities', management:'Communication', tools:'Reports and tools', admin:'Administration',
-    home:'Home', dashboard:'Dashboard', communications:'Announcements',
+    home:'Home', dashboard:'Dashboard', communications:'Announcements', oracion:'Prayer', finanzas:'Finances',
     people:'People', groups:'Groups', attendance:'Attendance', checkin:'QR Check-in', calendar:'Calendar',
     discipleship:'Discipleship', consolidation:'Follow-up', messages:'Messaging', alerts:'Alerts', mapaGrupos:'Family Tree',
     reports:'Reports', finances:'Finances', excel:'Excel + AI', assistant:'AI Assistant', users:'Users',
@@ -208,7 +211,7 @@ export default function Menu() {
   async function logout() {
     // Revoca la sesión en el servidor (cookie de refresh): sin esto el
     // boot-refresh resucitaría la sesión al recargar.
-    try { await apiFetch('/auth/logout', { method: 'POST', skipAuthRedirect: true }) } catch {}
+    try { await apiFetch('/auth/logout', { method: 'POST', skipAuthRedirect: true, body: JSON.stringify({ refreshToken: getRefreshToken() || undefined }) }) } catch {}
     clearAuthToken()
     localStorage.removeItem('user')
     syncNativeChrome(true) // login siempre oscuro

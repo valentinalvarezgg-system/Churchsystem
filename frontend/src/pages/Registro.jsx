@@ -1,7 +1,7 @@
 import { TEXTOS, EMAILS } from '../utils/legal.js'
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken } from '../services/api.js'
+import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken, setRefreshToken } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import EmailVerificacion from '../components/EmailVerificacion.jsx'
 import { TokenIglesiaInput } from '../components/TokenIglesia.jsx'
@@ -299,7 +299,7 @@ export default function Registro() {
               body: JSON.stringify({ bridge }),
             })
           }
-          setAuthToken(res.token)
+          setAuthToken(res.token); setRefreshToken(res.refreshToken)
           localStorage.setItem('user', JSON.stringify(res.user))
           syncContextFromUser(res.user)
           localStorage.setItem('church_force_setup', '1')
@@ -376,7 +376,7 @@ export default function Registro() {
         nombreIglesia: form.iglesiaToken ? undefined : (IGLESIA_DEFAULT[lang] || 'Mi Iglesia'),
       })})
       if (res?.token) {
-        setAuthToken(res.token)
+        setAuthToken(res.token); setRefreshToken(res.refreshToken)
         localStorage.setItem('user', JSON.stringify(res.user))
         if (res.user) syncContextFromUser(res.user)
       }
