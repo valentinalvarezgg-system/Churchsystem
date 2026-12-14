@@ -14,7 +14,7 @@ const ASIS_I18N = {
         markAll:'Marcar todos', unmarkAll:'Desmarcar todos',
         newServiceModal:'Nuevo culto', nameLabel:'Nombre *', dateLabel:'Fecha *',
         typeLabel:'Tipo', regular:'Culto regular', special:'Culto especial',
-        dayLabel:'Día', timeLabel:'Horario', selectLabel:'Seleccioná...',
+        dayLabel:'Día', timeLabel:'Horario', selectLabel:'Seleccioná...', horariosFrecuentes:'Horarios frecuentes',
         create:'Crear', delServiceTitle:'¿Eliminar culto?',
         delServiceMsg:'Se eliminará el culto y todo su registro de asistencia. Esta acción es permanente.',
         attendSaved:'Asistencia guardada:',
@@ -28,7 +28,7 @@ const ASIS_I18N = {
         markAll:'Marcar todos', unmarkAll:'Desmarcar todos',
         newServiceModal:'Novo culto', nameLabel:'Nome *', dateLabel:'Data *',
         typeLabel:'Tipo', regular:'Culto regular', special:'Culto especial',
-        dayLabel:'Dia', timeLabel:'Horário', selectLabel:'Selecione...',
+        dayLabel:'Dia', timeLabel:'Horário', selectLabel:'Selecione...', horariosFrecuentes:'Horários frequentes',
         create:'Criar', delServiceTitle:'Excluir culto?',
         delServiceMsg:'O culto e todo o seu registro de presença serão excluídos. Esta ação é permanente.',
         attendSaved:'Presença salva:',
@@ -42,7 +42,7 @@ const ASIS_I18N = {
         markAll:'Mark all', unmarkAll:'Unmark all',
         newServiceModal:'New service', nameLabel:'Name *', dateLabel:'Date *',
         typeLabel:'Type', regular:'Regular service', special:'Special service',
-        dayLabel:'Day', timeLabel:'Time', selectLabel:'Select...',
+        dayLabel:'Day', timeLabel:'Time', selectLabel:'Select...', horariosFrecuentes:'Common times',
         create:'Create', delServiceTitle:'Delete service?',
         delServiceMsg:'The service and all its attendance records will be deleted. This action is permanent.',
         attendSaved:'Attendance saved:',
@@ -67,6 +67,65 @@ function fechaCorta(fecha) {
   return day && month && year ? `${day}/${month}/${year}` : fecha
 }
 
+// ── Selector de horario mejorado ─────────────────────────────────────
+// El horario impacta en el nombre compuesto del culto ('DOMINGO 18hs') y
+// se mantiene el formato legado ('18hs', '8:45').
+const SLOTS_HORARIO = (() => {
+  const arr = []
+  for (let h = 6; h <= 23; h++) for (const m of [0, 30]) arr.push(m === 0 ? `${h}hs` : `${h}:${String(m).padStart(2, '0')}`)
+  return arr
+})()
+
+function horarioATime(v) {
+  const m = String(v || '').match(/(\d{1,2})(?::(\d{2}))?/)
+  if (!m) return '18:00'
+  return `${m[1].padStart(2, '0')}:${m[2] || '00'}`
+}
+function timeAHorario(v) {
+  if (!v) return ''
+  const [h, m] = v.split(':').map(Number)
+  return m === 0 ? `${h}hs` : `${h}:${String(m).padStart(2, '0')}`
+}
+
+function HorarioSelect({ value, onChange, open, onToggle, t }) {
+  const chipStyle = (sel) => ({
+    padding: '7px 4px', borderRadius: 8, fontSize: 12, minHeight: 38, cursor: 'pointer',
+    border: `1px solid ${sel ? 'var(--primary)' : 'var(--border)'}`,
+    background: sel ? 'var(--primary-soft)' : 'var(--bg)',
+    color: sel ? 'var(--primary)' : 'var(--text)', fontWeight: sel ? 700 : 500,
+  })
+  function elegir(h) { onChange(h); onToggle(false) }
+  return (
+    <div>
+      <button type="button" onClick={() => onToggle(!open)} style={{
+        padding: '0 12px', minHeight: 42, borderRadius: 'var(--r)', width: '100%',
+        border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)',
+        fontSize: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, cursor: 'pointer',
+      }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Icons.Clock size={16} />{value}</span>
+        <span style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>▾</span>
+      </button>
+      {open && (
+        <div style={{ marginTop: 6, border: '1px solid var(--border)', borderRadius: 10, background: 'var(--surface)', padding: 10 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{t('horariosFrecuentes')}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+            {HORARIOS.map(h => (
+              <button key={h} type="button" onClick={() => elegir(h)} style={{ ...chipStyle(value === h), padding: '7px 12px' }}>{h}</button>
+            ))}
+          </div>
+          <input type="time" step="900" className="form-input" value={horarioATime(value)} aria-label={t('timeLabel')}
+            onChange={e => { const h = timeAHorario(e.target.value); if (h) onChange(h) }} style={{ marginBottom: 10 }} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 168, overflowY: 'auto' }}>
+            {SLOTS_HORARIO.map(h => (
+              <button key={h} type="button" onClick={() => elegir(h)} style={chipStyle(value === h)}>{h}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Asistencia() {
   const t = makeI18n(ASIS_I18N)
   const { isPhone } = useOrientation()
@@ -79,6 +138,7 @@ export default function Asistencia() {
   const [presentes, setPresentes] = useState(new Set())
   const [saving, setSaving]       = useState(false)
   const [modal, setModal]         = useState(false)
+  const [horaAbierta, setHoraAbierta] = useState(false)
   const [form, setForm]           = useState({ nombre:'', fecha:new Date().toISOString().slice(0,10), cultoDia:'DOMINGO', cultoTurno:0, observaciones:'', esEspecial:false, nombreEspecial:'', horario:'18hs' })
   const [msg, setMsg]             = useState(null)
   const [confirmDelCulto, setConfirmDelCulto] = useState(null)
@@ -171,7 +231,7 @@ export default function Asistencia() {
               style={{fontWeight: showStats ? 700 : 400}}>
               {t('showStats')}
             </button>
-            {canManage && <button className="btn btn-primary" data-tip="Crear un nuevo registro de culto" onClick={()=>setModal(true)}>{t('newService')}</button>}
+            {canManage && <button className="btn btn-primary" data-tip="Crear un nuevo registro de culto" onClick={()=>{setModal(true); setHoraAbierta(false)}}>{t('newService')}</button>}
           </div>
         </div>
         {showStats && (
@@ -331,9 +391,8 @@ export default function Asistencia() {
                               {DIAS_REGULARES.map(d=><option key={d} value={d}>{d}</option>)}
                             </select></div>
                           <div><label style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,display:'block',marginBottom:4}}>{t('timeLabel')}</label>
-                            <select name="horario" className="form-input" value={form.horario} onChange={e=>setForm(f=>({...f,horario:e.target.value,nombre:`${f.cultoDia} ${e.target.value}`}))}>
-                              {HORARIOS.map(h=><option key={h} value={h}>{h}</option>)}
-                            </select></div>
+                            <HorarioSelect value={form.horario} open={horaAbierta} onToggle={setHoraAbierta} t={t}
+                              onChange={h=>setForm(f=>({...f,horario:h,nombre:`${f.cultoDia} ${h}`}))} /></div>
                         </div>
                       ) : (
                         <select name="nombreEspecial" className="form-input" value={form.nombreEspecial} onChange={e=>setForm(f=>({...f,nombreEspecial:e.target.value,nombre:e.target.value}))}>

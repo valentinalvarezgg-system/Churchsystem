@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Asistencia: selector de horario mejorado en «Nuevo culto» — 2026-12-14
+
+**Estado actual:** el campo Horario del modal «Nuevo culto» ya no es el `<select>` nativo: es un selector propio con horarios frecuentes, hora libre y grilla de slots cada 30 minutos.
+
+### Causa raíz (evidencia)
+- `HORARIOS` era una lista hardcodeada de 6 valores (`8:45`, `10hs`, `18hs`, `19hs`, `20hs`, `21hs`): cualquier otro horario (p. ej. 18:30) era imposible de cargar, y la lista nativa abierta desbordaba el modal tapando el footer (screenshot del usuario).
+- El horario no es un campo persistido: el backend (`POST /cultos`) guarda nombre/fecha/cultoDia/cultoTurno/observaciones; el horario solo compone el nombre autogenerado (`DOMINGO 18hs`). Por eso el formato legado se conserva: en punto como `18hs`, con minutos como `8:45`/`18:30`.
+
+### Cambios aplicados
+- `Asistencia.jsx`: nuevo `HorarioSelect` — botón con icono de reloj y el horario actual; al abrir, panel en flujo (el modal scrollea, no se recorta) con chips de horarios frecuentes (los 6 de siempre), un input `time` con paso de 15 minutos para cualquier hora libre, y grilla de slots 06:00–23:30 cada 30 min con scroll (168px). El elegido queda resaltado. Al elegir se mantiene el comportamiento anterior: actualiza `horario` y recompone `nombre` como `${cultoDia} ${horario}`. Helpers `horarioATime`/`timeAHorario` convierten entre el formato legado y el input nativo. i18n: `horariosFrecuentes` en es/pt/en.
+- Service worker: caché `church-system-v33` → `v34` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Sin referencias al select anterior (`name="horario"` = 0 en el archivo); build frontend OK en ambas copias; el chunk `Asistencia-*.js` contiene el panel (`Horarios frecuentes` + input `time`). Producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Discipulado: buscador dentro de los menús de personas — 2026-12-14
 
 **Estado actual:** el modal «Agregar relación de discipulado» ya no usa `<select>` nativos: cada campo (Discipulador / Discipulado) abre un menú con **su propio buscador adentro**. La lista queda acotada a 230px con scroll, en vez de la lista interminable de la screenshot.
