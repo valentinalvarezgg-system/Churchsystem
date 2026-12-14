@@ -11,6 +11,7 @@ import bcrypt from 'bcryptjs'
 import logger, { httpLogger } from './lib/logger.js'
 import { pgOne } from './lib/pg.js'
 import { isLocalRequest } from './lib/local-network.js'
+import { sendBrandedError } from './lib/error-page.js'
 import { requireLaunchEnvironment } from './lib/env.js'
 import { sanitizeBody, securityLogger, errorHandler } from './middlewares/security.js'
 import authRouter from './routes/auth.js'
@@ -102,6 +103,7 @@ _Layer.prototype.handle_request = function asyncCatch(req, res, next) {
 const app = express()
 const PORT = process.env.PORT || 4000
 const isLocalEdition = process.env.CHURCH_LOCAL_EDITION === '1'
+const isMaintenance = process.env.CHURCH_MAINTENANCE === '1'
 const launchEnv = requireLaunchEnvironment()
 for (const warning of launchEnv.warnings) logger.warn({ warning }, 'Launch environment warning')
 const LEGAL_HIDE_FINANZAS_ORACION = (() => {
@@ -133,6 +135,13 @@ app.use((req, res, next) => {
   const host = String(req.headers.host || '').split(':')[0].toLowerCase()
   if (host === 'www.churchsystem.com.ar') return res.redirect(301, `https://churchsystem.com.ar${req.originalUrl}`)
   return next()
+})
+// Mantenimiento programado: 503 brandizado para navegaciones y JSON para
+// APIs. /health sigue pasando para que los monitores vean el estado real.
+app.use((req, res, next) => {
+  if (!isMaintenance) return next()
+  if (req.path === '/health') return next()
+  return sendBrandedError(req, res, 503, 'Servicio en mantenimiento')
 })
 // CSP Fase 2: arrancó en report-only; sin violaciones reales en los
 // reportes, pasa a enforce (los reportes siguen llegando a /csp-report).
@@ -420,7 +429,7 @@ if (fs.existsSync(distDir)) {
   logger.info({ dist: distDir }, 'Frontend estatico activo')
 }
 
-app.use((_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }))
+app.use((req, res) => sendBrandedError(req, res, 404))
 app.use(errorHandler)
 
 // Lee el modo de uso guardado en la configuración inicial. El launcher usa

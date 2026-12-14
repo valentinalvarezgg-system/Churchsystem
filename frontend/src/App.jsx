@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import BrandLogo from './components/BrandLogo.jsx'
 import BannerNotificaciones from './components/BannerNotificaciones.jsx'
 import BannerTrial from './components/BannerTrial.jsx'
 import { apiFetch, getUser, syncContextFromUser, bootSession } from './services/api.js'
@@ -49,6 +50,7 @@ const Ministerios       = lazy(() => import('./pages/Ministerios.jsx'))
 const MinisterioDetalle = lazy(() => import('./pages/MinisterioDetalle.jsx'))
 const ConfiguracionOrganizacion = lazy(() => import('./pages/ConfiguracionOrganizacion.jsx'))
 const Inventario       = lazy(() => import('./pages/Inventario.jsx'))
+const NotFound         = lazy(() => import('./pages/NotFound.jsx'))
 
 function PageSpinner() {
   return (
@@ -62,13 +64,20 @@ function PageSpinner() {
 class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null } }
   static getDerivedStateFromError(error) { return { error } }
+  componentDidCatch(error) { console.error(error) }
   render() {
     if (this.state.error) return (
-      <div style={{ minHeight: '100vh', background: '#0A0F1E', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40 }}>
-        <div style={{ background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: 32, maxWidth: 600, width: '100%' }}>
-          <h2 style={{ color: '#FCA5A5', fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Advertencia Error en la aplicación</h2>
-          <pre style={{ color: '#FCA5A5', fontSize: 12, background: 'rgba(0,0,0,0.3)', padding: 14, borderRadius: 4, overflow: 'auto', whiteSpace: 'pre-wrap' }}>{this.state.error?.message}{'\n\n'}{this.state.error?.stack?.split('\n').slice(0, 5).join('\n')}</pre>
-          <button onClick={() => { this.setState({ error: null }); window.location.href = '/' }} style={{ marginTop: 16, padding: '10px 20px', background: '#2563EB', border: 'none', borderRadius: 4, color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Recargar</button>
+      <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative', overflow: 'hidden' }}>
+        <div aria-hidden="true" style={{ position: 'absolute', width: 560, height: 560, borderRadius: '50%', filter: 'blur(120px)', opacity: 0.12, background: '#6B5CFF', top: -200, right: -100, pointerEvents: 'none' }} />
+        <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 24, padding: '48px 36px', maxWidth: 480, width: '100%' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}><BrandLogo size={56} /></div>
+          <div style={{ fontFamily: 'var(--font-title)', fontSize: 88, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, background: 'linear-gradient(135deg,#8C72FF,#4C66FF)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 14 }}>500</div>
+          <h2 style={{ fontFamily: 'var(--font-title)', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 10px' }}>Algo salió mal</h2>
+          <p style={{ fontSize: 15, lineHeight: 1.65, color: 'var(--text-2)', margin: '0 0 28px' }}>Tuvimos un problema inesperado. Si el problema sigue, contactá al administrador de tu iglesia.</p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button onClick={() => window.location.reload()} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '12px 22px', borderRadius: 12, fontSize: 15, fontWeight: 700, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg,#6B5CFF,#4845D2)', color: '#fff' }}>Reintentar</button>
+            <a href="/app/" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '12px 22px', borderRadius: 12, fontSize: 15, fontWeight: 700, textDecoration: 'none', background: 'rgba(255,255,255,0.06)', color: 'var(--text)', border: '1px solid var(--border)' }}>Ir al inicio</a>
+          </div>
         </div>
       </div>
     )
@@ -211,7 +220,7 @@ export default function App() {
           <Route path="/app/billing"  element={<Navigate to="/billing" replace />} />
           <Route path="/planes"       element={<Navigate to="/billing" replace />} />
           <Route path="/app/planes"   element={<Navigate to="/billing" replace />} />
-          <Route path="*"              element={<Navigate to="/" replace />} />
+          <Route path="*"              element={<NotFound />} />
         </Routes>
       </Suspense>
 

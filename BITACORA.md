@@ -1,6 +1,29 @@
 # BITÁCORA — Church System
 ---
 
+## Pantallas de error brandizadas (404/500/503) — 2026-12-14
+
+**Estado actual:** las navegaciones del navegador ya no ven JSON crudo ni el recuadro rojo genérico: hay pantallas propias con el branding Church System (fondo oscuro, orbes, logo Nodo-C, botones a la plataforma/inicio). Las APIs siguen recibiendo JSON exactamente igual que antes.
+
+### Cambios aplicados
+- `backend/src/lib/error-page.js` (nuevo): render de la pantalla (400/404/409/500/503, textos fijos en español, escaping de interpolaciones) + `sendBrandedError()`: HTML solo si el cliente pide `text/html`; si no, el mismo JSON de siempre. 503 incluye `Retry-After: 120`.
+- `backend/src/server.js`: el 404 final usa `sendBrandedError`; modo mantenimiento con `CHURCH_MAINTENANCE=1` → 503 brandizado (HTML) / JSON para APIs, con `/health` exento para los monitores.
+- `backend/src/middlewares/security.js`: `errorHandler` sirve la pantalla brandizada (400/409/500/503 según el error) solo a navegaciones HTML; CORS sigue en JSON y las APIs no cambian.
+- `frontend/src/pages/NotFound.jsx` (nuevo) + catch-all `*` en `App.jsx` (antes redirigía a `/` en silencio): pantalla 404 brandizada con `BrandLogo`. El `ErrorBoundary` ahora muestra la pantalla 500 brandizada (con Reintentar) y ya no expone el stack al usuario (solo `console.error`).
+- Nota de routing: los GET desconocidos siguen devolviendo el shell SPA (200) para deep-linking; en el navegador el usuario ve la NotFound de React, no un 404 HTTP blando de cara al usuario. El 404 HTTP real aplica a métodos no-GET y a lo que no matchea el fallback.
+
+### Verificación
+- Unit de `error-page.js`: HTML 404/500/503 con marca y escaping correctos; Accept JSON → JSON idéntico al anterior; 503 con `Retry-After`.
+- Vivo (template, datos limpios): POST desconocido con `Accept: text/html` → 404 brandizado; con JSON → `{"error":"Ruta no encontrada"}`. Con `CHURCH_MAINTENANCE=1`: GET `/` → 503 brandizado, API → JSON 503, `/health` → 200.
+- `pnpm build` OK (chunk `NotFound` generado); backend sincronizado a template + 3 payloads, dist sincronizada.
+- **Producción**: copia `~/.local/church-system` actualizada (3 archivos backend + `frontend/dist`, con backups `*.pre-error.bak` y `dist.pre-error.bak`), backend reiniciado con launchd. Verificado en público: POST `/nope` HTML → 404 brandizado, JSON → JSON, asset NotFound presente, title SEO intacto.
+
+### Pendiente / uso
+- Para mostrar el 503 en producción: agregar `CHURCH_MAINTENANCE=1` al entorno del backend (`.env` en `~/.local/church-system/backend/.env`) y reiniciar; quitar la variable para volver. Si el origen está caído, quien responde es Cloudflare (su página de error no se controla desde la app).
+- Los ZIP/DMG locales ya incluyen estos cambios en los payloads; se empaquetan en la próxima reconstrucción de artefactos.
+
+---
+
 ## SEO: fondamenta tecniche per visibilità Google — 2026-12-14
 
 **Estado actual:** la landing comercial ahora es descubrible: sitemap XML real (antes `/sitemap.xml` caía en el fallback SPA y devolvía HTML), title/meta con los términos que la gente busca (“software para iglesias evangélicas”), canonical/OG/Twitter/JSON-LD y redirect www → apex en el server. Cambios en el mismo server compartido (alpha), sincronizados a `local-edition/template` y a los 3 payloads.
@@ -16,7 +39,7 @@
 - Auditoría previa verificata por curl en producción: `/sitemap.xml` → `text/html` (fallback SPA), `/logo.png` → `text/html`, `www.` → 404, sin canonical/OG/JSON-LD en el head.
 
 ### Pendiente / despliegue
-- **Para verlo online**: commit + push del alpha a `master` (Render despliega desde git) y tras el deploy enviar `sitemap.xml` en Google Search Console (+ Bing Webmaster). El redirect www del código actúa si el host www llega al origen; si el DNS/cert de `www` no apunta al origen, hace falta el registro/redirect en Cloudflare o Render.
+- **Online (2026-12-14)**: commit `e11070b` pusheado a ambos remotes (`origin` Tano99ARG/iglesia-sistema y `churchsystem` valentinalvarezgg-system/Churchsystem). La producción pública sale por el túnel hacia el backend local en `~/.local/church-system` (no es repo git): se copiaron solo `landing/index.html`, `landing/sitemap.xml` y `backend/src/server.js` (con backups `*.pre-seo.bak`), se reinició con `launchctl kickstart -k gui/$(id -u)/com.churchsystem.backend` y se verificó en público: sitemap `application/xml`, title/canonical/OG nuevos. **Pendiente usuario**: (1) enviar `sitemap.xml` en Google Search Console (+ Bing); (2) `www.` sigue 404 en público porque el DNS/redirección edge no llega al origen — hace falta en Cloudflare una redirect rule www → apex (301) o registro CNAME www hacia el túnel (el código ya redirige si el host llega).
 - Los ZIP/DMG de `local-edition/dist` **no** se reconstruyeron en esta vuelta (los payloads sí están sincronizados; la landing SEO no afecta a la edición local): se incluyen en la próxima reconstrucción de artefactos.
 - Fase 2 (contenido): páginas por intención (asistencia QR, base de miembros + plantilla gratuita, WhatsApp, finanzas) y tutoriales; hoy todo el marketing vive en un solo URL `/`. Fase 3: URLs reales `/pt/` y `/en/` con hreflang (hoy el cambio de idioma es swap JS en el mismo URL y Google ve español).
 

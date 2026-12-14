@@ -1,4 +1,5 @@
 import logger from '../lib/logger.js'
+import { sendBrandedError, wantsHtml } from '../lib/error-page.js'
 
 function sanitizeVal(v) {
   if (typeof v !== 'string') return v
@@ -59,6 +60,16 @@ export function errorHandler(err, req, res, _next) {
   )
   if (err.code === 'CORS_ORIGIN_REJECTED') {
     return res.status(403).json({ error: 'Origen no permitido por CORS' })
+  }
+  // Navegaciones del navegador: pantalla brandizada según el tipo de error.
+  // Las APIs (Accept no-HTML) siguen recibiendo el JSON de abajo.
+  if (wantsHtml(req)) {
+    const status = err.message?.includes('UNIQUE constraint') || err.message?.includes('duplicate key')
+      ? 409
+      : err.message?.includes('NOT NULL') || err.message?.includes('null value')
+        ? 400
+        : Number.isInteger(err.status) && err.status >= 400 && err.status < 600 ? err.status : 500
+    return sendBrandedError(req, res, status)
   }
   if (err.message?.includes('UNIQUE constraint') || err.message?.includes('duplicate key')) {
     return res.status(409).json({ error: 'Ya existe un registro con esos datos' })
