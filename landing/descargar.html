@@ -75,7 +75,7 @@
   .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:rgba(255,255,255,.06);color:var(--text);text-decoration:none;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:700;border:1px solid var(--border);transition:background .2s}
   .btn-primary:hover{opacity:.88}.btn-ghost:hover{background:rgba(255,255,255,.1)}
   .hero-note{font-size:13px;color:var(--muted)}
-  section{position:relative;z-index:1;padding:80px 0 8px}
+  section{position:relative;z-index:1;padding:80px 0 8px;scroll-margin-top:100px}
   .label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--primary);margin-bottom:12px;text-align:center}
   .section-title{font-family:'Sora',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.15;text-align:center;margin-bottom:14px}
   .section-sub{font-size:16px;color:var(--text2);max-width:640px;margin:0 auto 40px;text-align:center;line-height:1.7}
@@ -86,17 +86,24 @@
   .dots i{width:11px;height:11px;border-radius:50%;display:block}
   .dots i:nth-child(1){background:#FF5F57}.dots i:nth-child(2){background:#FEBC2E}.dots i:nth-child(3){background:#28C840}
   .browser-url{flex:1;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 14px;font-size:13px;color:var(--text2)}
-  .browser-frame img,.device-frame img{display:block;width:100%;height:auto}
-  .device-row{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
-  .phone-frame{background:#000;border:1px solid rgba(255,255,255,.16);border-radius:44px;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-  .phone-frame .screen{border-radius:36px;overflow:hidden}
-  .tablet-frame{background:#111827;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-  .tablet-frame .screen{border-radius:16px;overflow:hidden}
+  .browser-frame img{display:block;width:100%;height:auto;aspect-ratio:1275/757;object-fit:cover;object-position:top}
+  .device-row{display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start}
+  .phone-frame{position:relative;width:min(300px,100%);margin:0 auto;background:#000;border:1px solid rgba(255,255,255,.18);border-radius:52px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .phone-frame::before{content:"";position:absolute;left:-2px;top:120px;width:3px;height:56px;border-radius:3px;background:#2a2f3a}
+  .phone-frame::after{content:"";position:absolute;right:-2px;top:150px;width:3px;height:84px;border-radius:3px;background:#2a2f3a}
+  .phone-frame .screen{position:relative;border-radius:42px;overflow:hidden;aspect-ratio:390/844;background:#0A0E1A}
+  .phone-frame .screen::after{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:82px;height:24px;border-radius:999px;background:#000;z-index:2}
+  .phone-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+  .tablet-frame{position:relative;width:min(520px,100%);margin:0 auto;background:#111827;border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .tablet-frame::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#39415a}
+  .tablet-frame .screen{border-radius:16px;overflow:hidden;aspect-ratio:820/1180;background:#0A0E1A}
+  .tablet-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
   .frame-caption{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
   /* Cards descarga */
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column}
   .card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#6B5CFF,#4845D2);margin-bottom:16px}
+  .card .icon img{width:26px;height:26px;filter:brightness(0) invert(1)}
   .card h3{font-size:18px;font-weight:700;margin-bottom:6px}
   .card .os{font-size:13px;font-weight:600;color:#A78BFA;margin-bottom:10px}
   .card p{font-size:14px;color:var(--text2);line-height:1.65;flex:1}
@@ -202,7 +209,7 @@
 
     <div class="cards">
       <article class="card">
-        <div class="icon">Win</div>
+        <div class="icon"><img src="/img/icons/windows.svg" alt="Logo de Windows" width="26" height="26"></div>
         <h3>Windows</h3>
         <div class="os">Windows 10/11 · 64-bit · ~330 MB</div>
         <p>Versión portable: descomprimí el ZIP y hacé doble clic en <strong>start.bat</strong>. No instala Node.js ni bases de datos: todo viene incluido. Si Windows SmartScreen avisa, elegí “Más información → Ejecutar de todos modos”.</p>
@@ -211,7 +218,7 @@
       </article>
 
       <article class="card">
-        <div class="icon">Mac</div>
+        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
         <h3>macOS · Apple Silicon</h3>
         <div class="os">Mac con chip M1/M2/M3/M4… · ~386 MB<span class="badge-beta">Beta</span></div>
         <p>Arrastrá la app a Aplicaciones y abrila. Como no está firmada por Apple, la primera vez hacé clic derecho → Abrir (o Ajustes → Privacidad y Seguridad → Abrir igualmente).</p>
@@ -220,7 +227,7 @@
       </article>
 
       <article class="card">
-        <div class="icon">Mac</div>
+        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
         <h3>macOS · Intel</h3>
         <div class="os">Mac con procesador Intel · ~392 MB<span class="badge-beta">Beta</span></div>
         <p>La misma app para Macs Intel: arrastrala a Aplicaciones y abrila con clic derecho la primera vez. Los datos quedan en tu Mac, sin salir a internet.</p>
@@ -229,7 +236,7 @@
       </article>
 
       <article class="card">
-        <div class="icon">▶</div>
+        <div class="icon"><img src="/img/icons/android.svg" alt="Logo de Android" width="26" height="26"></div>
         <h3>Android</h3>
         <div class="os">APK beta · ~26 MB<span class="badge-beta">Beta</span></div>
         <p>Instalá el APK en tu teléfono Android (permití “instalar apps de orígenes desconocidos” para esta descarga) y entrá con tu misma cuenta. También podés usar la versión instalable desde Chrome: menú → “Instalar app”.</p>
@@ -238,19 +245,19 @@
       </article>
 
       <article class="card">
-        <div class="icon">iOS</div>
+        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
         <h3>iPhone</h3>
         <div class="os">iOS · Safari · Sin descarga</div>
-        <p>Usala ya como app instalable: abrí Church System en Safari, tocá **Compartir → Agregar a pantalla de inicio**. Queda con su ícono, pantalla completa y tu misma sesión. La versión nativa está en camino.</p>
+        <p>Usala ya como app instalable: abrí Church System en Safari, tocá <strong>Compartir → Agregar a pantalla de inicio</strong>. Queda con su ícono, pantalla completa y tu misma sesión. La versión nativa está en camino.</p>
         <a class="btn-ghost" href="/app/">Abrir e instalar en iPhone</a>
         <p class="fine">Funciona igual que la app: mismas funciones, mismos datos.</p>
       </article>
 
       <article class="card">
-        <div class="icon">iPad</div>
+        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
         <h3>iPad</h3>
         <div class="os">iPadOS · Safari · Sin descarga</div>
-        <p>En iPad la vista es amplia, ideal para líderes de grupo: abrí Church System en Safari, tocá **Compartir → Agregar a pantalla de inicio** y usala como app de pantalla completa.</p>
+        <p>En iPad la vista es amplia, ideal para líderes de grupo: abrí Church System en Safari, tocá <strong>Compartir → Agregar a pantalla de inicio</strong> y usala como app de pantalla completa.</p>
         <a class="btn-ghost" href="/app/">Abrir e instalar en iPad</a>
         <p class="fine">Perfecta para tomar asistencia y seguimiento en el culto.</p>
       </article>

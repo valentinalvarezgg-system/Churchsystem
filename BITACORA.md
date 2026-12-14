@@ -16,6 +16,7 @@
 - Estático: XML de sitemap y JSON-LD validados, `node --check` del server en todas las copias. Ojo al sincronizar: copiar solo `server.js` sin el resto de `src/` rompe el template si alpha avanzó (pasó con `routes/terminos.js` de otro commit; se resolvió con la sync completa de la sesión paralela).
 - Vivo local (template): `/descargar` 200 con todas las secciones, `/img/app-mobile.png` 200 image/png, `/descargas/prueba.txt` servido, sitemap con la URL nueva.
 - **Producción**: copia `~/.local/church-system` poblada con landing + img + `descargas/` (artefactos 3.2.x clonados APFS desde `local-edition/pacchetti-test/`), backend reiniciado con launchd. Verificado en público: `/descargar` 200 con contenido, `/img/app-dashboard.png` image/png, APK con content-type Android y ZIP Windows con content-length correctos, sitemap con 2 URLs.
+- Ajuste visual (2026-12-14): frames a proporciones reales de dispositivo — browser 16:10, teléfono 390×844 centrado (300px CSS, Dynamic Island y botones laterales), tablet 820×1180 (520px máx, cámara superior) con `object-fit: cover` — y logos de plataforma en las cards de descarga (`landing/img/icons/{windows,apple,android}.svg`, simple-icons, invertidos a blanco sobre el tile violeta). Verificado en público (HTML e iconos servidos) y por screenshot en el navegador in-app.
 
 ### Pendiente / notas
 - Publicar las apps nativas en App Store/Google Play (hoy: APK beta descargable + PWA en iOS/iPadOS). Cuando existan fichas, reemplazar los botones PWA por los links de tienda.
