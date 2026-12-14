@@ -41,6 +41,10 @@ backend/system_certs.pem
 dist/
 build/
 !frontend/dist/
+!desktop/build/
+!desktop/build/**
+.desktop-stage/
+.desktop-stage-test/
 *.log
 npm-debug.log*
 pnpm-debug.log*
