@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Token en memoria: refresh silencioso y logout con revocación — 2026-12-14
+
+**Estado actual:** en web el token de acceso (15 min) ya no se guarda en `localStorage`: vive solo en memoria y se renueva en silencio desde la cookie httpOnly de refresh — al arrancar la app y ante cualquier 401 (un reintento). De paso quedó corregido que la sesión no se renovaba nunca en silencio (solo había refresh en el retorno OAuth): con el token vencido, el 401 cerraba la sesión. En nativo (Capacitor) el token sigue en `localStorage` como antes, porque la cookie cross-origin de la webview no persiste entre reinicios.
+
+### Cambios aplicados
+- `services/api.js`: `getAuthToken/setAuthToken/clearAuthToken` como único punto de acceso. En web escriben memoria y **borran cualquier token legacy persistido**; en nativo delegan a `localStorage`. `bootSession()` renueva desde `/auth/refresh` una sola vez por carga y `apiFetch` la espera antes de la primera llamada sin token. Ante un 401 con access vencido, `apiFetch` renueva y reintenta la petición una vez (en nativo no, para no cambiar su flujo).
+- `App.jsx`: gate de arranque — no renderiza rutas hasta que el boot-refresh terminó (spinner mientras tanto).
+- Lectores migrados a `getAuthToken()`: ProtectedRoute, ChatGrupo, Reportes, Asistencia, ExcelIA, Documentos. Escritores migrados a `setAuthToken()`: Login (password + OAuth), Registro, GodModeLogin y el handler de deeplink en `main.jsx`.
+- Logout (`Menu.jsx`): ahora llama `POST /auth/logout` (revoca la sesión en DB y limpia la cookie) antes de limpiar el estado local — sin esto, el boot-refresh resucitaba la sesión al recargar. Service worker: caché `v69` → `v70`.
+
+### Verificación
+- Grep final: ningún acceso a `localStorage` del token fuera de `api.js` (solo la rama nativa). Build OK.
+- En el Chrome real contra producción: con la sesión ya iniciada, al recargar la app el dashboard sigue activo (boot-refresh vía cookie) y `localStorage.getItem('token')` devuelve **`null`** tras el scrub del token legacy. Usuario temporal de prueba creado y eliminando, sin tocar la sesión real.
+
+### Pendiente
+- Nada de esta línea: el token en memoria queda como estaba previsto tras el OK de CSP. La limpieza del objeto `user` en `localStorage` (no es credencial) se mantiene a propósito para lecturas síncronas en toda la app.
+
+### Nota Android
+- APK/AAB regenerados por CI (run 49313157216, verde) con todo el código web actual y la misma keystore de firma estable; quedaron en `local-edition/pacchetti-test/05-Android-APK/` reemplazando a los anteriores (actualizable sobre la instalación previa). En la app nativa el token sigue en `localStorage` por diseño (ver arriba): el login Google nativo vía deeplink no cambió.
+
+---
+
 ## CI verde y CSP en enforce — 2026-12-14
 
 **Estado actual:** la CI quedó verde (estaba roja desde la Fase 2 por un detalle de sintaxis del comando de tests) y la CSP pasó de report-only a enforce sin violaciones reales registradas.
