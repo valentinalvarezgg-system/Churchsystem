@@ -21,6 +21,7 @@ const ALLOWED = [
   'ia_proveedor', 'modelo_anthropic', 'modelo_openai', 'modelo_groq',
   'alerta_sin_asistir', 'alerta_sin_seguimiento', 'alerta_visitante', 'alerta_cumple',
   'seg_frecuencia_default',
+  'materiales_discipulado',
   'color_primario', 'logo_url', 'modo_oscuro_default',
   'resend_key', 'email_from', 'email_nombre',
   'setup_completado', 'onboarding_plan', 'onboarding_billing_confirmed',

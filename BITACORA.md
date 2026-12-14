@@ -65,6 +65,28 @@
 
 ---
 
+## Requisitos de discipulado personalizables (wizard + preferencias) — 2026-12-14
+
+**Estado actual:** los requisitos/materiales del discipulado (Biblia básica, Consolidación 1/2, Discipulado 1/2, Plan Ministerio) ya no son una lista fija del código: cada iglesia define la suya en el **paso 5 del wizard inicial** y la puede modificar después en **Configuración → Pastoral → Discipulado**. La lista elegida se refleja en el progreso de cada persona (modal de materiales y contador X/N).
+
+### Causa / pedido
+- Pedido de Valentín: «i requisiti devono essere personalizzabili dal wizard iniziale e lasciare una scheda in preferenze per la modificazione futura». Los 6 materiales estaban hardcodeados en frontend y backend (`MATERIALES`), iguales para todas las iglesias.
+
+### Cambios aplicados
+- Almacenamiento: clave `materiales_discipulado` en `Configuracion` por iglesia = JSON `[{id,label}]` (agregada a la whitelist de `PUT /config`; `readTenantConfig` ya la devuelve parseada). Los códigos de los 6 por defecto se conservan, así no se pierde ningún progreso ya cargado; los nuevos reciben código `CUSTOM_*`.
+- Backend (`discipulado.js`): helper `materialesDeIglesia()` (configurada o defaults); `GET /discipulado/:id/materiales` devuelve la lista configurada con su `label`; el toggle valida que el material esté configurado (400 si no); `GET /discipulado` suma `materialesTotal` para el denominador X/N.
+- Frontend: `EditorMateriales` compartido (en `Discipulado.jsx`) para renombrar, reordenar (↑↓), quitar y agregar requisitos. `Discipulado.jsx` carga la configuración, usa la lista propia para denominadores y muestra las etiquetas personalizadas en el modal de progreso. Wizard: paso nuevo «Requisitos de discipulado» (5) con el editor, guardado junto al resto de cada paso y en la finalización; si ya había configuración, precarga esa. Configuración: sección nueva Discipulado en la categoría Pastoral con el mismo editor y guardado en el mismo formato (valida al menos un requisito con nombre).
+- Service worker: caché `church-system-v51` → `v52` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + ambos backends); producción reiniciada por launchd.
+
+### Verificación
+- E2E en alpha (:4100) con lista temporal [{Biblia básica}, {CUSTOM_DIAG «Requisito diag»}]: `PUT /config` OK, `/config` la devuelve, `GET /:id/materiales` lista los 2 configurados con su etiqueta, toggle del custom OK y queda completado, material inexistente → 400, `materialesTotal`=2; limpieza completa (sin config previa → vuelve al default). Build frontend OK en ambas copias; producción `/health` 200 tras reinicio.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Discipulado (tab en Grupos): lista legible y fuera el árbol D3 duplicado — 2026-12-14
 
 **Estado actual:** la tab Discipulado del hub muestra solo la Lista, con KPI sobrios de marca, estadísticas compactas y bautismos etiquetados. Desapareció el sub-toggle Lista/Árbol interno: el árbol D3 viejo quedó eliminado porque el hub ya tiene el tab Árbol genealógico (con vistas Árbol y Red, superiores); el alta de relaciones sigue disponible con el botón «+ Agregar relación» en la cabecera de la lista.

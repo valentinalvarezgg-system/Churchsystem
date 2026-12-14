@@ -6,13 +6,15 @@ import { apiFetch, getUser } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { EMAILS } from '../utils/legal.js'
 import { COMMERCIAL_PLAN_ORDER, getCommercialPlanUi, normalizeCommercialPlan } from '../lib/commercialPlans.js'
+import { EditorMateriales, MATERIALES_DEFAULT, materialesDesdeConfig } from './Discipulado.jsx'
 
 const PASOS = [
   { id: 'iglesia',      icon: '1', titulo: 'Tu iglesia',          sub: 'Nombre, dirección y pastor' },
   { id: 'facturacion',  icon: '2', titulo: 'Facturación',         sub: 'Plan, trial y próximo paso comercial' },
   { id: 'apariencia',   icon: '3', titulo: 'Apariencia',          sub: 'Color y logo (opcional)' },
   { id: 'integraciones',icon: '4', titulo: 'Integraciones',       sub: 'WhatsApp y email' },
-  { id: 'listo',        icon: '5', titulo: 'Todo listo',          sub: 'Empezá a usar Church System' },
+  { id: 'discipulado',  icon: '5', titulo: 'Requisitos de discipulado', sub: 'Materiales del camino de formación' },
+  { id: 'listo',        icon: '6', titulo: 'Todo listo',          sub: 'Empezá a usar Church System' },
 ]
 
 const COLORES = [
@@ -32,6 +34,7 @@ export default function SetupWizard({ onCompleto }) {
   const [paso, setPaso]     = useState(0)
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [materiales, setMateriales] = useState(MATERIALES_DEFAULT)
   const [billing, setBilling] = useState(null)
   const [plans, setPlans] = useState([])
   const [config, setConfig] = useState({
@@ -73,6 +76,8 @@ export default function SetupWizard({ onCompleto }) {
           onboarding_plan: cfg?.onboarding_plan || prev.onboarding_plan,
           onboarding_billing_confirmed: cfg?.onboarding_billing_confirmed || prev.onboarding_billing_confirmed,
         }))
+        const matsCfg = materialesDesdeConfig(cfg?.materiales_discipulado)
+        if (matsCfg) setMateriales(matsCfg)
       } catch (err) {
         if (alive) toast.error(err.message || 'No se pudo cargar la configuración inicial.')
       } finally {
@@ -111,6 +116,10 @@ export default function SetupWizard({ onCompleto }) {
       toast.error('Confirmá el plan y el próximo paso de facturación para continuar.')
       return false
     }
+    if (paso === 4 && !materiales.some(m => m.label.trim())) {
+      toast.error('Dejá al menos un requisito de discipulado con nombre.')
+      return false
+    }
     return true
   }
 
@@ -120,6 +129,7 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', { method: 'PUT', body: JSON.stringify({
         ...config,
+        materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))),
       }) })
       return true
     } catch (err) {
@@ -141,7 +151,7 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', {
         method: 'PUT',
-        body: JSON.stringify({ ...config, setup_completado: '1' })
+        body: JSON.stringify({ ...config, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) })
       })
       toast.success('Configuración inicial guardada.')
       onCompleto?.()
@@ -483,8 +493,21 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 5: Listo ───────────────────────────────── */}
+            {/* ── PASO 5: Requisitos de discipulado ───────────── */}
             {paso === 4 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+                  Estos son los requisitos que verás en el progreso de discipulado de cada persona.
+                  Renombralos, quitá los que no correspondan a tu iglesia y agregá los propios.
+                  Podés cambiarlos cuando quieras en Configuración → Pastoral → Discipulado.
+                </p>
+                <EditorMateriales value={materiales} onChange={setMateriales}
+                  texts={{ add: '+ Agregar requisito', placeholder: 'Ej: Bautismo en agua', remove: 'Quitar' }} />
+              </div>
+            )}
+
+            {/* ── PASO 6: Listo ───────────────────────────────── */}
+            {paso === 5 && (
               <div style={{ textAlign: 'center', padding: '8px 0' }}>
                 <div style={{ fontSize: 64, marginBottom: 16 }}><Icons.Premium /></div>
                 <h3 style={{ color: 'white', fontSize: 20, fontWeight: 800, marginBottom: 10 }}>

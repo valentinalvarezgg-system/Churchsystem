@@ -6,6 +6,28 @@ import { registrar } from '../utils/auditoria.js'
 const router = Router()
 const MATERIALES = ['BIBLIA_BASICA', 'CONSOLIDACION_1', 'CONSOLIDACION_2', 'DISCIPULADO_1', 'DISCIPULADO_2', 'MINISTERIO']
 
+// Requisitos de discipulado personalizables por iglesia (Configuracion:
+// clave 'materiales_discipulado' = JSON [{id,label}]). Sin configuración,
+// se usan los 6 materiales por defecto (label null → el front los traduce).
+async function materialesDeIglesia(iglesiaId) {
+  try {
+    const row = await pgOne(
+      'SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND "clave"=$2',
+      [iglesiaId, 'materiales_discipulado'],
+    )
+    if (row?.valor) {
+      const parsed = typeof row.valor === 'string' ? JSON.parse(row.valor) : row.valor
+      if (Array.isArray(parsed)) {
+        const items = parsed
+          .filter(m => m && typeof m.id === 'string' && typeof m.label === 'string' && m.label.trim())
+          .map(m => ({ id: m.id, label: m.label.trim() }))
+        if (items.length) return items
+      }
+    }
+  } catch {}
+  return MATERIALES.map(id => ({ id, label: null }))
+}
+
 router.get('/', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
@@ -55,7 +77,8 @@ router.get('/', requireAuth, async (req, res) => {
     ),
   ])
   const total = Number(totalRow?.c ?? 0)
-  res.json({ data, total, pages: Math.ceil(total / Number(limit)), page: Number(page) })
+  const listaMateriales = await materialesDeIglesia(iglesiaId)
+  res.json({ data, total, pages: Math.ceil(total / Number(limit)), page: Number(page), materialesTotal: listaMateriales.length })
 })
 
 router.get('/stats', requireAuth, async (req, res) => {
@@ -116,7 +139,8 @@ router.get('/:id/materiales', requireAuth, async (req, res) => {
   )
   const mapa = {}
   for (const r of rows) mapa[r.material] = r
-  res.json(MATERIALES.map(m => ({ material: m, completado: mapa[m]?.completado || false, fecha: mapa[m]?.fecha || null })))
+  const lista = await materialesDeIglesia(iglesiaId)
+  res.json(lista.map(m => ({ material: m.id, label: m.label, completado: mapa[m.id]?.completado || false, fecha: mapa[m.id]?.fecha || null })))
 })
 
 router.put('/:id/materiales/:material', requireAuth, async (req, res) => {
@@ -125,6 +149,10 @@ router.put('/:id/materiales/:material', requireAuth, async (req, res) => {
 
   const { completado } = req.body || {}
   const { id, material } = req.params
+  const lista = await materialesDeIglesia(iglesiaId)
+  if (!lista.some(m => m.id === material)) {
+    return res.status(400).json({ error: 'Material no configurado para esta iglesia' })
+  }
   const fecha = completado ? new Date().toISOString().slice(0, 10) : null
 
   await pgExec(

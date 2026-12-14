@@ -360,6 +360,62 @@ function ModalAgregarRelacion({ onClose, onGuardar, t }) {
   )
 }
 
+// ── Requisitos de discipulado personalizables ─────────────────────────
+// Lista por iglesia guardada en Configuracion (`materiales_discipulado`):
+// [{ id, label }]. El editor se comparte entre el wizard inicial y la
+// scheda Discipulado de Configuración (preferencias).
+export const MATERIALES_DEFAULT = [
+  { id: 'BIBLIA_BASICA', label: 'Biblia básica' },
+  { id: 'CONSOLIDACION_1', label: 'Consolidación 1' },
+  { id: 'CONSOLIDACION_2', label: 'Consolidación 2' },
+  { id: 'DISCIPULADO_1', label: 'Discipulado 1' },
+  { id: 'DISCIPULADO_2', label: 'Discipulado 2' },
+  { id: 'MINISTERIO', label: 'Plan Ministerio' },
+]
+
+export function materialesDesdeConfig(raw) {
+  try {
+    const arr = Array.isArray(raw) ? raw : (typeof raw === 'string' ? JSON.parse(raw) : null)
+    if (Array.isArray(arr)) {
+      const items = arr
+        .filter(m => m && typeof m.id === 'string' && typeof m.label === 'string' && m.label.trim())
+        .map(m => ({ id: m.id, label: m.label.trim() }))
+      return items.length ? items : null
+    }
+  } catch {}
+  return null
+}
+
+export function EditorMateriales({ value, onChange, texts }) {
+  const lista = value || []
+  const setLabel = (idx, label) => onChange(lista.map((m, i) => (i === idx ? { ...m, label } : m)))
+  const mover = (idx, dir) => {
+    const j = idx + dir
+    if (j < 0 || j >= lista.length) return
+    const copy = [...lista]
+    ;[copy[idx], copy[j]] = [copy[j], copy[idx]]
+    onChange(copy)
+  }
+  const quitar = (idx) => onChange(lista.filter((_, i) => i !== idx))
+  const agregar = () => onChange([...lista, { id: `CUSTOM_${Date.now().toString(36).toUpperCase()}`, label: '' }])
+  const ghostBtn = { padding: '6px 10px', fontSize: 12, flexShrink: 0 }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {lista.map((m, i) => (
+        <div key={`${m.id}-${i}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', width: 22, textAlign: 'center', flexShrink: 0 }}>{i + 1}</span>
+          <input className="form-input" style={{ flex: 1, minWidth: 0 }} value={m.label} placeholder={texts.placeholder}
+            onChange={e => setLabel(i, e.target.value)} />
+          <button type="button" className="btn btn-ghost btn-sm" style={ghostBtn} disabled={i === 0} onClick={() => mover(i, -1)} aria-label="↑">↑</button>
+          <button type="button" className="btn btn-ghost btn-sm" style={ghostBtn} disabled={i === lista.length - 1} onClick={() => mover(i, 1)} aria-label="↓">↓</button>
+          <button type="button" className="btn btn-ghost btn-sm" style={{ ...ghostBtn, color: 'var(--c-danger)' }} onClick={() => quitar(i)}>{texts.remove}</button>
+        </div>
+      ))}
+      <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={agregar}>{texts.add}</button>
+    </div>
+  )
+}
+
 // ── Componente principal ─────────────────────────────────────
 export function DiscipuladoContenido({ title }) {
   const t = makeI18n(I18N)
@@ -378,19 +434,24 @@ export function DiscipuladoContenido({ title }) {
   const [error, setError]       = useState(null)
 
   const [modalRelacion, setModalRelacion] = useState(false)
+  const [materialesCustom, setMaterialesCustom] = useState(null)
+  const [materialesTotal, setMaterialesTotal] = useState(MATERIALES.length)
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
     const p = new URLSearchParams({page,limit:20})
     if (filtroEtapa) p.set('etapa',filtroEtapa)
     if (search) p.set('search',search)
-    try { const res = await apiFetch(`/discipulado?${p}`); setData(res.data||[]); setTotal(res.total||0); setPages(res.pages||1) }
+    try { const res = await apiFetch(`/discipulado?${p}`); setData(res.data||[]); setTotal(res.total||0); setPages(res.pages||1); setMaterialesTotal(res.materialesTotal || MATERIALES.length) }
     catch(e) { setError(e.message) }
     setLoading(false)
   }, [page,filtroEtapa,search])
 
   useEffect(()=>{load()},[load])
   useEffect(()=>{ apiFetch('/discipulado/stats').then(s=>setStats(s)).catch(()=>{}) },[])
+  useEffect(()=>{ apiFetch('/config').then(cfg => { const m = materialesDesdeConfig(cfg?.materiales_discipulado); if (m) setMaterialesCustom(m) }).catch(()=>{}) },[])
+
+  const totalMateriales = materialesCustom?.length || materialesTotal
 
   const totalPorEtapa = ETAPAS.reduce((acc,e)=>({...acc,[e]:0}),{})
   stats?.porEtapa?.forEach(r=>{ if(r.estadoEspiritual) totalPorEtapa[r.estadoEspiritual]=Number(r.total) })
@@ -444,9 +505,9 @@ export function DiscipuladoContenido({ title }) {
             : error ? <div className="alert alert-error" style={{margin:16}}>{error}</div>
             : data.length===0 ? <div className="empty"><div className="empty-icon"><Icons.Discipleship /></div><p>{t('noResults')}</p></div>
             : isPhone
-              ? <DiscipuladoListaPhone data={data} navigate={navigate} abrirModal={abrirModal} t={t} />
+              ? <DiscipuladoListaPhone data={data} navigate={navigate} abrirModal={abrirModal} t={t} totalMateriales={totalMateriales} />
               : <DiscipuladoListaDesktop data={data} navigate={navigate} abrirModal={abrirModal}
-                  cambiarEtapa={cambiarEtapa} toggleCheck={toggleCheck} t={t} />
+                  cambiarEtapa={cambiarEtapa} toggleCheck={toggleCheck} t={t} totalMateriales={totalMateriales} />
             }
           </div>
           {pages>1&&<div className="pagination"><span className="pag-info">{t('pageOf')} {page}/{pages} · {total}</span><button className="pag-btn" disabled={page===1} onClick={()=>setPage(p=>p-1)}>←</button><button className="pag-btn" disabled={page===pages} onClick={()=>setPage(p=>p+1)}>→</button></div>}
@@ -463,7 +524,7 @@ export function DiscipuladoContenido({ title }) {
                     <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
                       <input name="completado" type="checkbox" checked={!!m.completado} onChange={()=>toggleMaterial(m.material,m.completado)} style={{width:18,height:18,accentColor:'var(--c-success)',cursor:'pointer'}}/>
                       <div>
-                        <div style={{fontSize:14,fontWeight:m.completado?600:400}}>{matLabel(t, m.material)}</div>
+                        <div style={{fontSize:14,fontWeight:m.completado?600:400}}>{m.label || matLabel(t, m.material)}</div>
                         {m.fecha&&<div style={{fontSize:11,color:'var(--c-success)'}}>{m.fecha}</div>}
                       </div>
                     </div>
@@ -496,7 +557,7 @@ export default function Discipulado(props) {
   )
 }
 
-function DiscipuladoListaPhone({ data, navigate, abrirModal, t }) {
+function DiscipuladoListaPhone({ data, navigate, abrirModal, t, totalMateriales = MATERIALES.length }) {
   return (
     <div className="mobile-list">
       {data.map(p=>(
@@ -507,7 +568,7 @@ function DiscipuladoListaPhone({ data, navigate, abrirModal, t }) {
           </div>
           <div className="mobile-person-meta">
             {p.liderNombre && <span style={{fontSize:11,color:'var(--text-muted)'}}><Icons.Profile /> {p.liderNombre}</span>}
-            <span style={{fontSize:11,color:'var(--text-muted)'}}>{p.materialesCompletados||0}/{MATERIALES.length} {t('materialsCount')}</span>
+            <span style={{fontSize:11,color:'var(--text-muted)'}}>{p.materialesCompletados||0}/{totalMateriales} {t('materialsCount')}</span>
           </div>
           <button className="btn btn-ghost btn-sm" style={{marginTop:6,width:'100%'}} onClick={()=>abrirModal(p)}>{t('viewProgress')}</button>
         </div>
@@ -516,7 +577,7 @@ function DiscipuladoListaPhone({ data, navigate, abrirModal, t }) {
   )
 }
 
-function DiscipuladoListaDesktop({ data, navigate, abrirModal, cambiarEtapa, toggleCheck, t }) {
+function DiscipuladoListaDesktop({ data, navigate, abrirModal, cambiarEtapa, toggleCheck, t, totalMateriales = MATERIALES.length }) {
   return (
     <div className="table-responsive">
       <table style={{minWidth:500}}>
@@ -544,8 +605,8 @@ function DiscipuladoListaDesktop({ data, navigate, abrirModal, cambiarEtapa, tog
             </td>
             <td>
               <div style={{display:'flex',alignItems:'center',gap:8}}>
-                <div style={{width:70,height:7,background:'var(--border)',borderRadius:4,overflow:'hidden'}}><div style={{width:`${(Number(p.materialesCompletados)||0)/MATERIALES.length*100}%`,height:'100%',background:'var(--c-success)'}}/></div>
-                <span style={{fontSize:12,fontWeight:600,color:'var(--text-2)'}}>{p.materialesCompletados||0}/{MATERIALES.length}</span>
+                <div style={{width:70,height:7,background:'var(--border)',borderRadius:4,overflow:'hidden'}}><div style={{width:`${Math.min(100,(Number(p.materialesCompletados)||0)/totalMateriales*100)}%`,height:'100%',background:'var(--c-success)'}}/></div>
+                <span style={{fontSize:12,fontWeight:600,color:'var(--text-2)'}}>{p.materialesCompletados||0}/{totalMateriales}</span>
               </div>
             </td>
             <td><button className="btn btn-ghost btn-sm" onClick={()=>abrirModal(p)}>{t('viewProgress')}</button></td>

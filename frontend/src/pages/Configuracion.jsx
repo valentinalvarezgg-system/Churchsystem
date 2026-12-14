@@ -7,6 +7,7 @@ import { apiFetch, getStoredContext } from '../services/api.js'
 import { CONTACT_CHANNELS, EMAILS } from '../utils/legal.js'
 import { APP_VERSION } from '../version.js'
 import { makeI18n } from '../lib/i18n.js'
+import { EditorMateriales, MATERIALES_DEFAULT, materialesDesdeConfig } from './Discipulado.jsx'
 
 const I18N = {
   es: {
@@ -24,6 +25,10 @@ const I18N = {
     descDrive:'Carpetas y archivos por ministerio', descIa:'Groq · GPT-OSS 20B',
     descEmail:'Resend — emails masivos', descAlertas:'Umbrales automáticos',
     descSeguimiento:'Frecuencias', descSeguridad:'Sesiones y acceso',
+    secDiscipulado:'Discipulado', descDiscipulado:'Requisitos de formación',
+    discipuladoAyuda:'Estos son los requisitos que aparecen en el progreso de discipulado de cada persona. Renombralos, agregá o quitá los que correspondan a tu iglesia.',
+    addRequisito:'+ Agregar requisito', requisitoPlaceholder:'Ej: Bautismo en agua', removeRequisito:'Quitar',
+    requisitoRequerido:'Dejá al menos un requisito con nombre',
     descBackup:'PostgreSQL · Neon',
     // Medios de pago
     mpMercadopago:'MercadoPago', mpMercadopagoDesc:'Tarjeta, débito, efectivo (Latinoamérica)',
@@ -253,6 +258,10 @@ const I18N = {
     secGeneral:'Geral', secCultos:'Cultos', secApariencia:'Aparência',
     secWhatsapp:'WhatsApp', secDrive:'Google Drive', secIa:'Inteligência Artificial',
     secEmail:'Email', secAlertas:'Alertas', secSeguimiento:'Acompanhamento',
+    secDiscipulado:'Discipulado', descDiscipulado:'Requisitos de formação',
+    discipuladoAyuda:'Estes são os requisitos que aparecem no progresso de discipulado de cada pessoa. Renomeie, adicione ou remova os que correspondem à sua igreja.',
+    addRequisito:'+ Adicionar requisito', requisitoPlaceholder:'Ex: Batismo nas águas', removeRequisito:'Remover',
+    requisitoRequerido:'Deixe pelo menos um requisito com nome',
     secSeguridad:'Segurança', secBackup:'Backup e dados',
     descGeneral:'Nome, pastor, contato', descCultos:'Dias, turnos e horários',
     descApariencia:'Cor e logo', descWhatsapp:'Meta Cloud API oficial',
@@ -473,6 +482,10 @@ const I18N = {
     secGeneral:'General', secCultos:'Services', secApariencia:'Appearance',
     secWhatsapp:'WhatsApp', secDrive:'Google Drive', secIa:'Artificial Intelligence',
     secEmail:'Email', secAlertas:'Alerts', secSeguimiento:'Follow-up',
+    secDiscipulado:'Discipleship', descDiscipulado:'Formation requirements',
+    discipuladoAyuda:'These are the requirements shown in each person\'s discipleship progress. Rename, add or remove the ones that fit your church.',
+    addRequisito:'+ Add requirement', requisitoPlaceholder:'E.g.: Water baptism', removeRequisito:'Remove',
+    requisitoRequerido:'Leave at least one named requirement',
     secSeguridad:'Security', secBackup:'Backup & data',
     descGeneral:'Name, pastor, contact', descCultos:'Days, shifts and schedules',
     descApariencia:'Color and logo', descWhatsapp:'Official Meta Cloud API',
@@ -698,6 +711,7 @@ const CAMPOS = {
   email:       ['resend_key','email_from','email_nombre'],
   alertas:     ['alerta_sin_asistir','alerta_sin_seguimiento','alerta_visitante','alerta_cumple'],
   seguimiento: ['seg_frecuencia_default'],
+  discipulado: [],
   seguridad:   ['sesion_horas','max_intentos'],
   backup:      [],
 }
@@ -719,6 +733,7 @@ function getCategorias(t) {
     { key:'pastoral', label:t('catPastoral'), icon:Icons.History, secciones:[
       { key:'alertas',     icon:Icons.Comunicados, label:t('secAlertas'),     desc:t('descAlertas') },
       { key:'seguimiento', icon:Icons.Clock, label:t('secSeguimiento'), desc:t('descSeguimiento') },
+      { key:'discipulado', icon:Icons.Heart, label:t('secDiscipulado'), desc:t('descDiscipulado') },
     ]},
     { key:'sistema', label:t('catSistema'), icon:Icons.Settings, secciones:[
       { key:'seguridad', icon:Icons.Shield, label:t('secSeguridad'), desc:t('descSeguridad') },
@@ -1029,6 +1044,7 @@ export default function Configuracion() {
         alerta_visitante:       cfg.alerta_visitante       || '14',
         alerta_cumple:          cfg.alerta_cumple          || '7',
         seg_frecuencia_default: cfg.seg_frecuencia_default || '30',
+        materiales: materialesDesdeConfig(cfg.materiales_discipulado) || MATERIALES_DEFAULT,
         sesion_horas:      cfg.sesion_horas      || '8',
         max_intentos:      cfg.max_intentos      || '10',
       })
@@ -1064,6 +1080,11 @@ export default function Configuracion() {
     if (sec === 'ia') {
       payload.ia_proveedor = 'groq'
       if (form.groq_key)      payload.groq_key      = form.groq_key
+    }
+    if (sec === 'discipulado') {
+      const lista = (form.materiales || []).filter(m => m.label?.trim()).map(m => ({ id: m.id, label: m.label.trim() }))
+      if (!lista.length) { setMsg({ type: 'error', text: t('requisitoRequerido') }); setSaving(false); return }
+      payload.materiales_discipulado = JSON.stringify(lista)
     }
     try {
       await apiFetch('/config', { method: 'PUT', body: JSON.stringify(payload) })
@@ -1533,6 +1554,13 @@ export default function Configuracion() {
                     <span style={{fontSize:13,color:'var(--text-muted)'}}>{t('dias')}</span>
                   </div>
                 </div>
+              </>}
+
+              {/* DISCIPULADO */}
+              {sec==='discipulado' && <>
+                <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:20}}>{t('discipuladoAyuda')}</p>
+                <EditorMateriales value={form.materiales} onChange={v => f('materiales', v)}
+                  texts={{ add: t('addRequisito'), placeholder: t('requisitoPlaceholder'), remove: t('removeRequisito') }} />
               </>}
 
               {/* SEGURIDAD */}
