@@ -45,6 +45,27 @@
 
 ---
 
+## Push nativa FCM en Android (opción B) — 2026-12-14
+
+**Estado actual:** la app Android ya puede recibir push nativa vía Firebase Cloud Messaging. Proyecto Firebase `church-system-3c843` (Spark, gratis) creado con la cuenta de Valentín; app Android `ar.com.churchsystem.app` registrada y `google-services.json` en `frontend/android/app/` (config del proyecto, commiteable). La credencial de servidor (clave privada de la cuenta de servicio) vive solo en `~/.config/church-system/firebase-service-account.json` (600, fuera de git). Falta la prueba en el teléfono: instalar el APK nuevo, entrar y aceptar el permiso — el próximo paso llega solo.
+
+### Cambios aplicados
+- Backend: nuevo `lib/fcm.js` — FCM HTTP v1 sin SDK (JWT RS256 firmado con crypto nativo + OAuth2, token cacheado; sin credencial configurada devuelve `skipped` sin romper nada). `routes/notificaciones.js`: tabla `device_tokens` perezosa (userId/iglesiaId/token único/plataforma), endpoints `POST`/`DELETE /notificaciones/device-token`, envío FCM integrado en los tres flujos existentes (`sendPushToAdmins`, job diario `enviarAlertas` — que además ya no se corta entero si falta VAPID, porque también hace los saludos de cumpleaños por WhatsApp — y el `/test`, que ahora responde también `fcmEnviadas/fcmErrores`). Tokens muertos (`UNREGISTERED`/`INVALID_ARGUMENT`) se borran al fallar el envío.
+- Frontend: `@capacitor/push-notifications`; en `lib/native.js`, `registerNativePush()` (solo Android: permiso → registro → alta del token en backend; recepción en primer plano como toast; toque en la notificación abre su `url` si es interna). El hook `useNotificaciones` usa la ruta nativa en app instalada (montaje, suscribir, desuscribir, `soportado`) y el WebPush de siempre en navegador.
+- `google-services.json` en el proyecto Android: el template de Capacitor ya traía el classpath y el `apply plugin` de Google Services en los gradle.
+- Service worker: caché `v72` → `v73`.
+
+### Verificación
+- Endpoint contra producción con usuario temporal: `POST /device-token` → 200 y fila creada; `DELETE` → 200 y fila borrada (limpieza completa).
+- Firma FCM real contra Google con token falso: `{ ok:false, unregistered:true }` — es decir, OAuth/servicio OK y Google responde por el token, no por credenciales.
+- CI Android verde (build nativa con assets relativos); el APK nuevo en `pacchetti-test/05-Android-APK/` (ya como `3.2.1-beta`) trae PushNotifications, StatusBar, SplashScreen y Haptics entre sus plugins.
+
+### Pendiente
+- Prueba en el Android de Valentín: instalar el APK de `pacchetti-test`, entrar, activar notificaciones desde la campana del menú (permiso del sistema) y avisar — con su token ya registrado se le envía una push de prueba desde el servidor (`/notificaciones/test` o script puntual).
+- iOS push requiere APNs con Apple Developer pago: queda para cuando haya ingresos (el registro nativo ya está guardado a Android-only).
+
+---
+
 ## Test HTTP permanente del check-in en CI (opción D) — 2026-12-14
 
 **Estado actual:** la regresión del check-in (match por nombre + QR vencido) quedó cubierta por un test HTTP real que corre en cada push: monta solo el router de check-in en Express contra Postgres, siembra iglesia/persona/cultos temporales y verifica los tres comportamientos cerrados en Fase 0.
