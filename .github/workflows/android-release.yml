@@ -1,10 +1,10 @@
 name: Android Release
 
 # Mismo disparador que desktop-release.yml: tag v* (o manual por dispatch).
-# Compila un APK debug (firmado con la clave de prueba de Android Studio,
-# instalable por sideload) desde las fuentes del repo y lo adjunta a la
-# Release del tag. Sin cuentas de tienda: Play Store/AAB firmado va después,
-# cuando el proyecto genere ingresos para la cuenta de desarrollador.
+# Compila APK + AAB firmados con la keystore del repo (secrets de CI,
+# identidad estable entre builds) desde las fuentes y los adjunta a la
+# Release del tag. El APK es instalable por sideload; el AAB queda listo
+# para Play Store cuando se active la cuenta de desarrollador (25 USD).
 
 on:
   push:
@@ -43,25 +43,53 @@ jobs:
       - name: Sincronizar proyecto Android (Capacitor)
         working-directory: frontend
         run: npx cap sync android
-      - name: Build APK debug
-        working-directory: frontend/android
-        run: ./gradlew assembleDebug --no-daemon
-      - name: Preparar artefacto con versión
+      - name: Decodificar keystore de firma
+        if: secrets.KEYSTORE_B64 != ''
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          APK="ChurchSystem-Android-${VERSION}-debug.apk"
-          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk "./$APK"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/church-system-release.pkcs12"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/church-system-release.pkcs12" >> "$GITHUB_ENV"
+      - name: Sincronizar versión (tag o package.json)
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then V="${GITHUB_REF_NAME#v}"; else V="$(node -p "require('./package.json').version")"; fi
+          CORE="${V%%-*}"
+          IFS=. read -r MAJ MIN PAT <<< "$CORE"
+          CODE=$(( ${MAJ:-0} * 10000 + ${MIN:-0} * 100 + ${PAT:-0} ))
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]*\"/versionName \"$V\"/" frontend/android/app/build.gradle
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "versionCode=$CODE versionName=$V"
+      - name: Build APK + AAB release firmados
+        working-directory: frontend/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Verificar firma del APK
+        run: |
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
+          "$APKSIGNER" verify --verbose --print-certs frontend/android/app/build/outputs/apk/release/app-release.apk
+      - name: Preparar artefactos con versión
+        run: |
+          APK="ChurchSystem-Android-${VERSION}.apk"
+          AAB="ChurchSystem-Android-${VERSION}.aab"
+          cp frontend/android/app/build/outputs/apk/release/app-release.apk "./$APK"
+          cp frontend/android/app/build/outputs/bundle/release/app-release.aab "./$AAB"
           echo "APK=$APK" >> "$GITHUB_ENV"
-          ls -lh "./$APK"
+          echo "AAB=$AAB" >> "$GITHUB_ENV"
+          ls -lh "./$APK" "./$AAB"
       - uses: actions/upload-artifact@v4
         with:
           name: church-system-android
-          path: ${{ env.APK }}
+          path: |
+            ${{ env.APK }}
+            ${{ env.AAB }}
       - name: Adjuntar a la Release del tag
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Church System $TAG" --notes "Church System $TAG — web/PWA, desktop (macOS/Windows) y Android (debug, instalable por sideload)." || true
-          gh release upload "$TAG" "$APK" --clobber
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Church System $TAG" --notes "Church System $TAG — web/PWA, desktop (macOS/Windows) y Android (firmado, instalable por sideload)." || true
+          gh release upload "$TAG" "$APK" "$AAB" --clobber
