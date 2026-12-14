@@ -5,6 +5,7 @@ import BrandLogo from './components/BrandLogo.jsx'
 import BannerNotificaciones from './components/BannerNotificaciones.jsx'
 import BannerTrial from './components/BannerTrial.jsx'
 import { apiFetch, getUser, syncContextFromUser, bootSession } from './services/api.js'
+import { hideNativeSplash } from './lib/native.js'
 import SetupWizard from './pages/SetupWizard.jsx'
 import CheckInAdmin, { CheckInPublico } from './pages/CheckIn.jsx'
 import { ToastContainer } from './components/Toast.jsx'
@@ -137,7 +138,7 @@ export default function App() {
   // Arranque de sesión (token en memoria): renovar desde la cookie de
   // refresh antes de renderizar rutas protegidas.
   const [bootReady, setBootReady] = useState(false)
-  useEffect(() => { bootSession().finally(() => setBootReady(true)) }, [])
+  useEffect(() => { bootSession().finally(() => { setBootReady(true); hideNativeSplash() }) }, [])
   if (!bootReady) return <PageSpinner />
 
   return (

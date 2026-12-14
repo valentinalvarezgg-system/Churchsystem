@@ -1,4 +1,4 @@
-const CACHE_NAME = 'church-system-v70'
+const CACHE_NAME = 'church-system-v71'
 const OFFLINE_URL = '/offline.html'
 const PRECACHE_ASSETS = ['/', '/offline.html']
 const API_CACHE_PATTERNS = [

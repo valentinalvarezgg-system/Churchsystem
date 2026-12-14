@@ -8,3 +8,22 @@ export function isNativeApp() {
   const { protocol, hostname } = window.location
   return protocol === 'capacitor:' || (protocol === 'https:' && hostname === 'localhost')
 }
+
+// Chrome nativa sincronizada con el tema de la app (barra de estado del
+// sistema: iconos claros sobre fondo oscuro y viceversa). No-op en web.
+export async function syncNativeChrome(dark) {
+  if (!isNativeApp()) return
+  try {
+    const { StatusBar, Style } = await import('@capacitor/status-bar')
+    await StatusBar.setStyle({ style: dark ? Style.Light : Style.Dark })
+    await StatusBar.setBackgroundColor({ color: dark ? '#08090D' : '#E9EAEF' })
+  } catch {}
+}
+
+export async function hideNativeSplash() {
+  if (!isNativeApp()) return
+  try {
+    const { SplashScreen } = await import('@capacitor/splash-screen')
+    await SplashScreen.hide({ fadeOutDuration: 250 })
+  } catch {}
+}

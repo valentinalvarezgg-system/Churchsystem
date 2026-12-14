@@ -19,13 +19,16 @@ import './styles/device-mobile.css'
 // antes de que React renderice (ver useDevice.js — módulo-level call).
 import './hooks/useDevice.js'
 import { initDB } from './lib/indexed-db-helper.js'
-import { isNativeApp } from './lib/native.js'
+import { isNativeApp, syncNativeChrome } from './lib/native.js'
 import { apiFetch, syncContextFromUser, setAuthToken } from './services/api.js'
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
 // Retorno OAuth nativo: churchsystem://auth?code=<bridge monouso>.
 // Se canjea por la sesión y se guarda igual que el login web.
 if (isNativeApp()) {
+  document.documentElement.dataset.native = 'true'
+  // La pantalla de login es siempre oscura: chrome clara ahí; luego manda el tema guardado.
+  syncNativeChrome(localStorage.getItem('theme') === 'dark' || window.location.pathname.includes('/login'))
   import('@capacitor/app').then(async ({ App }) => {
     App.addListener('appUrlOpen', async ({ url }) => {
       try {

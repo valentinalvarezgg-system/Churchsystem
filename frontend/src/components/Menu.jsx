@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken } from '../services/api.js'
+import { syncNativeChrome } from '../lib/native.js'
 import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
@@ -195,6 +196,7 @@ export default function Menu() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
     localStorage.setItem('theme', dark ? 'dark' : 'light')
+    syncNativeChrome(dark)
   }, [dark])
 
   // Bloquear scroll del body cuando sidebar está abierta
@@ -209,6 +211,7 @@ export default function Menu() {
     try { await apiFetch('/auth/logout', { method: 'POST', skipAuthRedirect: true }) } catch {}
     clearAuthToken()
     localStorage.removeItem('user')
+    syncNativeChrome(true) // login siempre oscuro
     navigate('/login')
   }
 
