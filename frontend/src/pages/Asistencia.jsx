@@ -14,7 +14,7 @@ const ASIS_I18N = {
         markAll:'Marcar todos', unmarkAll:'Desmarcar todos',
         newServiceModal:'Nuevo culto', nameLabel:'Nombre *', dateLabel:'Fecha *',
         typeLabel:'Tipo', regular:'Culto regular', special:'Culto especial',
-        dayLabel:'Día', timeLabel:'Horario', selectLabel:'Seleccioná...', horariosFrecuentes:'Horarios frecuentes',
+        dayLabel:'Día', timeLabel:'Horario', selectLabel:'Seleccioná...', horariosFrecuentes:'Horarios frecuentes', especialLabel:'Reunión especial',
         create:'Crear', delServiceTitle:'¿Eliminar culto?',
         delServiceMsg:'Se eliminará el culto y todo su registro de asistencia. Esta acción es permanente.',
         attendSaved:'Asistencia guardada:',
@@ -28,7 +28,7 @@ const ASIS_I18N = {
         markAll:'Marcar todos', unmarkAll:'Desmarcar todos',
         newServiceModal:'Novo culto', nameLabel:'Nome *', dateLabel:'Data *',
         typeLabel:'Tipo', regular:'Culto regular', special:'Culto especial',
-        dayLabel:'Dia', timeLabel:'Horário', selectLabel:'Selecione...', horariosFrecuentes:'Horários frequentes',
+        dayLabel:'Dia', timeLabel:'Horário', selectLabel:'Selecione...', horariosFrecuentes:'Horários frequentes', especialLabel:'Reunião especial',
         create:'Criar', delServiceTitle:'Excluir culto?',
         delServiceMsg:'O culto e todo o seu registro de presença serão excluídos. Esta ação é permanente.',
         attendSaved:'Presença salva:',
@@ -42,7 +42,7 @@ const ASIS_I18N = {
         markAll:'Mark all', unmarkAll:'Unmark all',
         newServiceModal:'New service', nameLabel:'Name *', dateLabel:'Date *',
         typeLabel:'Type', regular:'Regular service', special:'Special service',
-        dayLabel:'Day', timeLabel:'Time', selectLabel:'Select...', horariosFrecuentes:'Common times',
+        dayLabel:'Day', timeLabel:'Time', selectLabel:'Select...', horariosFrecuentes:'Common times', especialLabel:'Special service',
         create:'Create', delServiceTitle:'Delete service?',
         delServiceMsg:'The service and all its attendance records will be deleted. This action is permanent.',
         attendSaved:'Attendance saved:',
@@ -67,14 +67,21 @@ function fechaCorta(fecha) {
   return day && month && year ? `${day}/${month}/${year}` : fecha
 }
 
+// Próxima fecha (hoy inclusive) del día de semana indicado — para los
+// cultos regulares la fecha no se carga a mano: se deriva del Día.
+function proximaFechaParaDia(dia) {
+  const target = { DOMINGO: 0, LUNES: 1, MARTES: 2, MIERCOLES: 3, JUEVES: 4, VIERNES: 5, SABADO: 6 }[String(dia || '').toUpperCase()]
+  const hoy = new Date()
+  const diff = target === undefined ? 0 : (target - hoy.getDay() + 7) % 7
+  const f = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + diff)
+  const pad = n => String(n).padStart(2, '0')
+  return `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())}`
+}
+
 // ── Selector de horario mejorado ─────────────────────────────────────
 // El horario impacta en el nombre compuesto del culto ('DOMINGO 18hs') y
-// se mantiene el formato legado ('18hs', '8:45').
-const SLOTS_HORARIO = (() => {
-  const arr = []
-  for (let h = 6; h <= 23; h++) for (const m of [0, 30]) arr.push(m === 0 ? `${h}hs` : `${h}:${String(m).padStart(2, '0')}`)
-  return arr
-})()
+// se mantiene el formato legado ('18hs', '8:45'). Panel compacto: horarios
+// frecuentes + hora libre, sin grilla larga que desborde el modal.
 
 function horarioATime(v) {
   const m = String(v || '').match(/(\d{1,2})(?::(\d{2}))?/)
@@ -114,12 +121,7 @@ function HorarioSelect({ value, onChange, open, onToggle, t }) {
             ))}
           </div>
           <input type="time" step="900" className="form-input" value={horarioATime(value)} aria-label={t('timeLabel')}
-            onChange={e => { const h = timeAHorario(e.target.value); if (h) onChange(h) }} style={{ marginBottom: 10 }} />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 168, overflowY: 'auto' }}>
-            {SLOTS_HORARIO.map(h => (
-              <button key={h} type="button" onClick={() => elegir(h)} style={chipStyle(value === h)}>{h}</button>
-            ))}
-          </div>
+            onChange={e => { const h = timeAHorario(e.target.value); if (h) onChange(h) }} />
         </div>
       )}
     </div>
@@ -190,7 +192,7 @@ export default function Asistencia() {
   async function crearCulto(e) {
     e.preventDefault()
     try {
-      await apiFetch('/cultos', { method:'POST', body:JSON.stringify({...form, cultoTurno:Number(form.cultoTurno)||0}) })
+      await apiFetch('/cultos', { method:'POST', body:JSON.stringify({...form, fecha: form.esEspecial ? form.fecha : proximaFechaParaDia(form.cultoDia), cultoTurno:Number(form.cultoTurno)||0}) })
       setModal(false); loadCultos()
     } catch(e) { toast.error(e.message) }
   }
@@ -373,7 +375,6 @@ export default function Asistencia() {
                 <div className="modal-body">
                   <div className="form-grid">
                     <div className="form-group full"><label>{t('nameLabel')}</label><input name="nombre" className="form-input" value={form.nombre} onChange={e=>setForm(f=>({...f,nombre:e.target.value}))} required placeholder={form.esEspecial ? form.nombreEspecial || "Oración" : `${form.cultoDia||"DOMINGO"} ${form.horario||"18hs"}`}/></div>
-                    <div className="form-group"><label>{t('dateLabel')}</label><input name="fecha" className="form-input" type="date" value={form.fecha} onChange={e=>setForm(f=>({...f,fecha:e.target.value}))} required/>{form.fecha&&<span style={{fontSize:11,color:'var(--text-muted)',marginTop:3,display:'block'}}>{new Date(form.fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>}</div>
                     <div className="form-group full">
                       <label>{t('typeLabel')}</label>
                       <div className="radio-culto-group" style={{display:'flex',gap:10,marginBottom:10}}>
@@ -395,10 +396,15 @@ export default function Asistencia() {
                               onChange={h=>setForm(f=>({...f,horario:h,nombre:`${f.cultoDia} ${h}`}))} /></div>
                         </div>
                       ) : (
-                        <select name="nombreEspecial" className="form-input" value={form.nombreEspecial} onChange={e=>setForm(f=>({...f,nombreEspecial:e.target.value,nombre:e.target.value}))}>
-                          <option value="">{t('selectLabel')}</option>
-                          {CULTOS_ESPECIALES.map(c=><option key={c} value={c}>{c}</option>)}
-                        </select>
+                        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:10}}>
+                          <div><label style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,display:'block',marginBottom:4}}>{t('dateLabel')}</label>
+                            <input name="fecha" className="form-input" type="date" value={form.fecha} onChange={e=>setForm(f=>({...f,fecha:e.target.value}))} required/>{form.fecha&&<span style={{fontSize:11,color:'var(--text-muted)',marginTop:3,display:'block'}}>{new Date(form.fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>}</div>
+                          <div><label style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,display:'block',marginBottom:4}}>{t('especialLabel')}</label>
+                            <select name="nombreEspecial" className="form-input" value={form.nombreEspecial} onChange={e=>setForm(f=>({...f,nombreEspecial:e.target.value,nombre:e.target.value}))}>
+                              <option value="">{t('selectLabel')}</option>
+                              {CULTOS_ESPECIALES.map(c=><option key={c} value={c}>{c}</option>)}
+                            </select></div>
+                        </div>
                       )}
                     </div>
                   </div>

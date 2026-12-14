@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Asistencia: Fecha solo para especiales; horario compacto — 2026-12-14
+
+**Estado actual:** en el modal «Nuevo culto», el campo Fecha aparece **solo para Culto especial**. Para los cultos regulares el formulario es Día + Horario, y la fecha se deriva sola al guardar. El panel del horario quedó compacto (frecuentes + hora libre), sin la grilla larga que cortaba el modal.
+
+### Causa / pedido
+- Valentín: «la opción fecha es solo para las reuniones especiales» y «systemalo meglio» sobre el panel de horario de la entrada anterior. Para un culto regular (repite cada semana por día de semana) la fecha a mano era redundante y confusa frente al Día; la grilla de slots 06:00–23:30 alargaba el modal y quedaba cortada sobre el footer.
+
+### Cambios aplicados
+- `Asistencia.jsx`: fuera la Fecha del flujo principal;render solo en la rama especial, junto al select «Reunión especial» con su etiqueta (`especialLabel` i18n es/pt/en). En regulares, `crearCulto` envía `fecha: proximaFechaParaDia(cultoDia)` — próxima ocurrencia del día elegido, hoy inclusive — manteniendo el resto del payload igual (el backend sigue recibiendo `fecha`). El nombre compuesto no cambia (`DOMINGO 18hs`).
+- `HorarioSelect`: eliminada la grilla `SLOTS_HORARIO`; el panel queda en frecuentes + input `time`. Sigue eligiendo con el mismo formato legado y recomponiendo el nombre.
+- Service worker: caché `church-system-v34` → `v35` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- `name="fecha"` aparece 1 sola vez en el archivo (rama especial) y `SLOTS_HORARIO` 0 veces. Lógica de fechas corrida en node con hoy = lunes 2026-12-14: LUNES → 2026-12-14, DOMINGO → 2026-12-20, SABADO → 2026-12-19, MARTES → 2026-12-15. Build frontend OK en ambas copias; producción `/health` 200 sin reinicio.
+
+### Pendiente
+- Nota de comportamiento: un culto regular ya no puede cargarse para una fecha pasada puntual (siempre la próxima ocurrencia), decisión pedida por Valentín; para fechas puntuales está la rama especial.
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Asistencia: selector de horario mejorado en «Nuevo culto» — 2026-12-14
 
 **Estado actual:** el campo Horario del modal «Nuevo culto» ya no es el `<select>` nativo: es un selector propio con horarios frecuentes, hora libre y grilla de slots cada 30 minutos.
