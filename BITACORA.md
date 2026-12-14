@@ -190,6 +190,20 @@
 
 ---
 
+## Release v3.2.0-beta: versión, README y push al repo oficial — 2026-12-14
+
+**Estado actual:** versión subida a `3.2.0-beta` en los tres `package.json` y en `frontend/src/version.js` (el login muestra `v3.2.0-beta`); README actualizado a la estructura vigente; todo pusheado a `valentinalvarezgg-system/Churchsystem` (destino fast-forward, 90 commits) además de seguir en `origin`.
+
+### Cambios aplicados
+- Versión `3.1.2` → `3.2.0-beta` en raíz, frontend y backend + `APP_VERSION`.
+- `README.md`: título/badge de versión, stack (Groq único proveedor, CSS Tahoe), env de IA, árbol de estructura de páginas (hubs Dashboard/Grupos con tabs, Checklist que dejó de existir como página separada), tabla de módulos con redirects, sección QR con los tres modos, y sección **Novedades v3.2.0-beta** con la nueva disposición y la lista de correcciones de bugs/defectos de este ciclo.
+- `dist` regenerada y commit incluido el resto del trabajo de la sesión ya pusheado a origin; SW sin cambios.
+
+### Nota
+- `landing/index.html.bak` sigue sin commitear a propósito (backup local, no es parte del producto).
+
+---
+
 ## Alertas mobile: WhatsApp abre el chat (wa.me) en vez de enviar por API — 2026-12-14
 
 **Estado actual:** el botón WhatsApp rápido de Alertas (card mobile y tabla desktop) ahora abre directamente la conversación con la persona — en el celular abre la app de WhatsApp — con el mensaje pastoral ya escrito. Temporal, hasta activar el proveedor de envío (Meta/Twilio): el envío masivo por API queda como estaba.

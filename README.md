@@ -1,7 +1,9 @@
-# Church System — v3.1.2
+# Church System — v3.2.0-beta
 
 Sistema integral de gestión pastoral para iglesias evangélicas.  
 Multi-tenant · SaaS · Mobile-first · Productivo en `churchsystem.com.ar`
+
+> **v3.2.0-beta:** hubs unificados (Dashboard y Grupos con tabs), check-in QR público con modo Visitante, Árbol genealógico con vista Red, branding Tahoe en todo el sistema e IA con un solo proveedor (Groq). Detalle de los cambios y correcciones en [Novedades v3.2.0-beta](#novedades-v320-beta).
 
 ---
 
@@ -15,8 +17,8 @@ Multi-tenant · SaaS · Mobile-first · Productivo en `churchsystem.com.ar`
 | Deploy | Cloudflare Tunnel local activo / Render pendiente |
 | Email | Resend (salida + inbound) |
 | Pagos | Mercado Pago |
-| IA | Anthropic Claude API |
-| CSS | Vanilla CSS dark (mobile-first) |
+| IA | Groq — `openai/gpt-oss-20b` (gratis, único proveedor configurado) |
+| CSS | Vanilla CSS · sistema Tahoe con tokens light/dark (mobile-first) |
 | Notificaciones | Web Push (VAPID) |
 | Build | pnpm |
 
@@ -69,8 +71,8 @@ QR_SECRET=aleatorio_estable_32chars
 # Pagos
 MP_ACCESS_TOKEN=APP_USR-xxxxx
 
-# IA
-ANTHROPIC_API_KEY=sk-ant-xxxxx
+# IA — único proveedor configurado: Groq (gratis, sin tarjeta)
+GROQ_API_KEY=gsk_xxxxx
 
 # Push notifications (VAPID)
 VAPID_PUBLIC_KEY=...
@@ -123,7 +125,7 @@ Churchsystem/
 │       │   ├── export.js          # Export Excel/PDF de personas
 │       │   ├── import.js          # Import Excel de personas
 │       │   ├── excel_ia.js        # IA sobre hojas Excel cargadas
-│       │   ├── ia.js              # Chat IA pastoral (Claude)
+│       │   ├── ia.js              # Chat IA pastoral (Groq, único proveedor)
 │       │   ├── eventos.js         # Calendario de eventos
 │       │   ├── comunicados.js     # Comunicados internos
 │       │   ├── consolidacion.js   # Flujo de consolidación
@@ -176,24 +178,27 @@ Churchsystem/
 │       ├── App.jsx                # Router principal + lazy loading + ErrorBoundary
 │       ├── index.css              # Estilos globales dark + responsive
 │       ├── theme.css              # Variables CSS / design tokens
-│       ├── pages/                 # 29 páginas lazy-loaded
+│       ├── pages/                 # Páginas lazy-loaded (las de hub se montan como tabs)
 │       │   ├── Login.jsx          # Login + OAuth
 │       │   ├── Registro.jsx       # Onboarding nueva iglesia
-│       │   ├── SetupWizard.jsx    # Wizard inicial para nueva iglesia
-│       │   ├── Dashboard.jsx      # KPIs y resumen ejecutivo
-│       │   ├── DashboardPremium.jsx # Vista pastor general avanzada
+│       │   ├── SetupWizard.jsx    # Wizard inicial (incl. requisitos de discipulado)
+│       │   ├── Dashboard.jsx      # Hub: Resumen + tabs Analytics y Vista Ejecutiva
+│       │   ├── Analytics.jsx      # Analytics (tab del Dashboard)
+│       │   ├── DashboardPremium.jsx # Vista Ejecutiva (tab del Dashboard)
 │       │   ├── Personas.jsx       # Lista + ficha rápida de personas
 │       │   ├── Perfil.jsx         # Perfil completo de persona
-│       │   ├── Grupos.jsx         # Grupos + miembros
+│       │   ├── Grupos.jsx         # Hub: Grupos + tabs Discipulado, Árbol y Liderazgo
+│       │   ├── MapaGrupos.jsx     # Árbol genealógico + vista Red (tab de Grupos)
+│       │   ├── Liderazgo.jsx      # Pipeline de liderazgo (tab de Grupos)
 │       │   ├── Asistencia.jsx     # Cultos + lista de asistencia
 │       │   ├── CheckIn.jsx        # QR check-in admin + página pública
-│       │   ├── Calendario.jsx     # Calendario mensual
-│       │   ├── Eventos.jsx        # Gestión de eventos
+│       │   ├── Calendario.jsx     # Calendario + eventos unificados
+│       │   ├── Checkout.jsx       # Checkout dedicado (Billing)
 │       │   ├── Mensajes.jsx       # Mensajería interna
 │       │   ├── Alertas.jsx        # Alertas pastorales
 │       │   ├── Reportes.jsx       # Reportes de asistencia con export
 │       │   ├── Comunicados.jsx    # Comunicados al equipo
-│       │   ├── Discipulado.jsx    # Consolidación de visitantes (ruta /consolidacion)
+│       │   ├── Discipulado.jsx    # Discipulado: lista, materiales personalizables y relaciones (tab de Grupos; rutas /discipulado y /consolidacion)
 │       │   ├── AsistenteIA.jsx    # Chat IA pastoral
 │       │   ├── ExcelIA.jsx        # Análisis de Excel con IA
 │       │   ├── Configuracion.jsx  # Config iglesia + notificaciones
@@ -249,19 +254,20 @@ Churchsystem/
 
 | Módulo | Ruta | Plan mínimo | Estado |
 |--------|------|------------|--------|
-| Dashboard | `/` | GENERAL | ✅ |
-| Dashboard Premium | `/premium` | GENERAL (admin) | ✅ |
+| Dashboard (hub Resumen/Analytics/Vista Ejecutiva) | `/` | GENERAL | ✅ |
+| Vista Ejecutiva (tab del Dashboard) | `/premium` → tab | GENERAL (admin) | ✅ |
 | Personas | `/personas` | GENERAL | ✅ |
-| Grupos | `/grupos` | GENERAL | ✅ |
+| Grupos (hub Discipulado/Árbol/Liderazgo) | `/grupos` | GENERAL | ✅ |
 | Asistencia | `/asistencia` | CULTO | ✅ |
 | QR Check-in | `/checkin` | CULTO | ✅ |
 | Calendario | `/calendario` | CULTO | ✅ |
-| Eventos | `/eventos` | CULTO | ✅ |
+| Eventos | `/eventos` → `/calendario?vista=lista` | CULTO | ✅ redirect |
 | Mensajes | `/mensajes` | ADMINISTRACION | ✅ |
 | Alertas | `/alertas` | CONSOLIDACION | ✅ |
+| Analytics (tab del Dashboard) | `/analytics` → tab | GENERAL | ✅ |
 | Reportes | `/reportes` | CONSOLIDACION | ✅ |
-| Consolidación | `/consolidacion` | CONSOLIDACION | ✅ |
-| **Discipulado + Árbol** | `/discipulado` | CONSOLIDACION | ✅ nuevo |
+| Consolidación | `/consolidacion` → Grupos tab Discipulado | CONSOLIDACION | ✅ |
+| **Discipulado + Árbol + Red** | `/discipulado` `/mapa-grupos` → tabs de Grupos | CONSOLIDACION | ✅ |
 | Comunicados | `/comunicados` | GENERAL | ✅ |
 | Asistente IA | `/asistente-ia` | PREMIUM | ✅ |
 | Excel + IA | `/excel-ia` | ADMINISTRACION | ✅ |
@@ -441,9 +447,14 @@ import { toast }    from '../components/Toast.jsx' // nunca alert()
 ## QR Check-in
 
 1. Admin genera QR desde `/checkin` para un culto
-2. QR apunta a `/app/checkin/:cultoId/:token` (acceso sin login)
-3. Token = SHA-256(`QR_SECRET` + cultoId)
-4. Para URL pública permanente: configurar `FRONTEND_URL` en Render o ingresar la base URL desde el panel de Check-in
+2. QR apunta a `/app/checkin/:cultoId/:token` — página pública separada, **sin login** para cualquier persona
+3. Token = SHA-256(`QR_SECRET` + cultoId); token inválido → 403
+4. Tres caminos en la pantalla pública:
+   - **Ya estoy registrado/a**: solo nombre y apellido, con sugerencias de personas registradas y selección múltiple para familias (mismo apellido) confirmada de una vez
+   - **Visitante**: solo nombre y apellido (teléfono opcional); crea la persona como `VISITANTE` si no existe
+   - **Es mi primera vez**: nuevo integrante, con teléfono obligatorio
+5. Tras confirmar: sugerencia de familiares relacionados (tabla `Familiar`) para registrarlos también, y botón **«Nuevo check-in»** para la siguiente persona (uso en puerta, tipografías grandes)
+6. Para URL pública permanente: configurar `FRONTEND_URL` o la base URL en el panel de Check-in
 
 ---
 
@@ -463,9 +474,46 @@ El servidor programa automáticamente `enviarAlertas()` a las 8:30 AM. Notifica:
 
 ---
 
+## Novedades v3.2.0-beta
+
+### Nueva estructura (menos páginas, todo conectado)
+
+- **Dashboard = hub único**: tabs **Resumen · Analytics · Vista Ejecutiva**. Las rutas `/analytics` y `/premium` abren su tab; el menú quedó solo con Dashboard.
+- **Grupos = hub único**: tabs **Grupos · Discipulado · Árbol genealógico · Liderazgo**. Las rutas `/discipulado`, `/consolidacion`, `/mapa-grupos` y `/liderazgo` abren el tab correcto conservando sus roles/gates.
+- **Datos unificados**: el mentor del pipeline crea la relación en el Árbol, el grupo del pipeline asigna membresía real, y «Ver en el árbol» abre el Árbol con la persona preseleccionada.
+- **Vista Red**: grafo único de personas + grupos (arcos de discipulado, membresía y liderazgo) con zoom/pan/drag; clic en un nodo abre el CV/resumen de la persona o del grupo.
+- **Calendario único** (Eventos redirige) y **Billing único** (Planes redirige a Billing/Checkout).
+- **IA con un solo proveedor**: Groq gratis (`openai/gpt-oss-20b`), ya configurado en Configuración → IA con la clave de la iglesia.
+- **Requisitos de discipulado personalizables**: se eligen en el paso 5 del wizard inicial y se modifican en Configuración → Pastoral → Discipulado (renombrar, reordenar, agregar, quitar).
+
+### Check-in QR
+
+- Página pública pulida con branding Tahoe (logo Nodo-C, tamaños grandes para leer de pie a ~1,5 m) y botón **«Nuevo check-in»** inmediato tras registrar.
+- Opción **Visitante** rápida (solo nombre y apellido) junto a nuevo integrante y registrado con selección múltiple familiar.
+- Un visitante nuevo se refleja al instante en el Dashboard (Visitantes y «+N este mes»).
+
+### Correcciones de bugs y defectos
+
+- **Scan QR caía en el login**: el redirect global ante 401 (sesión vencida) secuestraba la ruta pública; ahora `/checkin/…` está exenta.
+- **Perfil «No encontrada»**: la columna `Persona.fotoUrl` no existía y rompía el perfil entero (500 disfrazado de no-encontrada); ahora se crea al primer uso y el front distingue error de carga.
+- **WhatsApp en Alertas daba «Error»**: sin proveedor activo, el botón temporal abre el chat `wa.me` con el mensaje escrito (temporal hasta activar Meta/Twilio).
+- **«Crear» no creaba el culto**: el nombre arrancaba vacío y el `required` HTML bloqueaba en silencio; además `GET /cultos` ignoraba el trial PRO y ocultaba los cultos creados.
+- **Token de WhatsApp imposible de guardar** desde el panel (el form nunca lo enviaba) y campos `wa_*` que no cargaban; banner de estado ilegible en dark.
+- **Trial ignorado** en `/plan/me` (el wizard reaparecía; `'1'` volvía como número por `JSON.parse`).
+- **Calendario en carga infinita** (parámetro SQL salteado) y **Calendario/Eventos duplicados** ya unificados.
+- **Excel IA**: detección de encabezados con filas de aviso, sinónimos y acentos, preview alineada con la importación, y limpieza de personas basura importadas.
+- **Reportes**: el botón PDF descargaba HTML renombrado `.xlsx` — ahora PDF real (`pdfkit`), y la impresión ya no pierde los CSS de la app.
+- **Dashboard/Organización/Check-in** migrados al sistema de tokens Tahoe: cero hex hardcodeados en esas páginas, iconos del sistema en vez de emoji, y contraste legible en claro/oscuro.
+- **Donut de Estadísticas cortado** fuera del modal (grid sin `min-width:0`) y botones **−/+ del zoom invertidos** en la Red.
+- **«Turno 0»** corregido a Turno 1 (solo etiqueta; los valores guardados no cambian).
+- **Búsqueda global (⌘K) rompía la página** con `Icons is not defined` (import faltante); auditado todo el frontend para que no queden casos.
+- **Tiles de OpenStreetMap bloqueadas (403)** en el mapa: reemplazadas (y luego la vista geográfica dio paso a la Red).
+
+---
+
 ## Estado
 
-**Versión:** 3.1.2  
+**Versión:** 3.2.0-beta  
 **Rama activa:** `master`  
 **Producción:** `https://churchsystem.com.ar` vía Cloudflare Tunnel local (`MODO_CLOUDFLARE_LOCAL`)  
 **Fuente de verdad del estado:** `/BITACORA.md`
