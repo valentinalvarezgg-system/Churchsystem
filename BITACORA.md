@@ -45,6 +45,15 @@
 
 ---
 
+## Release v3.2.1-beta: assets alineados al tag — 2026-12-14
+
+**Estado actual:** bump de versión a `3.2.1-beta` en los 4 `package.json` y `frontend/src/version.js` (README actualizado con sección Novedades v3.2.1-beta). El tag `v3.2.1-beta` en `valentinalvarezgg-system/Churchsystem` dispara las CI de Desktop y Android, que reconstruyen todo desde el tag: a partir de acá los assets de la Release corresponden 1:1 al código tagueado (hasta ahora los assets desktop eran de build local post-tag).
+
+### Verificación
+- La Release `v3.2.1-beta` se confirma en GitHub con los assets de ambas CI (DMG arm/intel, ZIPs, APK, AAB y checksums) al cierre de esta entrada.
+
+---
+
 ## Háptics en acciones clave — 2026-12-14
 
 **Estado actual:** las acciones principales de la app nativa (cambio de tab en Dashboard y Grupos, toggle de tema) vibran suave vía `@capacitor/haptics`. En web es no-op. Verificado en simulador y en el iPhone real (build+install por encima, proceso vivo), y el APK de Android ya lo trae.

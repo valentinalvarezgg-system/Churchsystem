@@ -1,6 +1,6 @@
 name: Desktop Release
 
-# Al pushear un tag v* (ej. v3.2.0-beta) compila los paquetes desktop desde
+# Al pushear un tag v* (ej. v3.2.1-beta) compila los paquetes desktop desde
 # las fuentes del repo y los publica como assets de la Release.
 # También se puede lanzar a mano (workflow_dispatch) para solo artifacts.
 on:

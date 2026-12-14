@@ -1,6 +1,6 @@
 {
   "name": "church-frontend",
-  "version": "3.2.0-beta",
+  "version": "3.2.1-beta",
   "private": true,
   "packageManager": "pnpm@9.15.5",
   "type": "module",

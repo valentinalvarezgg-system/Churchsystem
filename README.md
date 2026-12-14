@@ -1,9 +1,9 @@
-# Church System — v3.2.0-beta
+# Church System — v3.2.1-beta
 
 Sistema integral de gestión pastoral para iglesias evangélicas.  
 Multi-tenant · SaaS · Mobile-first · Productivo en `churchsystem.com.ar`
 
-> **v3.2.0-beta:** hubs unificados (Dashboard y Grupos con tabs), check-in QR público con modo Visitante, Árbol genealógico con vista Red, branding Tahoe en todo el sistema e IA con un solo proveedor (Groq). Detalle de los cambios y correcciones en [Novedades v3.2.0-beta](#novedades-v320-beta).
+> **v3.2.1-beta:** endurecimiento post-audit completo (sesiones, pagos, rate limits, backup verificado con copia a R2), token en memoria con refresh silencioso, CSP en enforce y app nativa iOS/Android con chrome del sistema (status bar, splash, iconos, háptics). Detalle en [Novedades v3.2.1-beta](#novedades-v321-beta).
 
 ---
 
@@ -461,7 +461,7 @@ import { toast }    from '../components/Toast.jsx' // nunca alert()
 ## Desktop (edición local) — paquetes descargables
 
 La app Electron (`desktop/` en este repo, payload en `../local-edition/`)
-se distribuye como **Release de GitHub** (`v3.2.0-beta` en adelante), no por
+se distribuye como **Release de GitHub** (`v3.2.1-beta` en adelante), no por
 GitHub Packages (pensado para npm/Docker, no para instaladores de usuario).
 
 **Regla anti-arretraso:** el código fuente vive solo en este repo
@@ -502,7 +502,20 @@ El servidor programa automáticamente `enviarAlertas()` a las 8:30 AM. Notifica:
 ## Backups
 
 - **Neon:** backups automáticos nativos (activar retención ≥ 14 días)
-- **GitHub Actions:** workflow `db-backup.yml` — snapshot SQL diario como artifact (14 días)
+- **Backup diario:** dump local en la Mac (`scripts/backup-local.sh`, launchd 06:00, retención 14 días) + copia automática a Cloudflare R2; restore verificado. El workflow `db-backup.yml` de GitHub quedó solo-dispatch para cuando la DB vuelva a ser remota (con guardia anti-localhost)
+
+---
+
+## Novedades v3.2.1-beta
+
+Endurecimiento post-audit completo (Fases 0–3), sesión renovada y app nativa real en iOS/Android:
+
+- **Seguridad**: check-in sin match por nombre (ya no sobrescribe datos de otra persona), QR con vencimiento por día de culto, refresh atómico anti-race, fuera las sesiones legacy en texto plano, webhook MP con monto verificado y fail-closed, CSP en enforce, y `NODE_ENV=production` en el runner (setup/devs cerrados en prod).
+- **Sesión**: token de acceso solo en memoria (web) con refresh silencioso — sin cortes cada 15 minutos — y opción «Mantener sesión iniciada» (30 días vs 1). Logout con revocación en servidor.
+- **Rendimiento**: caché de stats 30s, rate limits por usuario (nada de bloquear iglesias enteras por IP compartida), polling pausado con la tab oculta.
+- **Respaldo real**: dump diario en la Mac (launchd) + copia a Cloudflare R2; restore verificado (la DB de producción es Postgres local: el backup de CI apuntaba a otra base).
+- **App nativa**: iOS verificada en simulador e instalada en iPhone real (firma gratuita), Android con APK de firma estable; status bar/splash/iconos del sistema, háptics y build nativo con assets relativos. Vista Ejecutiva fusionada en Analytics con deltas correctos.
+- **Tema claro** suavizado (menos brillo) y toggle sol/luna en el menú.
 
 ---
 
@@ -545,7 +558,7 @@ El servidor programa automáticamente `enviarAlertas()` a las 8:30 AM. Notifica:
 
 ## Estado
 
-**Versión:** 3.2.0-beta  
+**Versión:** 3.2.1-beta  
 **Rama activa:** `master`  
 **Producción:** `https://churchsystem.com.ar` vía Cloudflare Tunnel local (`MODO_CLOUDFLARE_LOCAL`)  
 **Fuente de verdad del estado:** `/BITACORA.md`
