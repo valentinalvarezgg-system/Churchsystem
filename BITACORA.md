@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Grupos: agregar/quitar miembros desde el detalle del grupo — 2026-12-14
+
+**Estado actual:** abrir un grupo ya no es un callejón sin salida («Sin miembros asignados» sin acciones): el tab Miembros suma un buscador **Agregar miembro** y cada miembro actual tiene **Quitar**. La pestaña Chat/Estadísticas/Inscripciones perdió las emoji por iconos del sistema.
+
+### Causa / pedido
+- Screenshot de Valentín («sistema»): crea el grupo «Dici Jovenes», lo abre y no hay forma de sumarle personas desde ahí (solo quedaba editar cada persona a mano en Personas). Las tabs además mezclaban emoji (💬/📊/📋) como iconos.
+
+### Cambios aplicados
+- `Grupos.jsx`: en el modal de detalle, tab Miembros con panel «Agregar miembro»: input con búsqueda debounce (250ms, mín. 2 letras) a `GET /personas?search=&limit=30` — que devuelve `grupoId`/`grupoNombre` — excluyendo a los miembros actuales; cada candidato muestra su grupo actual si está en otro («Actualmente en: X», porque una persona tiene un solo grupo y se mueve) y botón Agregar. Agregar/quitar usa el endpoint existente `PUT /personas/:id {grupoId}` (el backend fusiona el body con la fila actual; `null` quita), recarga el detalle y el listado, y avisa con toast. Botón Quitar por miembro en cards (móvil) y tabla (desktop). Tabs con `Icons.Attendance/Messages/Reports` en vez de emoji. i18n es/pt/en para las nuevas etiquetas. Backend sin cambios.
+- Service worker: caché `church-system-v43` → `v44` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin reinicio de backend.
+
+### Verificación
+- E2E en alpha (:4100) con grupo y persona temporales sin grupo: crear grupo OK, búsqueda de candidatas OK, asignar (PUT grupoId) OK y la persona aparece en `GET /grupos/:id`, quitar (grupoId null) OK y ya no aparece; limpieza completa (persona sin grupo, grupo borrado). Build frontend OK en ambas copias; producción `/health` 200.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Grupos: «Turno 0» corregido + Nombre con placeholder y validación visible — 2026-12-14
 
 **Estado actual:** en el modal «Nuevo grupo» el turno se muestra como Turno 1 (no Turno 0), el campo Nombre trae ejemplo y foco automático, y si se guarda sin nombre aparece el aviso dentro del modal en vez del bloqueo silencioso del navegador.

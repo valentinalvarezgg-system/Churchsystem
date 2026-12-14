@@ -14,6 +14,8 @@ const GRUP_I18N = {
         editModal:'Editar grupo', newModal:'Nuevo grupo',
         nameLabel:'Nombre *', serviceLabel:'Culto', shiftLabel:'Turno', noLeader:'Sin líder', noAssign:'Sin asignar',
         nameRequired:'El nombre del grupo es obligatorio', namePlaceholder:'Ej: Grupo de jóvenes — Domingo mañana',
+        addMember:'Agregar miembro', add:'Agregar', searchMemberPh:'Buscar por nombre o apellido…', searchHint:'Escribí al menos 2 letras para buscar',
+        memberAdded:'Miembro agregado al grupo', memberRemoved:'Miembro quitado del grupo', removeMember:'Quitar', currentlyIn:'Actualmente en',
         members:'miembro(s)', noMembers:'Sin miembros asignados',
         specialCulto:'Sin culto', nameCol:'Nombre', phoneCol:'Teléfono', statusCol:'Estado',
         delTitle:'¿Eliminar grupo?', delSuffix:'será eliminado. Sus miembros quedarán sin grupo.',
@@ -22,6 +24,8 @@ const GRUP_I18N = {
         editModal:'Editar grupo', newModal:'Novo grupo',
         nameLabel:'Nome *', serviceLabel:'Culto', shiftLabel:'Turno', noLeader:'Sem líder', noAssign:'Sem atribuição',
         nameRequired:'O nome do grupo é obrigatório', namePlaceholder:'Ex: Grupo de jovens — Domingo de manhã',
+        addMember:'Adicionar membro', add:'Adicionar', searchMemberPh:'Buscar por nome ou sobrenome…', searchHint:'Digite pelo menos 2 letras para buscar',
+        memberAdded:'Membro adicionado ao grupo', memberRemoved:'Membro removido do grupo', removeMember:'Remover', currentlyIn:'Atualmente em',
         members:'membro(s)', noMembers:'Sem membros atribuídos',
         specialCulto:'Sem culto', nameCol:'Nome', phoneCol:'Telefone', statusCol:'Estado',
         delTitle:'Excluir grupo?', delSuffix:'será excluído. Seus membros ficarão sem grupo.',
@@ -30,6 +34,8 @@ const GRUP_I18N = {
         editModal:'Edit group', newModal:'New group',
         nameLabel:'Name *', serviceLabel:'Service', shiftLabel:'Shift', noLeader:'No leader', noAssign:'Not assigned',
         nameRequired:'Group name is required', namePlaceholder:'E.g.: Youth group — Sunday morning',
+        addMember:'Add member', add:'Add', searchMemberPh:'Search by first or last name…', searchHint:'Type at least 2 letters to search',
+        memberAdded:'Member added to group', memberRemoved:'Member removed from group', removeMember:'Remove', currentlyIn:'Currently in',
         members:'member(s)', noMembers:'No assigned members',
         specialCulto:'No service', nameCol:'Name', phoneCol:'Phone', statusCol:'Status',
         delTitle:'Delete group?', delSuffix:'will be deleted. Its members will have no group.',
@@ -276,6 +282,9 @@ export default function Grupos() {
   const [form, setForm]             = useState(EMPTY)
   const [msg, setMsg]               = useState(null)
   const [confirmDel, setConfirmDel] = useState(null)
+  const [buscarMiembro, setBuscarMiembro] = useState('')
+  const [candidatos, setCandidatos] = useState([])
+  const [asignandoId, setAsignandoId] = useState(null)
   const [loading, setLoading]       = useState(true)
   const [error, setError]           = useState(null)
 
@@ -296,7 +305,37 @@ export default function Grupos() {
 
   async function openDetalle(g) {
     setDetalleTab('members')
+    setBuscarMiembro(''); setCandidatos([])
     try { setDetalle(await apiFetch(`/grupos/${g.id}`)) } catch {}
+  }
+
+  // Buscador de candidatos para agregar al grupo abierto (excluye a sus
+  // miembros actuales; si la persona está en otro grupo, se mueve).
+  useEffect(() => {
+    if (!detalle || detalleTab !== 'members') { setCandidatos([]); return }
+    const q = buscarMiembro.trim()
+    if (q.length < 2) { setCandidatos([]); return }
+    let activo = true
+    const timer = setTimeout(async () => {
+      try {
+        const r = await apiFetch(`/personas?search=${encodeURIComponent(q)}&limit=30`)
+        const lista = (r?.data || []).filter(p => Number(p.grupoId || 0) !== Number(detalle.id))
+        if (activo) setCandidatos(lista)
+      } catch { if (activo) setCandidatos([]) }
+    }, 250)
+    return () => { activo = false; clearTimeout(timer) }
+  }, [buscarMiembro, detalleTab, detalle?.id])
+
+  async function asignarMiembro(persona, grupoId) {
+    setAsignandoId(persona.id)
+    try {
+      await apiFetch(`/personas/${persona.id}`, { method: 'PUT', body: JSON.stringify({ grupoId }) })
+      setDetalle(await apiFetch(`/grupos/${detalle.id}`))
+      setCandidatos(prev => prev.filter(x => x.id !== persona.id))
+      load()
+      toast.success(grupoId ? t('memberAdded') : t('memberRemoved'))
+    } catch (e) { toast.error(e.message) }
+    setAsignandoId(null)
   }
 
   async function handleSave(e) {
@@ -414,15 +453,37 @@ export default function Grupos() {
                 </div>
                 <div style={{display:'flex',gap:4,background:'var(--bg-2)',borderRadius:8,padding:3}}>
                   <button style={TAB(detalleTab==='members')} onClick={()=>setDetalleTab('members')}>{t('memberList')} ({detalle.miembros?.length||0})</button>
-                  {detalle.tipo==='TEMPORAL' && <button style={TAB(detalleTab==='inscripciones')} onClick={()=>setDetalleTab('inscripciones')}>📋 Inscripciones</button>}
-                  <button style={TAB(detalleTab==='chat')} onClick={()=>setDetalleTab('chat')}>💬 Chat</button>
-                  <button style={TAB(detalleTab==='stats')} onClick={()=>setDetalleTab('stats')}>📊 {t('stats')}</button>
+                  {detalle.tipo==='TEMPORAL' && <button style={TAB(detalleTab==='inscripciones')} onClick={()=>setDetalleTab('inscripciones')}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><Icons.Attendance size={14} />Inscripciones</span></button>}
+                  <button style={TAB(detalleTab==='chat')} onClick={()=>setDetalleTab('chat')}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><Icons.Messages size={14} />Chat</span></button>
+                  <button style={TAB(detalleTab==='stats')} onClick={()=>setDetalleTab('stats')}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><Icons.Reports size={14} />{t('stats')}</span></button>
                 </div>
               </div>
 
               <div className="modal-body">
                 {detalleTab === 'members' && (
-                  detalle.miembros?.length > 0 ? (
+                  <>
+                    <div style={{marginBottom:16,padding:12,border:'1px solid var(--border)',borderRadius:'var(--r)',background:'var(--bg)'}}>
+                      <label style={{display:'block',fontSize:12,fontWeight:700,color:'var(--text-2)',marginBottom:6}}>{t('addMember')}</label>
+                      <input className="form-input" value={buscarMiembro} onChange={e=>setBuscarMiembro(e.target.value)} placeholder={t('searchMemberPh')} />
+                      {buscarMiembro.trim().length < 2
+                        ? <p style={{fontSize:12,color:'var(--text-muted)',margin:'8px 0 0'}}>{t('searchHint')}</p>
+                        : (
+                          <div style={{display:'flex',flexDirection:'column',gap:6,marginTop:10,maxHeight:220,overflowY:'auto'}}>
+                            {candidatos.length===0
+                              ? <p style={{fontSize:13,color:'var(--text-muted)',margin:0}}>Sin resultados para “{buscarMiembro.trim()}”</p>
+                              : candidatos.map(p=>(
+                                <div key={p.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 10px',borderRadius:10,border:'1px solid var(--border)',background:'var(--surface)'}}>
+                                  <div style={{flex:1,minWidth:0}}>
+                                    <div style={{fontSize:14,fontWeight:600}}>{p.nombre} {p.apellido}</div>
+                                    <div style={{fontSize:12,color:'var(--text-muted)'}}>{p.grupoNombre ? `${t('currentlyIn')}: ${p.grupoNombre}` : (p.estado||'')}</div>
+                                  </div>
+                                  <button type="button" className="btn btn-primary btn-sm" disabled={asignandoId===p.id} onClick={()=>asignarMiembro(p,detalle.id)}>{asignandoId===p.id?'…':t('add')}</button>
+                                </div>
+                              ))}
+                          </div>
+                        )}
+                    </div>
+                    {detalle.miembros?.length > 0 ? (
                     isPhone ? (
                       /* ── PHONE: cards ── */
                       <div className="members-mobile-list">
@@ -433,6 +494,7 @@ export default function Grupos() {
                               <div className="member-meta">{m.telefono||'Sin teléfono'}</div>
                             </div>
                             <span className={`badge badge-${m.estado?.toLowerCase()}`}>{m.estado}</span>
+                            <button type="button" className="btn btn-ghost btn-sm" disabled={asignandoId===m.id} onClick={()=>asignarMiembro(m,null)}>{asignandoId===m.id?'…':t('removeMember')}</button>
                           </div>
                         ))}
                       </div>
@@ -440,18 +502,20 @@ export default function Grupos() {
                       /* ── TABLET / DESKTOP: tabla ── */
                       <div className="table-responsive">
                         <table style={{minWidth:400}}>
-                          <thead><tr><th>{t('nameCol')}</th><th>{t('phoneCol')}</th><th>{t('statusCol')}</th></tr></thead>
+                          <thead><tr><th>{t('nameCol')}</th><th>{t('phoneCol')}</th><th>{t('statusCol')}</th><th></th></tr></thead>
                           <tbody>{(detalle.miembros||[]).map(m=>(
                             <tr key={m.id}>
                               <td><span className="persona-link" onClick={()=>navigate(`/personas/${m.id}`)}>{m.nombre} {m.apellido}</span></td>
                               <td>{m.telefono||'—'}</td>
                               <td><span className={`badge badge-${m.estado?.toLowerCase()}`}>{m.estado}</span></td>
+                              <td><button type="button" className="btn btn-ghost btn-sm" disabled={asignandoId===m.id} onClick={()=>asignarMiembro(m,null)}>{asignandoId===m.id?'…':t('removeMember')}</button></td>
                             </tr>
                           ))}</tbody>
                         </table>
                       </div>
                     )
-                  ) : <div className="empty"><p>{t('noMembers')}</p></div>
+                    ) : <div className="empty"><p>{t('noMembers')}</p></div>}
+                  </>
                 )}
 
                 {detalleTab === 'inscripciones' && (
