@@ -1,6 +1,25 @@
 # BITÁCORA — Church System
 ---
 
+## Email del dominio mudado a Cloudflare Routing (adiós Workspace) — 2026-12-14
+
+**Estado actual:** la recepción de `churchsystem.com.ar` ya no pasa por Google Workspace (cuenta con problema de facturación, sin posibilidad de pago). Cloudflare Email Routing reenvía todo a la Gmail personal existente: regla específica `soporte@` + catch-all activos, ambos hacia `valentin.alvarez.gg@gmail.com` (destino verificado por email). El backend ya resuelve cada alias a su dirección pública (`soporte@`, `contacto@`, `ventas@`, `legal@`, `seguridad@`), sin caer en el fallback `admin@`.
+
+### Cambios aplicados
+- Cloudflare Email Routing: destino Gmail verificado; creada regla `soporte@churchsystem.com.ar` → Gmail y catch-all de dominio → Gmail (ambas Active). Los alias restantes llegan por el catch-all, sin formularios repetidos.
+- DNS (vía «Add missing records» tras retirar los registros en conflicto): eliminados los 4 MX de Google (`aspmx.l.google.com` p.1, `alt1/alt2` p.5, `aspmx2.googlemail.com` p.10) y el TXT SPF raíz de Google (`include:_spf.google.com`) para no duplicar SPF. Nuevos: MX 7/28/79 `route1/2/3.mx.cloudflare.net`, TXT raíz `v=spf1 include:_spf.mx.cloudflare.net ~all` (único SPF raíz) y TXT `cf2024-1._domainkey` DKIM de Cloudflare. Intactos: TXT `google-site-verification`, DKIM `resend._domainkey` y SPF de `send.` (`amazonses.com`, rebote de Resend).
+- Env de producción (`~/.local/church-system/backend/.env`, fuera de git): agregadas `CONTACT_EMAIL`, `SUPPORT_EMAIL`, `SALES_EMAIL`, `LEGAL_EMAIL`, `SECURITY_EMAIL` y `ADMIN_CONTACT_EMAIL` apuntando a los alias `@churchsystem.com.ar`. Backend reiniciado por launchd.
+
+### Verificación
+- `dig MX/TXT churchsystem.com.ar`: solo MX Cloudflare y SPF único Cloudflare; DKIM `cf2024-1._domainkey` presente.
+- Test real vía Resend a `soporte@churchsystem.com.ar` (id `01a276b9-…`): llegó a la bandeja de Gmail como primer mensaje, con el `To: soporte@…` preservado → los filtros de Gmail por `to:` funcionan para etiquetar por canal. `resolveContactMailbox('soporte')` ya devuelve `soporte@…` (no fallback) y `/health` OK tras el restart.
+
+### Pendiente
+- Filtros/etiquetas en Gmail por alias (`to:soporte@…` → Soporte, ídem contacto/ventas/legal/seguridad) para ordenar la bandeja única.
+- Si Workspace se reactiva algún día, revertir MX a Google (los registros viejos quedaron en esta bitácora) y borrar los de Cloudflare.
+
+---
+
 ## Precios: escalera corregida + sectores Individual/Congregacional — 2026-12-14
 
 **Estado actual:** el billing tenía la escalera invertida (Starter US$19 > Pro US$12, un plan superior más barato). Por decisión del usuario se reasignaron los valores ya decididos (sin inventar números nuevos): Starter queda US$12 y Pro US$19 en todas las monedas → escalera individual 0/12/19/25 monótona. La tabla de `/descargar` se separó en sectores **Individual | Congregacional** con selector. El notch del teléfono ya no tapa la captura.
