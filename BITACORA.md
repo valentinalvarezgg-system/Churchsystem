@@ -45,6 +45,28 @@
 
 ---
 
+## iOS verificado en simulador + fix de base de assets nativos — 2026-12-14
+
+**Estado actual:** la app iOS compila y arranca en simulador (login completo renderizado), sin cuenta Apple paga. En el camino apareció y se corrigió la causa de que cualquier build Capacitor diera pantalla blanca: el bundle web usa assets bajo `/app/` pero la webview sirve desde la raíz.
+
+### Causa raíz
+- `vite.config.js` tenía `base: '/app/'` fijo: el `index.html` del bundle apunta a `/app/assets/index-*.js`, y Capacitor (iOS y Android) sirve el bundle en `capacitor://localhost/` / `https://localhost/` — `/app/assets/...` no existe ahí (404, página en blanco). El proyecto iOS nunca había llegado a ejecutarse, así que nadie lo vio.
+
+### Cambios aplicados
+- `vite.config.js`: `base: process.env.VITE_BASE || '/app/'` (web sin cambios).
+- `frontend/package.json`: nuevo script `build:native` (`VITE_BASE=./ vite build`); los scripts `ios`/`android` lo usan. La CI de Android (`android-release.yml`) también compila con `build:native`.
+- `cap sync ios/android` reejecutados; `Package.swift` actualizado. El dist web commiteado quedó intacto (`/app/`), verificado tras recompilar.
+
+### Verificación
+- `xcodebuild` (simulador, `CODE_SIGNING_ALLOWED=NO`): **BUILD SUCCEEDED**. Instalación y launch en iPhone 17 Pro (simulador): el login renderiza completo (logo, botón Google nativo, «Mantener sesión iniciada» marcado); screenshot en `local-edition/ios-simulator-login.png` (fuera de git). Simulador apagado al terminar.
+- Android: CI verde con el fix y el APK nuevo en `pacchetti-test/05-Android-APK/` contiene `src="./assets/index-*.js"` (antes `/app/assets/...`). Misma keystore de firma: actualizable sobre la instalación previa.
+
+### Pendiente
+- Probar en iPhone real: con provisioning gratuito de Xcode (cuenta personal, firma de 7 días) se puede instalar en el propio teléfono sin pagar; para distribuir/TestFlight hace falta Apple Developer (99 USD/año, cuando haya ingresos).
+- En Android queda el test en dispositivo del login Google por deeplink + scanner QR (APK ya corregido en pacchetti-test).
+
+---
+
 ## Desktop rigenerato después de Fases 0–3 — 2026-12-14
 
 **Estado actual:** los paquetes desktop de la Release `v3.2.0-beta` quedaron regenerados desde el código actual (incluye Fases 0–3: check-in/QR, rate limits, sesiones, sin Prisma) y el set local `pacchetti-test/` quedó refrescado. El tag sigue apuntando al commit original de la release; los assets son posteriores (build local del 14/12), igual que el set de distribución local.
