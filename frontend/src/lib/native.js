@@ -27,3 +27,12 @@ export async function hideNativeSplash() {
     await SplashScreen.hide({ fadeOutDuration: 250 })
   } catch {}
 }
+
+// Vibración táctil suave para acciones clave (tabs, cambio de tema). No-op en web.
+export async function hapticTap() {
+  if (!isNativeApp()) return
+  try {
+    const { Haptics, ImpactStyle } = await import('@capacitor/haptics')
+    await Haptics.impact({ style: ImpactStyle.Light })
+  } catch {}
+}

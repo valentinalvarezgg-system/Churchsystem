@@ -6,6 +6,7 @@ import { apiFetch, getStoredContext, getUser } from '../services/api.js'
 import { useDevice } from '../hooks/useDevice.js'
 import { useRealtimeQuery } from '../hooks/useRealtimeQuery.js'
 import { AnalyticsContenido } from './Analytics.jsx'
+import { hapticTap } from '../lib/native.js'
 
 const DASH_I18N = {
   es: {
@@ -250,7 +251,7 @@ export default function Dashboard({ initialTab }) {
         {/* ── Tabs del hub ─────────────────────────────────────────── */}
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
           {[['resumen',Icons.Dashboard,txt('tabResumen')],['analytics',Icons.Reports,txt('tabAnalytics')]].map(([id,Ic,lbl])=>(
-            <button key={id} type="button" onClick={()=>setTabHub(id)}
+            <button key={id} type="button" onClick={()=>{setTabHub(id); hapticTap()}}
               style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 16px',borderRadius:20,fontSize:13,fontWeight:700,cursor:'pointer',minHeight:38,border:`1px solid ${tabHub===id?'var(--primary)':'var(--border)'}`,background:tabHub===id?'var(--primary-soft)':'transparent',color:tabHub===id?'var(--primary)':'var(--text-2)'}}>
               <Ic size={16} />{lbl}
             </button>

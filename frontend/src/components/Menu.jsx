@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken } from '../services/api.js'
-import { syncNativeChrome } from '../lib/native.js'
+import { syncNativeChrome, hapticTap } from '../lib/native.js'
 import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
@@ -287,7 +287,7 @@ export default function Menu() {
             <Icons.Comunicados />
           </button>
         )}
-        <button className="mobile-menu-btn" onClick={() => setDark(d => !d)} aria-label={dark ? tt('lightMode') : tt('darkMode')}>
+        <button className="mobile-menu-btn" onClick={() => { setDark(d => !d); hapticTap() }} aria-label={dark ? tt('lightMode') : tt('darkMode')}>
           <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
         </button>
       </header>
@@ -304,7 +304,7 @@ export default function Menu() {
             <span style={{ display: 'inline', fontFamily: 'var(--font)', fontWeight: 400, color: 'var(--text-2)' }}>System</span>
             <span>{tt('smart')}</span>
           </div>
-          <button className="sidebar-theme-btn" onClick={() => setDark(d => !d)}
+          <button className="sidebar-theme-btn" onClick={() => { setDark(d => !d); hapticTap() }}
             title={dark ? tt('lightMode') : tt('darkMode')}>
             <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
           </button>

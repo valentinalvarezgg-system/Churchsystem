@@ -3,6 +3,7 @@ import Icons from '../components/Icons.jsx'
 import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
 import { apiFetch, getUser } from '../services/api.js'
+import { hapticTap } from '../lib/native.js'
 import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 import { makeI18n } from '../lib/i18n.js'
@@ -397,7 +398,7 @@ export default function Grupos({ initialTab }) {
         )}
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
           {[['grupos',Icons.Groups,t('tabGrupos')],['discipulado',Icons.Heart,t('tabDiscipulado')],['arbol',Icons.Users,t('tabArbol')],['liderazgo',Icons.TrendingUp,t('tabLiderazgo')]].map(([id,Ic,lbl])=>(
-            <button key={id} type="button" onClick={()=>setTabHub(id)}
+            <button key={id} type="button" onClick={()=>{setTabHub(id); hapticTap()}}
               style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 16px',borderRadius:20,fontSize:13,fontWeight:700,cursor:'pointer',minHeight:38,border:`1px solid ${tabHub===id?'var(--primary)':'var(--border)'}`,background:tabHub===id?'var(--primary-soft)':'transparent',color:tabHub===id?'var(--primary)':'var(--text-2)'}}>
               <Ic size={16} />{lbl}
             </button>

@@ -27,6 +27,9 @@ importers:
       '@capacitor/core':
         specifier: ^8.7.0
         version: 8.7.0
+      '@capacitor/haptics':
+        specifier: ^8
+        version: 8.0.2(@capacitor/core@8.7.0)
       '@capacitor/ios':
         specifier: ^8.7.0
         version: 8.7.1(@capacitor/core@8.7.0)
@@ -197,6 +200,11 @@ packages:
 
   '@capacitor/core@8.7.0':
     resolution: {integrity: sha512-CFyheD38bTRSgPKhHGHbKgztvdejiQ4pPXAIER7/0g+G2INCWcGfBWqSQO061jmiE0G2ZAIKTrg19+xFZeaXaQ==}
+
+  '@capacitor/haptics@8.0.2':
+    resolution: {integrity: sha512-c2hZzRR5Fk1tbTvhG1jhh2XBAf3EhnIerMIb2sl7Mt41Gxx1fhBJFDa0/BI1IbY4loVepyyuqNC9820/GZuoWQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capacitor/ios@8.7.1':
     resolution: {integrity: sha512-FQD0pshjQnU9KsysiGEdn9hkllna41SPTMCiX3Dj/9fN7mqOzPz+eJiQuukej/7mfJQAGVgMa9QDTfWlnhZ85w==}
@@ -1275,6 +1283,10 @@ snapshots:
   '@capacitor/core@8.7.0':
     dependencies:
       tslib: 2.8.1
+
+  '@capacitor/haptics@8.0.2(@capacitor/core@8.7.0)':
+    dependencies:
+      '@capacitor/core': 8.7.0
 
   '@capacitor/ios@8.7.1(@capacitor/core@8.7.0)':
     dependencies:
