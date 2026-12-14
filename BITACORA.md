@@ -1,6 +1,26 @@
 # BITÁCORA — Church System
 ---
 
+## Árbol genealógico: vista Red (grafo de personas + grupos) con CV al clic — 2026-12-14
+
+**Estado actual:** la página del árbol suma el toggle **Árbol | Red**. La Red muestra una sola red conectada — nodos de personas y de grupos, con arcos de discipulado (violeta con flecha), membresía (punteado) y liderazgo (ámbar) — generada con un layout de fuerzas determinista, navegable con zoom/pan/drag. Al tocar un nodo se abre su resumen: la **persona** muestra un CV (contacto, estado, grupo y rol, culto/turno, ingreso, bautismos, mentor y discípulos navegables, con acceso al perfil completo y al árbol) y el **grupo** muestra líder, culto/turno, descripción y miembros navegables. El árbol clásico queda intacto.
+
+### Causa / pedido
+- Pedido de Valentín: ver todo como una red neuronal conectada — nombres y grupos en una sola red — y que al hacer clic aparezca un resumen o CV de cada uno, en continuidad con la unificación Grupos/Árbol/Pipeline anterior.
+
+### Cambios aplicados
+- `MapaGrupos.jsx`: toggle de vista en la cabecera. Vista Red: datos de `GET /personas?limit=1000` + `GET /grupos` + relaciones activas existentes de `/discipulado/arbol`; construcción de nodos/arcos (discipulado, membresía por `grupoId`, liderazgo por `liderId`, sin duplicar el par líder/miembro) y layout por relajación de fuerzas precalculado (semilla determinista: grupos en anillo, miembros orbitando su grupo, 170 iteraciones de repulsión/resortes/centro) — sin dependencias nuevas. Render SVG: grupos como nodos violeta grandes con su cantidad de miembros, personas por etapa con iniciales y nombre; al seleccionar se atenúan los no relacionados. Interacción: arrastrar nodos (conserva posiciones), arrastrar el fondo para paneo, rueda/botones para zoom y «Reiniciar vista». Clic en nodo → resumen: persona con `GET /personas/:id` (CV: teléfono, email, estado, grupo/rol, culto y turno ya corregido a 1-based, ingreso, bautismos/discipulado completo, mentor y discípulos del grafo, total de su red, botones a perfil completo y al árbol) y grupo (líder, miembros, descripción, abrir en Grupos). La búsqueda existente también selecciona en la Red; el subtítulo de cabecera refleja la vista activa.
+- Service worker: caché `church-system-v47` → `v48` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Build frontend OK en ambas copias (el chunk `MapaGrupos-*.js` contiene la nueva vista «Red de personas y grupos»). Los endpoints usados ya estaban verificados en entradas anteriores (`/personas` con búsqueda/grupoNombre, `/personas/:id`, `/grupos`, `/discipulado/arbol`). Producción `/health` 200 sin reinicio de backend.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Grupos + Árbol + Pipeline de liderazgo unificados — 2026-12-14
 
 **Estado actual:** las tres áreas hablan del mismo dato: el **mentor** elegido en el pipeline se crea/actualiza como relación discipulador→discipulado en el Árbol genealógico, y el **grupo** elegido en el pipeline asigna de verdad a la persona a ese grupo. Desde cada card del pipeline con mentor se puede ir al Árbol con la persona preseleccionada. Las rutas `/grupos`, `/mapa-grupos` y `/liderazgo` se conservan.

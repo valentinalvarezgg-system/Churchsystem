@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
 import Icons from '../components/Icons.jsx'
@@ -56,6 +56,14 @@ function Avatar({ nodo, size = 34 }) {
     }}>{iniciales(nodo)}</span>
   )
 }
+function DatoFila({ label, value }) {
+  return (
+    <div style={{ marginBottom: 10 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px', color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 14, color: 'var(--text)' }}>{value}</div>
+    </div>
+  )
+}
 function EtapaChip({ code }) {
   const color = ETAPA_COLOR[code] || 'var(--text-muted)'
   return (
@@ -66,6 +74,108 @@ function EtapaChip({ code }) {
   )
 }
 
+// ── Red (grafo único de personas + grupos) ────────────────────────────
+// Nodos: personas y grupos. Arcos: discipulado (mentor→discípulo),
+// membresía (persona→grupo) y liderazgo (líder→grupo).
+function construirRed(personas, grupos, linksActivos) {
+  const nodes = []
+  const byKey = new Map()
+  ;(grupos || []).forEach(g => {
+    const n = { key: `g:${g.id}`, type: 'grupo', id: g.id, nombre: g.nombre || '', liderId: g.liderId || null, cultoDia: g.cultoDia || '', cultoTurno: g.cultoTurno || 0, descripcion: g.descripcion || '' }
+    nodes.push(n); byKey.set(n.key, n)
+  })
+  ;(personas || []).forEach(p => {
+    const n = { key: `p:${p.id}`, type: 'persona', id: p.id, nombre: p.nombre || '', apellido: p.apellido || '', estado: p.estado || '', estadoEspiritual: p.estadoEspiritual || '', grupoId: p.grupoId || null, grupoNombre: p.grupoNombre || '' }
+    nodes.push(n); byKey.set(n.key, n)
+  })
+  const edges = []
+  const pairKey = (a, b) => [a, b].sort().join('|')
+  const liderPairs = new Set()
+  ;(grupos || []).forEach(g => {
+    if (g.liderId && byKey.has(`p:${g.liderId}`)) {
+      const s = `p:${g.liderId}`, t = `g:${g.id}`
+      edges.push({ s, t, type: 'lider' }); liderPairs.add(pairKey(s, t))
+    }
+  })
+  ;(personas || []).forEach(p => {
+    if (p.grupoId && byKey.has(`g:${p.grupoId}`)) {
+      const s = `p:${p.id}`, t = `g:${p.grupoId}`
+      if (!liderPairs.has(pairKey(s, t))) edges.push({ s, t, type: 'miembro' })
+    }
+  })
+  ;(linksActivos || []).forEach(l => {
+    const s = `p:${l.discipuladorId}`, t = `p:${l.discipuladoId}`
+    if (byKey.has(s) && byKey.has(t)) edges.push({ s, t, type: 'discipulado' })
+  })
+  return { nodes, edges, byKey }
+}
+
+// Layout determinista: semillas por grupo (miembros orbitan su grupo) y
+// relajación de fuerzas (repulsión + resortes + centro) precalculada.
+function layoutRed(nodes, edges) {
+  const pos = new Map()
+  let seed = 1234567
+  const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 }
+  const grupos = nodes.filter(n => n.type === 'grupo')
+  const personas = nodes.filter(n => n.type === 'persona')
+  grupos.forEach((g, i) => {
+    const a = (i / Math.max(grupos.length, 1)) * Math.PI * 2
+    pos.set(g.key, { x: Math.cos(a) * 250, y: Math.sin(a) * 250 })
+  })
+  const grupoPos = new Map(grupos.map(g => [g.id, pos.get(g.key)]))
+  personas.forEach((p, i) => {
+    const gp = p.grupoId ? grupoPos.get(p.grupoId) : null
+    if (gp) {
+      const a = rnd() * Math.PI * 2, r = 95 + rnd() * 55
+      pos.set(p.key, { x: gp.x + Math.cos(a) * r, y: gp.y + Math.sin(a) * r })
+    } else {
+      const a = (i / Math.max(personas.length, 1)) * Math.PI * 2
+      pos.set(p.key, { x: Math.cos(a) * 430, y: Math.sin(a) * 430 })
+    }
+  })
+  const REST = { miembro: 95, discipulado: 140, lider: 75 }
+  for (let iter = 0; iter < 170; iter++) {
+    const disp = new Map(nodes.map(n => [n.key, { x: 0, y: 0 }]))
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = pos.get(nodes[i].key), b = pos.get(nodes[j].key)
+        let dx = a.x - b.x, dy = a.y - b.y
+        let d2 = dx * dx + dy * dy
+        if (d2 < 0.01) { dx = rnd() - 0.5; dy = rnd() - 0.5; d2 = dx * dx + dy * dy }
+        const d = Math.sqrt(d2)
+        const f = Math.min(1600 / d2, 1.2)
+        const ux = (dx / d) * f, uy = (dy / d) * f
+        const da = disp.get(nodes[i].key), db = disp.get(nodes[j].key)
+        da.x += ux; da.y += uy; db.x -= ux; db.y -= uy
+      }
+    }
+    edges.forEach(e => {
+      const a = pos.get(e.s), b = pos.get(e.t)
+      if (!a || !b) return
+      const dx = b.x - a.x, dy = b.y - a.y
+      const d = Math.hypot(dx, dy) || 1
+      const f = ((d - (REST[e.type] || 110)) / d) * 0.09
+      const da = disp.get(e.s), db = disp.get(e.t)
+      da.x += dx * f; da.y += dy * f; db.x -= dx * f; db.y -= dy * f
+    })
+    nodes.forEach(n => {
+      const p = pos.get(n.key), d = disp.get(n.key)
+      d.x += -p.x * 0.004; d.y += -p.y * 0.004
+      const len = Math.hypot(d.x, d.y)
+      const scale = len > 7 ? 7 / len : 1
+      p.x += d.x * scale; p.y += d.y * scale
+    })
+  }
+  return pos
+}
+
+function boundsDe(pos) {
+  let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity
+  pos.forEach(p => { minx = Math.min(minx, p.x); miny = Math.min(miny, p.y); maxx = Math.max(maxx, p.x); maxy = Math.max(maxy, p.y) })
+  const pad = 90
+  return { x: minx - pad, y: miny - pad, w: (maxx - minx) + pad * 2, h: (maxy - miny) + pad * 2 }
+}
+
 export default function MapaGrupos() {
   const navigate = useNavigate()
   const { isPhone } = useOrientation()
@@ -74,6 +184,14 @@ export default function MapaGrupos() {
   const [selectedId, setSelectedId] = useState(null)
   const [collapsed, setCollapsed] = useState({})
   const [query, setQuery] = useState('')
+  const [vista, setVista] = useState('arbol') // 'arbol' | 'red'
+  const [redData, setRedData] = useState(null)
+  const [posiciones, setPosiciones] = useState(null)
+  const [vb, setVb] = useState(null)
+  const [redSel, setRedSel] = useState(null) // { type:'persona'|'grupo', id }
+  const [perfil, setPerfil] = useState(null)
+  const svgRef = useRef(null)
+  const dragRef = useRef(null)
 
   useEffect(() => {
     let vivo = true
@@ -121,9 +239,116 @@ export default function MapaGrupos() {
     return total
   }
 
+  // ── Vista Red: datos, layout y CV ──
+  useEffect(() => {
+    if (vista !== 'red' || redData) return
+    let vivo = true
+    ;(async () => {
+      try {
+        const [rp, rg] = await Promise.all([apiFetch('/personas?limit=1000'), apiFetch('/grupos')])
+        if (vivo) setRedData({ personas: rp?.data || [], grupos: rg || [] })
+      } catch {}
+    })()
+    return () => { vivo = false }
+  }, [vista, redData])
+
+  const red = useMemo(
+    () => (redData ? construirRed(redData.personas, redData.grupos, activeLinks) : null),
+    [redData, activeLinks],
+  )
+
+  useEffect(() => {
+    if (!red || posiciones) return
+    const pos = layoutRed(red.nodes, red.edges)
+    setPosiciones(pos)
+    setVb(boundsDe(pos))
+  }, [red, posiciones])
+
+  useEffect(() => {
+    if (redSel?.type !== 'persona') { setPerfil(null); return }
+    let vivo = true
+    apiFetch(`/personas/${redSel.id}`).then(p => { if (vivo) setPerfil(p) }).catch(() => {})
+    return () => { vivo = false }
+  }, [redSel])
+
+  const redSelKey = redSel ? `${redSel.type === 'grupo' ? 'g' : 'p'}:${redSel.id}` : null
+  const redSelNode = redSelKey && red ? red.byKey.get(redSelKey) : null
+
+  function svgPoint(e) {
+    const svg = svgRef.current
+    if (!svg || !vb) return null
+    const r = svg.getBoundingClientRect()
+    return { x: vb.x + (e.clientX - r.left) / r.width * vb.w, y: vb.y + (e.clientY - r.top) / r.height * vb.h }
+  }
+  function onNodeDown(e, key) {
+    e.stopPropagation()
+    const pt = svgPoint(e), orig = posiciones?.get(key)
+    if (!pt || !orig) return
+    dragRef.current = { kind: 'node', key, start: pt, orig: { ...orig }, moved: false }
+  }
+  function onSvgMove(e) {
+    const d = dragRef.current
+    if (!d) return
+    const pt = svgPoint(e)
+    if (!pt) return
+    const dx = pt.x - d.start.x, dy = pt.y - d.start.y
+    if (Math.hypot(dx, dy) > 2) d.moved = true
+    if (d.kind === 'node') {
+      setPosiciones(prev => { const m = new Map(prev); m.set(d.key, { x: d.orig.x + dx, y: d.orig.y + dy }); return m })
+    } else if (d.kind === 'pan') {
+      setVb(prev => (prev ? { ...prev, x: d.orig.x - dx, y: d.orig.y - dy } : prev))
+    }
+  }
+  function onSvgUp() {
+    const d = dragRef.current
+    dragRef.current = null
+    if (!d || d.moved) return
+    if (d.kind === 'node') {
+      const n = red?.byKey.get(d.key)
+      if (n) setRedSel({ type: n.type, id: n.id })
+    } else if (d.kind === 'pan') {
+      setRedSel(null)
+    }
+  }
+  function onSvgDown(e) {
+    if (e.target !== svgRef.current) return
+    const pt = svgPoint(e)
+    if (!pt || !vb) return
+    dragRef.current = { kind: 'pan', start: pt, orig: { x: vb.x, y: vb.y }, moved: false }
+  }
+  function zoomBy(factor) {
+    if (!vb) return
+    const nw = Math.max(160, Math.min(4000, vb.w * factor))
+    const nh = vb.h * (nw / vb.w)
+    const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2
+    setVb({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh })
+  }
+
   const selected = selectedId ? byId.get(selectedId) : null
   const mentorDe = selected ? byId.get(parentById.get(selected.id)) : null
   const discipulosDe = selected ? (childrenById.get(selected.id) || []) : []
+
+  // Relaciones del nodo elegido en la Red (desde los arcos del grafo)
+  const redMentorNodo = redSelNode?.type === 'persona' && red
+    ? red.byKey.get(red.edges.find(e => e.type === 'discipulado' && e.t === redSelNode.key)?.s) : null
+  const redDiscipulos = redSelNode?.type === 'persona' && red
+    ? red.edges.filter(e => e.type === 'discipulado' && e.s === redSelNode.key).map(e => red.byKey.get(e.t)).filter(Boolean) : []
+  const redGrupoNodo = redSelNode?.type === 'persona' && red
+    ? red.byKey.get(red.edges.find(e => (e.type === 'miembro' || e.type === 'lider') && e.s === redSelNode.key)?.t) : null
+  const redEsLider = !!(redSelNode?.type === 'persona' && red && red.edges.some(e => e.type === 'lider' && e.s === redSelNode.key))
+  const redMiembrosGrupo = redSelNode?.type === 'grupo' && red
+    ? red.edges.filter(e => e.t === redSelNode.key && (e.type === 'miembro' || e.type === 'lider')).map(e => red.byKey.get(e.s)).filter(Boolean) : []
+  function descendientesRed(key) {
+    if (!red) return 0
+    const seen = new Set([key]); const stack = [key]; let total = 0
+    while (stack.length) {
+      const cur = stack.pop()
+      for (const e of red.edges) {
+        if (e.type === 'discipulado' && e.s === cur && !seen.has(e.t)) { seen.add(e.t); total++; stack.push(e.t) }
+      }
+    }
+    return total
+  }
 
   const queryNorm = sinAcentos(query.trim())
   const resultados = queryNorm
@@ -193,7 +418,9 @@ export default function MapaGrupos() {
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
               {loading
                 ? 'Cargando árbol...'
-                : `${data.nodos.length} personas · ${activeLinks.length} relaciones activas · ${roots.length} raíces`}
+                : vista === 'red' && redData
+                  ? `${redData.personas.length} personas · ${redData.grupos.length} grupos · ${activeLinks.length} relaciones de discipulado`
+                  : `${data.nodos.length} personas · ${activeLinks.length} relaciones activas · ${roots.length} raíces`}
             </p>
           </div>
           <div style={{ position: 'relative', width: isPhone ? '100%' : 260 }}>
@@ -204,6 +431,17 @@ export default function MapaGrupos() {
               value={query} onChange={e => setQuery(e.target.value)} />
           </div>
         </div>
+
+        {!loading && (
+          <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+            {[['arbol', 'Árbol'], ['red', 'Red de personas y grupos']].map(([v, l]) => (
+              <button key={v} type="button" onClick={() => setVista(v)}
+                style={{ padding: '8px 16px', borderRadius: 20, fontSize: 13, fontWeight: 700, cursor: 'pointer', minHeight: 38, border: `1px solid ${vista === v ? 'var(--primary)' : 'var(--border)'}`, background: vista === v ? 'var(--primary-soft)' : 'transparent', color: vista === v ? 'var(--primary)' : 'var(--text-2)' }}>
+                {l}
+              </button>
+            ))}
+          </div>
+        )}
 
         {!loading && etapasPresentes.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
@@ -226,7 +464,7 @@ export default function MapaGrupos() {
           </div>
         )}
 
-        {!loading && data.nodos.length === 0 && (
+        {!loading && vista === 'arbol' && data.nodos.length === 0 && (
           <div className="card" style={{ padding: '48px 24px', textAlign: 'center' }}>
             <div style={{
               width: 72, height: 72, margin: '0 auto 16px', borderRadius: '50%',
@@ -252,7 +490,7 @@ export default function MapaGrupos() {
               const mentor = byId.get(parentById.get(n.id))
               return (
                 <button key={n.id} type="button"
-                  onClick={() => { setSelectedId(n.id); setQuery('') }}
+                  onClick={() => { setSelectedId(n.id); setRedSel({ type: 'persona', id: n.id }); setQuery('') }}
                   style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '8px 10px', borderRadius: 10 }}>
                   <Avatar nodo={n} />
                   <span style={{ minWidth: 0, flex: 1 }}>
@@ -268,7 +506,7 @@ export default function MapaGrupos() {
           </div>
         )}
 
-        {!loading && data.nodos.length > 0 && !queryNorm && (
+        {!loading && vista === 'arbol' && data.nodos.length > 0 && !queryNorm && (
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexDirection: isPhone ? 'column' : 'row' }}>
             <div className="card" style={{ flex: 1, minWidth: 0, width: '100%', padding: 18, overflowX: 'auto' }}>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
@@ -341,6 +579,203 @@ export default function MapaGrupos() {
 
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/discipulado')}>
                   Gestionar relaciones en Discipulado
+                </button>
+              </aside>
+            )}
+          </div>
+        )}
+
+        {!loading && vista === 'red' && !queryNorm && (
+          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexDirection: isPhone ? 'column' : 'row' }}>
+            <div className="card" style={{ flex: 1, minWidth: 0, width: '100%', padding: 18 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: 'var(--text-2)', alignItems: 'center' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 22, borderTop: '2px solid var(--primary)', display: 'inline-block' }} />Discipulado</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 22, borderTop: '2px dashed var(--border-strong)', display: 'inline-block' }} />Miembro de un grupo</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 22, borderTop: '2px solid var(--c-warning)', display: 'inline-block' }} />Lidera el grupo</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--primary)', display: 'inline-block' }} />Grupo (n.º de miembros)</span>
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(0.8)} aria-label="Alejar">−</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(1.25)} aria-label="Acercar">+</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => posiciones && setVb(boundsDe(posiciones))}>Reiniciar vista</button>
+                </div>
+              </div>
+
+              {!redData || !posiciones || !vb ? (
+                <p style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>Cargando red...</p>
+              ) : (
+                <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
+                  style={{ width: '100%', height: isPhone ? 440 : 560, display: 'block', background: 'var(--bg)', borderRadius: 'var(--r)', border: '1px solid var(--border)', touchAction: 'none', cursor: 'grab' }}
+                  onPointerDown={onSvgDown} onPointerMove={onSvgMove} onPointerUp={onSvgUp}
+                  onWheel={e => zoomBy(e.deltaY > 0 ? 1.15 : 0.87)}>
+                  <defs>
+                    <marker id="red-flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,0L10,5L0,10z" fill="var(--primary)" />
+                    </marker>
+                  </defs>
+                  {red.edges.map((e, i) => {
+                    const a = posiciones.get(e.s), b = posiciones.get(e.t)
+                    if (!a || !b) return null
+                    const tNode = red.byKey.get(e.t)
+                    const trim = tNode?.type === 'grupo' ? 30 : 20
+                    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1
+                    const activa = redSelKey && (e.s === redSelKey || e.t === redSelKey)
+                    const atenuada = redSelKey && !activa
+                    const op = atenuada ? 0.07 : activa ? 1 : undefined
+                    const coords = { x1: a.x, y1: a.y, x2: b.x - (dx / len) * trim, y2: b.y - (dy / len) * trim }
+                    if (e.type === 'discipulado') return <line key={i} {...coords} stroke="var(--primary)" strokeWidth={activa ? 2.6 : 1.8} opacity={op ?? 0.45} markerEnd="url(#red-flecha)" />
+                    if (e.type === 'lider') return <line key={i} {...coords} stroke="var(--c-warning)" strokeWidth={2} opacity={op ?? 0.65} />
+                    return <line key={i} {...coords} stroke="var(--border-strong)" strokeWidth={1.3} strokeDasharray="4 4" opacity={op ?? 0.6} />
+                  })}
+                  {red.nodes.map(n => {
+                    const p = posiciones.get(n.key)
+                    if (!p) return null
+                    const esGrupo = n.type === 'grupo'
+                    const r = esGrupo ? 21 : 13
+                    const sel = redSelKey === n.key
+                    const relacionado = redSelKey && red.edges.some(e => (e.s === redSelKey && e.t === n.key) || (e.t === redSelKey && e.s === n.key))
+                    const atenuado = redSelKey && !sel && !relacionado
+                    const miembrosGrupo = esGrupo ? red.edges.filter(e => e.t === n.key && (e.type === 'miembro' || e.type === 'lider')).length : 0
+                    return (
+                      <g key={n.key} opacity={atenuado ? 0.25 : 1} style={{ cursor: 'grab' }} onPointerDown={e => onNodeDown(e, n.key)}>
+                        <title>{esGrupo ? n.nombre : nombreCompleto(n)}</title>
+                        {sel && <circle cx={p.x} cy={p.y} r={r + 6} fill="none" stroke="var(--primary)" strokeWidth={2.5} />}
+                        {esGrupo ? (
+                          <>
+                            <circle cx={p.x} cy={p.y} r={r} fill="var(--primary)" stroke="var(--surface)" strokeWidth={2.5} />
+                            <text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={800} fill="#fff">{miembrosGrupo}</text>
+                            <text x={p.x} y={p.y - r - 10} textAnchor="middle" fontSize={13} fontWeight={800} fill="var(--text)" style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4 }}>{n.nombre}</text>
+                          </>
+                        ) : (
+                          <>
+                            <circle cx={p.x} cy={p.y} r={r} fill={ETAPA_BG[n.estadoEspiritual] || 'var(--bg-2)'} stroke={ETAPA_COLOR[n.estadoEspiritual] || 'var(--text-muted)'} strokeWidth={sel ? 3 : 2} />
+                            <text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={800} fill={ETAPA_COLOR[n.estadoEspiritual] || 'var(--text)'}>{iniciales(n)}</text>
+                            <text x={p.x} y={p.y + r + 15} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="var(--text)" style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 3.5 }}>{nombreCompleto(n)}</text>
+                          </>
+                        )}
+                      </g>
+                    )
+                  })}
+                </svg>
+              )}
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
+                Una sola red: los nodos grandes son los grupos (con su cantidad de miembros), los chicos son personas coloreadas por etapa. Arrastrá para mover, usá la rueda o los botones para acercar, y tocá un nodo para ver su resumen.
+              </p>
+            </div>
+
+            {redSelNode?.type === 'persona' && (
+              <aside className="card" style={{ width: isPhone ? '100%' : 300, flexShrink: 0, padding: 18, position: isPhone ? 'static' : 'sticky', top: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
+                  <Avatar nodo={perfil && Number(perfil.id) === redSelNode.id ? perfil : redSelNode} size={48} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{nombreCompleto(perfil && Number(perfil.id) === redSelNode.id ? perfil : redSelNode)}</div>
+                    <EtapaChip code={(perfil?.estadoEspiritual) || redSelNode.estadoEspiritual} />
+                  </div>
+                  <button type="button" aria-label="Cerrar resumen" onClick={() => setRedSel(null)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 18, lineHeight: 1, padding: 2 }}>
+                    <Icons.X size={18} />
+                  </button>
+                </div>
+
+                {(perfil?.bautizadoAgua || perfil?.bautizadoEspiritu || perfil?.discipuladoCompletado) && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                    {perfil.bautizadoAgua && <span style={{ fontSize: 11, background: 'var(--c-info-bg)', color: 'var(--c-info)', padding: '2px 8px', borderRadius: 20 }}>Bautizado en agua</span>}
+                    {perfil.bautizadoEspiritu && <span style={{ fontSize: 11, background: 'var(--c-purple-bg)', color: 'var(--c-purple)', padding: '2px 8px', borderRadius: 20 }}>Bautizado en el Espíritu</span>}
+                    {perfil.discipuladoCompletado && <span style={{ fontSize: 11, background: 'var(--c-success-bg)', color: 'var(--c-success)', padding: '2px 8px', borderRadius: 20 }}>Discipulado completo</span>}
+                  </div>
+                )}
+
+                <DatoFila label="Teléfono" value={perfil?.telefono || '—'} />
+                <DatoFila label="Email" value={perfil?.email || '—'} />
+                <DatoFila label="Estado" value={perfil?.estado || redSelNode.estado || '—'} />
+                <DatoFila label="Grupo" value={redGrupoNodo ? `${redGrupoNodo.nombre}${redEsLider ? ' · Líder de este grupo' : ''}` : 'Sin grupo'} />
+                <DatoFila label="Culto" value={perfil?.cultoDia ? `${perfil.cultoDia} · Turno ${Number(perfil.cultoTurno || 0) + 1}` : '—'} />
+                <DatoFila label="Ingreso" value={perfil?.fechaIngreso ? new Date(String(perfil.fechaIngreso).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'} />
+
+                <div style={{ marginTop: 4, marginBottom: 14 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px', color: 'var(--text-muted)', marginBottom: 6 }}>Fue discipulado por</div>
+                  {redMentorNodo ? (
+                    <button type="button" onClick={() => setRedSel({ type: 'persona', id: redMentorNodo.id })}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+                      <Avatar nodo={redMentorNodo} size={28} />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}>{nombreCompleto(redMentorNodo)}</span>
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Es una raíz en la red.</span>
+                  )}
+                </div>
+
+                <div style={{ marginBottom: 14 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px', color: 'var(--text-muted)', marginBottom: 6 }}>
+                    Discipula a ({redDiscipulos.length})
+                  </div>
+                  {redDiscipulos.length === 0 ? (
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Todavía no discipula a nadie.</span>
+                  ) : redDiscipulos.map(h => (
+                    <button key={h.id} type="button" onClick={() => setRedSel({ type: 'persona', id: h.id })}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0' }}>
+                      <Avatar nodo={h} size={28} />
+                      <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', flex: 1 }}>{nombreCompleto(h)}</span>
+                      <EtapaChip code={h.estadoEspiritual} />
+                    </button>
+                  ))}
+                  {descendientesRed(redSelNode.key) > redDiscipulos.length && (
+                    <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
+                      Su red suma {descendientesRed(redSelNode.key)} personas entre todas las generaciones.
+                    </p>
+                  )}
+                </div>
+
+                <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%', marginBottom: 8 }} onClick={() => navigate(`/personas/${redSelNode.id}`)}>
+                  Ver perfil completo
+                </button>
+                {byId.has(redSelNode.id) && (
+                  <button type="button" className="btn btn-ghost btn-sm" style={{ width: '100%' }} onClick={() => { setVista('arbol'); setSelectedId(redSelNode.id) }}>
+                    Ver en el árbol
+                  </button>
+                )}
+              </aside>
+            )}
+
+            {redSelNode?.type === 'grupo' && (
+              <aside className="card" style={{ width: isPhone ? '100%' : 300, flexShrink: 0, padding: 18, position: isPhone ? 'static' : 'sticky', top: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
+                  <span style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--primary)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Icons.Groups size={24} />
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{redSelNode.nombre}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-2)' }}>{redSelNode.cultoDia ? `${redSelNode.cultoDia} · Turno ${Number(redSelNode.cultoTurno || 0) + 1}` : 'Sin culto asignado'}</div>
+                  </div>
+                  <button type="button" aria-label="Cerrar resumen" onClick={() => setRedSel(null)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 18, lineHeight: 1, padding: 2 }}>
+                    <Icons.X size={18} />
+                  </button>
+                </div>
+
+                <DatoFila label="Líder" value={redSelNode.liderId && redData ? (nombreCompleto(redData.personas.find(p => Number(p.id) === Number(redSelNode.liderId))) || '—') : 'Sin líder asignado'} />
+                <DatoFila label="Miembros" value={String(redMiembrosGrupo.length)} />
+                {redSelNode.descripcion && <DatoFila label="Descripción" value={redSelNode.descripcion} />}
+
+                <div style={{ marginBottom: 14 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px', color: 'var(--text-muted)', marginBottom: 6 }}>
+                    Miembros ({redMiembrosGrupo.length})
+                  </div>
+                  {redMiembrosGrupo.length === 0 ? (
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Todavía no tiene miembros.</span>
+                  ) : redMiembrosGrupo.map(m => (
+                    <button key={m.id} type="button" onClick={() => setRedSel({ type: 'persona', id: m.id })}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0' }}>
+                      <Avatar nodo={m} size={28} />
+                      <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', flex: 1 }}>{nombreCompleto(m)}</span>
+                      <EtapaChip code={m.estadoEspiritual} />
+                    </button>
+                  ))}
+                </div>
+
+                <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={() => navigate('/grupos')}>
+                  Abrir en Grupos
                 </button>
               </aside>
             )}
