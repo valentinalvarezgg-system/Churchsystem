@@ -1,6 +1,25 @@
 # BITÁCORA — Church System
 ---
 
+## Login: opción «stay logged» + toggle de tema sol/luna — 2026-12-14
+
+**Estado actual:** el login web tiene el checkbox «Mantener sesión iniciada» (marcado por defecto, para no cambiar el comportamiento actual): marcado = sesión de 30 días como siempre; desmarcado = sesión de 1 día y al vencer hay que entrar de nuevo. El toggle de modo claro/oscuro del menú ahora muestra una **luna** (en claro) y un **sol** (en oscuro) en vez del texto «CL/OS». Android queda en pausa tal como estaba.
+
+### Cambios aplicados
+- Backend: `issueSession` acepta `persistent` (30 días por defecto; `false` = 1 día) y `getCookieOptions(days)` recibe la duración. La expiración manda en `sesiones_auth.expira_at` (la rotación de refresh no la extiende), así que ni refrescando se estira una sesión corta. `POST /auth/login` pasa `rememberMe` del body (`!== false` por compatibilidad con clientes viejos/API). El handler `/auth/refresh` ahora deja la cookie con lo que falta de la sesión en DB, no siempre 30 días.
+- Frontend: checkbox en el formulario de login (i18n es/pt/en: «Mantener sesión iniciada» / «Manter sessão iniciada» / «Keep me signed in»), enviado como `rememberMe` en el login por email/password. Service worker: caché `v63` → `v64`.
+- Tema: los dos botones del menú (sidebar y header móvil) usan iconos `Moon`/`Sun` de lucide — luna cuando está en claro (tocar pasa a oscuro), sol cuando está en oscuro. `aria-label` dinámico con el mismo texto que el `title` de la sidebar.
+
+### Verificación
+- Sintaxis backend OK y `pnpm build` OK; la etiqueta está en el chunk `i18n-auth`. Producción reiniciada (launchd) y dist espejado. Test en vivo con usuario temporal (creado y eliminado, sesiones incluidas): login con `rememberMe:false` → cookie `church_refresh` con **Max-Age=86400** (1 día); con `rememberMe:true` → **Max-Age=2592000** (30 días); ambos http 200. `/health` 200.
+
+### Pendiente
+- El checkbox aplica al login por email/password; Google/Apple (OAuth) siguen con sesión larga por defecto.
+- En Android el comportamiento no cambió (fase pausada; la duración nativa se retoma junto con storage seguro).
+- Revisión visual del checkbox y del toggle en el login/menú web.
+
+---
+
 ## Login Google nativo en Android (navegador + deeplink) — 2026-12-14
 
 **Estado actual:** en la app Android el botón de Google vuelve a aparecer y funciona: abre el navegador del sistema (Google bloquea OAuth dentro de webviews embebidas) y al terminar el backend redirige a `churchsystem://auth` con un bridge monouso que la app canjea por su sesión. En web el flujo OAuth quedó intacto. Apple sigue solo en web hasta la fase iOS.

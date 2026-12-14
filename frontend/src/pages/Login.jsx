@@ -75,6 +75,7 @@ export default function Login() {
   const [password, setPassword]   = useState('')
   const [loading, setLoading]     = useState(false)
   const [showPass, setShowPass]   = useState(false)
+  const [rememberMe, setRememberMe] = useState(true)
   const [authGuidance, setAuthGuidance] = useState(null)
   const [hoverGoogle, setHG]      = useState(false)
   const [hoverApple, setHA]       = useState(false)
@@ -204,7 +205,7 @@ export default function Login() {
     setAuthGuidance(null)
     setLoading(true)
     try {
-      const res = await apiFetch('/auth/login', { method:'POST', body:JSON.stringify({ email: nextEmail, password: nextPassword }) })
+      const res = await apiFetch('/auth/login', { method:'POST', body:JSON.stringify({ email: nextEmail, password: nextPassword, rememberMe }) })
       localStorage.setItem('token', res.token)
       localStorage.setItem('user', JSON.stringify(res.user))
       syncContextFromUser(res.user)
@@ -333,6 +334,12 @@ export default function Login() {
               </button>
             </div>
           </div>
+          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A8AFBF',cursor:'pointer'}}>
+            <input type="checkbox" checked={rememberMe} disabled={loading}
+              onChange={e=>setRememberMe(e.target.checked)}
+              style={{width:17,height:17,accentColor:'#6B5CFF',cursor:'pointer'}} />
+            <span>{t('rememberMe')}</span>
+          </label>
           <button type="submit" disabled={loading}
             style={{...S.btnPrimary, opacity: loading ? .72 : 1}}
             onMouseEnter={e=>{ if(!loading){ e.currentTarget.style.filter='brightness(1.07)'; e.currentTarget.style.transform='translateY(-1px)' } }}

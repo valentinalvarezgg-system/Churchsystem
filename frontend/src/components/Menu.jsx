@@ -5,6 +5,7 @@ import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
 import Icons from './Icons.jsx'
+import { Moon, Sun } from 'lucide-react'
 import { resolveAccessTier } from '../lib/commercialPlans.js'
 
 const BOTTOM_LINKS_BY_ROLE = {
@@ -280,8 +281,8 @@ export default function Menu() {
             <Icons.Comunicados />
           </button>
         )}
-        <button className="mobile-menu-btn" onClick={() => setDark(d => !d)} aria-label="Tema">
-          <span style={{ fontSize: 11, fontWeight: 700 }}>{dark ? 'CL' : 'OS'}</span>
+        <button className="mobile-menu-btn" onClick={() => setDark(d => !d)} aria-label={dark ? tt('lightMode') : tt('darkMode')}>
+          <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
         </button>
       </header>
 
@@ -299,7 +300,7 @@ export default function Menu() {
           </div>
           <button className="sidebar-theme-btn" onClick={() => setDark(d => !d)}
             title={dark ? tt('lightMode') : tt('darkMode')}>
-            <span style={{ fontSize: 11, fontWeight: 700 }}>{dark ? 'CL' : 'OS'}</span>
+            <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
           </button>
         </div>
 

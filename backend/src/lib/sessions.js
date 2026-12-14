@@ -101,14 +101,14 @@ export function userPayload(user) {
   }
 }
 
-export function getCookieOptions() {
+export function getCookieOptions(days = REFRESH_DAYS) {
   const isProd = process.env.NODE_ENV === 'production'
   return {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
     path: '/auth',
-    maxAge: REFRESH_DAYS * 24 * 60 * 60 * 1000,
+    maxAge: days * 24 * 60 * 60 * 1000,
   }
 }
 
@@ -122,13 +122,16 @@ function signAccessToken(payload) {
 // usuario: fila de User (debe tener id, iglesiaId, scope opcional)
 // req: Express request (para user-agent e ip)
 // res: Express response opcional (para setear cookie httpOnly)
-export async function issueSession(usuario, req, res = null) {
+export async function issueSession(usuario, req, res = null, opciones = {}) {
   await ensureSessionsSchema()
   const sessionId = crypto.randomUUID()
   const refreshToken = crypto.randomBytes(48).toString('base64url')
   const tokenHash = hash(refreshToken)
   const scope = usuario.scope || 'ADMIN'
-  const expiraAt = new Date(Date.now() + REFRESH_DAYS * 24 * 60 * 60 * 1000)
+  // Sin "stay logged": refresh de 1 día. La expiración real vive en
+  // sesiones_auth.expira_at (la rotación no la extiende), no solo en la cookie.
+  const diasRefresh = opciones.persistent === false ? 1 : REFRESH_DAYS
+  const expiraAt = new Date(Date.now() + diasRefresh * 24 * 60 * 60 * 1000)
   const dispositivo = String(req?.headers?.['user-agent'] || '').slice(0, 120)
   const ip = String(req?.ip || '')
 
@@ -142,7 +145,7 @@ export async function issueSession(usuario, req, res = null) {
   const payload = userPayload(usuario)
   const accessToken = signAccessToken(payload)
 
-  res?.cookie?.('church_refresh', refreshToken, getCookieOptions())
+  res?.cookie?.('church_refresh', refreshToken, getCookieOptions(diasRefresh))
 
   return { sessionId, accessToken, refreshToken, user: payload, expiresIn: ACCESS_TTL }
 }

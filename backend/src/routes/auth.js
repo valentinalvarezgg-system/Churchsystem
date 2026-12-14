@@ -158,7 +158,7 @@ router.post('/login', async (req, res) => {
     }
 
     failed.delete(key)
-    const session = await issueSession(user, req, res)
+    const session = await issueSession(user, req, res, { persistent: req.body?.rememberMe !== false })
     registrar({ userId: user.id, email: user.email, rol: user.rol, accion: 'LOGIN', entidad: 'USER', entidadId: user.id, iglesiaId: user.iglesiaId })
     return res.json({ token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user })
   } catch (error) {
@@ -213,7 +213,10 @@ router.post('/refresh', async (req, res) => {
     const payload = userPayload(user)
     const accessToken = jwt.sign(payload, SECRET(), { expiresIn: '15m' })
 
-    res.cookie?.('church_refresh', nuevoRefresh, getCookieOptions())
+    // La cookie refleja lo que falta de la sesión en DB (no siempre 30 días:
+    // una sesión sin "stay logged" vence en 1 día aunque se refresque).
+    const diasRestantes = Math.max(0.01, (new Date(sesion.expira_at) - Date.now()) / 86400000)
+    res.cookie?.('church_refresh', nuevoRefresh, getCookieOptions(diasRestantes))
     return res.json({ token: accessToken, refreshToken: nuevoRefresh, expiresIn: '15m', user: payload })
   } catch (err) {
     if (err.code === 'SESION_INVALIDA') return res.status(401).json({ error: 'Refresh token inválido o expirado' })
