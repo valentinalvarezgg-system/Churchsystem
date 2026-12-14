@@ -128,18 +128,18 @@ const allowedOrigins = [
 ]
 
 app.set('trust proxy', 1) // Cloudflare Tunnel pasa X-Forwarded-For — necesario para rate-limit y logs de IP reales
-// CSP Fase 2: report-only primero (no bloquea nada); los reportes van a
-// /csp-report y al log. Enforce recién cuando no haya violaciones reales.
+// CSP Fase 2: arrancó en report-only; sin violaciones reales en los
+// reportes, pasa a enforce (los reportes siguen llegando a /csp-report).
 app.use(helmet({
   contentSecurityPolicy: {
-    reportOnly: true,
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", "'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-      imgSrc: ["'self'", 'data:', 'https:'],
-      connectSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      mediaSrc: ["'self'", 'data:', 'blob:'],
+      connectSrc: ["'self'", 'blob:'],
       workerSrc: ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],

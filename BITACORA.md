@@ -1,6 +1,23 @@
 # BITÁCORA — Church System
 ---
 
+## CI verde y CSP en enforce — 2026-12-14
+
+**Estado actual:** la CI quedó verde (estaba roja desde la Fase 2 por un detalle de sintaxis del comando de tests) y la CSP pasó de report-only a enforce sin violaciones reales registradas.
+
+### Cambios aplicados
+- CI (`deploy.yml`): `node --test backend/tests/` → `node --test backend/tests/*.test.js`. En Node 24 el argumento de directorio terminaba en `MODULE_NOT_FOUND` y el job `check-backend` caía en 30s desde la Fase 2 (el job de build, con la guardia de dist, pasaba).
+- CSP (`server.js`): fuera `reportOnly: true`; se suman `blob:` en `img-src`/`connect-src` y una directiva `media-src` (`'self' data: blob:`) para descargas/media legítimos. Los reportes siguen llegando a `/csp-report` y al log.
+
+### Verificación
+- Run 49310780025 **success** en los 3 jobs (build frontend + guardia de dist, check backend con tests contra Postgres efímero, deploy status).
+- Antes de pasar a enforce: el único report en el log era el fake de prueba (`evil/x.js`); una carga real del login en Chrome bajo report-only no generó reports. Después del cambio: el header de producción es `Content-Security-Policy` (sin `-Report-Only`), el login real renderiza completo en Chrome bajo enforce y no llegaron reports nuevos.
+
+### Pendiente
+- Vigilar el log (`grep "CSP report" /tmp/church-back.log`): si un recurso legítimo queda bloqueado, ajustar la directiva puntual.
+
+---
+
 ## Backup R2 activo: copia externa del dump diario — 2026-12-14
 
 **Estado actual:** el dump diario ya sube a Cloudflare R2 además de quedar local. Bucket `churchsystem-backups`, token `churchsystem-backups-mac` (Object Read & Write, solo ese bucket), credenciales en `~/.config/church-system/backup-r2.env` (600, fuera de git). Verificado por subida manual y por el job de launchd sin sesión abierta.
