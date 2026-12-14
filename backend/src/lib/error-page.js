@@ -2,26 +2,46 @@
 // Las APIs siguen recibiendo JSON: solo se sirve HTML si el cliente
 // pide explícitamente text/html (navegación directa del navegador).
 const PAGES = {
-  400: {
-    title: 'Revisá los datos',
-    message: 'Faltan datos obligatorios o la solicitud no es válida. Volvé a intentarlo.',
+  es: {
+    400: { title: 'Revisá los datos', message: 'Faltan datos obligatorios o la solicitud no es válida. Volvé a intentarlo.' },
+    404: { title: 'Página no encontrada', message: 'La dirección que buscaste no existe o fue movida. Revisá el enlace o volvé al inicio.' },
+    409: { title: 'Conflicto de datos', message: 'Ya existe un registro con esos datos. Revisá la información e intentá de nuevo.' },
+    500: { title: 'Algo salió mal', message: 'Tuvimos un problema inesperado. Si el problema sigue, contactá al administrador de tu iglesia.' },
+    503: { title: 'Servicio no disponible por el momento', message: 'Estamos haciendo ajustes o el servicio se está iniciando. Volvé a intentar en unos minutos.' },
+    retry: 'Reintentar',
+    openPlatform: 'Abrir la plataforma',
+    home: 'Ir al inicio',
+    footer: 'Gestión pastoral inteligente',
   },
-  404: {
-    title: 'Página no encontrada',
-    message: 'La dirección que buscaste no existe o fue movida. Revisá el enlace o volvé al inicio.',
+  pt: {
+    400: { title: 'Revise os dados', message: 'Faltam dados obrigatórios ou a solicitação não é válida. Tente novamente.' },
+    404: { title: 'Página não encontrada', message: 'O endereço procurado não existe ou foi movido. Revise o link ou volte ao início.' },
+    409: { title: 'Conflito de dados', message: 'Já existe um registro com esses dados. Revise as informações e tente novamente.' },
+    500: { title: 'Algo saiu errado', message: 'Tivemos um problema inesperado. Se o problema continuar, contate o administrador da sua igreja.' },
+    503: { title: 'Serviço indisponível no momento', message: 'Estamos fazendo ajustes ou o serviço está iniciando. Volte a tentar em alguns minutos.' },
+    retry: 'Tentar novamente',
+    openPlatform: 'Abrir a plataforma',
+    home: 'Ir ao início',
+    footer: 'Gestão Pastoral Inteligente',
   },
-  409: {
-    title: 'Conflicto de datos',
-    message: 'Ya existe un registro con esos datos. Revisá la información e intentá de nuevo.',
+  en: {
+    400: { title: 'Check your data', message: 'Required data is missing or the request is invalid. Please try again.' },
+    404: { title: 'Page not found', message: 'The address you requested does not exist or was moved. Check the link or go back home.' },
+    409: { title: 'Data conflict', message: 'A record with this data already exists. Review the information and try again.' },
+    500: { title: 'Something went wrong', message: 'We hit an unexpected problem. If it persists, contact your church administrator.' },
+    503: { title: 'Service temporarily unavailable', message: 'We are making adjustments or the service is starting. Please try again in a few minutes.' },
+    retry: 'Retry',
+    openPlatform: 'Open the platform',
+    home: 'Go home',
+    footer: 'Smart pastoral management',
   },
-  500: {
-    title: 'Algo salió mal',
-    message: 'Tuvimos un problema inesperado. Si el problema sigue, contactá al administrador de tu iglesia.',
-  },
-  503: {
-    title: 'Servicio no disponible por el momento',
-    message: 'Estamos haciendo ajustes o el servicio se está iniciando. Volvé a intentar en unos minutos.',
-  },
+}
+
+function langFromReq(req) {
+  const raw = String(req?.headers?.['accept-language'] || '').toLowerCase()
+  if (raw.startsWith('pt')) return 'pt'
+  if (raw.startsWith('en')) return 'en'
+  return 'es'
 }
 
 const LOGO_SVG = `<svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="14" fill="#6D4AFF"/><circle cx="24" cy="24" r="13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="63.5 18.2" stroke-dashoffset="-9.1"/><circle cx="24" cy="24" r="5" fill="#FFFFFF"/></svg>`
@@ -38,13 +58,14 @@ export function wantsHtml(req) {
   return String(req?.headers?.accept || '').includes('text/html')
 }
 
-export function renderErrorPage(status, { retryHref = '/' } = {}) {
-  const page = PAGES[status] || PAGES[500]
+export function renderErrorPage(status, { retryHref = '/', lang = 'es' } = {}) {
+  const dict = PAGES[lang] || PAGES.es
+  const page = dict[status] || dict[500]
   const code = Number.isInteger(status) ? status : 500
   const primaryHref = status === 503 ? retryHref : '/app/'
-  const primaryLabel = status === 503 ? 'Reintentar' : 'Abrir la plataforma'
+  const primaryLabel = status === 503 ? dict.retry : dict.openPlatform
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${escapeHtml(lang)}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -85,10 +106,10 @@ export function renderErrorPage(status, { retryHref = '/' } = {}) {
     <p>${escapeHtml(page.message)}</p>
     <div class="actions">
       <a class="btn btn-primary" href="${escapeHtml(primaryHref)}">${primaryLabel}</a>
-      <a class="btn btn-ghost" href="/">Ir al inicio</a>
+      <a class="btn btn-ghost" href="/">${escapeHtml(dict.home)}</a>
     </div>
   </main>
-  <footer>Church System · Gestión pastoral inteligente</footer>
+  <footer>Church System · ${escapeHtml(dict.footer)}</footer>
 </div>
 </body>
 </html>`
@@ -98,5 +119,5 @@ export function sendBrandedError(req, res, status, jsonError = 'Ruta no encontra
   if (!wantsHtml(req)) return res.status(status).json({ error: jsonError })
   res.setHeader('Cache-Control', 'no-store')
   if (status === 503) res.setHeader('Retry-After', '120')
-  return res.status(status).type('html').send(renderErrorPage(status, { retryHref: req.originalUrl || '/' }))
+  return res.status(status).type('html').send(renderErrorPage(status, { retryHref: req.originalUrl || '/', lang: langFromReq(req) }))
 }

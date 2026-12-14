@@ -29,6 +29,8 @@ let iglesiaId = null
 let existingId = null
 let cultoHoyId = null
 let cultoPasadoId = null
+let iglesiaBId = null
+let personaBId = null
 const EXISTING_TEL = '1100000000'
 
 function fechaLocal(offsetDias = 0) {
@@ -76,6 +78,16 @@ before(async () => {
     [iglesiaId, fechaLocal(-3)]
   )).id
 
+  // Segunda iglesia con una persona homónima, para aislamiento entre tenants.
+  iglesiaBId = (await pg.pgOne(
+    `INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('Test Iglesia B', 'TEST-TOKEN-B', NOW()) RETURNING id`
+  )).id
+  personaBId = (await pg.pgOne(
+    `INSERT INTO "Persona" ("iglesiaId", nombre, apellido, telefono, estado, "updatedAt")
+     VALUES ($1, 'Juan', 'Perez', '1100000099', 'ACTIVO', NOW()) RETURNING id`,
+    [iglesiaBId]
+  )).id
+
   const express = (await import('express')).default
   const { default: checkinRouter } = await import('../src/routes/checkin.js')
   const app = express()
@@ -88,10 +100,12 @@ before(async () => {
 after(async () => {
   if (server) await new Promise(r => server.close(r))
   if (pg && iglesiaId) {
-    await pg.pgExec(`DELETE FROM "Asistencia" WHERE "iglesiaId"=$1`, [iglesiaId]).catch(() => {})
-    await pg.pgExec(`DELETE FROM "Persona" WHERE "iglesiaId"=$1`, [iglesiaId]).catch(() => {})
-    await pg.pgExec(`DELETE FROM "Culto" WHERE "iglesiaId"=$1`, [iglesiaId]).catch(() => {})
-    await pg.pgExec(`DELETE FROM "Iglesia" WHERE "id"=$1`, [iglesiaId]).catch(() => {})
+    for (const ig of [iglesiaId, iglesiaBId].filter(Boolean)) {
+      await pg.pgExec(`DELETE FROM "Asistencia" WHERE "iglesiaId"=$1`, [ig]).catch(() => {})
+      await pg.pgExec(`DELETE FROM "Persona" WHERE "iglesiaId"=$1`, [ig]).catch(() => {})
+      await pg.pgExec(`DELETE FROM "Culto" WHERE "iglesiaId"=$1`, [ig]).catch(() => {})
+      await pg.pgExec(`DELETE FROM "Iglesia" WHERE "id"=$1`, [ig]).catch(() => {})
+    }
   }
 })
 
@@ -125,4 +139,23 @@ test('registrar existente sin match: 400 y no crea persona', { skip: !hasDb }, a
   assert.equal(res.status, 400)
   const afterCount = (await pg.pgOne(`SELECT COUNT(*)::int AS c FROM "Persona" WHERE "iglesiaId"=$1`, [iglesiaId])).c
   assert.equal(afterCount, before)
+})
+
+test('aislamiento: buscar/registrar con token de A no toca personas de B', { skip: !hasDb }, async () => {
+  const buscar = await fetch(`${baseUrl}/checkin/buscar/${cultoHoyId}/${tokenDe(cultoHoyId)}?q=Juan`)
+  assert.equal(buscar.status, 200)
+  const rows = await buscar.json()
+  assert.ok(rows.some(r => r.id === existingId), 'la búsqueda encuentra a la persona de A')
+  assert.ok(!rows.some(r => r.id === personaBId), 'la búsqueda NO encuentra a la persona de B')
+
+  // personaId de otra iglesia: el lookup filtra por iglesiaId del culto,
+  // así que cae al match por nombre dentro de A (nunca marca a B).
+  const res = await fetch(`${baseUrl}/checkin/registrar/${cultoHoyId}/${tokenDe(cultoHoyId)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ modo: 'existente', personaId: personaBId, nombre: 'Juan', apellido: 'Perez' }),
+  })
+  assert.equal(res.status, 200)
+  const body = await res.json()
+  assert.equal(body.persona.id, existingId)
 })
