@@ -143,7 +143,7 @@ export default function RecuperarPassword() {
         )}
 
         <p style={S.back}>
-          <a href="/app/login" style={S.link}>Volver al inicio de sesión</a>
+          <a href="login" style={S.link}>Volver al inicio de sesión</a>
         </p>
       </div>
     </div>

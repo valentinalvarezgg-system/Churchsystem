@@ -3,7 +3,13 @@
 // - En red local: usa la IP de la red:4000
 // - En Cloudflare Tunnel (https://xxx.trycloudflare.com): usa el mismo origen
 //   porque el backend sirve también el frontend
+import { isNativeApp } from '../lib/native.js'
+
 const getApiBase = () => {
+  // Webview Capacitor: el origen es https://localhost / capacitor://localhost,
+  // NO el backend. API absoluta de producción (override en build: VITE_API_URL).
+  if (isNativeApp()) return import.meta.env.VITE_API_URL || 'https://churchsystem.com.ar'
+
   const { protocol, hostname, port } = window.location
 
   // Cloudflare Tunnel o cualquier HTTPS sin puerto → mismo origen
@@ -110,7 +116,7 @@ export async function apiFetch(path, options = {}) {
     // secuestrada por una sesión vencida de otro contexto: cualquiera con
     // el link tiene que llegar al formulario, no al login.
     if (!window.location.pathname.includes('/checkin/')) {
-      window.location.href = '/app/login'
+      window.location.href = isNativeApp() ? '/login' : '/app/login'
     }
     return
   }

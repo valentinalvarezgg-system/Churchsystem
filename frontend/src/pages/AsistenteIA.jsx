@@ -54,7 +54,7 @@ export default function AsistenteIA() {
             {mensajes.length>0&&<button className="btn btn-ghost btn-sm" onClick={()=>setMensajes([])}>Nueva conversación</button>}
           </div>
         </div>
-        {sinKey&&<div className="alert alert-warning" style={{margin:'16px 24px 0'}}>Advertencia <strong>IA no configurada.</strong> Andá a <a href="/app/configuracion" style={{color:'var(--c-warning)',fontWeight:600}}>Configuración → IA</a> para activarla. Groq es gratis y no necesita tarjeta.</div>}
+        {sinKey&&<div className="alert alert-warning" style={{margin:'16px 24px 0'}}>Advertencia <strong>IA no configurada.</strong> Andá a <a href="configuracion" style={{color:'var(--c-warning)',fontWeight:600}}>Configuración → IA</a> para activarla. Groq es gratis y no necesita tarjeta.</div>}
         <div style={{flex:1,overflowY:'auto',padding:'20px 24px'}}>
           {mensajes.length===0 ? (
             <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',gap:24}}>

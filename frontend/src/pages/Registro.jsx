@@ -617,7 +617,7 @@ export default function Registro() {
 
             <p style={{textAlign:'center', fontSize:13, color:c.muted, marginTop:16}}>
               {t('already')}{' '}
-              <a href="/app/login" style={{color:c.pri, fontWeight:600, textDecoration:'none'}}>{authCopy(lang).register.signIn}</a>
+              <a href="login" style={{color:c.pri, fontWeight:600, textDecoration:'none'}}>{authCopy(lang).register.signIn}</a>
             </p>
           </>
         )}
@@ -826,9 +826,9 @@ export default function Registro() {
                   style={{marginTop:2, accentColor:c.pri, flexShrink:0, width:16, height:16}}/>
                 <span style={{fontSize:12, color:c.muted, lineHeight:1.5}}>
                   {t('acceptA')}{' '}
-                  <a href="/app/terminos" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('terms')}</a>,
+                  <a href="terminos" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('terms')}</a>,
                   {' '}{t('privacyJoin')}{' '}
-                  <a href="/app/privacidad" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('privacy')}</a>
+                  <a href="privacidad" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('privacy')}</a>
                   {' '}{t('cookies')}
                 </span>
               </label>

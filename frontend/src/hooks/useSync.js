@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback } from 'react'
+import { isNativeApp } from '../lib/native.js'
 
 export function useSync() {
   const [status, setStatus] = useState({ online: navigator.onLine, syncing: false, pending: 0 })
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && !isNativeApp()) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => {
         console.warn('SW registration failed', err)
       })

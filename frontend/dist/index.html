@@ -24,16 +24,19 @@
     <link rel="apple-touch-icon" href="/app/icon-192.png" />
 
     <title>Church System</title>
-    <script type="module" crossorigin src="/app/assets/index-DJATyVZZ.js"></script>
-    <link rel="modulepreload" crossorigin href="/app/assets/vendor-Di8hB0vM.js">
-    <link rel="modulepreload" crossorigin href="/app/assets/charts-DBUYjfcp.js">
+    <script type="module" crossorigin src="/app/assets/index-CPpesQul.js"></script>
+    <link rel="modulepreload" crossorigin href="/app/assets/vendor-HrhJ-8OG.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/charts-Ba8u3yqi.js">
     <link rel="stylesheet" crossorigin href="/app/assets/index-FDZKYQgu.css">
   </head>
   <body>
     <div id="root"></div>
     <div id="toast-container"></div>
     <script>
-      if ('serviceWorker' in navigator) {
+      // En webview Capacitor el bundle ya es local: el SW cachearía /sw.js y
+      // pelearía con los assets. Solo PWA web.
+      const esNativo = location.protocol === 'capacitor:' || (location.protocol === 'https:' && location.hostname === 'localhost') || window.Capacitor?.isNativePlatform?.() === true
+      if ('serviceWorker' in navigator && !esNativo) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js', { scope: '/' })
             .then(reg => {

@@ -30,7 +30,10 @@
     <div id="toast-container"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
-      if ('serviceWorker' in navigator) {
+      // En webview Capacitor el bundle ya es local: el SW cachearía /sw.js y
+      // pelearía con los assets. Solo PWA web.
+      const esNativo = location.protocol === 'capacitor:' || (location.protocol === 'https:' && location.hostname === 'localhost') || window.Capacitor?.isNativePlatform?.() === true
+      if ('serviceWorker' in navigator && !esNativo) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js', { scope: '/' })
             .then(reg => {

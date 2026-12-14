@@ -1,6 +1,36 @@
 # BITÁCORA — Church System
 ---
 
+## App Android (Capacitor): Fase 0 webview-ready + proyecto Android — 2026-12-14
+
+**Estado actual:** la misma SPA ahora puede correr dentro de una webview Capacitor en Android sin romperse: el proyecto `frontend/android/` está generado y sincronizado (con el plugin MLKit del scanner QR), los iconos son el Nodo-C en todas las densidades y hay workflow de CI que compila el APK y lo adjunta a la Release del tag. iOS queda para una fase con ingresos (Apple Developer = 99 USD/año, hoy no se paga).
+
+### Diagnóstico inicial
+- Ya existían Capacitor core/cli + `capacitor.config.ts` + proyecto iOS + scanner nativo (`QRScannerNativo`), pero **no** había proyecto Android y la web no estaba preparada para webview: `getApiBase()` devolvía `''` en cualquier `https:` (en Android el origen es `https://localhost`, o sea mismo-origen falso), el `basename="/app"` no coincide con la raíz del bundle, el service worker cachearía compitiendo con los assets locales, y el login OAuth (Google) navega la webview al dominio del backend sin volver.
+- Esta Mac no tiene Java ni Android SDK: el APK no se puede compilar localmente; la compilación real va por CI (runner Ubuntu con JDK 21 + SDK), igual que la estrategia desktop.
+
+### Cambios aplicados
+- `lib/native.js`: `isNativeApp()` único (bridge `window.Capacitor` + fallback por origen `capacitor://` / `https://localhost` para el arranque previo al bridge).
+- `services/api.js`: en nativo, API absoluta `VITE_API_URL || https://churchsystem.com.ar` (override en build); redirect 401 a `/login` en nativo y `/app/login` en web.
+- `main.jsx`: `basename` = `/` en nativo, `/app` en web. `index.html` + `useSync.js`: SW solo en web (en nativo el bundle ya es local). SW web: caché `v61` → `v62`.
+- `Login.jsx`: botones OAuth (Google/Apple) y divisor ocultos en nativo — Google bloquea OAuth en webviews embebidas; email/password sigue igual. Vuelve con deeplink + browser del sistema en fase posterior.
+- Links hardcodeados `/app/...` → relativos en Login/Registro/RecuperarPassword/AsistenteIA (8): resuelven igual bajo `/app/` (web) y bajo `/` (nativo), y las rutas `/faq`/`/privacidad`/`/terminos` ya tienen alias sin prefijo.
+- Dependencias: `@capacitor/android` nuevo; core+cli alineados a `8.7.0` (peer requerido por android 8.7.1); `typescript` dev (Capacitor lo exige para leer `capacitor.config.ts` — sin él `cap add/sync` falla).
+- `frontend/android/` generado con `cap add android` + `cap sync android` (assets copiados; gitignored por el `.gitignore` del template). Iconos: Nodo-C generado a todas las densidades (`mipmap-*`, foreground incluido) desde `church-system-icon.svg` con `sips`, fondo adaptive `#08090D`. Splash: PNG oscuros sólidos `#08090D` en todos los tamaños. Permiso `CAMERA` (+ `uses-feature required=false`) en el manifest para el scanner MLKit.
+- `.github/workflows/android-release.yml`: en tag `v*` (o dispatch manual) — JDK 21 + pnpm 9 vía corepack (misma lección que desktop), build del frontend con `VITE_API_URL` bakeada (variable del repo o default producción), `cap sync android`, `assembleDebug`, artifact + adjunto a la Release del tag. APK debug = instalable por sideload, cero cuentas pagas.
+
+### Verificación
+- `pnpm build` OK; el chunk principal contiene la API de producción y `dist/sw.js` quedó en `v62`. `cap sync android` OK (1 plugin detectado: MLKit). Icono generado verificado visualmente (Nodo-C blanco sobre violeta). Dist espejado a producción y payloads desktop sincronizados; producción `/health` 200 (sin reinicio de backend, solo estático).
+
+### Pendiente
+- Primer run del workflow Android en CI y prueba del APK en un Android real (sideload): login email/password, scanner QR, navegación.
+- Firma release + AAB y Play Console cuando haya ingresos (cuenta de desarrollador 25 USD una sola vez; hoy gratis con el debug).
+- OAuth Google/Apple nativo vía deeplink + browser del sistema (hoy oculto en la webview); token en storage seguro (Keystore/Keychain) en lugar de localStorage; push nativo FCM/APNs.
+- iOS: proyecto ya existe; falta Apple Developer (99 USD/año) — se retoma cuando el proyecto genere ingresos.
+- Sostenimiento (decidido con Valentín, gratis primero): activar MercadoPago con planes pagos recién cuando haya usuarios reales; ingreso inmediato sin infraestructura = servicio pago de implementación/migración para iglesias; donaciones voluntarias vía Mercado Pago; a futuro, licencias para redes de iglesias.
+
+---
+
 ## Árbol genealógico: vista Red (grafo de personas + grupos) con CV al clic — 2026-12-14
 
 **Estado actual:** la página del árbol suma el toggle **Árbol | Red**. La Red muestra una sola red conectada — nodos de personas y de grupos, con arcos de discipulado (violeta con flecha), membresía (punteado) y liderazgo (ámbar) — generada con un layout de fuerzas determinista, navegable con zoom/pan/drag. Al tocar un nodo se abre su resumen: la **persona** muestra un CV (contacto, estado, grupo y rol, culto/turno, ingreso, bautismos, mentor y discípulos navegables, con acceso al perfil completo y al árbol) y el **grupo** muestra líder, culto/turno, descripción y miembros navegables. El árbol clásico queda intacto.
@@ -1564,6 +1594,7 @@ Al fusionar Eventos en Calendario, la vista Lista heredó controles de la vista 
 - El DMG arm64 no se pudo ejecutar en esta Mac (host x86_64: `bad CPU type`); se verificó su payload (node arm64, `setup.html`, bloqueo de registro, sin secreto). Falta el smoke test en una Mac Apple Silicon real.
 - Limpieza final: procesos de prueba detenidos, puertos `4105–4110`/`55445–55450` libres y directorios temporales de prueba eliminados.
 - Creados los 4 paquetes de test para otros equipos en `local-edition/pacchetti-test/` (DMG arm64, DMG Intel, ZIP portátiles macOS con ambas arquitecturas, ZIP Windows x64), cada uno con installer, `00-LEGGIMI-prima.txt`, `SHA256SUMS.txt` verificado dentro de cada carpeta y `scheda-risultati.txt`.
+- Gatekeeper en macOS (ZIP portátil): al descargar por navegador, Chrome propaga `com.apple.quarantine` a todo el paquete y el diálogo nuevo solo ofrece Cestino/Fine. Instrucciones precisas en `pacchetti-test/03/00-LEGGIMI-prima.txt` y `README.txt` (template+payloads): Fine → Ajustes > Privacidad y Seguridad → Abrir igualmente, o método Terminal `chmod +x start.command && xattr -dr com.apple.quarantine . && ./start.command`. El README interno de los ZIP ya distribuidos conserva el texto anterior hasta la próxima reconstrucción.
 - Fix `getFreePort`: DMG arm64 y x64 reconstruidos (definición presente en ambos `app.asar`); probado el DMG x64 con 4000 ocupada por el backend local y 55432 ocupada adrede, sin variables de puerto: la app eligió una puerto libre (49570), `/health` 200, `/setup` cargó, setup → `201`, login → `200`. Copias de `pacchetti-test/01` y `/02` actualizadas y `SHA256SUMS.txt` (dist + 4 carpetas) reverificado OK. Los hashes de los ZIP no cambiaron.
 - OAuth local PKCE: sintassi OK en alpha/template/3 payloads/desktop, `pnpm build` frontend OK y dist sincronizada (mensaje `oauth_not_registered_local` presente en el bundle). Con ID fittizio: redirect a Google con `code_challenge` S256 y callback con código falso → `invalid_client`. Con ID+secret reales embebidos (sin variables de entorno): template y DMG x64 → redirect loopback correcto y callback con código falso → Google responde `invalid_grant: Malformed auth code` (autenticación de cliente aceptada; ya no `client_secret is missing`), con vuelta a `127.0.0.1:{puerto}/app/login?error=no_token`. DMG x64 además eligió puerto libre (50411) con la 4000 ocupada. Verificación de hashes: `shasum -c` OK en `dist` y en las 4 carpetas de `pacchetti-test/`.
 

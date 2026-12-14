@@ -5,6 +5,7 @@ import { toast } from '../components/Toast.jsx'
 import { authCopy } from '../utils/i18n-auth.js'
 import { APP_VERSION_LABEL } from '../version.js'
 import BrandLogo from '../components/BrandLogo.jsx'
+import { isNativeApp } from '../lib/native.js'
 
 const S = {
   bg: { minHeight:'100dvh', display:'flex', alignItems:'center', justifyContent:'center',
@@ -246,7 +247,10 @@ export default function Login() {
           <p style={S.sub}>{APP_VERSION_LABEL} · {t('subtitle')}</p>
         </div>
 
-        {/* OAuth primero — más prominente */}
+        {/* OAuth primero — más prominente. En webview nativa se oculta:
+            Google bloquea el OAuth dentro de webviews embebidas; vuelve
+            con deeplink + Browser del sistema en fase posterior. */}
+        {!isNativeApp() && (<>
         <div style={S.oauthGrid}>
           <button onClick={handleGoogle} disabled={loading}
             style={{...S.oauthBtn, ...(hoverGoogle ? {background:'rgba(66,133,244,.12)', borderColor:'rgba(66,133,244,.4)'} : {})}}
@@ -273,6 +277,7 @@ export default function Login() {
         <div style={S.divider}>
           <div style={S.divLine}/><span style={S.divText}>{t('divider')}</span><div style={S.divLine}/>
         </div>
+        </>)}
 
         {/* Form */}
         <form onSubmit={handleSubmit} autoComplete="on">
@@ -352,11 +357,11 @@ export default function Login() {
         </p>
 
         <div style={S.footerLinks}>
-          <a href="/app/faq" style={S.footerLink}>FAQ</a>
+          <a href="faq" style={S.footerLink}>FAQ</a>
           <span style={{color:'var(--text-faint)'}}>·</span>
-          <a href="/app/terminos" style={S.footerLink}>{t('terms')}</a>
+          <a href="terminos" style={S.footerLink}>{t('terms')}</a>
           <span style={{color:'var(--text-faint)'}}>·</span>
-          <a href="/app/privacidad" style={S.footerLink}>{t('privacy')}</a>
+          <a href="privacidad" style={S.footerLink}>{t('privacy')}</a>
         </div>
       </div>
     </div>

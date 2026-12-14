@@ -19,8 +19,9 @@ import './styles/device-mobile.css'
 // antes de que React renderice (ver useDevice.js — módulo-level call).
 import './hooks/useDevice.js'
 import { initDB } from './lib/indexed-db-helper.js'
+import { isNativeApp } from './lib/native.js'
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <BrowserRouter basename="/app"><App /></BrowserRouter>
+  <BrowserRouter basename={isNativeApp() ? '/' : '/app'}><App /></BrowserRouter>
 )

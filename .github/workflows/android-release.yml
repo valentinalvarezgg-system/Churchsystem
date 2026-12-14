@@ -1,0 +1,66 @@
+name: Android Release
+
+# Mismo disparador que desktop-release.yml: tag v* (o manual por dispatch).
+# Compila un APK debug (firmado con la clave de prueba de Android Studio,
+# instalable por sideload) desde las fuentes del repo y lo adjunta a la
+# Release del tag. Sin cuentas de tienda: Play Store/AAB firmado va después,
+# cuando el proyecto genere ingresos para la cuenta de desarrollador.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Activar pnpm 9 (corepack)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.5 --activate
+          pnpm --version
+      - name: Instalar dependencias y compilar frontend
+        env:
+          # API absoluta horneada en el bundle (la webview no tiene origen real).
+          # Override por repo variable VITE_API_URL si el backend cambia de host.
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://churchsystem.com.ar' }}
+        run: |
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir frontend build
+      - name: Sincronizar proyecto Android (Capacitor)
+        working-directory: frontend
+        run: npx cap sync android
+      - name: Build APK debug
+        working-directory: frontend/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Preparar artefacto con versión
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          APK="ChurchSystem-Android-${VERSION}-debug.apk"
+          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk "./$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          ls -lh "./$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: church-system-android
+          path: ${{ env.APK }}
+      - name: Adjuntar a la Release del tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Church System $TAG" --notes "Church System $TAG — web/PWA, desktop (macOS/Windows) y Android (debug, instalable por sideload)." || true
+          gh release upload "$TAG" "$APK" --clobber

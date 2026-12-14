@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Church System</string>
+    <string name="title_activity_main">Church System</string>
+    <string name="package_name">ar.com.churchsystem.app</string>
+    <string name="custom_url_scheme">ar.com.churchsystem.app</string>
+</resources>
