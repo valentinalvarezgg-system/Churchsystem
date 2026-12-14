@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Check-in QR: registrados solo con nombre y apellido (+ sugerencia de familiares) — 2026-12-14
+
+**Estado actual:** en la pantalla pública del QR, quien ya está registrado se identifica **solo con nombre y apellido** (sin teléfono ni email obligatorios), eligiendo su nombre en las sugerencias que aparecen al escribir. Tras confirmar, la pantalla sugiere a sus familiares relacionados (tabla `Familiar`) para confirmarles la asistencia desde el mismo teléfono.
+
+### Causa / pedido
+- Pedido de Valentín: «per i membri già registrati solo chiedere nome e cognome, se si può, anche aggiungere la suggerenza dei familiari relazionati». Antes el modo «Ya estoy registrado/a» pedía Teléfono * + Email, y el backend exigía teléfono (mín. 8 dígitos) en ambos modos; peor: si el teléfono no coincidía, creaba una persona nueva «Visitante» sin nombre aunque el modo fuera «existente».
+
+### Cambios aplicados
+- Backend (`routes/checkin.js`): nuevos endpoints públicos con token QR igual que info/registrar — `GET /checkin/buscar/:cultoId/:tok?q=` (sugerencias por nombre+apellido, máx. 8, solo id/nombre/apellido/estado + si ya está presente; sin datos de contacto) y `GET /checkin/familiares/:cultoId/:tok?personaId=` (relacionados en ambas direcciones de `Familiar`, con etiqueta de relación en español y flag `presente`). En `POST /registrar`, `modo=existente` ya no exige teléfono: identifica por `personaId` (sugerencia tocada) o por nombre+apellido exactos (ILIKE); con varios homónimos devuelve 400 pidiendo tocar la sugerencia, y sin coincidencia devuelve 400 en vez de crear un «Visitante» fantasma. El modo `nuevo` mantiene teléfono obligatorio y el match email→teléfono→nombre. La respuesta ahora incluye `persona.id`.
+- Frontend (`CheckIn.jsx`): en modo existente se piden solo Nombre y Apellido; al escribir aparecen sugerencias (debounce 250ms) para tocar el propio nombre, con chip «✓» de seleccionado y marca «Ya registrado» si ya figuraba presente. Tras confirmar, sección «¿Vino alguien más de tu familia?» con cada familiar (nombre + relación), botón «Confirmar también» por familiar (salvo los ya presentes) y toast al agregarlo. Texto del panel admin actualizado.
+- Service worker: caché `church-system-v36` → `v37` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + `checkin.js`); producción reiniciada por launchd.
+
+### Verificación
+- E2E en alpha (:4100) con culto y vínculo familiar temporales (14/14 checks): buscar encuentra a la persona sin exponer teléfono/email; registrar existente por personaId sin teléfono OK; registrar por nombre+apellido sin teléfono OK; sin coincidencia → 400; nuevo sin teléfono → 400 (guard intacto); familiares sugiere al vínculo con su relación y `presente=false`; confirmar al familiar OK; limpieza completa de filas temporales (asistencia, asignación, culto y vínculo). Producción `/health` 200 tras reinicio; los strings `checkin/buscar` y `checkin/familiares` están en el bundle servido.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (los que se cargan en el perfil de cada persona): sin vínculos cargados, la sección no aparece. Si se quieren «familia» por coincidencia de apellido, se puede sumar como fallback.
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Asistencia: «Crear» no creaba (nombre vacío + lista oculta por plan) — 2026-12-14
 
 **Estado actual:** el modal «Nuevo culto» crea el culto y el culto aparece en el listado. Verificado de punta a punta (POST → DB → GET) en alpha y producción.

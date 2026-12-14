@@ -58,6 +58,77 @@ router.get('/info/:cultoId/:tok', async (req, res) => {
   res.json({ culto, totalPresentes: Number(totalRow?.c ?? 0) })
 })
 
+// Búsqueda pública (con token QR) para que el miembro ya registrado se
+// identifique solo con nombre y apellido, tocando su nombre en las
+// sugerencias. Solo devuelve nombre/apellido/estado (sin contacto).
+router.get('/buscar/:cultoId/:tok', async (req, res) => {
+  if (req.params.tok !== token(req.params.cultoId)) return res.status(403).json({ error: 'QR inválido' })
+
+  const culto = await pgOne(
+    'SELECT "id","iglesiaId" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
+    [Number(req.params.cultoId)]
+  )
+  if (!culto) return res.status(404).json({ error: 'No encontrado' })
+
+  const q = String(req.query.q || '').trim()
+  if (q.length < 2) return res.json([])
+
+  const rows = await pgMany(
+    `SELECT p."id", p."nombre", p."apellido", p."estado",
+            EXISTS(SELECT 1 FROM "Asistencia" a WHERE a."cultoId"=$3 AND a."personaId"=p."id" AND a."presente"=true) AS "presente"
+       FROM "Persona" p
+      WHERE p."iglesiaId"=$1 AND p."deletedAt" IS NULL
+        AND (p."nombre" || ' ' || COALESCE(p."apellido",'')) ILIKE $2
+      ORDER BY p."apellido", p."nombre"
+      LIMIT 8`,
+    [culto.iglesiaId, `%${q}%`, culto.id]
+  )
+  res.json(rows)
+})
+
+const RELACION_LABEL = {
+  conyuge: 'Cónyuge', pareja: 'Pareja', hijo: 'Hijo/a', hija: 'Hijo/a',
+  padre: 'Padre', madre: 'Madre', hermano: 'Hermano/a', hermana: 'Hermano/a',
+  abuelo: 'Abuelo/a', abuela: 'Abuelo/a', nieto: 'Nieto/a', nieta: 'Nieto/a',
+  tio: 'Tío/a', tia: 'Tío/a', sobrino: 'Sobrino/a', sobrina: 'Sobrino/a',
+  primo: 'Primo/a', prima: 'Primo/a', suegro: 'Suegro/a', suegra: 'Suegro/a',
+  yerno: 'Yerno', nuera: 'Nuera', 'cuñado': 'Cuñado/a', 'cuñada': 'Cuñado/a', otro: 'Familiar',
+}
+
+// Familiares relacionados (tabla Familiar, ambas direcciones) para sugerir
+// confirmar también su asistencia desde la misma pantalla de éxito.
+router.get('/familiares/:cultoId/:tok', async (req, res) => {
+  if (req.params.tok !== token(req.params.cultoId)) return res.status(403).json({ error: 'QR inválido' })
+
+  const culto = await pgOne(
+    'SELECT "id","iglesiaId" FROM "Culto" WHERE "id"=$1 AND "deletedAt" IS NULL',
+    [Number(req.params.cultoId)]
+  )
+  if (!culto) return res.status(404).json({ error: 'No encontrado' })
+
+  const personaId = Number(req.query.personaId || 0)
+  const persona = personaId ? await pgOne(
+    'SELECT "id" FROM "Persona" WHERE "id"=$1 AND "iglesiaId"=$2 AND "deletedAt" IS NULL',
+    [personaId, culto.iglesiaId]
+  ) : null
+  if (!persona) return res.status(404).json({ error: 'Persona no encontrada' })
+
+  let rows = []
+  try {
+    rows = await pgMany(
+      `SELECT p."id", p."nombre", p."apellido", p."estado", f."relacion",
+              EXISTS(SELECT 1 FROM "Asistencia" a WHERE a."cultoId"=$2 AND a."personaId"=p."id" AND a."presente"=true) AS "presente"
+         FROM "Familiar" f
+         JOIN "Persona" p ON p."id" = CASE WHEN f."personaId"=$3 THEN f."familiarId" ELSE f."personaId" END
+        WHERE f."iglesiaId"=$1 AND (f."personaId"=$3 OR f."familiarId"=$3)
+          AND p."deletedAt" IS NULL
+        ORDER BY p."apellido", p."nombre"`,
+      [culto.iglesiaId, culto.id, personaId]
+    )
+  } catch { rows = [] }
+  res.json(rows.map(r => ({ ...r, relacionLabel: RELACION_LABEL[r.relacion] || 'Familiar' })))
+})
+
 router.post('/registrar/:cultoId/:tok', async (req, res) => {
   if (req.params.tok !== token(req.params.cultoId)) return res.status(403).json({ error: 'QR inválido' })
 
@@ -73,23 +144,54 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
     apellido = '',
     email = '',
     telefono = '',
+    personaId = null,
   } = req.body || {}
   const phoneDigits = String(telefono || '').replace(/\D/g, '')
-  if (!phoneDigits || phoneDigits.length < 8) {
-    return res.status(400).json({ error: 'Teléfono obligatorio (mínimo 8 dígitos)' })
-  }
   const cleanNombre = String(nombre || '').trim()
   const cleanApellido = String(apellido || '').trim()
   const cleanEmail = String(email || '').trim().toLowerCase()
   const cleanModo = String(modo || 'nuevo').trim().toLowerCase()
-  if (cleanModo === 'nuevo' && (!cleanNombre || !cleanApellido)) {
-    return res.status(400).json({ error: 'Nombre y apellido requeridos para primer registro' })
+  // El teléfono solo es obligatorio para el primer registro: quien ya está
+  // registrado se identifica con nombre + apellido (o la sugerencia tocada).
+  if (cleanModo === 'nuevo') {
+    if (!phoneDigits || phoneDigits.length < 8) {
+      return res.status(400).json({ error: 'Teléfono obligatorio (mínimo 8 dígitos)' })
+    }
+    if (!cleanNombre || !cleanApellido) {
+      return res.status(400).json({ error: 'Nombre y apellido requeridos para primer registro' })
+    }
   }
 
   const iglesiaId = culto.iglesiaId
 
   let persona = null
-  // Match order: email (if provided) -> phone -> name hint
+  if (cleanModo === 'existente') {
+    // Ya registrado: alcanza nombre + apellido, o la persona elegida en las
+    // sugerencias (personaId). Sin coincidencia NO se crea un visitante.
+    if (personaId) {
+      persona = await pgOne(
+        `SELECT * FROM "Persona" WHERE "id"=$1 AND "iglesiaId"=$2 AND "deletedAt" IS NULL LIMIT 1`,
+        [Number(personaId), iglesiaId]
+      )
+    }
+    if (!persona) {
+      if (!cleanNombre || !cleanApellido) {
+        return res.status(400).json({ error: 'Nombre y apellido requeridos' })
+      }
+      const matches = await pgMany(
+        `SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND "nombre" ILIKE $2 AND "apellido" ILIKE $3 AND "deletedAt" IS NULL`,
+        [iglesiaId, cleanNombre, cleanApellido]
+      )
+      if (matches.length > 1) {
+        return res.status(400).json({ error: 'Encontramos varias personas con ese nombre. Escribí las primeras letras y tocá tu nombre en las sugerencias.', multiples: true })
+      }
+      persona = matches[0] || null
+    }
+    if (!persona) {
+      return res.status(400).json({ error: 'No encontramos a nadie con ese nombre y apellido. Si es tu primera vez, elegí «Es mi primera vez».' })
+    }
+  } else {
+  // Match order (primer registro): email (if provided) -> phone -> name hint
   if (cleanEmail) {
     persona = await pgOne(
       `SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND lower("email")=lower($2) AND "deletedAt" IS NULL LIMIT 1`,
@@ -108,6 +210,7 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
       `SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND "nombre" ILIKE $2 AND "deletedAt" IS NULL LIMIT 1`,
       [iglesiaId, `%${cleanNombre.split(' ')[0]}%`]
     )
+  }
   }
   if (!persona) {
     const row = await pgOne(
@@ -145,7 +248,7 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
     'SELECT COUNT(*)::int AS c FROM "Asistencia" WHERE "cultoId"=$1 AND "presente"=true',
     [culto.id]
   )
-  res.json({ ok: true, persona: { nombre: persona.nombre, estado: persona.estado }, totalPresentes: Number(totalRow?.c ?? 0) })
+  res.json({ ok: true, persona: { id: persona.id, nombre: persona.nombre, estado: persona.estado }, totalPresentes: Number(totalRow?.c ?? 0) })
 })
 
 router.get('/descriptores', requireAuth, async (req, res) => {

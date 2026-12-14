@@ -15,6 +15,11 @@ export function CheckInPublico() {
   const [form, setForm]       = useState({ nombre:'', apellido:'', email:'', telefono:'' })
   const [resultado, setResult] = useState(null)
   const [err, setErr]         = useState(null)
+  const [sugerencias, setSugerencias] = useState([])
+  const [buscandoSuger, setBuscandoSuger] = useState(false)
+  const [seleccionada, setSeleccionada] = useState(null)
+  const [familiares, setFamiliares] = useState([])
+  const [agregando, setAgregando] = useState({})
 
   useEffect(() => {
     const base = getApiUrl()
@@ -24,14 +29,48 @@ export function CheckInPublico() {
       .catch(() => setErr('Sin conexión con el servidor'))
   }, [cultoId, token])
 
+  // Sugerencias de personas ya registradas mientras escribe nombre/apellido
+  useEffect(() => {
+    if (mode !== 'existente' || seleccionada) { setSugerencias([]); return }
+    const q = `${form.nombre} ${form.apellido}`.trim()
+    if (q.length < 2) { setSugerencias([]); return }
+    let activo = true
+    setBuscandoSuger(true)
+    const timer = setTimeout(async () => {
+      try {
+        const r = await fetch(`${getApiUrl()}/checkin/buscar/${cultoId}/${token}?q=${encodeURIComponent(q)}`).then(x => x.json())
+        if (activo) setSugerencias(Array.isArray(r) ? r : [])
+      } catch { if (activo) setSugerencias([]) }
+      if (activo) setBuscandoSuger(false)
+    }, 250)
+    return () => { activo = false; clearTimeout(timer) }
+  }, [mode, form.nombre, form.apellido, seleccionada, cultoId, token])
+
+  // Tras confirmar, sugerir familiares relacionados para registrarlos también
+  useEffect(() => {
+    if (step !== 'ok' || mode !== 'existente' || !resultado?.persona?.id) return
+    let activo = true
+    fetch(`${getApiUrl()}/checkin/familiares/${cultoId}/${token}?personaId=${resultado.persona.id}`)
+      .then(r => r.json())
+      .then(d => { if (activo) setFamiliares(Array.isArray(d) ? d : []) })
+      .catch(() => { if (activo) setFamiliares([]) })
+    return () => { activo = false }
+  }, [step, mode, resultado, cultoId, token])
+
+  // Quien ya está registrado alcanza con nombre y apellido (ideal: tocando
+  // su nombre en las sugerencias); el teléfono solo se pide en el primer registro.
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!form.telefono.trim()) {
+    if (mode === 'nuevo' && !form.telefono.trim()) {
       toast.error('Teléfono obligatorio')
       return
     }
     if (mode === 'nuevo' && (!form.nombre.trim() || !form.apellido.trim())) {
       toast.error('Nombre y apellido son obligatorios para primer registro')
+      return
+    }
+    if (mode === 'existente' && !seleccionada && (!form.nombre.trim() || !form.apellido.trim())) {
+      toast.error('Escribí tu nombre y apellido')
       return
     }
     setStep('loading')
@@ -41,8 +80,12 @@ export function CheckInPublico() {
         method: 'POST',
         headers: { 'Content-Type':'application/json' },
         body: JSON.stringify({
-          ...form,
+          nombre: form.nombre,
+          apellido: form.apellido,
+          email: mode === 'nuevo' ? form.email : '',
+          telefono: mode === 'nuevo' ? form.telefono : '',
           modo: mode,
+          personaId: seleccionada?.id || undefined,
         })
       }).then(r => r.json())
       if (r.error) { setErr(r.error); setStep('error') }
@@ -51,6 +94,23 @@ export function CheckInPublico() {
       setErr('Error de conexión')
       setStep('error')
     }
+  }
+
+  async function agregarFamiliar(fam) {
+    setAgregando(prev => ({ ...prev, [fam.id]: true }))
+    try {
+      const r = await fetch(`${getApiUrl()}/checkin/registrar/${cultoId}/${token}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modo: 'existente', personaId: fam.id }),
+      }).then(x => x.json())
+      if (r.error) toast.error(r.error)
+      else {
+        setFamiliares(prev => prev.map(x => x.id === fam.id ? { ...x, presente: true } : x))
+        toast.success(`${fam.nombre} ya quedó registrado`)
+      }
+    } catch { toast.error('Error de conexión') }
+    setAgregando(prev => ({ ...prev, [fam.id]: false }))
   }
 
   const s = {
@@ -97,6 +157,27 @@ export function CheckInPublico() {
                 {resultado?.persona?.estado === 'VISITANTE' ? 'Registrado como nuevo visitante' : 'OK Asistencia confirmada'}
               </p>
             </div>
+            {familiares.length > 0 && (
+              <div style={{marginTop:20, textAlign:'left'}}>
+                <p style={{color:'var(--surface)', fontSize:13, fontWeight:700, marginBottom:8}}>¿Vino alguien más de tu familia?</p>
+                <div style={{display:'flex', flexDirection:'column', gap:6}}>
+                  {familiares.map(f => (
+                    <div key={f.id} style={{display:'flex', alignItems:'center', gap:8, padding:'9px 12px', borderRadius:8, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)'}}>
+                      <span style={{flex:1, minWidth:0}}>
+                        <span style={{display:'block', color:'var(--surface)', fontSize:13, fontWeight:600}}>{f.nombre} {f.apellido}</span>
+                        <span style={{display:'block', fontSize:11, color:'rgba(255,255,255,0.45)'}}>{f.relacionLabel}</span>
+                      </span>
+                      {f.presente
+                        ? <span style={{fontSize:11, color:'#86EFAC', fontWeight:700}}>Ya registrado ✓</span>
+                        : <button type="button" disabled={agregando[f.id]} onClick={() => agregarFamiliar(f)}
+                            style={{padding:'8px 12px', borderRadius:8, border:'none', background:'linear-gradient(135deg,#2563EB,#7C3AED)', color:'var(--surface)', fontSize:11, fontWeight:700, cursor:'pointer', minHeight:38, opacity: agregando[f.id] ? .6 : 1}}>
+                            {agregando[f.id] ? '...' : 'Confirmar también'}
+                          </button>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:16}}>
@@ -127,34 +208,62 @@ export function CheckInPublico() {
                 </button>
               </div>
             </div>
+            <div>
+              <label style={s.label}>Nombre *</label>
+              <input name="nombre" required style={s.input} value={form.nombre}
+                onChange={e => { setForm(f=>({...f, nombre:e.target.value})); if (mode === 'existente') setSeleccionada(null) }}
+                placeholder="Juan" autoComplete="given-name" autoFocus/>
+            </div>
+            <div>
+              <label style={s.label}>Apellido *</label>
+              <input name="apellido" required style={s.input} value={form.apellido}
+                onChange={e => { setForm(f=>({...f, apellido:e.target.value})); if (mode === 'existente') setSeleccionada(null) }}
+                placeholder="Pérez" autoComplete="family-name"/>
+            </div>
+            {mode === 'existente' && (
+              seleccionada ? (
+                <div style={{display:'flex', alignItems:'center', gap:8, padding:'10px 12px', borderRadius:8, background:'rgba(22,163,74,0.15)', border:'1px solid rgba(22,163,74,0.35)'}}>
+                  <span style={{color:'#86EFAC', fontSize:13, fontWeight:700, flex:1}}>✓ {seleccionada.nombre} {seleccionada.apellido}</span>
+                  <button type="button" aria-label="Quitar selección" onClick={() => setSeleccionada(null)}
+                    style={{background:'none', border:'none', color:'rgba(255,255,255,0.6)', fontSize:18, cursor:'pointer', lineHeight:1, padding:2}}>×</button>
+                </div>
+              ) : (
+                <>
+                  <p style={{fontSize:11, color:'rgba(255,255,255,0.4)', margin:0}}>Solo te pedimos tu nombre y apellido. Escribilos y tocá tu nombre en las sugerencias.</p>
+                  {(buscandoSuger || sugerencias.length > 0) && (
+                    <div style={{display:'flex', flexDirection:'column', gap:6}}>
+                      {buscandoSuger && sugerencias.length === 0 && <p style={{fontSize:12, color:'rgba(255,255,255,0.4)', margin:0}}>Buscando…</p>}
+                      {sugerencias.map(p => (
+                        <button key={p.id} type="button"
+                          onClick={() => { setSeleccionada(p); setForm(f => ({ ...f, nombre: p.nombre, apellido: p.apellido || '' })); setSugerencias([]) }}
+                          style={{display:'flex', alignItems:'center', gap:8, width:'100%', textAlign:'left', padding:'10px 12px', borderRadius:8, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', color:'var(--surface)', cursor:'pointer', fontSize:14, minHeight:44}}>
+                          <span style={{flex:1, fontWeight:600}}>{p.nombre} {p.apellido}</span>
+                          {p.presente
+                            ? <span style={{fontSize:11, color:'#86EFAC', fontWeight:700}}>Ya registrado</span>
+                            : <span style={{fontSize:11, color:'rgba(255,255,255,0.45)'}}>{String(p.estado || '').toLowerCase()}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )
+            )}
             {mode === 'nuevo' && (
               <>
                 <div>
-                  <label style={s.label}>Nombre *</label>
-                  <input name="nombre" required style={s.input} value={form.nombre}
-                    onChange={e => setForm(f=>({...f, nombre:e.target.value}))}
-                    placeholder="Juan" autoComplete="given-name" autoFocus/>
+                  <label style={s.label}>Teléfono *</label>
+                  <input name="telefono" required style={s.input} value={form.telefono}
+                    onChange={e => setForm(f=>({...f, telefono:e.target.value}))}
+                    placeholder="11 1234-5678" type="tel" autoComplete="tel"/>
                 </div>
                 <div>
-                  <label style={s.label}>Apellido *</label>
-                  <input name="apellido" required style={s.input} value={form.apellido}
-                    onChange={e => setForm(f=>({...f, apellido:e.target.value}))}
-                    placeholder="Pérez" autoComplete="family-name"/>
+                  <label style={s.label}>Email (opcional, recomendado)</label>
+                  <input name="email" style={s.input} value={form.email}
+                    onChange={e => setForm(f=>({...f, email:e.target.value}))}
+                    placeholder="vos@email.com" type="email" autoComplete="email"/>
                 </div>
               </>
             )}
-            <div>
-              <label style={s.label}>Teléfono *</label>
-              <input name="telefono" required style={s.input} value={form.telefono}
-                onChange={e => setForm(f=>({...f, telefono:e.target.value}))}
-                placeholder="11 1234-5678" type="tel" autoComplete="tel"/>
-            </div>
-            <div>
-              <label style={s.label}>Email (opcional, recomendado)</label>
-              <input name="email" style={s.input} value={form.email}
-                onChange={e => setForm(f=>({...f, email:e.target.value}))}
-                placeholder="vos@email.com" type="email" autoComplete="email"/>
-            </div>
             <button type="submit" style={{...s.btn, opacity: step==='loading'?.6:1}} disabled={step==='loading'}>
               {step === 'loading' ? 'Registrando...' : mode === 'nuevo' ? 'Registrarme y confirmar asistencia OK' : 'Confirmar asistencia OK'}
             </button>
@@ -367,7 +476,7 @@ export default function CheckInAdmin() {
 
               <p style={{fontSize:11, color:'var(--text-muted)', marginTop:14, lineHeight:1.6}}>
                 Los miembros escanean el QR con la cámara del celular.<br/>
-                Teléfono es obligatorio y email opcional recomendado.
+                Los nuevos dejan teléfono; los ya registrados solo confirman con nombre y apellido.
               </p>
             </div>
           ) : (
