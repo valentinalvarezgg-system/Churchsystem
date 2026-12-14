@@ -6,6 +6,7 @@
  */
 import { useState, useEffect } from 'react'
 import { apiFetch } from '../services/api.js'
+import { isNativeApp, registerNativePush } from '../lib/native.js'
 
 export function useNotificaciones() {
   const [permiso, setPermiso]       = useState(window.Notification?.permission || 'default')
@@ -16,6 +17,11 @@ export function useNotificaciones() {
 
   // Verificar si ya está suscrito al montar
   useEffect(() => {
+    if (isNativeApp()) {
+      // App instalada: re-registrar el token FCM (upsert idempotente en backend).
+      registerNativePush().then(ok => { if (ok) { setSuscrito(true); setPermiso('granted') } })
+      return
+    }
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return
 
     navigator.serviceWorker.ready.then(reg => {
@@ -29,6 +35,14 @@ export function useNotificaciones() {
 
   async function suscribir() {
     setError(null)
+    if (isNativeApp()) {
+      setCargando(true)
+      const ok = await registerNativePush()
+      setCargando(false)
+      if (ok) { setSuscrito(true); setPermiso('granted') }
+      else setError('Permiso denegado')
+      return ok
+    }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) {
       setError('Tu browser no soporta notificaciones push')
       return false
@@ -78,6 +92,14 @@ export function useNotificaciones() {
   }
 
   async function desuscribir() {
+    if (isNativeApp()) {
+      try {
+        const { PushNotifications } = await import('@capacitor/push-notifications')
+        await PushNotifications.unregister()
+      } catch {}
+      setSuscrito(false)
+      return
+    }
     try {
       setCargando(true)
       const reg = swReg || await navigator.serviceWorker.ready
@@ -106,10 +128,10 @@ export function useNotificaciones() {
     }
   }
 
-  const soportado = typeof window !== 'undefined' &&
+  const soportado = isNativeApp() || (typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&
-    'Notification' in window
+    'Notification' in window)
 
   return { permiso, suscrito, cargando, error, soportado, suscribir, desuscribir, testear }
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "503095327592",
+    "project_id": "church-system-3c843",
+    "storage_bucket": "church-system-3c843.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:503095327592:android:ba6d0b5b13730ef21c34dd",
+        "android_client_info": {
+          "package_name": "ar.com.churchsystem.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHpYQA7mGMC_5TQrbCEikeCj2i_qV6HpY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

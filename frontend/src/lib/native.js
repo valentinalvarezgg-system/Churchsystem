@@ -36,3 +36,36 @@ export async function hapticTap() {
     await Haptics.impact({ style: ImpactStyle.Light })
   } catch {}
 }
+
+// Push nativa (Android vía FCM; iOS requiere APNs de pago, queda fuera).
+// Registra el token en el backend y devuelve si el permiso quedó concedido.
+export async function registerNativePush() {
+  if (!isNativeApp()) return false
+  try {
+    const { Capacitor } = await import('@capacitor/core')
+    if (Capacitor.getPlatform() !== 'android') return false
+    const { PushNotifications } = await import('@capacitor/push-notifications')
+    let perm = await PushNotifications.checkPermissions()
+    if (perm.receive !== 'granted') perm = await PushNotifications.requestPermissions()
+    if (perm.receive !== 'granted') return false
+    await PushNotifications.addListener('registration', async (token) => {
+      try {
+        const { apiFetch } = await import('../services/api.js')
+        await apiFetch('/notificaciones/device-token', { method: 'POST', body: JSON.stringify({ token: token.value, platform: 'android' }) })
+      } catch {}
+    })
+    await PushNotifications.addListener('pushNotificationReceived', async (n) => {
+      try {
+        const { toast } = await import('../components/Toast.jsx')
+        const msg = n.body || n.title
+        if (msg) toast.info(msg)
+      } catch {}
+    })
+    await PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
+      const url = a.notification?.data?.url
+      if (url && url.startsWith('/')) window.location.href = url
+    })
+    await PushNotifications.register()
+    return true
+  } catch { return false }
+}

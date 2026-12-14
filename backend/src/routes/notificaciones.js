@@ -6,6 +6,7 @@ import logger from '../lib/logger.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { sendWhatsAppText } from '../services/whatsapp.js'
+import { sendFcmToToken } from '../lib/fcm.js'
 
 const router = Router()
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
@@ -75,6 +76,55 @@ async function getChurchNamesMap(iglesiaIds = []) {
   return new Map(rows.map(row => [Number(row.iglesiaId), row.valor || 'tu iglesia']))
 }
 
+// ── Tokens FCM (app Android) ──────────────────────────────────────────────────
+let deviceTokensSchemaPromise = null
+function ensureDeviceTokensSchema() {
+  if (!deviceTokensSchemaPromise) {
+    deviceTokensSchemaPromise = pgExec(`
+      CREATE TABLE IF NOT EXISTS device_tokens (
+        id SERIAL PRIMARY KEY,
+        "userId" INTEGER NOT NULL,
+        "iglesiaId" INTEGER,
+        token TEXT NOT NULL UNIQUE,
+        platform TEXT NOT NULL DEFAULT 'android',
+        "createdAt" TIMESTAMPTZ DEFAULT NOW(),
+        "updatedAt" TIMESTAMPTZ DEFAULT NOW()
+      )
+    `).catch(e => { deviceTokensSchemaPromise = null; throw e })
+  }
+  return deviceTokensSchemaPromise
+}
+
+async function getAdminDeviceTokens(iglesiaIds = []) {
+  const ids = uniqueIds(iglesiaIds)
+  if (!ids.length) return new Map()
+  await ensureDeviceTokensSchema()
+  const rows = await pgMany(
+    `SELECT dt."iglesiaId" AS "iglesiaId", dt.token AS token
+       FROM device_tokens dt
+       INNER JOIN "User" u ON u."id" = dt."userId" AND u."iglesiaId" = dt."iglesiaId"
+      WHERE dt."iglesiaId" = ANY($1::int[])
+        AND u."deletedAt" IS NULL
+        AND u."rol" IN ('PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION')`,
+    [ids]
+  ).catch(() => [])
+  const byChurch = new Map()
+  for (const row of rows) {
+    const iglesiaId = Number(row.iglesiaId)
+    if (!byChurch.has(iglesiaId)) byChurch.set(iglesiaId, [])
+    byChurch.get(iglesiaId).push(row.token)
+  }
+  return byChurch
+}
+
+async function sendFcmToAdmins(iglesiaId, payload) {
+  const tokens = (await getAdminDeviceTokens([iglesiaId])).get(Number(iglesiaId)) || []
+  for (const token of tokens) {
+    const r = await sendFcmToToken(token, payload)
+    if (r.unregistered) await pgExec('DELETE FROM device_tokens WHERE token=$1', [token]).catch(() => {})
+  }
+}
+
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(
     process.env.VAPID_EMAIL || 'mailto:admin@churchsystem.com.ar',
@@ -118,34 +168,79 @@ router.delete('/unsubscribe', requireAuth, wrap(async (req, res) => {
   return res.json({ ok: true })
 }))
 
-router.post('/test', requireAuth, wrap(async (req, res) => {
-  if (!process.env.VAPID_PUBLIC_KEY) return res.status(400).json({ error: 'VAPID no configurado' })
-  const subs = await pgMany(
-    'SELECT "endpoint","keys" FROM "PushSubscription" WHERE "userId"=$1 AND "iglesiaId"=$2',
-    [req.user.id, req.user.iglesiaId]
+router.post('/device-token', requireAuth, wrap(async (req, res) => {
+  const token = String(req.body?.token || '').trim()
+  if (!token || token.length > 500) return res.status(400).json({ error: 'Token inválido' })
+  await ensureDeviceTokensSchema()
+  await pgExec(
+    `INSERT INTO device_tokens ("userId","iglesiaId",token,platform,"updatedAt")
+     VALUES ($1,$2,$3,'android',NOW())
+     ON CONFLICT (token) DO UPDATE SET
+       "userId"=EXCLUDED."userId",
+       "iglesiaId"=EXCLUDED."iglesiaId",
+       platform=EXCLUDED.platform,
+       "updatedAt"=NOW()`,
+    [req.user.id, req.user.iglesiaId, token]
   )
-  if (!subs.length) return res.status(404).json({ error: 'No hay suscripciones activas' })
+  return res.json({ ok: true })
+}))
 
+router.delete('/device-token', requireAuth, wrap(async (req, res) => {
+  const token = String(req.body?.token || '').trim()
+  if (!token) return res.status(400).json({ error: 'Token requerido' })
+  await ensureDeviceTokensSchema()
+  await pgExec('DELETE FROM device_tokens WHERE token=$1 AND "userId"=$2 AND "iglesiaId"=$3', [token, req.user.id, req.user.iglesiaId])
+  return res.json({ ok: true })
+}))
+
+router.post('/test', requireAuth, wrap(async (req, res) => {
   let ok = 0
   let errors = 0
-  for (const row of subs) {
-    try {
-      await pushSend(
-        { endpoint: row.endpoint, keys: JSON.parse(row.keys) },
-        JSON.stringify({ title: 'Church System', body: 'Notificaciones activas OK', url: '/', icon: '/icon.svg' })
-      )
-      ok++
-    } catch (err) {
-      errors++
-      if (err.statusCode === 410) {
-        await pgExec('DELETE FROM "PushSubscription" WHERE "endpoint"=$1', [row.endpoint])
+  if (process.env.VAPID_PUBLIC_KEY) {
+    const subs = await pgMany(
+      'SELECT "endpoint","keys" FROM "PushSubscription" WHERE "userId"=$1 AND "iglesiaId"=$2',
+      [req.user.id, req.user.iglesiaId]
+    )
+    for (const row of subs) {
+      try {
+        await pushSend(
+          { endpoint: row.endpoint, keys: JSON.parse(row.keys) },
+          JSON.stringify({ title: 'Church System', body: 'Notificaciones activas OK', url: '/', icon: '/icon.svg' })
+        )
+        ok++
+      } catch (err) {
+        errors++
+        if (err.statusCode === 410) {
+          await pgExec('DELETE FROM "PushSubscription" WHERE "endpoint"=$1', [row.endpoint])
+        }
       }
     }
   }
-  return res.json({ ok: true, enviadas: ok, errores: errors })
+
+  await ensureDeviceTokensSchema()
+  const tokens = await pgMany(
+    'SELECT token FROM device_tokens WHERE "userId"=$1 AND "iglesiaId"=$2',
+    [req.user.id, req.user.iglesiaId]
+  ).catch(() => [])
+  let fcmOk = 0
+  let fcmErrores = 0
+  for (const row of tokens) {
+    const r = await sendFcmToToken(row.token, { title: 'Church System', body: 'Notificaciones activas OK', url: '/' })
+    if (r.ok) fcmOk++
+    else {
+      fcmErrores++
+      if (r.unregistered) await pgExec('DELETE FROM device_tokens WHERE token=$1', [row.token]).catch(() => {})
+    }
+  }
+
+  if (!process.env.VAPID_PUBLIC_KEY && !tokens.length) return res.status(400).json({ error: 'Sin canales de push configurados' })
+  return res.json({ ok: true, enviadas: ok, errores: errors, fcmEnviadas: fcmOk, fcmErrores })
 }))
 
 export async function sendPushToAdmins(iglesiaId, payload) {
+  let obj = payload
+  if (typeof payload === 'string') { try { obj = JSON.parse(payload) } catch { obj = {} } }
+  await sendFcmToAdmins(iglesiaId, obj || {})
   if (!process.env.VAPID_PUBLIC_KEY) return
   const subs = (await getAdminSubscriptionsMap([iglesiaId])).get(Number(iglesiaId)) || []
   if (!subs.length) return
@@ -162,7 +257,6 @@ export async function sendPushToAdmins(iglesiaId, payload) {
 }
 
 export async function enviarAlertas() {
-  if (!process.env.VAPID_PUBLIC_KEY) return
   const iglesias = await pgMany('SELECT "id" FROM "Iglesia" WHERE "deletedAt" IS NULL')
   const iglesiaIds = uniqueIds(iglesias.map(iglesia => iglesia.id))
   const [cumpleanosMap, vencidosMap, visitantesMap, subsByChurch, churchNamesMap] = await Promise.all([
@@ -247,23 +341,25 @@ export async function enviarAlertas() {
     if (!alertas.length) continue
 
     const subs = subsByChurch.get(Number(iglesiaId)) || []
-    if (!subs.length) continue
-
-    const payload = JSON.stringify({
+    const payloadObj = {
       title: 'Alertas pastorales',
       body: alertas.join(' · '),
       url: '/alertas',
-    })
+    }
+    const payload = JSON.stringify(payloadObj)
 
-    for (const row of subs) {
-      try {
-        await pushSend({ endpoint: row.endpoint, keys: JSON.parse(row.keys) }, payload)
-      } catch (err) {
-        if (err.statusCode === 410) {
-          await pgExec('DELETE FROM "PushSubscription" WHERE "endpoint"=$1', [row.endpoint])
+    if (process.env.VAPID_PUBLIC_KEY) {
+      for (const row of subs) {
+        try {
+          await pushSend({ endpoint: row.endpoint, keys: JSON.parse(row.keys) }, payload)
+        } catch (err) {
+          if (err.statusCode === 410) {
+            await pgExec('DELETE FROM "PushSubscription" WHERE "endpoint"=$1', [row.endpoint])
+          }
         }
       }
     }
+    await sendFcmToAdmins(iglesiaId, payloadObj)
     logger.info({ iglesiaId, alertas }, 'Alertas push enviadas')
   }
 }
