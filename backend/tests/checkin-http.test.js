@@ -45,10 +45,16 @@ before(async () => {
   if (!hasDb) return
   pg = await import('../src/lib/pg.js')
   const sqlPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/checkin-schema.sql')
+  // Simple query sin parámetros: pgExec pasa [] y node-pg usa protocolo
+  // extendido, que rechaza lotes con múltiples sentencias en DB fresca.
+  const { Pool } = await import('pg')
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   try {
-    await pg.pgExec(readFileSync(sqlPath, 'utf8'))
+    await pool.query(readFileSync(sqlPath, 'utf8'))
   } catch (e) {
     if (e.code !== '42P07') throw e // tablas ya existentes (corrida local contra DB real)
+  } finally {
+    await pool.end()
   }
 
   const ig = await pg.pgOne(
