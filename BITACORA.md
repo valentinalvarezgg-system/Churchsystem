@@ -19,7 +19,7 @@
 
 ### Pendiente / notas
 - Publicar las apps nativas en App Store/Google Play (hoy: APK beta descargable + PWA en iOS/iPadOS). Cuando existan fichas, reemplazar los botones PWA por los links de tienda.
-- Discrepancia de precios preexistente a resolver: la landing muestra Pro US$39/Max US$79 pero `backend/src/lib/billing.js` tiene PRO US$12 y MAX US$25 (checkout). Esta página usa los valores de la landing para no contradecirla; alinear una sola fuente antes de pauta.
+- Precios alineados a billing (resuelto 2026-12-14): por decisión del usuario la referencia es el último `billing.js` (PRO US$12, MAX US$25 y todas las monedas). Se corrigieron `landing/index.html` (objeto `PRICES` con los 7 planes del billing — antes tenía claves nuevas que no matcheaban las cards), `landing/registro.html` (PRO/MAX) y la tabla de `/descargar`; JSON-LD `highPrice` corregido a 499. Verificado por script contra `COMMERCIAL_PLANS` (landing y registro == billing en las 8 monedas) y en público.
 - Los binarios de `descargas/` viven solo en la copia de producción (no en git): al actualizarlos hay que volver a copiarlos desde `pacchetti-test/`.
 
 ---
