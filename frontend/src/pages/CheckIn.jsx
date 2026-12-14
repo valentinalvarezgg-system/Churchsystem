@@ -5,6 +5,7 @@ import Menu from '../components/Menu.jsx'
 import { apiFetch, getApiUrl } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import QRScannerNativo from '../components/QRScannerNativo.jsx'
+import BrandLogo, { BrandMark } from '../components/BrandLogo.jsx'
 
 // ── Pantalla pública — lo que ve el miembro al escanear el QR ────────────────
 export function CheckInPublico() {
@@ -157,46 +158,56 @@ export function CheckInPublico() {
     setAgregando(prev => ({ ...prev, [fam.id]: false }))
   }
 
-  // Tamaños grandes a propósito: la pantalla se usa de pie, a ~1,5 m de distancia.
+  // Branding Tahoe (piloto Login/Registro): fondo profundo con brillo
+  // violeta de marca, card translúcida con blur y logo Nodo-C. Los colores
+  // claros explícitos son los del piloto para pantallas siempre oscuras
+  // (BRANDING-RULES §5/§8). Tamaños grandes: se usa de pie, a ~1,5 m.
   const s = {
-    page: { minHeight:'100vh', background:'linear-gradient(135deg,#0A0F1E,#0F1E3C)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, fontFamily:'-apple-system,sans-serif' },
-    card: { background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.09)', borderRadius:20, padding:'40px 36px', width:'100%', maxWidth:460, backdropFilter:'blur(20px)', boxShadow:'0 24px 64px rgba(0,0,0,0.4)' },
-    label: { fontSize:13, fontWeight:700, textTransform:'uppercase', letterSpacing:.6, color:'rgba(255,255,255,0.5)', display:'block', marginBottom:6 },
-    input: { width:'100%', padding:'16px 16px', minHeight:56, background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:10, color:'var(--surface)', fontSize:18, outline:'none', boxSizing:'border-box' },
-    btn: { width:'100%', padding:18, background:'linear-gradient(135deg,#2563EB,#7C3AED)', border:'none', borderRadius:10, color:'var(--surface)', fontSize:19, fontWeight:700, cursor:'pointer', marginTop:8 },
+    page: { minHeight:'100vh', background:'radial-gradient(circle at 50% -20%, rgba(139,124,255,.24), transparent 36%), radial-gradient(circle at 12% 82%, rgba(109,74,255,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)', display:'flex', alignItems:'center', justifyContent:'center', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden', fontFamily:'var(--font)', isolation:'isolate' },
+    orb1: { position:'fixed', width:560, height:560, borderRadius:'50%', background:'radial-gradient(circle, rgba(139,124,255,.22), rgba(109,93,251,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78, top:-260, right:-150, pointerEvents:'none' },
+    orb2: { position:'fixed', width:420, height:420, borderRadius:'50%', background:'radial-gradient(circle, rgba(96,165,250,.12), rgba(96,165,250,.02) 58%, transparent 70%)', filter:'blur(20px)', opacity:.7, bottom:-220, left:-180, pointerEvents:'none' },
+    card: { position:'relative', background:'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))', backdropFilter:'blur(32px) saturate(145%)', WebkitBackdropFilter:'blur(32px) saturate(145%)', border:'1px solid rgba(255,255,255,.12)', borderRadius:'var(--r-2xl)', padding:'40px 36px', width:'100%', maxWidth:460, boxShadow:'0 28px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07)' },
+    label: { fontSize:13, fontWeight:700, textTransform:'uppercase', letterSpacing:.6, color:'#C5CAD7', display:'block', marginBottom:6 },
+    input: { width:'100%', padding:'16px 16px', minHeight:56, background:'rgba(8,11,20,.56)', border:'1px solid rgba(255,255,255,.105)', borderRadius:'var(--r-input)', color:'#F7F8FC', fontSize:18, outline:'none', boxSizing:'border-box', fontFamily:'inherit', boxShadow:'inset 0 1px 2px rgba(0,0,0,.16)' },
+    btn: { width:'100%', padding:18, background:'var(--gradient)', border:'1px solid rgba(255,255,255,.16)', borderRadius:'var(--r-input)', color:'white', fontSize:19, fontWeight:700, cursor:'pointer', marginTop:8, boxShadow:'var(--shadow-btn)' },
   }
+  const orbes = (<><div style={s.orb1} /><div style={s.orb2} /></>)
 
   // Los ya confirmados en grupo no se vuelven a sugerir como familiares
   const familiaresVisibles = familiares.filter(f => !seleccionados.some(x => x.id === f.id))
 
   if (err) return (
-    <div style={s.page}><div style={{...s.card, textAlign:'center'}}>
-      <div style={{fontSize:56, marginBottom:12}}>Advertencia</div>
-      <h2 style={{color:'var(--surface)', fontSize:24, marginBottom:8}}>QR inválido</h2>
+    <div style={s.page}>{orbes}<div style={{...s.card, textAlign:'center'}}>
+      <div style={{display:'flex', justifyContent:'center', marginBottom:18}}><BrandMark size={56} /></div>
+      <div style={{marginBottom:12}}><Icons.AlertTriangle size={56} color="#F59E0B" /></div>
+      <h2 style={{color:'#F7F8FC', fontSize:24, marginBottom:8, fontFamily:'var(--font-title)'}}>QR inválido</h2>
       <p style={{color:'rgba(255,255,255,0.4)', fontSize:16}}>{err}</p>
     </div></div>
   )
 
   if (!culto) return (
-    <div style={s.page}><div style={{...s.card, textAlign:'center'}}>
-      <div style={{marginBottom:12, animation:'pulse 1s infinite'}}><Icons.Dashboard size={48} /></div>
+    <div style={s.page}>{orbes}<div style={{...s.card, textAlign:'center'}}>
+      <div style={{display:'flex', justifyContent:'center', marginBottom:12, animation:'pulse 1s infinite'}}><BrandMark size={56} /></div>
       <p style={{color:'rgba(255,255,255,0.4)', fontSize:18}}>Cargando...</p>
     </div></div>
   )
 
   return (
     <div style={s.page}>
+      {orbes}
       <div style={s.card}>
+        <div style={{display:'flex', justifyContent:'center', marginBottom:24}}>
+          <BrandLogo size={52} textColor="#F7F8FC" subtitleColor="#A8AFBF" />
+        </div>
         <div style={{textAlign:'center', marginBottom:32}}>
-          <div style={{marginBottom:10}}><Icons.Dashboard size={46} /></div>
-          <h1 style={{color:'var(--surface)', fontSize:30, fontWeight:800, marginBottom:6, letterSpacing:-.5}}>{culto.culto?.nombre}</h1>
+          <h1 style={{color:'#F7F8FC', fontSize:30, fontWeight:800, marginBottom:6, letterSpacing:-.5, fontFamily:'var(--font-title)'}}>{culto.culto?.nombre}</h1>
           <p style={{color:'rgba(255,255,255,0.5)', fontSize:17}}>{culto.culto?.fecha} · {culto.totalPresentes} registrados</p>
         </div>
 
         {step === 'ok' ? (
           <div style={{textAlign:'center'}}>
-            <div style={{marginBottom:14}}><Icons.CheckCircle size={80} color="#4ADE80" /></div>
-            <h2 style={{color:'var(--surface)', fontSize:32, fontWeight:800, marginBottom:10}}>
+            <div style={{marginBottom:14}}><Icons.CheckCircle size={80} color="#86EFAC" /></div>
+            <h2 style={{color:'#F7F8FC', fontSize:32, fontWeight:800, marginBottom:10, fontFamily:'var(--font-title)'}}>
               {resultado?.personas?.length > 1 ? '¡Bienvenidos!' : `¡Bienvenido, ${resultado?.persona?.nombre?.split(' ')[0]}!`}
             </h2>
             <p style={{color:'rgba(255,255,255,0.55)', fontSize:18}}>
@@ -211,18 +222,18 @@ export function CheckInPublico() {
             </div>
             {familiaresVisibles.length > 0 && (
               <div style={{marginTop:20, textAlign:'left'}}>
-                <p style={{color:'var(--surface)', fontSize:17, fontWeight:700, marginBottom:10}}>¿Vino alguien más de tu familia?</p>
+                <p style={{color:'#F7F8FC', fontSize:17, fontWeight:700, marginBottom:10}}>¿Vino alguien más de tu familia?</p>
                 <div style={{display:'flex', flexDirection:'column', gap:8}}>
                   {familiaresVisibles.map(f => (
                     <div key={f.id} style={{display:'flex', alignItems:'center', gap:10, padding:'12px 14px', borderRadius:10, background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)'}}>
                       <span style={{flex:1, minWidth:0}}>
-                        <span style={{display:'block', color:'var(--surface)', fontSize:16, fontWeight:600}}>{f.nombre} {f.apellido}</span>
+                        <span style={{display:'block', color:'#F7F8FC', fontSize:16, fontWeight:600}}>{f.nombre} {f.apellido}</span>
                         <span style={{display:'block', fontSize:13, color:'rgba(255,255,255,0.5)'}}>{f.relacionLabel}</span>
                       </span>
                       {f.presente
                         ? <span style={{fontSize:13, color:'#86EFAC', fontWeight:700}}>Ya registrado ✓</span>
                         : <button type="button" disabled={agregando[f.id]} onClick={() => agregarFamiliar(f)}
-                            style={{padding:'11px 16px', borderRadius:9, border:'none', background:'linear-gradient(135deg,#2563EB,#7C3AED)', color:'var(--surface)', fontSize:13, fontWeight:700, cursor:'pointer', minHeight:46, opacity: agregando[f.id] ? .6 : 1}}>
+                            style={{padding:'11px 16px', borderRadius:9, border:'none', background:'var(--gradient)', color:'#F7F8FC', fontSize:13, fontWeight:700, cursor:'pointer', minHeight:46, opacity: agregando[f.id] ? .6 : 1}}>
                             {agregando[f.id] ? '...' : 'Confirmar también'}
                           </button>}
                     </div>
@@ -243,9 +254,9 @@ export function CheckInPublico() {
                   style={{
                     padding:'15px 10px',
                     borderRadius:8,
-                    border: mode === 'nuevo' ? '1px solid rgba(59,130,246,0.6)' : '1px solid rgba(255,255,255,0.12)',
-                    background: mode === 'nuevo' ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.06)',
-                    color:'var(--surface)',
+                    border: mode === 'nuevo' ? '1px solid rgba(139,124,255,0.65)' : '1px solid rgba(255,255,255,0.12)',
+                    background: mode === 'nuevo' ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.06)',
+                    color:'#F7F8FC',
                     fontWeight:700, fontSize:15, cursor:'pointer'
                   }}>
                   Es mi primera vez
@@ -254,9 +265,9 @@ export function CheckInPublico() {
                   style={{
                     padding:'15px 10px',
                     borderRadius:8,
-                    border: mode === 'existente' ? '1px solid rgba(59,130,246,0.6)' : '1px solid rgba(255,255,255,0.12)',
-                    background: mode === 'existente' ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.06)',
-                    color:'var(--surface)',
+                    border: mode === 'existente' ? '1px solid rgba(139,124,255,0.65)' : '1px solid rgba(255,255,255,0.12)',
+                    background: mode === 'existente' ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.06)',
+                    color:'#F7F8FC',
                     fontWeight:700, fontSize:15, cursor:'pointer'
                   }}>
                   Ya estoy registrado/a
@@ -298,8 +309,8 @@ export function CheckInPublico() {
                       return (
                         <button key={p.id} type="button" disabled={p.presente}
                           onClick={() => toggleSeleccion(p)}
-                          style={{display:'flex', alignItems:'center', gap:10, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background: sel ? 'rgba(37,99,235,0.28)' : 'rgba(255,255,255,0.06)', border:`1px solid ${sel ? 'rgba(59,130,246,0.75)' : 'rgba(255,255,255,0.12)'}`, color:'var(--surface)', cursor: p.presente ? 'default' : 'pointer', fontSize:17, minHeight:54, opacity: p.presente ? .55 : 1}}>
-                          <span style={{width:27, height:27, borderRadius:8, flexShrink:0, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,0.4)', background: sel ? '#22C55E' : 'transparent', color:'#fff', fontWeight:800, fontSize:15}}>{sel ? '✓' : ''}</span>
+                          style={{display:'flex', alignItems:'center', gap:10, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background: sel ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.055)', border:`1px solid ${sel ? 'rgba(139,124,255,0.6)' : 'rgba(255,255,255,0.105)'}`, color:'#F7F8FC', cursor: p.presente ? 'default' : 'pointer', fontSize:17, minHeight:54, opacity: p.presente ? .55 : 1}}>
+                          <span style={{width:27, height:27, borderRadius:8, flexShrink:0, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,0.4)', background: sel ? 'var(--primary)' : 'transparent', color:'#fff', fontWeight:800, fontSize:15}}>{sel ? '✓' : ''}</span>
                           <span style={{flex:1, fontWeight:600}}>{p.nombre} {p.apellido}</span>
                           {p.presente
                             ? <span style={{fontSize:13, color:'#86EFAC', fontWeight:700}}>Ya registrado</span>

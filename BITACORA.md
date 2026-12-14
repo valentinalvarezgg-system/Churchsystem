@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Check-in público: branding Tahoe aplicado (Nodo-C + paleta violeta) — 2026-12-14
+
+**Estado actual:** la pantalla pública del QR usa el sistema Tahoe del piloto Login/Registro: fondo degradé profundo con brillo violeta de marca y orbes, card translúcida con blur, **logo Nodo-C** (`BrandLogo`/`BrandMark`) en cabecera, estados de carga/error y éxito, y botones con el gradiente/token de marca. Los tamaños grandes de pie (turno anterior) se mantienen.
+
+### Causa / pedido
+- Pedido de Valentín: «aplica anche qui le regole di brand». La pantalla pública era la excepción al sistema: paleta azul propia hardcodeada (`#0A0F1E/#2563EB/#7C3AED`, fuera de la paleta violeta), icono genérico `Dashboard` como logo, texto «Advertencia» como icono de error, radios/sombras inventados y `var(--surface)` usado como color de texto. `BRANDING-RULES.md` manda: nada de hex/radios/sombras fuera de tokens, un solo sistema visual, logo solo vía `BrandLogo.jsx`.
+
+### Cambios aplicados
+- `CheckIn.jsx` (solo `CheckInPublico`; el panel admin ya usaba clases/tokens de la app): fondo y orbes del piloto Tahoe con glow violeta `rgba(139,124,255,…)`; card translúcida `linear-gradient(145deg, rgba(31,35,50,.82), …)` con `blur(32px) saturate(145%)`, borde `rgba(255,255,255,.12)`, radio `var(--r-2xl)` y sombra del piloto; inputs del piloto (`rgba(8,11,20,.56)`, radio `var(--r-input)`, texto `#F7F8FC`) conservando 18px/min-height 56; botones primarios con `var(--gradient)` + `var(--shadow-btn)` (submit y «Confirmar también» de familiares); selecciones (modo, sugerencias, checkbox) en violeta `rgba(107,92,255,…)`/`var(--primary)` en vez de azul; títulos con `var(--font-title)`; textos claros explícitos del piloto para pantalla siempre oscura (§8). Logo: `BrandLogo` (lockup con wordmark) sobre el título del culto y `BrandMark` en carga y error (con `AlertTriangle` token `--c-warning` dark `#F59E0B` en vez del texto «Advertencia»); éxito con check en verde del sistema.
+- Service worker: caché `church-system-v40` → `v41` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Sin cambios de lógica ni de backend (sin reinicio).
+
+### Verificación
+- Checklist de `BRANDING-RULES.md` §7 sobre la pantalla pública: sin azules hardcodeados de la paleta anterior (grep `#2563EB/#7C3AED/#0A0F1E/#0F1E3C/rgba(37,99,235)/rgba(59,130,246)` e `Icons.Dashboard` = 0 en el componente público; quedan solo hex del panel admin de impresión, que es papel blanco por diseño) y con tokens de radio/sombra/gradiente/fuente del sistema. Build frontend OK en ambas copias; el bundle contiene el fondo piloto (`rgba(139,124,255,.24)…`). Producción `/health` 200.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in: el Nombre no es obligatorio si ya hay seleccionados — 2026-12-14
 
 **Estado actual:** con familiares seleccionados desde las sugerencias, el campo Nombre puede quedar vacío (basta el apellido buscado): la confirmación de grupo ya no se bloquea.
