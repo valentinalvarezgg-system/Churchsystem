@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Crash en Asistencia: `Icons is not defined` en la búsqueda global — 2026-12-14
+
+**Estado actual:** abrir la búsqueda global del menú (sidebar «Buscar…» o ⌘K) ya no rompe la página: Asistencia y el resto de la app cargan normal.
+
+### Causa raíz (evidencia)
+- `frontend/src/components/BusquedaGlobal.jsx` usaba `<Icons.Search />` (línea 78) **sin importar `Icons`**. Como `Menu` monta este componente solo cuando la búsqueda está abierta (`{busqueda && <BusquedaGlobal …/>}`), la app funcionaba hasta tocar la búsqueda — en la captura, ya en `/app/asistencia`: `ReferenceError: Icons is not defined` capturado por el ErrorBoundary (pantalla «Error en la aplicación»). Vite/Rollup no lo detecta porque el identificador queda como referencia libre en runtime.
+- Auditoría completa de `frontend/src/**/*.jsx` (uso de `Icons.` sin import, distinguiendo `MinIcons.`): **un solo archivo** afectado, este.
+
+### Cambios aplicados
+- `BusquedaGlobal.jsx`: agregado `import Icons from './Icons.jsx'` (única línea; `Icons.Search` ya existía en el mapa). Sin cambios de lógica.
+- Service worker: caché `church-system-v45` → `v46` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- Auditoría repetida tras el fix: ningún archivo usa `Icons.` sin import. Build frontend OK en ambas copias; producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol genealógico (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Grupos → Estadísticas: donut recortado fuera del modal + leyendo mejor — 2026-12-14
 
 **Estado actual:** el tab Estadísticas del detalle de grupo ya no desborda: ambos donuts entran completos en el modal, con ejes y leyendas legibles en tema oscuro, y KPI sobrios en tinta de marca.

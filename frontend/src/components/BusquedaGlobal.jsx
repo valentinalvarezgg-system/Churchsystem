@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../services/api.js'
+import Icons from './Icons.jsx'
 
 export default function BusquedaGlobal({ onClose }) {
   const navigate  = useNavigate()
