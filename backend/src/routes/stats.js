@@ -3,6 +3,7 @@ import { requireAuth } from '../middlewares/auth.js'
 import { pgMany, pgOne } from '../lib/pg.js'
 import { ensureOperationalTenantDataSynced } from '../lib/core-sync.js'
 import { getBillingEstadoSummary, getOnboardingProgress } from './subscriptions.js'
+import { variation } from '../lib/variation.js'
 
 const router = Router()
 
@@ -26,11 +27,6 @@ function previousMonthKey() {
   const d = new Date()
   d.setMonth(d.getMonth() - 1)
   return monthKey(d)
-}
-
-function variation(current, previous) {
-  if (!previous) return current > 0 ? 100 : 0
-  return Math.round(((current - previous) / previous) * 100)
 }
 
 function startOfWeek(date = new Date()) {

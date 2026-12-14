@@ -128,7 +128,27 @@ const allowedOrigins = [
 ]
 
 app.set('trust proxy', 1) // Cloudflare Tunnel pasa X-Forwarded-For — necesario para rate-limit y logs de IP reales
-app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }))
+// CSP Fase 2: report-only primero (no bloquea nada); los reportes van a
+// /csp-report y al log. Enforce recién cuando no haya violaciones reales.
+app.use(helmet({
+  contentSecurityPolicy: {
+    reportOnly: true,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'"],
+      workerSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      frameAncestors: ["'self'"],
+      reportUri: '/csp-report',
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}))
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin) return cb(null, true)
@@ -223,6 +243,12 @@ app.get('/health', async (_req, res) => {
     logger.error({ err: err.message }, 'Healthcheck failed')
     return res.status(503).json({ status: 'error' })
   }
+})
+
+app.post('/csp-report', (req, res) => {
+  const r = req.body?.['csp-report'] || req.body || {}
+  logger.warn({ directiva: r['violated-directive'], bloqueado: r['blocked-uri'], documento: r['document-uri'] }, 'CSP report')
+  res.status(204).end()
 })
 
 const fotosDir = path.join(process.cwd(), 'uploads', 'fotos')

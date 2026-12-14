@@ -4,7 +4,7 @@ import crypto from 'crypto'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
-import { COMMERCIAL_PLANS, getCommercialPlan, normalizePlan } from '../lib/billing.js'
+import { COMMERCIAL_PLANS, getCommercialPlan, normalizePlan, mpAmountMatches } from '../lib/billing.js'
 import { montoARS, getCotizacion } from '../lib/pricing.js'
 import { sendNotificationEmail, buildSystemEmail, sendSystemEmail } from '../lib/email.js'
 
@@ -1008,7 +1008,7 @@ async function procesarWebhookSuscripcion(iglesiaId, preapprovalId, mpData) {
       try { planRow = await getPlan(planKey, asFrequency(freqRef)) } catch { planRow = null }
       esperado = planRow ? Number(planRow.price_ars || 0) : null
     }
-    if (!esperado || Math.abs(montoMp - esperado) > 0.005) {
+    if (!mpAmountMatches(montoMp, esperado)) {
       logger.error({ iglesiaId, preapprovalId, planKey, montoMp, esperado }, 'MP webhook: monto no coincide con el plan — no se activa')
       return
     }

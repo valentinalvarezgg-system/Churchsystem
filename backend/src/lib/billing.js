@@ -232,6 +232,15 @@ export function getCommercialPlan(planKey = 'PRO') {
   return COMMERCIAL_PLANS[normalizePlan(planKey)]
 }
 
+// ¿El monto cobrado por Mercado Pago coincide con el esperado del plan?
+// Sin esperado (null/0) nunca hay match: fail-closed.
+export function mpAmountMatches(recibido, esperado) {
+  if (esperado == null || !Number(esperado)) return false
+  const r = Number(recibido || 0)
+  const e = Number(esperado)
+  return Number.isFinite(r) && Number.isFinite(e) && Math.abs(r - e) <= 0.005
+}
+
 export function currencyForCountry(countryCode = '') {
   return normalizeCountry(countryCode).currency
 }

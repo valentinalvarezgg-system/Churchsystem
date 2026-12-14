@@ -45,3 +45,55 @@ jobs:
           name: postgres-backup-${{ github.run_id }}
           path: ${{ env.BACKUP_FILE }}
           retention-days: 14
+
+      # Segunda copia fuera de GitHub (opcional): se activa seteando la
+      # variable BACKUP_R2_BUCKET y los secrets R2_ACCESS_KEY_ID /
+      # R2_SECRET_ACCESS_KEY + variable R2_ACCOUNT_ID en el repo.
+      - name: Copia a R2 (si está configurado)
+        if: vars.BACKUP_R2_BUCKET != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          aws --endpoint-url "https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" s3 cp "$BACKUP_FILE" "s3://${{ vars.BACKUP_R2_BUCKET }}/churchsystem_${{ github.run_id }}.sql.gz"
+
+  # Drill manual: dump fresco de producción restaurado en un Postgres limpio.
+  # Si esto pasa en verde, el backup sirve de verdad.
+  restore-drill:
+    name: Restore drill
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Dump de producción
+        run: |
+          mkdir -p backup
+          TS="$(date +'%Y%m%d_%H%M%S')"
+          FILE="churchsystem_${TS}.sql"
+          docker run --rm \
+            -e DATABASE_URL="${DATABASE_URL}" \
+            -v "${PWD}/backup:/backup" \
+            postgres:18 \
+            bash -lc "pg_dump \"\$DATABASE_URL\" --no-owner --no-privileges --format=plain --file=\"/backup/${FILE}\""
+          gzip -f "backup/${FILE}"
+          echo "BACKUP_FILE=backup/${FILE}.gz" >> "$GITHUB_ENV"
+
+      - name: Restaurar en Postgres limpio
+        run: |
+          gunzip -c "$BACKUP_FILE" | psql "postgres://postgres:test@localhost:5432/postgres" -v ON_ERROR_STOP=1 -q
+          echo "Tablas restauradas:"
+          psql "postgres://postgres:test@localhost:5432/postgres" -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public'"
+          echo "Usuarios:"
+          psql "postgres://postgres:test@localhost:5432/postgres" -tAc 'SELECT count(*) FROM "User"'
