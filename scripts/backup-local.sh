@@ -48,8 +48,13 @@ R2_ENV="$HOME/.config/church-system/backup-r2.env"
 if [ -f "$R2_ENV" ]; then
   # shellcheck disable=SC1090
   set -a; . "$R2_ENV"; set +a
-  if command -v aws >/dev/null 2>&1 && [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_BUCKET:-}" ]; then
-    AWS_DEFAULT_REGION=auto aws --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" s3 cp "$FILE" "s3://${R2_BUCKET}/$(basename "$FILE")" \
+  AWS_BIN="$(command -v aws || true)"
+  for cand in "$HOME/.local/bin/aws" "$HOME"/Library/Python/*/bin/aws /opt/homebrew/bin/aws /usr/local/bin/aws; do
+    if [ -x "$cand" ]; then AWS_BIN="$cand"; break; fi
+  done
+  if [ -n "$AWS_BIN" ] && [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_BUCKET:-}" ]; then
+    export AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:-}" AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:-}"
+    AWS_DEFAULT_REGION=auto "$AWS_BIN" --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" s3 cp "$FILE" "s3://${R2_BUCKET}/$(basename "$FILE")" \
       && echo "OK copia R2 s3://$R2_BUCKET/$(basename "$FILE")" \
       || echo "WARN subida R2 falló (el backup local quedó guardado)" >&2
   else

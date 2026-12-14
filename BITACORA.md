@@ -1,6 +1,25 @@
 # BITÁCORA — Church System
 ---
 
+## Backup R2 activo: copia externa del dump diario — 2026-12-14
+
+**Estado actual:** el dump diario ya sube a Cloudflare R2 además de quedar local. Bucket `churchsystem-backups`, token `churchsystem-backups-mac` (Object Read & Write, solo ese bucket), credenciales en `~/.config/church-system/backup-r2.env` (600, fuera de git). Verificado por subida manual y por el job de launchd sin sesión abierta.
+
+### Cambios aplicados
+- Token R2 creado desde el dashboard (cuenta `b15b6c008414901b0c155332f1fe42e2`): permiso Object Read & Write acotado al bucket `churchsystem-backups`. Las claves quedaron en el env local de arriba; el token de API de Cloudflare (`cfat_…`) no se usa ni se guarda.
+- `aws` CLI instalado por pip usuario (`~/Library/Python/3.9/bin/aws`, symlink en `~/.local/bin/aws`): no hay Homebrew en esta Mac.
+- `scripts/backup-local.sh`: resuelve el binario de aws entre PATH y rutas conocidas (launchd tiene PATH mínimo), mapea `R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY` a las variables `AWS_*` que espera la CLI, y sube el dump a `s3://churchsystem-backups/` solo si existe la config local. La copia desplegada en `~/.local/bin/church-backup-local.sh` quedó actualizada.
+
+### Verificación
+- Corrida manual del script: dump local OK (60 tablas) + `OK copia R2` con el objeto listado en el bucket (34.963 bytes = mismo tamaño que el dump local).
+- Corrida por launchd (`kickstart`): exit 0, log `OK copia R2`, y el bucket quedó con 2 objetos — la subida desatendida funciona.
+
+### Pendiente
+- Si alguna clave se filtra: rotar/revocar el token desde el dashboard de R2 (Access Key/Secret de este token no se vuelven a mostrar; hay que crear otro y actualizar el env local).
+- Ciclo de vida del bucket: a ~35 KB/día el crecimiento es trivial (~13 MB/año); una regla de expiración a 14 días en el dashboard es opcional.
+
+---
+
 ## Fase 3 del plan post-audit: deltas correctos y limpieza de dependencias — 2026-12-14
 
 **Estado actual:** cerradas las Fases 0–3 del plan. Los badges delta volvieron a Analytics solo donde la medición es honesta (misma ventana y definición que el valor), Consolidados se sirve desde `/analytics/resumen` (sin pop-in ni dependencia del endpoint premium para ese KPI), Prisma salió de las dependencias, el proyecto iOS ya sincroniza desde un clone limpio, y el backup local quedó listo para subir a R2 cuando se creen las credenciales.
