@@ -1,269 +1,348 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
+import Icons from '../components/Icons.jsx'
 import { apiFetch } from '../services/api.js'
-import { toast } from '../components/Toast.jsx'
+import { useOrientation } from '../hooks/useOrientation.js'
 
-const GRUPO_COLORS = [
-  '#6D5DFB','#3B82F6','#22C55E','#F59E0B','#EC4899',
-  '#8B5CF6','#EF4444','#14B8A6','#F97316','#6366F1'
-]
-const ESTADO_COLOR = { ACTIVO:'#22C55E', VISITANTE:'#3B82F6', INACTIVO:'#94A3B8' }
+// Árbol genealógico de discipulado: quién discipuló a quién, como un árbol
+// familiar. Datos: GET /discipulado/arbol ({ nodos, links, raices }).
+// Las relaciones se cargan en Discipulado; esta página solo las visualiza.
+
+const ETAPAS = ['NUEVO_CREYENTE', 'CONSOLIDADO', 'DISCIPULO', 'LIDER', 'MINISTRO']
+const ETAPA_LABEL = {
+  NUEVO_CREYENTE: 'Nuevo creyente',
+  CONSOLIDADO: 'Consolidado',
+  DISCIPULO: 'Discípulo',
+  LIDER: 'Líder',
+  MINISTRO: 'Ministro',
+}
+const ETAPA_COLOR = {
+  NUEVO_CREYENTE: 'var(--c-info)', CONSOLIDADO: 'var(--c-warning)',
+  DISCIPULO: 'var(--c-success)', LIDER: 'var(--c-purple)', MINISTRO: 'var(--c-danger)',
+}
+const ETAPA_BG = {
+  NUEVO_CREYENTE: 'var(--c-info-bg)', CONSOLIDADO: 'var(--c-warning-bg)',
+  DISCIPULO: 'var(--c-success-bg)', LIDER: 'var(--c-purple-bg)', MINISTRO: 'var(--c-danger-bg)',
+}
+
+const toggleBtnStyle = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+  width: 28, height: 28, borderRadius: 8, flexShrink: 0, cursor: 'pointer',
+  border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text-muted)',
+}
+
+function nombreCompleto(n) {
+  return `${n?.nombre || ''} ${n?.apellido || ''}`.trim()
+}
+function iniciales(n) {
+  return (((n?.nombre || '')[0] || '') + ((n?.apellido || '')[0] || '')).toUpperCase() || '?'
+}
+function stageLabel(code) {
+  return ETAPA_LABEL[code] || code || 'Sin etapa'
+}
+function sinAcentos(s) {
+  return (s || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+}
+function Avatar({ nodo, size = 34 }) {
+  const color = ETAPA_COLOR[nodo.estadoEspiritual] || 'var(--text-muted)'
+  return (
+    <span style={{
+      width: size, height: size, borderRadius: '50%', flexShrink: 0,
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      background: ETAPA_BG[nodo.estadoEspiritual] || 'var(--bg-2)',
+      color, border: `1px solid ${color}`,
+      fontSize: size >= 44 ? 16 : 12, fontWeight: 700,
+    }}>{iniciales(nodo)}</span>
+  )
+}
+function EtapaChip({ code }) {
+  const color = ETAPA_COLOR[code] || 'var(--text-muted)'
+  return (
+    <span style={{
+      display: 'inline-block', fontSize: 10, fontWeight: 600, padding: '1px 7px',
+      borderRadius: 20, background: ETAPA_BG[code] || 'var(--bg-2)', color,
+    }}>{stageLabel(code)}</span>
+  )
+}
 
 export default function MapaGrupos() {
-  const mapRef    = useRef(null)
-  const leafletRef = useRef(null)
-  const mapInst   = useRef(null)
-  const [data, setData]       = useState({ personas:[], grupos:[] })
+  const navigate = useNavigate()
+  const { isPhone } = useOrientation()
+  const [data, setData] = useState({ nodos: [], links: [], raices: [] })
   const [loading, setLoading] = useState(true)
-  const [leafletReady, setLeafletReady] = useState(false)
-  const [filtro, setFiltro]   = useState('todos')   // 'todos' | 'por_grupo' | 'sin_grupo'
-  const [grupoSel, setGrupoSel] = useState(null)
-  const [infoPanel, setInfoPanel] = useState(null)
-  const [editCoords, setEditCoords] = useState(null) // { tipo:'persona'|'grupo', id, nombre }
+  const [selectedId, setSelectedId] = useState(null)
+  const [collapsed, setCollapsed] = useState({})
+  const [query, setQuery] = useState('')
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    try { setData(await apiFetch('/grupos/mapa') || { personas:[], grupos:[] }) } catch {}
-    setLoading(false)
+  useEffect(() => {
+    let vivo = true
+    ;(async () => {
+      try {
+        const r = await apiFetch('/discipulado/arbol')
+        if (vivo && r) setData({ nodos: r.nodos || [], links: r.links || [], raices: r.raices || [] })
+        if (vivo && r?.nodos?.length) setSelectedId(r.nodos[0].id)
+      } catch {}
+      if (vivo) setLoading(false)
+    })()
+    return () => { vivo = false }
   }, [])
 
-  useEffect(() => { load() }, [load])
-
-  // Cargar Leaflet dinámicamente
-  useEffect(() => {
-    if (window.__leaflet_loaded) { setLeafletReady(true); return }
-    const css = document.createElement('link')
-    css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'
-    document.head.appendChild(css)
-    const script = document.createElement('script')
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'
-    script.onload = () => { window.__leaflet_loaded = true; setLeafletReady(true) }
-    document.head.appendChild(script)
-  }, [])
-
-  // Renderizar mapa cuando todo esté listo
-  useEffect(() => {
-    if (!leafletReady || !mapRef.current || loading) return
-    const L = window.L
-    if (!L) return
-
-    // Destruir instancia previa
-    if (mapInst.current) { mapInst.current.remove(); mapInst.current = null }
-
-    const map = L.map(mapRef.current, { zoomControl: true }).setView([-34.6037, -58.3816], 11)
-    mapInst.current = map
-
-    // CARTO basemaps (datos © OpenStreetMap contributors © CARTO): gratuitos
-    // para Leaflet y sin clave. tile.openstreetmap.org bloquea (403) el uso
-    // directo desde apps: su política prohíbe cargar tiles desde sus servers.
-    const esOscuro = document.documentElement.getAttribute('data-theme') === 'dark'
-    L.tileLayer(esOscuro
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map)
-
-    const grupoColorMap = {}
-    data.grupos.forEach((g, i) => { grupoColorMap[g.id] = GRUPO_COLORS[i % GRUPO_COLORS.length] })
-
-    // Marcadores de sedes de grupos
-    data.grupos.filter(g => g.lat && g.lng).forEach(g => {
-      const color = grupoColorMap[g.id] || '#6D5DFB'
-      const icon = L.divIcon({
-        html: `<div style="background:${color};width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)"></div>`,
-        iconSize: [30, 30], iconAnchor: [15, 30], className: ''
-      })
-      L.marker([Number(g.lat), Number(g.lng)], { icon })
-        .addTo(map)
-        .bindPopup(`<strong style="color:${color}">📍 ${g.nombre}</strong><br/>Sede del grupo<br/>Miembros: ${g.miembros}${g.cultoDia ? `<br/>Día: ${g.cultoDia}` : ''}`)
-        .on('click', () => setInfoPanel({ tipo:'grupo', ...g, color }))
+  const { byId, childrenById, parentById, roots, activeLinks } = useMemo(() => {
+    const byId = new Map(data.nodos.map(n => [n.id, n]))
+    const activeLinks = (data.links || []).filter(l => l.activo)
+    const childrenById = new Map()
+    const parentById = new Map()
+    activeLinks.forEach(l => {
+      if (!byId.has(l.discipuladorId) || !byId.has(l.discipuladoId)) return
+      if (!childrenById.has(l.discipuladorId)) childrenById.set(l.discipuladorId, [])
+      childrenById.get(l.discipuladorId).push(byId.get(l.discipuladoId))
+      parentById.set(l.discipuladoId, l.discipuladorId)
     })
+    const porNombre = (a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es')
+    childrenById.forEach(list => list.sort(porNombre))
+    const roots = data.nodos
+      .filter(n => { const p = parentById.get(n.id); return !p || !byId.has(p) })
+      .sort(porNombre)
+    return { byId, childrenById, parentById, roots, activeLinks }
+  }, [data])
 
-    // Filtro de personas
-    let personasMostrar = data.personas
-    if (filtro === 'por_grupo' && grupoSel) personasMostrar = data.personas.filter(p => p.grupoId === grupoSel)
-    if (filtro === 'sin_grupo') personasMostrar = data.personas.filter(p => !p.grupoId)
-
-    // Marcadores de personas
-    personasMostrar.forEach(p => {
-      const color = p.grupoId ? (grupoColorMap[p.grupoId] || '#94A3B8') : (ESTADO_COLOR[p.estado] || '#94A3B8')
-      const icon = L.divIcon({
-        html: `<div style="background:${color};width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>`,
-        iconSize: [14, 14], iconAnchor: [7, 7], className: ''
-      })
-      L.marker([Number(p.lat), Number(p.lng)], { icon })
-        .addTo(map)
-        .bindPopup(`<strong>${p.nombre} ${p.apellido}</strong><br/>Estado: ${p.estado}${p.grupoNombre ? `<br/>Grupo: ${p.grupoNombre}` : ''}`)
-    })
-
-    // Ajustar vista a los marcadores
-    const allCoords = [
-      ...data.grupos.filter(g => g.lat && g.lng).map(g => [Number(g.lat), Number(g.lng)]),
-      ...personasMostrar.map(p => [Number(p.lat), Number(p.lng)])
-    ]
-    if (allCoords.length > 1) {
-      try { map.fitBounds(L.latLngBounds(allCoords), { padding: [30, 30] }) } catch {}
-    } else if (allCoords.length === 1) {
-      map.setView(allCoords[0], 13)
+  function descendientes(id, seen = new Set()) {
+    if (seen.has(id)) return 0
+    seen.add(id)
+    let total = 0
+    for (const hijo of childrenById.get(id) || []) {
+      total += 1 + descendientes(hijo.id, new Set(seen))
     }
+    return total
+  }
 
-  }, [leafletReady, data, loading, filtro, grupoSel])
+  const selected = selectedId ? byId.get(selectedId) : null
+  const mentorDe = selected ? byId.get(parentById.get(selected.id)) : null
+  const discipulosDe = selected ? (childrenById.get(selected.id) || []) : []
 
-  async function guardarCoords(lat, lng, direccion) {
-    if (!editCoords) return
-    try {
-      const endpoint = editCoords.tipo === 'persona'
-        ? `/grupos/mapa/persona/${editCoords.id}`
-        : `/grupos/mapa/grupo/${editCoords.id}`
-      await apiFetch(endpoint, { method:'PUT', body: JSON.stringify({ lat, lng, direccion }) })
-      toast.success('Coordenadas guardadas')
-      setEditCoords(null); load()
-    } catch(e) { toast.error(e.message) }
+  const queryNorm = sinAcentos(query.trim())
+  const resultados = queryNorm
+    ? data.nodos.filter(n => sinAcentos(nombreCompleto(n)).includes(queryNorm))
+    : []
+  const etapasPresentes = ETAPAS.filter(e => data.nodos.some(n => n.estadoEspiritual === e))
+
+  function renderNode(nodo, path) {
+    const hijos = childrenById.get(nodo.id) || []
+    const hijosVisibles = hijos.filter(h => !path.has(h.id))
+    const isCollapsed = !!collapsed[nodo.id]
+    const isSel = selectedId === nodo.id
+    const totalDesc = descendientes(nodo.id)
+    return (
+      <div key={nodo.id}>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8, padding: '5px 6px',
+          borderRadius: 12,
+          background: isSel ? 'var(--primary-soft)' : 'transparent',
+          border: `1px solid ${isSel ? 'var(--primary)' : 'transparent'}`,
+        }}>
+          {hijos.length > 0 ? (
+            <button type="button" style={toggleBtnStyle} aria-label={isCollapsed ? 'Expandir rama' : 'Contraer rama'}
+              onClick={() => setCollapsed(p => ({ ...p, [nodo.id]: !p[nodo.id] }))}>
+              <Icons.ChevronDown size={16} style={{ transform: isCollapsed ? 'rotate(-90deg)' : 'none', transition: 'transform .15s' }} />
+            </button>
+          ) : <span style={{ width: 28, flexShrink: 0 }} />}
+          <button type="button" onClick={() => setSelectedId(nodo.id)}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+            <Avatar nodo={nodo} />
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {nombreCompleto(nodo)}
+              </span>
+              <EtapaChip code={nodo.estadoEspiritual} />
+            </span>
+            {hijos.length > 0 && (
+              <span style={{ marginLeft: 'auto', flexShrink: 0, fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 20, background: 'var(--primary-soft)', color: 'var(--primary)' }}>
+                {hijos.length} directos
+              </span>
+            )}
+            {totalDesc > hijos.length && (
+              <span style={{ flexShrink: 0, fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                {totalDesc} en su red
+              </span>
+            )}
+          </button>
+        </div>
+        {!isCollapsed && hijosVisibles.length > 0 && (
+          <div style={{ marginLeft: 20, paddingLeft: 16, borderLeft: '2px solid var(--border)', marginTop: 2 }}>
+            {hijosVisibles.map(h => renderNode(h, new Set([...path, nodo.id])))}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
     <div className="layout"><Menu />
-      <main className="main" style={{ padding:0, display:'flex', flexDirection:'column', height:'100vh' }}>
-        {/* Header */}
-        <div style={{ padding:'16px 20px', display:'flex', justifyContent:'space-between', alignItems:'center', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
-          <div>
-            <h1 style={{ fontSize:18, fontWeight:700, margin:0 }}>🗺️ Mapa de grupos</h1>
-            <p style={{ fontSize:12, color:'var(--text-muted)', margin:0 }}>
-              {data.personas.length} personas · {data.grupos.filter(g => g.lat).length} sedes marcadas
+      <main className="main" style={{ padding: isPhone ? 16 : 24 }}>
+        <div className="page-header" style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <h1 className="page-title">
+              <span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 8 }}><Icons.Users size={22} /></span>
+              Árbol genealógico
+            </h1>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
+              {loading
+                ? 'Cargando árbol...'
+                : `${data.nodos.length} personas · ${activeLinks.length} relaciones activas · ${roots.length} raíces`}
             </p>
           </div>
-          <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-            {/* Filtros */}
-            {['todos','por_grupo','sin_grupo'].map(f => (
-              <button key={f} onClick={() => setFiltro(f)}
-                style={{ fontSize:11, padding:'5px 12px', borderRadius:20, cursor:'pointer', fontWeight:filtro===f?700:400,
-                  background: filtro===f?'var(--primary)':'var(--bg-2)', color: filtro===f?'#fff':'var(--text)',
-                  border: filtro===f?'none':'1px solid var(--border)' }}>
-                {f==='todos'?'Todos':f==='por_grupo'?'Por grupo':'Sin grupo'}
-              </button>
+          <div style={{ position: 'relative', width: isPhone ? '100%' : 260 }}>
+            <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'inline-flex' }}>
+              <Icons.Search size={16} />
+            </span>
+            <input className="form-input" style={{ paddingLeft: 34 }} placeholder="Buscar persona..."
+              value={query} onChange={e => setQuery(e.target.value)} />
+          </div>
+        </div>
+
+        {!loading && etapasPresentes.length > 0 && (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+            {etapasPresentes.map(e => (
+              <span key={e} style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600,
+                padding: '3px 10px', borderRadius: 20,
+                background: ETAPA_BG[e], color: ETAPA_COLOR[e], border: `1px solid ${ETAPA_COLOR[e]}`,
+              }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: ETAPA_COLOR[e] }} />
+                {stageLabel(e)}
+              </span>
             ))}
-            {filtro === 'por_grupo' && (
-              <select style={{ fontSize:11, padding:'5px 10px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg)', color:'var(--text)' }}
-                value={grupoSel || ''} onChange={e => setGrupoSel(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Todos los grupos</option>
-                {data.grupos.map(g => <option key={g.id} value={g.id}>{g.nombre} ({g.miembros})</option>)}
-              </select>
-            )}
           </div>
-        </div>
+        )}
 
-        {/* Contenedor mapa + panel */}
-        <div style={{ flex:1, display:'flex', overflow:'hidden' }}>
-          {/* Mapa */}
-          <div style={{ flex:1, position:'relative' }}>
-            {loading && (
-              <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', background:'var(--bg)', zIndex:10 }}>
-                <p style={{ color:'var(--text-muted)' }}>Cargando datos...</p>
-              </div>
-            )}
-            {!loading && data.personas.length === 0 && data.grupos.filter(g=>g.lat).length === 0 && (
-              <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', background:'var(--bg)', zIndex:5, gap:12 }}>
-                <span style={{ fontSize:48 }}>🗺️</span>
-                <p style={{ fontWeight:700, fontSize:15 }}>Sin coordenadas cargadas</p>
-                <p style={{ fontSize:13, color:'var(--text-muted)', maxWidth:360, textAlign:'center' }}>
-                  Para mostrar personas en el mapa, editá un miembro y cargá sus coordenadas (lat/lng). Para las sedes de grupos, usá el botón en la lista de grupos.
-                </p>
-              </div>
-            )}
-            <div ref={mapRef} style={{ width:'100%', height:'100%', background:'var(--bg)' }} />
+        {loading && (
+          <div className="card" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-muted)' }}>
+            Cargando árbol...
           </div>
+        )}
 
-          {/* Panel lateral info */}
-          {infoPanel && (
-            <div style={{ width:260, background:'var(--surface)', borderLeft:'1px solid var(--border)', padding:'16px', overflowY:'auto', flexShrink:0 }}>
-              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
-                <strong style={{ fontSize:14 }}>{infoPanel.nombre || `${infoPanel.nombre} ${infoPanel.apellido}`}</strong>
-                <button onClick={() => setInfoPanel(null)} style={{ background:'none', border:'none', cursor:'pointer', fontSize:18, color:'var(--text-muted)' }}>×</button>
-              </div>
-              {infoPanel.tipo === 'grupo' && (
-                <>
-                  <p style={{ fontSize:12, color:'var(--text-muted)' }}>Sede del grupo</p>
-                  <p style={{ fontSize:12 }}>Miembros: <strong>{infoPanel.miembros}</strong></p>
-                  {infoPanel.cultoDia && <p style={{ fontSize:12 }}>Día: <strong>{infoPanel.cultoDia}</strong></p>}
-                  {infoPanel.direccionSede && <p style={{ fontSize:12 }}>Dirección: {infoPanel.direccionSede}</p>}
-                  <button className="btn btn-ghost btn-sm" style={{ marginTop:10, width:'100%', fontSize:11 }}
-                    onClick={() => setEditCoords({ tipo:'grupo', id:infoPanel.id, nombre:infoPanel.nombre })}>
-                    ✏️ Editar coordenadas
-                  </button>
-                </>
-              )}
+        {!loading && data.nodos.length === 0 && (
+          <div className="card" style={{ padding: '48px 24px', textAlign: 'center' }}>
+            <div style={{
+              width: 72, height: 72, margin: '0 auto 16px', borderRadius: '50%',
+              background: 'var(--primary-soft)', color: 'var(--primary)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}><Icons.Users size={34} /></div>
+            <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 8px' }}>Todavía no hay relaciones de discipulado</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: 460, margin: '0 auto', lineHeight: 1.5 }}>
+              Este árbol se construye solo cuando registrás quién discipuló a quién.
+              Las relaciones se cargan en Discipulado, y acá aparecen como un árbol familiar.
+            </p>
+            <button type="button" className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/discipulado')}>
+              Ir a Discipulado
+            </button>
+          </div>
+        )}
+
+        {!loading && data.nodos.length > 0 && queryNorm && (
+          <div className="card" style={{ padding: 8 }}>
+            {resultados.length === 0 ? (
+              <p style={{ padding: '16px 12px', color: 'var(--text-muted)', fontSize: 13 }}>Sin resultados para “{query.trim()}”</p>
+            ) : resultados.map(n => {
+              const mentor = byId.get(parentById.get(n.id))
+              return (
+                <button key={n.id} type="button"
+                  onClick={() => { setSelectedId(n.id); setQuery('') }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '8px 10px', borderRadius: 10 }}>
+                  <Avatar nodo={n} />
+                  <span style={{ minWidth: 0, flex: 1 }}>
+                    <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{nombreCompleto(n)}</span>
+                    <span style={{ display: 'block', fontSize: 11, color: 'var(--text-muted)' }}>
+                      {mentor ? `Discipulado por ${nombreCompleto(mentor)}` : 'Raíz: discipula a otros'}
+                    </span>
+                  </span>
+                  <EtapaChip code={n.estadoEspiritual} />
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {!loading && data.nodos.length > 0 && !queryNorm && (
+          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexDirection: isPhone ? 'column' : 'row' }}>
+            <div className="card" style={{ flex: 1, minWidth: 0, width: '100%', padding: 18, overflowX: 'auto' }}>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
+                El árbol crece desde las raíces — quienes discipulan sin haber sido discipulados en la iglesia — hacia sus discípulos y los discípulos de sus discípulos. Tocá una persona para ver a su mentor y a quienes discipula.
+              </p>
+              {roots.map(r => renderNode(r, new Set()))}
             </div>
-          )}
-        </div>
 
-        {/* Modal editar coords */}
-        {editCoords && (
-          <EditCoordsModal item={editCoords} onClose={() => setEditCoords(null)} onSave={guardarCoords} />
+            {selected && (
+              <aside className="card" style={{
+                width: isPhone ? '100%' : 300, flexShrink: 0, padding: 18,
+                position: isPhone ? 'static' : 'sticky', top: 16,
+              }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
+                  <Avatar nodo={selected} size={44} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{nombreCompleto(selected)}</div>
+                    <EtapaChip code={selected.estadoEspiritual} />
+                  </div>
+                  <button type="button" aria-label="Cerrar detalle" onClick={() => setSelectedId(null)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 18, lineHeight: 1, padding: 2 }}>
+                    <Icons.X size={18} />
+                  </button>
+                </div>
+
+                {(selected.bautizadoAgua || selected.bautizadoEspiritu || selected.discipuladoCompletado) && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                    {selected.bautizadoAgua && <span style={{ fontSize: 11, background: 'var(--c-info-bg)', color: 'var(--c-info)', padding: '2px 8px', borderRadius: 20 }}>Bautizado en agua</span>}
+                    {selected.bautizadoEspiritu && <span style={{ fontSize: 11, background: 'var(--c-purple-bg)', color: 'var(--c-purple)', padding: '2px 8px', borderRadius: 20 }}>Bautizado en el Espíritu</span>}
+                    {selected.discipuladoCompletado && <span style={{ fontSize: 11, background: 'var(--c-success-bg)', color: 'var(--c-success)', padding: '2px 8px', borderRadius: 20 }}>Discipulado completo</span>}
+                  </div>
+                )}
+
+                <div style={{ marginBottom: 14 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px', color: 'var(--text-muted)', marginBottom: 6 }}>
+                    Fue discipulado por
+                  </div>
+                  {mentorDe ? (
+                    <button type="button" onClick={() => setSelectedId(mentorDe.id)}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+                      <Avatar nodo={mentorDe} size={28} />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}>{nombreCompleto(mentorDe)}</span>
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Es una raíz en el árbol.</span>
+                  )}
+                </div>
+
+                <div style={{ marginBottom: 14 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px', color: 'var(--text-muted)', marginBottom: 6 }}>
+                    Discipula a ({discipulosDe.length})
+                  </div>
+                  {discipulosDe.length === 0 ? (
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Todavía no discipula a nadie.</span>
+                  ) : discipulosDe.map(h => (
+                    <button key={h.id} type="button" onClick={() => setSelectedId(h.id)}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0' }}>
+                      <Avatar nodo={h} size={28} />
+                      <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', flex: 1 }}>{nombreCompleto(h)}</span>
+                      <EtapaChip code={h.estadoEspiritual} />
+                    </button>
+                  ))}
+                </div>
+
+                {descendientes(selected.id) > 0 && (
+                  <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14 }}>
+                    Su red de discipulado suma {descendientes(selected.id)} personas entre discípulos, discípulos de discípulos y siguientes generaciones.
+                  </p>
+                )}
+
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/discipulado')}>
+                  Gestionar relaciones en Discipulado
+                </button>
+              </aside>
+            )}
+          </div>
         )}
       </main>
-    </div>
-  )
-}
-
-function EditCoordsModal({ item, onClose, onSave }) {
-  const [lat, setLat]           = useState('')
-  const [lng, setLng]           = useState('')
-  const [direccion, setDireccion] = useState('')
-  const [buscando, setBuscando] = useState(false)
-
-  async function geocodificar() {
-    if (!direccion.trim()) return toast.error('Ingresá una dirección')
-    setBuscando(true)
-    try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=es&q=${encodeURIComponent(direccion)}&limit=1`)
-      const results = await r.json()
-      if (results.length) {
-        setLat(results[0].lat)
-        setLng(results[0].lon)
-        toast.success('Coordenadas encontradas')
-      } else {
-        toast.error('No se encontró la dirección')
-      }
-    } catch { toast.error('Error al buscar dirección') }
-    setBuscando(false)
-  }
-
-  return (
-    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
-      <div className="modal" style={{ maxWidth:420 }}>
-        <div className="modal-header">
-          <h3 className="modal-title">Editar coordenadas — {item.nombre}</h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
-        </div>
-        <div className="modal-body" style={{ display:'flex', flexDirection:'column', gap:12 }}>
-          <div>
-            <label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Buscar por dirección</label>
-            <div style={{ display:'flex', gap:8 }}>
-              <input className="form-input" style={{ flex:1 }} placeholder="Ej: Av. Corrientes 1234, Buenos Aires"
-                value={direccion} onChange={e => setDireccion(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && geocodificar()} />
-              <button className="btn btn-ghost btn-sm" onClick={geocodificar} disabled={buscando}>
-                {buscando ? '...' : '🔍'}
-              </button>
-            </div>
-          </div>
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
-            <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Latitud</label>
-              <input className="form-input" type="number" step="any" value={lat} onChange={e => setLat(e.target.value)} placeholder="-34.6037" /></div>
-            <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Longitud</label>
-              <input className="form-input" type="number" step="any" value={lng} onChange={e => setLng(e.target.value)} placeholder="-58.3816" /></div>
-          </div>
-          <p style={{ fontSize:11, color:'var(--text-muted)' }}>
-            Podés buscar la dirección y el sistema la geocodifica automáticamente usando OpenStreetMap (gratuito), o ingresar las coordenadas manualmente.
-          </p>
-        </div>
-        <div className="modal-footer" style={{ display:'flex', justifyContent:'flex-end', gap:8, padding:'12px 20px' }}>
-          <button className="btn btn-ghost" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" onClick={() => onSave(lat, lng, direccion)} disabled={!lat || !lng}>Guardar</button>
-        </div>
-      </div>
     </div>
   )
 }

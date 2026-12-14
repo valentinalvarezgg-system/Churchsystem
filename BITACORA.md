@@ -1,6 +1,30 @@
 # BITÁCORA — Church System
 ---
 
+## Mapa de grupos → Árbol genealógico de discipulado — 2026-12-14
+
+**Estado actual:** la página `/mapa-grupos` ya no es un mapa geográfico: es el **árbol genealógico de las relaciones de discipulado** (quién discipuló a quién), construido desde `GET /discipulado/arbol`. En el menú lateral la entrada pasó a llamarse «Árbol genealógico». La iglesia 2 todavía no tiene relaciones registradas (198 personas, 0 grupos en DB), así que la página muestra su estado vacío con acceso directo a Discipulado para cargar la primera relación.
+
+### Decisión y causa
+- Valentín aclaró que «la mappa» se refiere a la conexión entre miembros y discípulos, como un árbol genealógico. La vista geográfica quedaba además vacía de datos (0 personas con coordenadas, 0 grupos). Confirmado por él: el árbol reemplaza el mapa geográfico en esa misma página (la route `/mapa-grupos` no cambia).
+- Hallazgo verificado en vivo durante la prueba: el primer `POST /discipulado/arbol` fallaba porque la tabla `DiscipuladoRelacion` solo se creaba en el `GET`; sin un GET previo, la primera relación no se podía registrar.
+
+### Cambios aplicados
+- `MapaGrupos.jsx` (reescrito): fuera Leaflet, tiles, filtros geográficos y el modal de coordenadas. Ahora consume `/discipulado/arbol` y arma el árbol por niveles: raíces (quien discipula sin ser discipulado en la iglesia) → discípulos directos → generaciones siguientes, con ramas colapsables. Cada nodo: avatar con iniciales, nombre, chip de etapa y conteos («N directos», «M en su red»). Panel de detalle al tocar una persona: etapa, bautismos/discipulado completo, **mentor por nombre** (en Discipulado el panel mostraba solo `ID #…`), discípulos por nombre con navegación entre nodos, total de su red y acceso a gestionar relaciones en Discipulado. Buscador por nombre (sin distinción de acentos) con resultados que muestran el mentor. Leyenda de etapas presentes. Guardia contra ciclos en el render. Estado vacío con botón «Ir a Discipulado». Sin emojis de UI.
+- `Menu.jsx`: la entrada `/mapa-grupos` pasa a «Árbol genealógico» (i18n es/pt/en `mapaGrupos`, icono `Users`) y suma el nombre en `PAGE_NAMES` para el header móvil.
+- Backend (`discipulado.js`): nuevo `ensureArbolTable()` idempotente usado por GET, POST y DELETE del árbol (antes solo el GET creaba la tabla).
+- Service worker: caché `church-system-v31` → `v32` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados (dist + `discipulado.js`); producción reiniciada por launchd. El código de la mappa geografica (tiles CARTO `10b65b1`, endpoints `/grupos/mapa`) queda en el repo/historial pero ya sin uso en esta página.
+
+### Verificación
+- Script e2e contra alpha (:4100) con relación temporal discipulador→discípulo y limpieza posterior: `POST` 201 con id, `GET /discipulado/arbol` incluye ambos nodos con `estadoEspiritual`/`totalDiscipulos`, link activo presente y las raíces correctas (discipulador sí, discípulo no); fila de prueba eliminada de la DB. La primera corrida reprodujo el fallo de tabla inexistente y motivó el fix de arriba.
+- Build frontend OK en ambas copias; el chunk `MapaGrupos-*.js` contiene «Árbol genealógico» y ya no referencias a tiles (`tile.openstreetmap.org`/`basemaps.cartocdn.com` = 0); la etiqueta del menú está en el bundle principal. Producción `/health` 200 tras reinicio.
+
+### Pendiente
+- Registrar las primeras relaciones en Discipulado → Árbol para poblar el árbol (hoy vacío en la iglesia 2).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Mapa de grupos: OpenStreetMap bloqueaba las tiles (403) → CARTO — 2026-12-14
 
 **Estado actual:** el Mapa de grupos vuelve a dibujar el mapa (sin marcadores todavía si no hay coordenadas cargadas). Las tiles ya no salen de `tile.openstreetmap.org` sino de CARTO (datos © OpenStreetMap contributors © CARTO, gratis para Leaflet y sin clave).

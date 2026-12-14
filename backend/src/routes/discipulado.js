@@ -139,12 +139,10 @@ router.put('/:id/materiales/:material', requireAuth, async (req, res) => {
 
 // ── Árbol de discipulado ─────────────────────────────────────
 
-// GET /discipulado/arbol — devuelve nodos + links para el grafo
-router.get('/arbol', requireAuth, async (req, res) => {
-  const iglesiaId = Number(req.user.iglesiaId || 0)
-  if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
-
-  // Aseguramos que la tabla exista (idempotente)
+// La tabla se crea on-demand (iglesias nuevas); todos los handlers del árbol
+// la aseguran antes de usarla — si solo lo hacía el GET, el primer POST
+// sin un GET previo fallaba porque la tabla todavía no existía.
+async function ensureArbolTable() {
   await pgExec(`
     CREATE TABLE IF NOT EXISTS "DiscipuladoRelacion" (
       "id"             SERIAL PRIMARY KEY,
@@ -159,6 +157,14 @@ router.get('/arbol', requireAuth, async (req, res) => {
     )
   `)
   await pgExec(`CREATE INDEX IF NOT EXISTS "DR_iglesia_idx" ON "DiscipuladoRelacion"("iglesiaId")`)
+}
+
+// GET /discipulado/arbol — devuelve nodos + links para el grafo
+router.get('/arbol', requireAuth, async (req, res) => {
+  const iglesiaId = Number(req.user.iglesiaId || 0)
+  if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+
+  await ensureArbolTable()
 
   const relaciones = await pgMany(
     `SELECT r."id", r."discipuladorId", r."discipuladoId", r."fechaInicio", r."activo", r."notas"
@@ -218,6 +224,7 @@ router.get('/arbol/personas', requireAuth, async (req, res) => {
 router.post('/arbol', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+  await ensureArbolTable()
   const { discipuladorId, discipuladoId, fechaInicio, notas } = req.body || {}
   if (!discipuladorId || !discipuladoId) return res.status(400).json({ error: 'discipuladorId y discipuladoId son requeridos' })
   if (Number(discipuladorId) === Number(discipuladoId)) return res.status(400).json({ error: 'Una persona no puede discipularse a sí misma' })
@@ -249,6 +256,7 @@ router.post('/arbol', requireAuth, async (req, res) => {
 router.delete('/arbol/:id', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+  await ensureArbolTable()
   await pgExec(
     `UPDATE "DiscipuladoRelacion" SET "activo"=false,"updatedAt"=NOW()
      WHERE "id"=$1 AND "iglesiaId"=$2`,
