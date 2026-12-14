@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Evaluación de pricing: opciones por plan para diferenciar y justificar (sin cambios de código) — 2026-12-15
+
+**Estado actual:** evaluación estructurada (comando Eval) de la arquitectura de planes: la página publica bien, pero el pricing tiene dominancia entre segmentos que hay que decidir. Sin cambios de código en esta vuelta; decisión pendiente del usuario.
+
+### Hallazgos (evidencia en código)
+- Tiers reales (`UpgradeGate.jsx` MOD_PLAN): STARTER = dashboard/personas/grupos/perfil/checkin/comunicados/seguimiento/discipulado/analytics; PRO suma asistencia/calendario/mensajes/alertas/reportes/historial/consolidación/configuración; MAX suma usuarios/permisos/excel-ia/asistente-ia/backup/premium.
+- Escalera individual sana y monótona tras el swap (0/12/19/25; personas 50/150/500/1000; WA 0/150/500/1500; US$/persona 0,08→0,038→0,025), pero el salto Pro→Max es de solo US$6 con el triple de WhatsApp + IA + backup: Max canibaliza a Pro.
+- **Church 100 (US$129, tier PRO, 100 personas) está dominado por Max (US$25, tier MAX, 1.000 personas)**: solo lo supera en WA (2.000 vs 1.500) y SMS (100 vs 50). Church 500/1000 igual quedan justificados ante Max solo por volumen WA/SMS (8.000/300 y 20.000/800), no por capacidad ni features.
+- Inconsistencia página↔código: la tabla de `/descargar` agrupa “Mensajes, alertas y seguimiento” como PRO+, pero seguimiento/discipulado/analytics/comunicados son tier STARTER en MOD_PLAN.
+- Economía WhatsApp: al costo referencial ~US$0,02/msg, el incluido de Max (1.500) y Church 1000 (20.000) deja margen fino si se usa al límite.
+
+### Recomendación (no implementada, requiere decisión)
+- Diferenciar con lo ya existente: mover analytics a PRO; usuarios básicos a PRO (permisos avanzados quedan MAX); backup/sedes/asientos como exclusivos congregacionales.
+- Nuevo por definir en `billing.js` si se aprueba: `seatsLimit` (usuarios por plan) y `sedesLimit`/`multiIglesia` (1 en Individual; 3 en Church 500; ilimitado/red en Church 1000) + backup incluido en todo Congregacional. Sin esos campos, Church 100 no tiene justificación frente a Max: o se le baja el precio, o se lo fusiona en Max + pack de WhatsApp.
+- Corregir en la tabla la fila de seguimiento (STARTER incluye seguimiento/discipulado/comunicados/analytics) cuando se apruebe la matriz.
+
+### Verificación
+- Scripts de monotonía/costo por persona y por WhatsApp sobre `COMMERCIAL_PLANS`; lectura de `MOD_PLAN` (`UpgradeGate.jsx:12-23`) y features por plan (`commercialPlans.js`). Puntaje de la evaluación: 58/100 (FAIL por dominancia Pro/Max y Church vs Max, no por la página).
+
+---
+
 ## /descargar orientada a venta: hero con producto, destacados y mobile — 2026-12-14
 
 **Estado actual:** la página de descargas se rediseñó para convertir (registro gratis primero, descargas secundarias visibles) con el blueprint aprobado: hero con la captura de escritorio y stats verificables de la home, sección “¿Cómo empezás?”, Mac fusionada en una card, planes con badges/CTA primario/columna fija, FAQ con contacto pre-registro y pulido mobile/a11y. Un solo archivo tocado: `landing/descargar.html` (sin backend, sin JS nuevo salvo el ajuste `aria-pressed` del toggle, sin assets nuevos).
@@ -56,7 +77,7 @@
 - Test real vía Resend a `soporte@churchsystem.com.ar` (id `01a276b9-…`): llegó a la bandeja de Gmail como primer mensaje, con el `To: soporte@…` preservado → los filtros de Gmail por `to:` funcionan para etiquetar por canal. `resolveContactMailbox('soporte')` ya devuelve `soporte@…` (no fallback) y `/health` OK tras el restart.
 
 ### Pendiente
-- Filtros/etiquetas en Gmail por alias (`to:soporte@…` → Soporte, ídem contacto/ventas/legal/seguridad) para ordenar la bandeja única.
+- Filtros/etiquetas en Gmail por alias: **hechos** el 2026-12-15 desde el navegador (cuenta `valentin.alvarez.gg@gmail.com`). Cinco filtros `to:<alias>@churchsystem.com.ar` con acción «Aplicar la etiqueta» (Soporte/Contacto/Ventas/Legal/Seguridad) + «Nunca enviarlo a Spam», aplicados también a las conversaciones existentes que coincidían (soporte 3 incl. el test, contacto 0, ventas 1, legal 2, seguridad 1). Las 5 etiquetas se ven en la sidebar de Gmail; la mail de prueba ya muestra el chip «Soporte».
 - Si Workspace se reactiva algún día, revertir MX a Google (los registros viejos quedaron en esta bitácora) y borrar los de Cloudflare.
 
 ---
