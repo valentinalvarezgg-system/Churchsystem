@@ -45,6 +45,24 @@
 
 ---
 
+## Test HTTP permanente del check-in en CI (opción D) — 2026-12-14
+
+**Estado actual:** la regresión del check-in (match por nombre + QR vencido) quedó cubierta por un test HTTP real que corre en cada push: monta solo el router de check-in en Express contra Postgres, siembra iglesia/persona/cultos temporales y verifica los tres comportamientos cerrados en Fase 0.
+
+### Cambios aplicados
+- `backend/tests/fixtures/checkin-schema.sql`: dump schema-only (sin datos) de las 5 tablas del check-in (Iglesia, Persona, Culto, Asistencia, Familiar) desde la DB local, sin líneas `SET transaction_timeout`/meta-comandos y sin la FK a `"User"` (tabla fuera del fixture a propósito).
+- `backend/tests/checkin-http.test.js`: carga el fixture (simple-query con `Pool` directo — `pgExec` con `[]` usa protocolo extendido y rechaza lotes multi-sentencia en DB fresca), siembra y limpia sus filas, y prueba: QR de culto pasado → 403 / de hoy → 200; registrar nuevo con el mismo primer nombre crea visitante nuevo sin tocar teléfono de la existente; registrar existente sin match → 400 sin crear persona. Sin `DATABASE_URL` se saltea.
+- La CI ya existente (`check-backend` con Postgres 16 efímero + `node --test backend/tests/*.test.js`) lo corre sin cambios de workflow.
+
+### Verificación
+- Local contra la DB real: 3/3 (con limpieza verificada: 0 iglesias de test residuales). Local contra DB recién creada (fixture completo desde cero): 3/3.
+- CI run 49379765197 **success**: el fixture carga en Postgres 16 efímero y los 3 casos pasan junto al resto de la suite.
+
+### Pendiente
+- Menú siguiente sin decidir: push FCM en Android (B) o activación de pagos/donación (C), cuando se quiera retomar.
+
+---
+
 ## Release v3.2.1-beta: assets alineados al tag — 2026-12-14
 
 **Estado actual:** bump de versión a `3.2.1-beta` en los 4 `package.json` y `frontend/src/version.js` (README actualizado con sección Novedades v3.2.1-beta). El tag `v3.2.1-beta` en `valentinalvarezgg-system/Churchsystem` dispara las CI de Desktop y Android, que reconstruyen todo desde el tag: a partir de acá los assets de la Release corresponden 1:1 al código tagueado (hasta ahora los assets desktop eran de build local post-tag).
