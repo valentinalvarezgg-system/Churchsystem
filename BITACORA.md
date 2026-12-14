@@ -246,6 +246,23 @@
 
 ---
 
+## IA activada: API key de Groq cargada en la iglesia 2 — 2026-12-14
+
+**Estado actual:** el Asistente Pastoral IA ya funciona en producción para la iglesia 2 (GODHOUSE): proveedor `groq`, modelo `openai/gpt-oss-20b`, clave válida verificada con una llamada real.
+
+### Cambios aplicados
+- Cargada la `groq_key` gratuita aportada por Valentín en `Configuracion` de la iglesia 2 (valor nunca registrado en este archivo, commits ni logs; solo se verificó longitud/prefijo `gsk_`). `ia_proveedor` ya estaba en `groq` por la entrada anterior. Sin cambios de código.
+
+### Verificación
+- `GET /ia/estado` → `{activa:true, proveedor:"groq", modelo:"openai/gpt-oss-20b", groq_ok:true}`.
+- `POST /ia/chat` con pregunta de prueba → 200 con respuesta real de Groq en español, en ~segundos.
+
+### Pendiente
+- Rotar la clave en console.groq.com cuando sea conveniente y reemplazarla en Configuración → IA: la clave pasó por el chat, así que por higiene conviene revocarla y emitir una nueva (el reemplazo desde la UI no requiere tocar servidor).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## IA: un solo proveedor (Groq gratis) ya configurado — 2026-12-14
 
 **Estado actual:** la IA del sistema quedó con **un único proveedor visible y predeterminado: Groq** (gratis, sin tarjeta), modelo `openai/gpt-oss-20b`. Anthropic/OpenAI ya no se ofrecen en Configuración; el backend los sigue aceptando como respaldo silencioso si hubiera una clave cargada, pero nada los selecciona por defecto. Falta solo que cada iglesia pegue su API key gratuita de Groq en Configuración → IA (no existe ninguna clave en DB ni en `.env`, verificado sin leer valores).
