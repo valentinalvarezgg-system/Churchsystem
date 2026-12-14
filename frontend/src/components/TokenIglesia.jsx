@@ -37,7 +37,7 @@ export function TokenIglesiaAdmin() {
         <button onClick={copiar} className="btn btn-primary btn-sm" style={{fontFamily:'inherit',letterSpacing:0,fontSize:13}}>{copiado?'OK Copiado':'Copiar'}</button>
       </div>}
       <div style={{marginTop:12,display:'flex',justifyContent:'flex-end',gap:8}}>
-        <button onClick={regenerar} className="btn btn-ghost btn-sm" style={{fontSize:12,color:confirm?'var(--c-error)':'var(--text-muted)'}}>{confirm?'Confirmar regenerar':'Regenerar token'}</button>
+        <button onClick={regenerar} className="btn btn-ghost btn-sm" style={{fontSize:12,color:confirm?'var(--c-danger)':'var(--text-muted)'}}>{confirm?'Confirmar regenerar':'Regenerar token'}</button>
         {confirm&&<button onClick={()=>setConfirm(false)} className="btn btn-ghost btn-sm" style={{fontSize:12}}>Cancelar</button>}
       </div>
       <p style={{fontSize:12,color:'var(--text-muted)',marginTop:12}}>Al regenerar, el token anterior deja de funcionar. Miembros ya unidos no se afectan.</p>
@@ -64,7 +64,7 @@ export function TokenIglesiaInput({ onSuccess, label='Código de iglesia' }) {
     catch(e) { toast.error(e.message) }
     setLoading(false)
   }
-  const bc = {null:'var(--border)',validando:'var(--primary)',valido:'var(--c-success)',error:'var(--c-error)'}[estado]
+  const bc = {null:'var(--border)',validando:'var(--primary)',valido:'var(--c-success)',error:'var(--c-danger)'}[estado]
   return (
     <div>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:8,color:'var(--text-2)'}}>{label}</label>
@@ -75,7 +75,7 @@ export function TokenIglesiaInput({ onSuccess, label='Código de iglesia' }) {
       </div>
       {estado==='validando'&&<p style={{fontSize:12,color:'var(--primary)',marginTop:6}}>Verificando...</p>}
       {estado==='valido'&&iglesia&&<p style={{fontSize:12,color:'var(--c-success)',marginTop:6,fontWeight:600}}>OK Iglesia encontrada: {iglesia}</p>}
-      {estado==='error'&&<p style={{fontSize:12,color:'var(--c-error)',marginTop:6}}>Token inválido.</p>}
+      {estado==='error'&&<p style={{fontSize:12,color:'var(--c-danger)',marginTop:6}}>Token inválido.</p>}
     </div>
   )
 }

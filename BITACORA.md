@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Token de la iglesia: de Configuración a Usuarios — 2026-12-14
+
+**Estado actual:** la tarjeta «Token de la iglesia» ya no encabeza toda la página de Configuración: ahora vive en **Administración → Usuarios**, sobre la tabla de usuarios. Configuración abre directamente con su título y la sección activa.
+
+### Causa raíz
+- `TokenIglesiaAdmin` se renderizaba incondicionalmente sobre el `<div className="page-header">` de Configuración (línea 1144), visible en las 12 secciones y empujando todo hacia abajo aunque no tuviera relación con la sección abierta (p. ej. Cultos).
+- De paso: el componente usaba `var(--c-error)` (token inexistente; el real es `--c-danger`, mismo patrón ya corregido en toasts) en el botón «Confirmar regenerar» y en el borde/texto de error del input de registro.
+
+### Cambios aplicados
+- `Configuracion.jsx`: fuera la tarjeta y su import.
+- `Users.jsx`: import + `<TokenIglesiaAdmin />` tras el page-header «Usuarios del sistema». El componente ya devuelve `null` si el rol no es PASTOR_GENERAL, así que ningún otro rol ve huecos; la ruta ya estaba restringida a ADMIN_ROLES.
+- `TokenIglesia.jsx`: `--c-error` → `--c-danger` (3 ocurrencias). Backend sin cambios (mismo endpoint `/iglesia/token`).
+- Service worker: caché `church-system-v29` → `v30` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados.
+
+### Verificación
+- Build frontend OK en ambas copias; en el chunk compilado, `Users-*.js` referencia `TokenIglesia` (1) y `Configuracion-*.js` no (0); el componente quedó en su chunk compartido `TokenIglesia-*.js`. Producción `/health` 200 sin reinicio de backend (solo frontend estático).
+
+### Pendiente
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Configuración → WhatsApp: simplificada a 3 campos (y el token nunca se guardaba) — 2026-12-14
 
 **Estado actual:** la sección WhatsApp de `/app/configuracion` quedó reducida a los 3 datos esenciales de Meta; el resto vive en «Configuración avanzada» cerrada. La iglesia 2 sigue sin datos de WhatsApp cargados (modo demo), ahora con el alta posible desde la UI. Repo y producción, verificado en vivo.

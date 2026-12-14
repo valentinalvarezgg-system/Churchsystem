@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
+import { TokenIglesiaAdmin } from '../components/TokenIglesia.jsx'
 import { useOrientation } from '../hooks/useOrientation.js'
 
 const ROLES  = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION','STAFF','LIDER']
@@ -49,6 +50,7 @@ export default function Users() {
           <h1 className="page-title">Usuarios del sistema</h1>
           <button className="btn btn-primary" onClick={()=>openModal()}>+ Nuevo usuario</button>
         </div>
+        <TokenIglesiaAdmin />
         <div className="card" style={{padding:0, overflowX:'auto'}}>
           {isPhone
             ? <UsersPhone users={users} openModal={openModal} toggle={toggle} />
