@@ -66,6 +66,25 @@
 
 ---
 
+## P3+P8: error pages i18n y tests HTTP de auth/aislamiento — 2026-12-14
+
+**Estado actual:** cerrados los dos puntos de código puro del plan (sin gates del usuario): las pantallas de error brandeadas hablan es/pt/en según `Accept-Language`, y la suite de CI ahora cubre login/refresh/replay, plan por iglesia y aislamiento entre tenants en check-in, además de lo que ya había.
+
+### Cambios aplicados
+- `lib/error-page.js`: diccionarios es/pt/en (títulos/mensajes de 400/404/409/500/503, botones y footer), `lang` dinámico en `<html lang>` y selección por `Accept-Language` en `sendBrandedError`. Las APIs siguen respondiendo JSON.
+- `backend/tests/auth-http.test.js` (nuevo): monta `/auth` + `/plan` en puerto efímero contra DB real — password incorrecta 401, login correcto 200 con cookie, rotación de refresh (la cookie vieja replayada da 401), `/auth/me` y `/plan/me` devuelven la iglesia/plan propios, sin token 401. Siembra 2 iglesias/usuarios y limpia todo; en DB fresca carga el fixture compartido y crea las tablas mínimas que tocan auth/plan/auditoría (`User`, `Configuracion`, `AuditLog`, `suscripciones`) calificadas `public.` (el fixture deja `search_path=''` en la conexión).
+- `backend/tests/checkin-http.test.js`: nuevo caso de aislamiento — con token de la iglesia A, `buscar` no devuelve a la persona homónima de B, y `registrar` con `personaId` de B resuelve a la persona de A (el lookup filtra por iglesia del culto).
+- CI (`deploy.yml`): tests con `--test-concurrency=1` — dos archivos cargando el mismo fixture en paralelo chocaban en el catálogo (`pg_type_typname_nsp_index`).
+
+### Verificación
+- Render de error-pages por import directo: PT/EN/ES con su `lang` y textos (`Página não encontrada`, `Something went wrong`) OK.
+- Local contra DB real: 8/8 (auth 4 + check-in 4). Local contra DB recién creada (simula CI vacío): auth 4/4. CI run 49390101793 **success** en PG16 efímero con la suite secuencial completa.
+
+### Pendiente
+- Siguen abiertos a propósito: P10/P11 (UI de Finanzas y Oración, hoy redirigen a `/` con backend listo), P9 (upgrade de dependencias, ya con red de tests), y los gates de usuario (test FCM/scanner en teléfono, credenciales MP, cuentas cloud/store).
+
+---
+
 ## Test HTTP permanente del check-in en CI (opción D) — 2026-12-14
 
 **Estado actual:** la regresión del check-in (match por nombre + QR vencido) quedó cubierta por un test HTTP real que corre en cada push: monta solo el router de check-in en Express contra Postgres, siembra iglesia/persona/cultos temporales y verifica los tres comportamientos cerrados en Fase 0.
