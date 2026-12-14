@@ -5,7 +5,6 @@ import { pgExec, pgOne, pgMany } from './pg.js'
 
 const ACCESS_TTL = '15m'
 const REFRESH_DAYS = 30
-const OLD_TOKEN_RE = /^[0-9a-f]{96}$/i   // tokens legacy (hex 96 chars, texto plano)
 const OAUTH_BRIDGE_TTL_MS = 5 * 60 * 1000
 
 const SESSIONS_SCHEMA_SQL = `
@@ -150,7 +149,7 @@ export async function issueSession(usuario, req, res = null, opciones = {}) {
   return { sessionId, accessToken, refreshToken, user: payload, expiresIn: ACCESS_TTL }
 }
 
-async function rotateSessionById(sessionId) {
+async function rotateSessionById(sessionId, expectedHash = null) {
   await ensureSessionsSchema()
   const sesion = await pgOne(
     `SELECT * FROM sesiones_auth
@@ -164,55 +163,30 @@ async function rotateSessionById(sessionId) {
 
   const newRefresh = crypto.randomBytes(48).toString('base64url')
   const newHash = hash(newRefresh)
-  await pgExec(
-    'UPDATE sesiones_auth SET token_hash=$1, ultimo_uso_at=NOW() WHERE id=$2',
-    [newHash, sesion.id]
-  )
+  // Con expectedHash la rotación es compare-and-swap: si otro request ya
+  // rotó este token (race entre tabs o reuso de token robado), el UPDATE
+  // no matchea y el perdedor recibe SESION_INVALIDA. Sin expectedHash
+  // (bridge OAuth, token de un solo uso ya consumido) rota por id.
+  const upd = expectedHash
+    ? await pgExec(
+        'UPDATE sesiones_auth SET token_hash=$1, ultimo_uso_at=NOW() WHERE id=$2 AND token_hash=$3',
+        [newHash, sesion.id, expectedHash]
+      )
+    : await pgExec(
+        'UPDATE sesiones_auth SET token_hash=$1, ultimo_uso_at=NOW() WHERE id=$2',
+        [newHash, sesion.id]
+      )
+  if (!upd.rowCount) {
+    throw Object.assign(new Error('Sesión inválida'), { code: 'SESION_INVALIDA' })
+  }
   return { sesion, refreshToken: newRefresh }
 }
 
 // ── refreshSession ────────────────────────────────────────────────────────────
 // Devuelve { sesion, refreshToken } donde sesion tiene usuario_id e iglesia_id.
-// Maneja backward-compat: tokens legacy hex-96 se migran automáticamente.
 export async function refreshSession(refreshToken) {
   await ensureSessionsSchema()
-  // ── Compat: token legacy hex 96 chars (formato anterior) ──
-  if (OLD_TOKEN_RE.test(refreshToken)) {
-    const oldRow = await pgOne(
-      `SELECT * FROM "user_sessions"
-       WHERE "refreshToken"=$1 AND "revoked"=0
-         AND ("expiresAt")::timestamptz > NOW()
-       LIMIT 1`,
-      [refreshToken]
-    )
-    if (!oldRow) throw Object.assign(new Error('Sesión inválida'), { code: 'SESION_INVALIDA' })
-
-    const newRefresh = crypto.randomBytes(48).toString('base64url')
-    const newHash = hash(newRefresh)
-    const sessionId = crypto.randomUUID()
-
-    await pgExec(
-      `INSERT INTO sesiones_auth
-        (id, usuario_id, iglesia_id, scope, token_hash, dispositivo, ip, expira_at)
-       VALUES ($1, $2, $3, 'ADMIN', $4, $5, $6, $7)`,
-      [
-        sessionId, oldRow.userId, null, newHash,
-        String(oldRow.userAgent || '').slice(0, 120),
-        String(oldRow.ip || ''),
-        new Date(oldRow.expiresAt).toISOString(),
-      ]
-    )
-    await pgExec(
-      'UPDATE "user_sessions" SET "revoked"=1,"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$1',
-      [oldRow.id]
-    )
-
-    const sesion = await pgOne('SELECT * FROM sesiones_auth WHERE token_hash=$1 LIMIT 1', [newHash])
-    logger.info({ userId: oldRow.userId }, 'Token legacy migrado a sesiones_auth')
-    return { sesion, refreshToken: newRefresh }
-  }
-
-  // ── Formato nuevo: buscar por hash ──
+  // Buscar por hash y rotar con CAS (un solo ganador por token).
   const tokenHash = hash(refreshToken)
   const sesion = await pgOne(
     `SELECT * FROM sesiones_auth
@@ -227,7 +201,7 @@ export async function refreshSession(refreshToken) {
   }
 
   // Rotación: nuevo token, actualizar hash
-  return rotateSessionById(sesion.id)
+  return rotateSessionById(sesion.id, tokenHash)
 }
 
 // ── Revocación ────────────────────────────────────────────────────────────────
@@ -244,22 +218,10 @@ export async function revocarTodas(usuarioId) {
     'UPDATE sesiones_auth SET revocado_at=NOW() WHERE usuario_id=$1 AND revocado_at IS NULL',
     [Number(usuarioId)]
   )
-  // Revocar también sesiones legacy en user_sessions
-  await pgExec(
-    'UPDATE "user_sessions" SET "revoked"=1,"updatedAt"=CURRENT_TIMESTAMP WHERE "userId"=$1 AND "revoked"=0',
-    [Number(usuarioId)]
-  ).catch(() => {})
 }
 
 export async function revocarPorToken(refreshToken) {
   if (!refreshToken) return
-  if (OLD_TOKEN_RE.test(refreshToken)) {
-    await pgExec(
-      'UPDATE "user_sessions" SET "revoked"=1,"updatedAt"=CURRENT_TIMESTAMP WHERE "refreshToken"=$1',
-      [refreshToken]
-    ).catch(() => {})
-    return
-  }
   const tokenHash = hash(refreshToken)
   await pgExec(
     'UPDATE sesiones_auth SET revocado_at=NOW() WHERE token_hash=$1',

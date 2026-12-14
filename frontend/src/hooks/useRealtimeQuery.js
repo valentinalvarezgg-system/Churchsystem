@@ -55,13 +55,28 @@ export function useRealtimeQuery(key, loader, deps = [], options = {}) {
 
     const onChange = () => load()
 
+    // Tab oculta = sin polling (ahorra queries/batería); al volver, recarga.
+    let timer = null
+    const startTimer = () => {
+      if (!timer && intervalMs && !document.hidden) timer = window.setInterval(load, intervalMs)
+    }
+    const stopTimer = () => {
+      if (timer) { window.clearInterval(timer); timer = null }
+    }
+    const onVisibility = () => {
+      if (document.hidden) stopTimer()
+      else { load(); startTimer() }
+    }
+
     window.addEventListener('church:data-changed', onChange)
-    const timer = intervalMs ? window.setInterval(load, intervalMs) : null
+    document.addEventListener('visibilitychange', onVisibility)
+    startTimer()
 
     return () => {
       mountedRef.current = false
       window.removeEventListener('church:data-changed', onChange)
-      if (timer) window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      stopTimer()
     }
   }, [load, enabled, intervalMs, key])
 

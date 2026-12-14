@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Fase 1 del plan post-audit: sesiones, DB, pagos y caché — 2026-12-14
+
+**Estado actual:** ejecutada la Fase 1: la rotación de refresh es atómica (compare-and-swap), las sesiones legacy en texto plano se eliminaron tras verificar 0 filas, el pool de Postgres falla cerrado sin CA en producción y tiene timeout de query, el webhook de Mercado Pago verifica el monto contra el precio antes de activar un plan, y stats quedó con caché de 30s. Hallazgo colateral importante: el runner de producción no exportaba `NODE_ENV=production`, así que varios guards de producción estaban inactivos en vivo (página `/setup` habilitada, códigos de verificación devueltos en respuestas, emails en modo demo); ya corregido.
+
+### Cambios aplicados
+- Sesiones (`lib/sessions.js`): `rotateSessionById(id, expectedHash)` rota con CAS (`UPDATE ... WHERE id AND token_hash`); el perdedor de una race recibe `SESION_INVALIDA`. El frontend ya tenía el retry equivalente (fallback a `/auth/oauth-bridge` en Login/Registro), así que no hizo falta tocarlo. Compatibilidad legacy eliminada: rama de migración en `refreshSession`, revocaciones legacy y el `CREATE TABLE user_sessions` en `godmode.js`; la tabla se dropeó en producción tras contar **0 filas totales y 0 activas**.
+- Postgres (`lib/pg.js`): en producción sin CA verificada el proceso no arranca (antes degradaba a no verificar el certificado); `query_timeout: 15000` en el pool.
+- Mercado Pago (`routes/subscriptions.js`): comparación del secret con `timingSafeEqual`; fail-closed en producción si falta `MP_WEBHOOK_SECRET` (hoy no está seteado y el token está en modo TEST: pagos siguen en standby). En `procesarWebhookSuscripcion`, antes de activar: el monto de MP debe coincidir con el guardado al crear (`monto_ars`, así una suba de precio posterior no bloquea renovaciones) o con el precio actual del plan en la primera activación; si no coincide, no se activa y queda log de error.
+- Stats (`routes/stats.js`): caché en memoria de 30s por iglesia para overview y premium (con poda al superar 200 entradas); cumpleaños filtrados en SQL por ventana MM-DD de 30 días (cruza fin de año) y sin traer `telefono`. `useRealtimeQuery` pausa el polling con la tab oculta y recarga al volver. Service worker: caché `v67` → `v68`.
+- Runner de producción (`~/.local/bin/church-backend-runner.sh`, fuera de git): agregado `export NODE_ENV=production` (el script del repo ya lo tenía). Efectos colaterales sanos: cookies `Secure`, errores 500 genéricos sin stack, página `/setup` deshabilitada en la web pública, códigos de verificación ya no viajan en respuestas, y los emails salen por el proveedor configurado en vez de modo demo.
+
+### Verificación
+- Sintaxis backend OK y build frontend OK. Deploy con espejo completo de `backend/src/` + dist y reinicio por launchd.
+- Test en vivo (usuario temporal, limpio al final): dos refresh simultáneos con el mismo token → **200 y 401** (un solo ganador); retry con el token nuevo del ganador → 200. Dos `GET /stats/overview` seguidos → mismo cuerpo (caché). Webhook MP sin secret → **503**. `GET /setup` en producción → fallback SPA (página de setup deshabilitada). `/health` 200 local y público.
+
+### Pendiente
+- Fase 2: tests de comportamiento, segunda copia de backups + restore de prueba, CSP report-only → enforce.
+- Activar Mercado Pago real requiere credenciales de producción **y** `MP_WEBHOOK_SECRET` (sin el secret, el webhook responde 503 a propósito).
+- Fase 3: delta KPI correctos en `/analytics/resumen`; decisión de roles para datos ex Vista Ejecutiva.
+
+---
+
 ## Fase 0 del plan post-audit: check-in, QR, rate limits y limpieza — 2026-12-14
 
 **Estado actual:** ejecutada la Fase 0 del plan de acción (post audit + review): el check-in público ya no matchea personas por nombre solo, el QR vence fuera del día del culto, no hay más límite global por IP, los 5 delta KPI con ventana equivocada salieron de Analytics, y se borraron el middleware de tenant muerto, la duplicación SSE y el cálculo de `tendencia` que nadie leía. Nada de esto cambia el flujo normal de uso.

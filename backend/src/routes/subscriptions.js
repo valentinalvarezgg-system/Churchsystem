@@ -493,7 +493,8 @@ async function verifyPayPalWebhook(req) {
 function verifyMpWebhook(req) {
   if (!MP_WEBHOOK_SECRET) return false
   const incoming = String(req.query.secret || req.headers['x-webhook-secret'] || '')
-  return incoming && incoming === MP_WEBHOOK_SECRET
+  if (!incoming || incoming.length !== MP_WEBHOOK_SECRET.length) return false
+  return crypto.timingSafeEqual(Buffer.from(incoming), Buffer.from(MP_WEBHOOK_SECRET))
 }
 
 router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), async (req, res) => {
@@ -727,6 +728,8 @@ router.put('/subscriptions/:id/cancel', requireAuth, requireRol('PASTOR_GENERAL'
 
 async function handleMercadoPagoWebhook(req, res) {
   try {
+    // Fail-closed en producción: sin secret configurado no se procesan webhooks.
+    if (process.env.NODE_ENV === 'production' && !MP_WEBHOOK_SECRET) return res.status(503).json({ ok: false, error: 'Webhook no configurado' })
     if (MP_WEBHOOK_SECRET && !verifyMpWebhook(req)) return res.status(401).json({ ok: false, error: 'Invalid webhook signature' })
 
     const eventType = String(req.body?.type || req.body?.topic || req.body?.action || '')
@@ -980,7 +983,7 @@ async function procesarWebhookSuscripcion(iglesiaId, preapprovalId, mpData) {
   const proximoCobro = mpData.next_payment_date || null
 
   const sus = await pgOne(
-    `SELECT id, plan, estado, last_event, gracia_hasta FROM suscripciones WHERE preapproval_id=$1 LIMIT 1`,
+    `SELECT id, plan, estado, last_event, gracia_hasta, monto_ars FROM suscripciones WHERE preapproval_id=$1 LIMIT 1`,
     [preapprovalId]
   ).catch(() => null)
 
@@ -994,6 +997,21 @@ async function procesarWebhookSuscripcion(iglesiaId, preapprovalId, mpData) {
     || 'PRO'
 
   if (statusRaw === 'authorized') {
+    // Monto esperado: el guardado al crear la suscripción (renovaciones,
+    // aunque el precio del plan haya cambiado después) o, en la primera
+    // activación, el precio actual del plan. Si no coincide, no se activa.
+    const montoMp = Number(mpData.auto_recurring?.transaction_amount || 0)
+    let esperado = sus?.monto_ars != null ? Number(sus.monto_ars) : null
+    if (esperado == null) {
+      const freqRef = String(mpData.external_reference || '').split('|')[3] || 'monthly'
+      let planRow = null
+      try { planRow = await getPlan(planKey, asFrequency(freqRef)) } catch { planRow = null }
+      esperado = planRow ? Number(planRow.price_ars || 0) : null
+    }
+    if (!esperado || Math.abs(montoMp - esperado) > 0.005) {
+      logger.error({ iglesiaId, preapprovalId, planKey, montoMp, esperado }, 'MP webhook: monto no coincide con el plan — no se activa')
+      return
+    }
     await syncSubscriptionRecord({
       iglesiaId,
       proveedor: 'mercadopago',

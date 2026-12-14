@@ -46,12 +46,18 @@ const DATABASE_URL = process.env.DATABASE_URL || ''
 if (!DATABASE_URL) throw new Error('DATABASE_URL no configurado')
 
 const isLocalhost = /localhost|127\.0\.0\.1/.test(DATABASE_URL)
+// Fail-closed: en producción, sin CA verificada no se conecta (nada de
+// aceptar cualquier certificado). Localhost no usa SSL, no aplica.
+if (!isLocalhost && process.env.NODE_ENV === 'production' && !sslConfig.rejectUnauthorized) {
+  throw new Error('DB SSL: sin CA local en producción — abortando (revisá /etc/ssl o el bundle en backend/ssl)')
+}
 const pool = new Pool({
   connectionString: cleanConnectionString(DATABASE_URL),
   ssl: isLocalhost ? false : sslConfig,
   max: Number(process.env.PG_POOL_MAX || 12),
   idleTimeoutMillis: 20000,
   connectionTimeoutMillis: 10000,
+  query_timeout: 15000,
 })
 
 pool.on('error', err => {

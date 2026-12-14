@@ -128,7 +128,27 @@ async function weeklyTrendStats(iglesiaId, weeks = 12) {
   return result
 }
 
+// Caché en memoria por iglesia (un solo proceso hoy): el dashboard polea
+// cada 10s y overview/premium suman ~27 queries por llamada.
+const statsCache = new Map()
+const STATS_CACHE_TTL_MS = 30000
+function cacheStatsGet(key) {
+  const hit = statsCache.get(key)
+  if (!hit) return null
+  if (Date.now() - hit.at > STATS_CACHE_TTL_MS) { statsCache.delete(key); return null }
+  return hit.data
+}
+function cacheStatsSet(key, data) {
+  if (statsCache.size > 200) {
+    const now = Date.now()
+    for (const [k, v] of statsCache) if (now - v.at > STATS_CACHE_TTL_MS) statsCache.delete(k)
+  }
+  statsCache.set(key, { at: Date.now(), data })
+}
+
 async function dashboardStats(iglesiaId) {
+  const cachedOverview = cacheStatsGet('ov:' + iglesiaId)
+  if (cachedOverview) return cachedOverview
   await ensureOperationalTenantDataSynced(iglesiaId)
   const hoy = dateKey()
   const mesActual = monthKey()
@@ -241,9 +261,16 @@ async function dashboardStats(iglesiaId) {
       [iglesiaId]
     ),
     pgMany(
-      `SELECT "id","nombre","apellido","fechaNacimiento","telefono"
+      `SELECT "id","nombre","apellido","fechaNacimiento"
          FROM "Persona"
-        WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL AND "fechaNacimiento" IS NOT NULL AND "fechaNacimiento" != ''`,
+        WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL AND "fechaNacimiento" IS NOT NULL AND "fechaNacimiento" != ''
+          AND (
+            (TO_CHAR(CURRENT_DATE,'MM-DD') <= TO_CHAR(CURRENT_DATE + 30,'MM-DD')
+             AND SUBSTRING("fechaNacimiento" FROM 6 FOR 5) BETWEEN TO_CHAR(CURRENT_DATE,'MM-DD') AND TO_CHAR(CURRENT_DATE + 30,'MM-DD'))
+            OR (TO_CHAR(CURRENT_DATE,'MM-DD') > TO_CHAR(CURRENT_DATE + 30,'MM-DD')
+             AND (SUBSTRING("fechaNacimiento" FROM 6 FOR 5) >= TO_CHAR(CURRENT_DATE,'MM-DD')
+               OR SUBSTRING("fechaNacimiento" FROM 6 FOR 5) <= TO_CHAR(CURRENT_DATE + 30,'MM-DD')))
+          )`,
       [iglesiaId]
     ),
     pgMany(
@@ -307,7 +334,7 @@ async function dashboardStats(iglesiaId) {
     crecimientoMensual.push({ mes, nuevos: Number(crecimientoMap.get(mes) || 0) })
   }
 
-  return {
+  const result = {
     totales: {
       personas,
       activos,
@@ -330,9 +357,13 @@ async function dashboardStats(iglesiaId) {
     actividadReciente,
     syncedAt: new Date().toISOString(),
   }
+  cacheStatsSet('ov:' + iglesiaId, result)
+  return result
 }
 
 async function premiumDashboardStats(iglesiaId) {
+  const cachedPremium = cacheStatsGet('pr:' + iglesiaId)
+  if (cachedPremium) return cachedPremium
   await ensureOperationalTenantDataSynced(iglesiaId)
   const mesActual = monthKey()
   const mesPasado = previousMonthKey()
@@ -402,7 +433,7 @@ async function premiumDashboardStats(iglesiaId) {
     ),
   ])
 
-  return {
+  const result = {
     kpis: {
       personas: { total: n(totalPersonasRow), variacion: variation(n(nuevosMesRow), n(nuevosMesPasadoRow)) },
       asist: { promedio: asistenciaActual.promedio, variacion: variation(asistenciaActual.promedio, asistenciaPasada.promedio) },
@@ -418,6 +449,8 @@ async function premiumDashboardStats(iglesiaId) {
     },
     syncedAt: new Date().toISOString(),
   }
+  cacheStatsSet('pr:' + iglesiaId, result)
+  return result
 }
 
 router.get('/', requireAuth, async (req, res) => {
