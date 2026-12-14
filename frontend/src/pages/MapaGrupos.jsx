@@ -53,8 +53,15 @@ export default function MapaGrupos() {
     const map = L.map(mapRef.current, { zoomControl: true }).setView([-34.6037, -58.3816], 11)
     mapInst.current = map
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+    // CARTO basemaps (datos © OpenStreetMap contributors © CARTO): gratuitos
+    // para Leaflet y sin clave. tile.openstreetmap.org bloquea (403) el uso
+    // directo desde apps: su política prohíbe cargar tiles desde sus servers.
+    const esOscuro = document.documentElement.getAttribute('data-theme') === 'dark'
+    L.tileLayer(esOscuro
+      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+      subdomains: 'abcd',
       maxZoom: 19
     }).addTo(map)
 
@@ -165,7 +172,7 @@ export default function MapaGrupos() {
                 </p>
               </div>
             )}
-            <div ref={mapRef} style={{ width:'100%', height:'100%' }} />
+            <div ref={mapRef} style={{ width:'100%', height:'100%', background:'var(--bg)' }} />
           </div>
 
           {/* Panel lateral info */}
@@ -210,7 +217,7 @@ function EditCoordsModal({ item, onClose, onSave }) {
     if (!direccion.trim()) return toast.error('Ingresá una dirección')
     setBuscando(true)
     try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(direccion)}&limit=1`)
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=es&q=${encodeURIComponent(direccion)}&limit=1`)
       const results = await r.json()
       if (results.length) {
         setLat(results[0].lat)

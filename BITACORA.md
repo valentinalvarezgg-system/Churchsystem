@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Mapa de grupos: OpenStreetMap bloqueaba las tiles (403) → CARTO — 2026-12-14
+
+**Estado actual:** el Mapa de grupos vuelve a dibujar el mapa (sin marcadores todavía si no hay coordenadas cargadas). Las tiles ya no salen de `tile.openstreetmap.org` sino de CARTO (datos © OpenStreetMap contributors © CARTO, gratis para Leaflet y sin clave).
+
+### Causa raíz (evidencia)
+- `MapaGrupos.jsx` creaba el layer con `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`: la política de uso de tiles de OpenStreetMap prohíbe que las aplicaciones carguen directamente desde sus servidores voluntarios, y estos devuelven la imagen 403 «Access blocked — App is not following the tile usage policy» en cada tile (screenshot del usuario). No era un problema de coordenadas ni del filtrado: el mapa ni siquiera llegaba a pintarse.
+
+### Cambios aplicados
+- `MapaGrupos.jsx`: layer CARTO según tema (`data-theme`): `dark_all` en oscuro, `light_all` en claro, con `{r}` retina, `subdomains:'abcd'`, `maxZoom:19` y atribución © OpenStreetMap © CARTO. Fondo del contenedor del mapa en `var(--bg)` mientras cargan las tiles. El geocodificador Nominatim (búsquedas manuales puntuales, uso permitido) suma `accept-language=es`.
+- Service worker: caché `church-system-v30` → `v31` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios (sin reinicio).
+
+### Verificación
+- Build frontend OK en ambas copias; el chunk `MapaGrupos-*.js` contiene `basemaps.cartocdn.com` y ya no contiene `tile.openstreetmap.org`.
+- Tiles CARTO verificadas con curl: `rastertiles/voyager`, `dark_all` y `light_all` → 200 `image/png`; tile de Buenos Aires (z12) en `dark_all` → 200 `image/png`. Producción `/health` 200.
+
+### Pendiente
+- Cargar coordenadas (lat/lng) de personas/grupos para ver marcadores: la pantalla lo indica con su empty state.
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Token de la iglesia: de Configuración a Usuarios — 2026-12-14
 
 **Estado actual:** la tarjeta «Token de la iglesia» ya no encabeza toda la página de Configuración: ahora vive en **Administración → Usuarios**, sobre la tabla de usuarios. Configuración abre directamente con su título y la sección activa.
