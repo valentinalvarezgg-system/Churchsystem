@@ -1,6 +1,25 @@
 # BITÁCORA — Church System
 ---
 
+## /descargar orientada a venta: hero con producto, destacados y mobile — 2026-12-14
+
+**Estado actual:** la página de descargas se rediseñó para convertir (registro gratis primero, descargas secundarias visibles) con el blueprint aprobado: hero con la captura de escritorio y stats verificables de la home, sección “¿Cómo empezás?”, Mac fusionada en una card, planes con badges/CTA primario/columna fija, FAQ con contacto pre-registro y pulido mobile/a11y. Un solo archivo tocado: `landing/descargar.html` (sin backend, sin JS nuevo salvo el ajuste `aria-pressed` del toggle, sin assets nuevos).
+
+### Cambios aplicados
+- **Hero**: bajada nueva sin repetición, CTA secundario “Descargar la app ↓” a `#descargas`, stats bar (22 módulos, 7 planes, 100% multi-tenant, 3 idiomas) y la captura de escritorio **movida** desde #pantallas (sin duplicar); #pantallas queda con teléfono + tablet y título/bajada nuevos.
+- **Sección “¿Cómo empezás?”** nueva (4 pasos reales de la home + CTA a registro) entre #pantallas y #descargas.
+- **Descargas**: macOS fusionada en una card con dos botones (Apple Silicon primario, Intel ghost); salida a registro bajo las cards; iconos decorativos con `alt=""` + `aria-hidden`.
+- **Planes**: badges “Más popular” (Pro) y “Escala” (Church 500), botón primario solo en destacados, primera columna `sticky` con fondo opaco, indicio “Deslizá la tabla →” y sombra de borde en mobile, tablas focuseables (`tabindex`+`role=region`), chip de pagos Mercado Pago/PayPal. Precios intactos (= billing).
+- **FAQ**: bajada con contacto `soporte@churchsystem.com.ar` pre-registro; preguntas nuevas “¿Necesito una cuenta para descargar?” y “¿Qué necesito para instalarla?” (requisitos reales ya publicados), espejadas en el JSON-LD `FAQPage`; recorte de la primera respuesta.
+- **A11y/mobile**: `:focus-visible` global, `--muted` #64748B→#94A3B8 y `.label`/`.no` aclarados, selector con `aria-pressed`/`aria-controls` (fuera el `tablist` incompleto), nav de chips por sección ≤900px, breakpoints 640/480 (hero apilado), `minmax(min(300px,100%),1fr)` anti-overflow en cards/steps, `scroll-margin` 118px en mobile.
+
+### Verificación
+- Greps del plan: patrones nuevos presentes en el HTML servido; precios US$0/12/19/25/129/249/499 una vez cada uno e iguales a billing; cero claims prohibidos; URLs de descarga intactas (las mismas 4); aspect-ratios de frames sin cambios; JSON-LD parsea.
+- Público: HTML actualizado servido por la copia de producción (sendFile por request, sin restart) con todos los patrones; screenshots in-app a 1440px de hero/pasos/descargas/planes (toggle Congregacional clickeado en vivo) correctos.
+- **Saltado**: emulación mobile real (el browser in-app no expone `emulate`; las reglas 640/480 replican los patrones ya probados de la home y se verificaron por CSS/HTML servido, no por render a 390px).
+
+---
+
 ## Fixes de seguridad/conectividad: IDOR en ministerios, legacy core-sync, apiBase en Documentos — 2026-12-15
 
 **Estado actual:** aplicado el plan de fixes diagnosticado por subagentes (review de código + silent-failure hunt). Gate previo OK: la copia de producción no tiene `db.js` legacy, así que el stub de core-sync no cambia comportamiento. Todo verificado y deployado a la copia local de producción.

@@ -38,7 +38,9 @@
         { "@type": "Question", "name": "¿Necesito instalar algo para empezar?", "acceptedAnswer": { "@type": "Answer", "text": "No. Church System funciona en el navegador de cualquier computadora, teléfono o tablet. Las aplicaciones de escritorio y móvil son opcionales y usan la misma cuenta." } },
         { "@type": "Question", "name": "¿Puedo empezar gratis?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. El plan Free incluye hasta 50 personas y check-in básico, sin tarjeta de crédito." } },
         { "@type": "Question", "name": "¿Cómo uso la app en iPhone o iPad?", "acceptedAnswer": { "@type": "Answer", "text": "Abrí churchsystem.com.ar/app en Safari y elegí Compartir → Agregar a Inicio. La app instalable queda en tu pantalla principal con la misma cuenta." } },
-        { "@type": "Question", "name": "¿Puedo cambiar de plan sin migrar?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. La misma cuenta conserva su iglesia, personas e historial al subir o bajar de plan." } }
+        { "@type": "Question", "name": "¿Puedo cambiar de plan sin migrar?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. La misma cuenta conserva su iglesia, personas e historial al subir o bajar de plan." } },
+        { "@type": "Question", "name": "¿Necesito una cuenta para descargar?", "acceptedAnswer": { "@type": "Answer", "text": "No. Podés descargar Windows, Mac o Android sin registrarte y probar la pantalla inicial. Para guardar tu iglesia, cargar personas y usar Church System en todos tus dispositivos, sí necesitás una cuenta: se crea gratis en el navegador, sin tarjeta." } },
+        { "@type": "Question", "name": "¿Qué necesito para instalarla?", "acceptedAnswer": { "@type": "Answer", "text": "En Windows: Windows 10 u 11 de 64 bits y alrededor de 330 MB de espacio (versión portable en ZIP, sin instalar Node.js ni bases de datos). En Mac: equipo Apple Silicon (M1 en adelante) o Intel, alrededor de 386 a 392 MB. En Android: el APK beta pesa alrededor de 26 MB. En iPhone y iPad no descargás nada: se instala desde Safari con Compartir y Agregar a pantalla de inicio. Si tu equipo no cumple estos requisitos, la versión web funciona en el navegador sin instalar nada." } }
       ]
     }
   ]
@@ -50,10 +52,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  :root{--primary:#6B5CFF;--primary-d:#4845D2;--bg:#0A0E1A;--bg2:#111827;--surface:#1E293B;--border:rgba(255,255,255,.08);--text:#F1F5F9;--text2:#CBD5E1;--muted:#64748B;--success:#22c55e;--radius:16px}
+  :root{--primary:#6B5CFF;--primary-d:#4845D2;--bg:#0A0E1A;--bg2:#111827;--surface:#1E293B;--border:rgba(255,255,255,.08);--text:#F1F5F9;--text2:#CBD5E1;--muted:#94A3B8;--success:#22c55e;--radius:16px}
   html{scroll-behavior:smooth}
   body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
   a{color:inherit}
+  :focus-visible{outline:2px solid #A78BFA;outline-offset:3px;border-radius:6px}
   .orb{position:fixed;width:560px;height:560px;border-radius:50%;filter:blur(120px);opacity:.12;pointer-events:none;z-index:0}
   .orb-1{top:-200px;right:-100px;background:var(--primary)}
   .orb-2{bottom:-220px;left:-180px;background:#06B6D4}
@@ -76,7 +79,7 @@
   .btn-primary:hover{opacity:.88}.btn-ghost:hover{background:rgba(255,255,255,.1)}
   .hero-note{font-size:13px;color:var(--muted)}
   section{position:relative;z-index:1;padding:80px 0 8px;scroll-margin-top:100px}
-  .label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--primary);margin-bottom:12px;text-align:center}
+  .label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#A78BFA;margin-bottom:12px;text-align:center}
   .section-title{font-family:'Sora',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.15;text-align:center;margin-bottom:14px}
   .section-sub{font-size:16px;color:var(--text2);max-width:640px;margin:0 auto 40px;text-align:center;line-height:1.7}
   /* Frames */
@@ -100,7 +103,7 @@
   .tablet-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
   .frame-caption{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
   /* Cards descarga */
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column}
   .card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#6B5CFF,#4845D2);margin-bottom:16px}
   .card .icon img{width:26px;height:26px;filter:brightness(0) invert(1)}
@@ -117,10 +120,11 @@
   th{background:rgba(255,255,255,.04);font-family:'Sora',sans-serif;font-size:15px}
   th .price{display:block;font-size:13px;color:#A78BFA;font-weight:600;margin-top:4px}
   th.featured,td.featured{background:rgba(107,92,255,.08)}
-  td:first-child,th:first-child{text-align:left;font-weight:600;color:var(--text);background:rgba(10,14,26,.6)}
+  td:first-child,th:first-child{text-align:left;font-weight:600;color:var(--text);background:#111827;position:sticky;left:0;z-index:2;min-width:150px;max-width:190px}
+  th:first-child{z-index:3}
   td{color:var(--text2)}
   .yes{color:var(--success);font-weight:700}
-  .no{color:#475569}
+  .no{color:#94A3B8}
   .plan-cta{display:inline-block;margin-top:6px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
   .plan-cta:hover{background:var(--primary);color:#fff}
   .table-note{font-size:13px;color:var(--muted);margin-top:14px;text-align:center}
@@ -143,10 +147,53 @@
   .footer-links{display:flex;gap:24px;flex-wrap:wrap}
   .footer-links a{color:var(--muted);text-decoration:none;font-size:13px}
   .footer-links a:hover{color:var(--text)}
+  .mobile-section-nav{display:none}
+  .table-hint{display:none;text-align:right;font-size:12px;color:var(--muted);margin:0 2px 8px}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;max-width:880px;margin:26px auto 0;padding:18px 16px;border-top:1px solid var(--border);list-style:none}
+  .hero-stat{display:flex;flex-direction:column;align-items:center;min-width:120px}
+  .hero-stat strong{font-family:'Sora',sans-serif;font-size:22px;line-height:1.1}
+  .hero-stat span{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .hero-shot{max-width:960px;margin:30px auto 0;text-align:left}
+  .hero-shot .browser-frame{margin-bottom:0}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:20px;list-style:none}
+  .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .step-num{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;font-family:'Sora',sans-serif;font-weight:800;margin-bottom:14px}
+  .step h3{font-size:17px;margin-bottom:6px}
+  .step p{font-size:14px;color:var(--text2);line-height:1.65}
+  .steps-cta{text-align:center;margin-top:28px}
+  .card-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  .card-actions .btn-primary,.card-actions .btn-ghost{margin-top:0;width:100%}
+  .download-alt{text-align:center;margin-top:28px;font-size:15px;color:var(--text2)}
+  .download-alt a{color:#A78BFA;font-weight:700}
+  .badge-pop{display:inline-block;margin-left:8px;background:var(--primary);color:#fff;font-family:'Inter',system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+  .plan-cta-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .plan-cta-primary:hover{opacity:.9;background:var(--primary)}
+  .pay-chip{width:fit-content;margin:14px auto 0;padding:8px 16px;border:1px solid var(--border);border-radius:999px;font-size:13px;color:var(--text2);background:rgba(255,255,255,.04)}
+  .pay-chip strong{color:var(--text)}
+  #faq .section-sub a{color:#A78BFA;font-weight:600}
   @media (max-width:900px){
     nav{padding:14px 20px}.nav-links{display:none}
+    .mobile-section-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;position:sticky;top:62px;z-index:90;background:rgba(10,14,26,.92);backdrop-filter:blur(12px);scrollbar-width:none}
+    .mobile-section-nav::-webkit-scrollbar{display:none}
+    .mobile-section-nav a{flex:0 0 auto;padding:8px 14px;border:1px solid var(--border);border-radius:999px;color:var(--text2);text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,.04);white-space:nowrap}
+    section{scroll-margin-top:118px}
+    .table-hint{display:block}
+    .table-wrap{box-shadow:inset -18px 0 12px -12px rgba(0,0,0,.55)}
     .device-row{grid-template-columns:1fr}
     .phone-frame{max-width:300px;margin:0 auto;width:100%}
+  }
+  @media (max-width:640px){
+    .hero-ctas{flex-direction:column;align-items:stretch}
+    .hero-stat{flex:1 1 40%}
+    .card{padding:22px}
+    .segmented{width:100%}
+    .seg-btn{flex:1;padding:10px 12px}
+    .cta-box{padding:40px 20px}
+  }
+  @media (max-width:480px){
+    .hero{padding:130px 16px 32px}
+    .nav-cta{padding:8px 14px;font-size:13px}
+    .wrap{padding:0 16px}
   }
 </style>
 </head>
@@ -167,32 +214,47 @@
   <a href="/app/registro" class="nav-cta">Empezar gratis →</a>
 </nav>
 
+<nav class="mobile-section-nav" aria-label="Secciones de la página">
+  <a href="#pantallas">Pantallas</a>
+  <a href="#como-empezar">Cómo empezás</a>
+  <a href="#descargas">Descargas</a>
+  <a href="#planes">Planes</a>
+  <a href="#faq">FAQ</a>
+</nav>
+
 <header class="hero">
   <span class="hero-badge">Windows · Mac · iPhone · iPad · Android</span>
   <h1>Tu iglesia, <em>en todas tus pantallas</em></h1>
-  <p>La misma cuenta, los mismos datos y el mismo equipo en la computadora de la oficina, la tablet del líder y el teléfono del pastor. Empezá en el navegador en minutos — las apps son opcionales.</p>
+  <p>Tu iglesia ordenada en la computadora, la tablet y el teléfono de cada líder. Empezá gratis en el navegador — descargar las apps es opcional.</p>
   <div class="hero-ctas">
     <a class="btn-primary" href="/app/registro">Crear cuenta gratis →</a>
-    <a class="btn-ghost" href="#planes">Comparar planes</a>
+    <a class="btn-ghost" href="#descargas">Descargar la app ↓</a>
   </div>
-  <p class="hero-note">Sin tarjeta de crédito · Sin capacitación técnica · En español</p>
+  <p class="hero-note">Sin descargar nada para probar · Sin tarjeta de crédito · Sin capacitación técnica</p>
+  <ul class="hero-stats">
+    <li class="hero-stat"><strong>22</strong><span>módulos activos</span></li>
+    <li class="hero-stat"><strong>7</strong><span>planes activos</span></li>
+    <li class="hero-stat"><strong>100%</strong><span>multi-tenant</span></li>
+    <li class="hero-stat"><strong>3</strong><span>idiomas (ES · PT · EN)</span></li>
+  </ul>
+  <div class="hero-shot">
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="browser-url">churchsystem.com.ar/app — Dashboard</div>
+      </div>
+      <img src="/img/app-dashboard.png" alt="Panel principal de Church System en la computadora: menú lateral, buscador y módulos de la iglesia" loading="eager" width="1275" height="757">
+    </div>
+    <p class="frame-caption">Computadora (Windows y Mac): panel completo de tu iglesia.</p>
+  </div>
 </header>
 
 <main class="wrap">
 
   <section id="pantallas" style="padding-top:24px">
     <div class="label">Así se ve</div>
-    <h2 class="section-title">Pantallas reales de la app</h2>
-    <p class="section-sub">Capturas reales de Church System funcionando: el panel de tu iglesia en la computadora, y la misma cuenta en el teléfono de cada líder.</p>
-
-    <div class="browser-frame">
-      <div class="browser-bar">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div class="browser-url">churchsystem.com.ar/app — Dashboard</div>
-      </div>
-      <img src="/img/app-dashboard.png" alt="Panel principal de Church System en la computadora: menú lateral, buscador y módulos de la iglesia" loading="lazy" width="1275" height="757">
-    </div>
-    <p class="frame-caption">Computadora (Windows y Mac): panel completo con personas, asistencia, seguimiento, reportes y administración.</p>
+    <h2 class="section-title">En el teléfono y la tablet de tu equipo</h2>
+    <p class="section-sub">El panel completo lo viste arriba en la computadora. Esto es lo que ven tus líderes en el bolsillo: asistencia, seguimiento y alertas, con su sesión de siempre.</p>
 
     <div class="device-row" style="margin-top:36px">
       <div>
@@ -206,14 +268,27 @@
     </div>
   </section>
 
+  <section id="como-empezar">
+    <div class="label">Paso a paso</div>
+    <h2 class="section-title">¿Cómo empezás?</h2>
+    <p class="section-sub">Sin capacitación técnica: en minutos pasás de cero a tu primera asistencia. Podés hacerlo desde el navegador, sin descargar nada.</p>
+    <ol class="steps">
+      <li class="step"><span class="step-num">1</span><h3>Creá tu cuenta</h3><p>Registrate gratis desde el navegador, sin tarjeta de crédito.</p></li>
+      <li class="step"><span class="step-num">2</span><h3>Configurá tu iglesia</h3><p>Cargá los datos de tu congregación y tus primeros cultos.</p></li>
+      <li class="step"><span class="step-num">3</span><h3>Invitá a tu equipo</h3><p>Sumá pastores, líderes y staff, cada uno con su rol.</p></li>
+      <li class="step"><span class="step-num">4</span><h3>Empezá a gestionar</h3><p>Cargá tus personas y tomá tu primera asistencia con QR.</p></li>
+    </ol>
+    <div class="steps-cta"><a class="btn-primary" href="/app/registro">Crear cuenta gratis →</a></div>
+  </section>
+
   <section id="descargas">
     <div class="label">Descargas</div>
     <h2 class="section-title">Elegí tu dispositivo</h2>
-    <p class="section-sub">Todas las versiones usan la misma cuenta y los mismos datos. Podés empezar gratis en el navegador y sumar los dispositivos cuando quieras.</p>
+    <p class="section-sub">La web ya te alcanza para operar. Sumá las apps cuando quieras: Windows y Mac para la oficina, el teléfono para cada líder.</p>
 
     <div class="cards">
       <article class="card">
-        <div class="icon"><img src="/img/icons/windows.svg" alt="Logo de Windows" width="26" height="26"></div>
+        <div class="icon" aria-hidden="true"><img src="/img/icons/windows.svg" alt="" width="26" height="26"></div>
         <h3>Windows</h3>
         <div class="os">Windows 10/11 · 64-bit · ~330 MB</div>
         <p>Versión portable: descomprimí el ZIP y hacé doble clic en <strong>start.bat</strong>. No instala Node.js ni bases de datos: todo viene incluido. Si Windows SmartScreen avisa, elegí “Más información → Ejecutar de todos modos”.</p>
@@ -222,25 +297,19 @@
       </article>
 
       <article class="card">
-        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
-        <h3>macOS · Apple Silicon</h3>
-        <div class="os">Mac con chip M1/M2/M3/M4… · ~386 MB<span class="badge-beta">Beta</span></div>
-        <p>Arrastrá la app a Aplicaciones y abrila. Como no está firmada por Apple, la primera vez hacé clic derecho → Abrir (o Ajustes → Privacidad y Seguridad → Abrir igualmente).</p>
-        <a class="btn-primary" href="/descargas/Church-System-Local-3.2.0-beta-arm64.dmg" download>Descargar para Mac (Apple Silicon)</a>
-        <p class="fine">La computadora principal queda como servidor de tu iglesia local.</p>
+        <div class="icon" aria-hidden="true"><img src="/img/icons/apple.svg" alt="" width="26" height="26"></div>
+        <h3>macOS</h3>
+        <div class="os">Apple Silicon e Intel · ~386–392 MB<span class="badge-beta">Beta</span></div>
+        <p>Arrastrá la app a Aplicaciones y abrila. Como no está firmada por Apple, la primera vez hacé clic derecho → Abrir (o Ajustes → Privacidad y Seguridad → Abrir igualmente). En Macs Intel los datos quedan en tu equipo, sin salir a internet.</p>
+        <div class="card-actions">
+          <a class="btn-primary" href="/descargas/Church-System-Local-3.2.0-beta-arm64.dmg" download>Descargar para Mac (Apple Silicon)</a>
+          <a class="btn-ghost" href="/descargas/Church-System-Local-3.2.0-beta.dmg" download>Descargar para Mac (Intel)</a>
+        </div>
+        <p class="fine">Elegí la descarga según el chip de tu Mac: M1/M2/M3/M4 o modelo Intel.</p>
       </article>
 
       <article class="card">
-        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
-        <h3>macOS · Intel</h3>
-        <div class="os">Mac con procesador Intel · ~392 MB<span class="badge-beta">Beta</span></div>
-        <p>La misma app para Macs Intel: arrastrala a Aplicaciones y abrila con clic derecho la primera vez. Los datos quedan en tu Mac, sin salir a internet.</p>
-        <a class="btn-primary" href="/descargas/Church-System-Local-3.2.0-beta.dmg" download>Descargar para Mac (Intel)</a>
-        <p class="fine">Edición local: tus datos no salen de tu computadora.</p>
-      </article>
-
-      <article class="card">
-        <div class="icon"><img src="/img/icons/android.svg" alt="Logo de Android" width="26" height="26"></div>
+        <div class="icon" aria-hidden="true"><img src="/img/icons/android.svg" alt="" width="26" height="26"></div>
         <h3>Android</h3>
         <div class="os">APK beta · ~26 MB<span class="badge-beta">Beta</span></div>
         <p>Instalá el APK en tu teléfono Android (permití “instalar apps de orígenes desconocidos” para esta descarga) y entrá con tu misma cuenta. También podés usar la versión instalable desde Chrome: menú → “Instalar app”.</p>
@@ -249,16 +318,16 @@
       </article>
 
       <article class="card">
-        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
+        <div class="icon" aria-hidden="true"><img src="/img/icons/apple.svg" alt="" width="26" height="26"></div>
         <h3>iPhone</h3>
         <div class="os">iOS · Safari · Sin descarga</div>
         <p>Usala ya como app instalable: abrí Church System en Safari, tocá <strong>Compartir → Agregar a pantalla de inicio</strong>. Queda con su ícono, pantalla completa y tu misma sesión. La versión nativa está en camino.</p>
         <a class="btn-ghost" href="/app/">Abrir e instalar en iPhone</a>
-        <p class="fine">Funciona igual que la app: mismas funciones, mismos datos.</p>
+        <p class="fine">Funciona como la app instalable, con tus funciones de siempre.</p>
       </article>
 
       <article class="card">
-        <div class="icon"><img src="/img/icons/apple.svg" alt="Logo de Apple" width="26" height="26"></div>
+        <div class="icon" aria-hidden="true"><img src="/img/icons/apple.svg" alt="" width="26" height="26"></div>
         <h3>iPad</h3>
         <div class="os">iPadOS · Safari · Sin descarga</div>
         <p>En iPad la vista es amplia, ideal para líderes de grupo: abrí Church System en Safari, tocá <strong>Compartir → Agregar a pantalla de inicio</strong> y usala como app de pantalla completa.</p>
@@ -266,6 +335,7 @@
         <p class="fine">Perfecta para tomar asistencia y seguimiento en el culto.</p>
       </article>
     </div>
+    <p class="download-alt">¿Todavía no tenés cuenta? <a href="/app/registro">Creá tu cuenta gratis</a> y empezá en el navegador — descargar es opcional.</p>
   </section>
 
   <section id="planes">
@@ -273,21 +343,22 @@
     <h2 class="section-title">Compará los planes en una tabla</h2>
     <p class="section-sub">Empezá gratis con hasta 50 personas y crecé sin migrar: cambian la capacidad y la comunicación, nunca tus datos.</p>
 
-    <div class="segmented" role="tablist" aria-label="Tipo de plan">
-      <button type="button" class="seg-btn active" data-group="individual" role="tab" aria-selected="true">Individual</button>
-      <button type="button" class="seg-btn" data-group="congregacional" role="tab" aria-selected="false">Congregacional</button>
+    <div class="segmented" role="group" aria-label="Tipo de plan">
+      <button type="button" class="seg-btn active" data-group="individual" aria-pressed="true" aria-controls="table-individual">Individual</button>
+      <button type="button" class="seg-btn" data-group="congregacional" aria-pressed="false" aria-controls="table-congregacional">Congregacional</button>
     </div>
     <p class="group-note" id="group-note-individual">Para pastores, líderes y equipos chicos: operación personal con capacidad de hasta 1.000 personas.</p>
     <p class="group-note" id="group-note-congregacional" hidden>Para iglesias completas: más comunicación (WhatsApp/SMS) y equipo extendido, con la misma operación central.</p>
 
-    <div class="table-wrap" id="table-individual">
+    <p class="table-hint" aria-hidden="true">Deslizá la tabla para ver todos los planes →</p>
+    <div class="table-wrap" id="table-individual" tabindex="0" role="region" aria-label="Tabla de planes Individual">
       <table style="min-width:640px">
         <thead>
           <tr>
             <th>Característica</th>
             <th>Free<span class="price">US$0/mes</span></th>
             <th>Starter<span class="price">US$12/mes</span></th>
-            <th class="featured">Pro<span class="price">US$19/mes</span></th>
+            <th class="featured">Pro<span class="badge-pop">Más popular</span><span class="price">US$19/mes</span></th>
             <th>Max<span class="price">US$25/mes</span></th>
           </tr>
         </thead>
@@ -308,20 +379,20 @@
             <td></td>
             <td><a class="plan-cta" href="/app/registro?plan=free">Empezar gratis</a></td>
             <td><a class="plan-cta" href="/app/registro?plan=starter">Comenzar ahora</a></td>
-            <td class="featured"><a class="plan-cta" href="/app/registro?plan=pro">Comenzar ahora</a></td>
+            <td class="featured"><a class="plan-cta plan-cta-primary" href="/app/registro?plan=pro">Comenzar ahora</a></td>
             <td><a class="plan-cta" href="/app/registro?plan=max">Comenzar ahora</a></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="table-wrap" id="table-congregacional" hidden>
+    <div class="table-wrap" id="table-congregacional" tabindex="0" role="region" aria-label="Tabla de planes Congregacional" hidden>
       <table style="min-width:560px">
         <thead>
           <tr>
             <th>Característica</th>
             <th>Church 100<span class="price">US$129/mes</span></th>
-            <th class="featured">Church 500<span class="price">US$249/mes</span></th>
+            <th class="featured">Church 500<span class="badge-pop">Escala</span><span class="price">US$249/mes</span></th>
             <th>Church 1000+<span class="price">US$499/mes</span></th>
           </tr>
         </thead>
@@ -341,24 +412,29 @@
           <tr>
             <td></td>
             <td><a class="plan-cta" href="/app/registro?plan=church_100">Comenzar ahora</a></td>
-            <td class="featured"><a class="plan-cta" href="/app/registro?plan=church_500">Comenzar ahora</a></td>
+            <td class="featured"><a class="plan-cta plan-cta-primary" href="/app/registro?plan=church_500">Comenzar ahora</a></td>
             <td><a class="plan-cta" href="/app/registro?plan=church_1000">Comenzar ahora</a></td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="table-note">Precios de referencia en USD/mes; en la <a href="/#precios" style="color:#A78BFA">landing principal</a> podés verlos en tu moneda local (ARS, BRL, CLP, COP, MXN, PEN, UYU). Los WhatsApp incluidos se renuevan cada mes.</p>
+    <p class="pay-chip">Pagos locales con <strong>Mercado Pago</strong> · Internacionales con <strong>PayPal</strong></p>
   </section>
 
   <section id="faq">
     <div class="label">Preguntas frecuentes</div>
     <h2 class="section-title">Respuestas rápidas</h2>
-    <p class="section-sub">Lo que todo pastor pregunta antes de empezar. ¿No está tu pregunta? Escribinos desde el reporte de problemas dentro de la app.</p>
+    <p class="section-sub">Lo que todo pastor pregunta antes de empezar. ¿Tu pregunta no está? Escribinos a <a href="mailto:soporte@churchsystem.com.ar">soporte@churchsystem.com.ar</a> antes de registrarte, o desde el reporte de problemas dentro de la app.</p>
 
     <div class="faq">
       <details>
         <summary>¿Necesito instalar algo para empezar?</summary>
-        <p>No. Church System funciona completa desde el navegador de cualquier computadora, teléfono o tablet: creás tu cuenta gratis y en minutos estás operando. Las aplicaciones de escritorio y móvil son opcionales y usan exactamente la misma cuenta y los mismos datos.</p>
+        <p>No. Church System funciona completa desde el navegador de cualquier computadora, teléfono o tablet: creás tu cuenta gratis y en minutos estás operando. Las aplicaciones de escritorio y móvil son opcionales.</p>
+      </details>
+      <details>
+        <summary>¿Necesito una cuenta para descargar?</summary>
+        <p>No. Podés descargar Windows, Mac o Android sin registrarte y probar la pantalla inicial. Para guardar tu iglesia, cargar personas y usar Church System en todos tus dispositivos, sí necesitás una cuenta: se crea gratis en el navegador, sin tarjeta.</p>
       </details>
       <details>
         <summary>¿Cuál es la diferencia entre la app de escritorio y la web?</summary>
@@ -370,7 +446,11 @@
       </details>
       <details>
         <summary>¿Y en Android?</summary>
-        <p>Podés descargar el APK beta desde esta página e instalarlo (Android pide permitir la instalación para esta descarga), o usar la versión instalable desde Chrome: menú ⋮ → “Instalar app”. En ambos casos entrás con tu misma cuenta de siempre.</p>
+        <p>Podés descargar el APK beta desde esta página e instalarlo (Android pide permitir la instalación para esta descarga), o usar la versión instalable desde Chrome: menú ⋮ → “Instalar app”. En ambos casos entrás con tu cuenta.</p>
+      </details>
+      <details>
+        <summary>¿Qué necesito para instalarla?</summary>
+        <p>En Windows: Windows 10 u 11 de 64 bits y ~330 MB de espacio (es una versión portable en ZIP: no instala Node.js ni bases de datos). En Mac: un equipo Apple Silicon (M1 en adelante) o Intel, ~386–392 MB. En Android: el APK beta pesa ~26 MB. En iPhone y iPad no descargás nada: se instala desde Safari con Compartir → Agregar a pantalla de inicio. Si tu equipo no cumple estos requisitos, la versión web funciona en el navegador sin instalar nada.</p>
       </details>
       <details>
         <summary>¿Mis datos se mezclan con los de otras iglesias?</summary>
@@ -382,7 +462,7 @@
       </details>
       <details>
         <summary>¿Qué pasa si mi iglesia crece?</summary>
-        <p>Cambiás de plan cuando quieras, sin migrar nada: la misma cuenta conserva tu iglesia, personas, historial y permisos. Hay planes desde gratis hasta 1.000+ personas con más WhatsApp incluidos a medida que crece la congregación.</p>
+        <p>Cambiás de plan cuando quieras, sin migrar nada: tu cuenta conserva tu iglesia, personas, historial y permisos. Hay planes desde gratis hasta 1.000+ personas con más WhatsApp incluidos a medida que crece la congregación.</p>
       </details>
       <details>
         <summary>¿Necesito tarjeta para probar?</summary>
@@ -427,7 +507,7 @@ document.querySelectorAll('.seg-btn').forEach(function (btn) {
     document.querySelectorAll('.seg-btn').forEach(function (b) {
       var active = b === btn
       b.classList.toggle('active', active)
-      b.setAttribute('aria-selected', active ? 'true' : 'false')
+      b.setAttribute('aria-pressed', active ? 'true' : 'false')
     })
     document.getElementById('table-individual').hidden = group !== 'individual'
     document.getElementById('table-congregacional').hidden = group !== 'congregacional'
