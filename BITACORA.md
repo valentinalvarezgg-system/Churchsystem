@@ -136,6 +136,26 @@
 
 ---
 
+## Soporte automatizado: bot guiado, ticket persistido y email estructurado — 2026-12-14
+
+**Estado actual:** el botón flotante `?` ya no es un textarea libre que mandaba un email sin guardar nada: es un bot guiado en 3 pasos (categoría → detalle → urgencia) que crea un ticket persistido con contexto confiable del servidor, filtra duplicados probables y avisa por email **solo** cuando es un caso nuevo, con asunto `[Soporte][CATEGORÍA][URGENCIA] #id` y el detalle limpio en el cuerpo.
+
+### Cambios aplicados
+- Backend (`routes/soporte.js` nuevo, montado en `/soporte`): tabla perezosa `soporte_tickets` (iglesia, usuario, categoría, detalle, urgencia, estado, contexto JSON, flag de duplicado). `POST /soporte` exige auth + rate-limit 10/h por usuario, valida categoría (`BUG`/`FACTURACION`/`CUENTA`/`SUGERENCIA`/`OTRO`) y detalle mínimo (20 caracteres), adjunta contexto del servidor (usuario, rol, plan, iglesia) además del que manda el cliente (URL, ruta, userAgent, idioma, tema), y honeypot anti-spam (campo trampa → 200 silencioso sin guardar). Dedupe: misma iglesia+categoría en 7 días con similitud Jaccard ≥0.6 sobre el texto normalizado → guarda la fila marcada `posible_duplicado` **sin** email. `GET /soporte` (solo Pastor General) lista los tickets de su iglesia. El endpoint legacy `/bug-report` sigue montado para clientes viejos.
+- Frontend (`BugReporter.jsx` reescrito, mismo botón/modal): pasos con chips de categoría, placeholder guiado por categoría en el detalle (con contador 20+), chips de urgencia con resumen final antes de enviar, i18n es/pt/en completa. Ante duplicado probable avisa «lo sumamos a tu ticket anterior» en vez de «enviado».
+- Service worker: caché `v75` → `v76`.
+
+### Verificación
+- Nuevo `backend/tests/soporte-http.test.js` (4 casos): sin token 401; válido crea y el mismo texto se marca duplicado sin segundo email (fila marcada); detalle corto y categoría inválida dan 400; honeypot responde 200 sin guardar; listado solo Pastor General.
+- Suite completa local: **32/32** (secuencial como en CI). CI run 49405536068 **success** en PG16 efímero.
+- Producción: `POST /soporte` sin token → 401 (router montado tras el restart).
+
+### Pendiente
+- Panel visual de tickets (hoy el canal es el email + `GET /soporte`); auto-respuestas FAQ del bot como fase siguiente si el volumen lo justifica.
+- Adjuntar captura de pantalla al ticket (se dejó fuera de la v1 para no abrir superficie de upload nueva; el contexto + detalle suelen alcanzar).
+
+---
+
 ## Términos versionados para módulos opcionales (Finanzas y Oración) — 2026-12-14
 
 **Estado actual:** Finanzas y Oración quedan como módulos **opcionales con consentimiento informado**: sin aceptación de los términos vigentes por un Pastor General, el backend responde 403 `TERMINOS_PENDIENTES` y la UI muestra el texto completo para leer y aceptar. En producción además sigue activo el flag legal (`LEGAL_HIDE_FINANZAS_ORACION`, oculto por defecto con `NODE_ENV=production`): activar en prod = poner esa env en `false` + aceptación registrada. Los textos viven en un único lugar (`lib/terminos.js`, versión `1.0` por módulo); subir la versión vuelve a bloquear hasta re-aceptar.
