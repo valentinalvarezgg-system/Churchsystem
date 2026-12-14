@@ -86,6 +86,26 @@
 
 ---
 
+## Scan QR caía en el login: el redirect global del 401 secuestraba la ruta pública — 2026-12-14
+
+**Estado actual:** escanear el QR abre directamente la página pública separada del check-in (sin menú ni login), para cualquier persona aunque tenga una sesión vencida guardada en ese navegador.
+
+### Causa raíz (evidencia)
+- La ruta pública `/checkin/:cultoId/:token` existe y el servidor responde 200 sin redirect (verificado con curl en producción). El desvío ocurría en el cliente: `apiFetch` ante un 401 con token presente borra la sesión y hace `window.location.href = '/app/login'` **sin excepciones**. Al escanear con un navegador que tenía una sesión vencida, cualquier `apiFetch` del arranque (p. ej. el `/config` del setup-check) disparaba el redirect antes de que se viera la pantalla pública: el login «no es para todos», pero se imponía a todos.
+
+### Cambios aplicados
+- `services/api.js`: el redirect a `/app/login` ante 401 se omite cuando la ruta actual es la pública del QR (`pathname.includes('/checkin/')`); la sesión vencida se limpia igual, sin secuestrar la página. El resto de rutas mantiene el comportamiento anterior.
+- Service worker: caché `church-system-v58` → `v59` en ambas copias. `dist` regenerada en repo y producción; payloads desktop sincronizados. Backend sin cambios.
+
+### Verificación
+- curl en producción a la URL del QR: 200 sin redirect (shell SPA), y el bundle contiene la exención (`includes("/checkin/")`). El flujo público sin cuenta ya estaba verificado e2e en la entrada anterior. Builds OK en ambas copias; producción `/health` 200 sin reinicio.
+
+### Pendiente
+- Los familiares sugeridos salen de la tabla `Familiar` (sin vínculos cargados, la sección no aparece).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Check-in público verificado sin cuenta + impresión pulida — 2026-12-14
 
 **Estado actual:** cualquier persona con el link/QR del culto puede registrarse sin crear cuenta: la pantalla pública (info, búsqueda de registrados, registro y familiares) funciona sin sesión, y solo el token QR válido del culto habilita el acceso. La página de impresión del QR quedó alineada a la marca.

@@ -106,7 +106,12 @@ export async function apiFetch(path, options = {}) {
   if (res.status === 401 && token && !skipAuthRedirect) {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
-    window.location.href = '/app/login'
+    // La pantalla pública de check-in (scan QR, sin cuenta) nunca debe ser
+    // secuestrada por una sesión vencida de otro contexto: cualquiera con
+    // el link tiene que llegar al formulario, no al login.
+    if (!window.location.pathname.includes('/checkin/')) {
+      window.location.href = '/app/login'
+    }
     return
   }
 
