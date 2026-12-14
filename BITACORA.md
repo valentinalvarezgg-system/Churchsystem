@@ -45,6 +45,23 @@
 
 ---
 
+## Desktop rigenerato después de Fases 0–3 — 2026-12-14
+
+**Estado actual:** los paquetes desktop de la Release `v3.2.0-beta` quedaron regenerados desde el código actual (incluye Fases 0–3: check-in/QR, rate limits, sesiones, sin Prisma) y el set local `pacchetti-test/` quedó refrescado. El tag sigue apuntando al commit original de la release; los assets son posteriores (build local del 14/12), igual que el set de distribución local.
+
+### Cambios aplicados
+- Corrida completa de `scripts/build-desktop-local.sh`: sync de payloads desde el repo, DMG Apple Silicon + Intel nuevos, ZIPs portátiles (macOS/Windows) nuevos, smoke real del DMG Intel (`OK smoke: /health respondió en intento 107`, presupuesto 120s), refresco de `pacchetti-test/` con `SHA256SUMS.txt`.
+- Assets de la Release `v3.2.0-beta` reemplazados con `gh release upload --clobber` (mismos nombres que generó la CI: `Church.System.Local-3.2.0-beta*.dmg`, ZIPs Trial y `SHA256SUMS.txt` regenerado). Los ZIP locales son más grandes que los de CI (~295–330 MB vs ~144–233 MB) porque el payload local conserva `runtime/` y `node_modules` completos; la CI ensambla una versión podada.
+
+### Verificación
+- Script completo verde: binario ARM64 dentro del DMG ARM, smoke Intel con `/health` OK al intento 107, `shasum -a 256 -c` OK en `pacchetti-test/01-…`. Producción web intacta (`/health` 200; el smoke usa puertos aislados).
+- Release: los 6 assets muestran `updatedAt` de esta subida con los tamaños nuevos.
+
+### Pendiente
+- Al próximo tag (`v3.2.1-beta` o el que se decida) la CI de escritorio reconstruye todo desde el tag y los assets vuelven a corresponder 1:1 con el código tagueado. Firma Apple (`identity: null`) sigue pendiente si se distribuye fuera de la iglesia.
+
+---
+
 ## Token en memoria: refresh silencioso y logout con revocación — 2026-12-14
 
 **Estado actual:** en web el token de acceso (15 min) ya no se guarda en `localStorage`: vive solo en memoria y se renueva en silencio desde la cookie httpOnly de refresh — al arrancar la app y ante cualquier 401 (un reintento). De paso quedó corregido que la sesión no se renovaba nunca en silencio (solo había refresh en el retorno OAuth): con el token vencido, el 401 cerraba la sesión. En nativo (Capacitor) el token sigue en `localStorage` como antes, porque la cookie cross-origin de la webview no persiste entre reinicios.
