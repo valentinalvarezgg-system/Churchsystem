@@ -44,7 +44,8 @@ jobs:
         working-directory: frontend
         run: npx cap sync android
       - name: Decodificar keystore de firma
-        if: secrets.KEYSTORE_B64 != ''
+        # Sin secrets el decode deja un archivo vacío y assembleRelease/verificar
+        # firma fallan en rojo: nunca se publica un APK sin firmar en silencio.
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
