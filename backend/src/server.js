@@ -59,6 +59,7 @@ import oracionRouter from './routes/oracion.js'
 import comunicadosRouter from './routes/comunicados.js'
 import consolidacionRouter from './routes/consolidacion.js'
 import bugReportRouter from './routes/bug-report.js'
+import soporteRouter from './routes/soporte.js'
 import promoCodesRouter from './routes/promo-codes.js'
 import oauthRouter from './routes/oauth.js'
 import godmodeRouter from './routes/godmode.js'
@@ -314,6 +315,7 @@ app.use('/oracion', blockLegalModule, oracionRouter)
 app.use('/comunicados', comunicadosRouter)
 app.use('/consolidacion', consolidacionRouter)
 app.use('/bug-report', bugReportRouter)
+app.use('/soporte', soporteRouter)
 app.use('/promo-codes', promoCodesRouter)
 app.use('/oauth', oauthRouter)
 app.use('/godmode', godmodeRouter)
@@ -434,7 +436,7 @@ if (fs.existsSync(distDir)) {
   app.use(express.static(distDir, staticOpts()))
   app.get('*', (req, res) => {
     const isCheckinApi = /^\/checkin\/(token|info|registrar|descriptores)\//.test(req.path)
-    const isApi = isCheckinApi || /^\/(api|auth|personas|grupos|cultos|stats|alertas|mensajes|config|ia|fotos|export|finanzas|historial|reportes|discipulado|consolidacion|seguimiento|oracion|comunicados|eventos|backup|users|permisos|perfil|import|busqueda|mp|stripe|paypal|transferencia|plan|oauth|verificacion|iglesia|notificaciones|promo-codes|bug-report|mi-perfil|excel-ia|godmode|culto-asignaciones|analytics|whatsapp|webhooks|sesiones|inventario|chat|miembro|subscriptions|payments)/.test(req.path)
+    const isApi = isCheckinApi || /^\/(api|auth|personas|grupos|cultos|stats|alertas|mensajes|config|ia|fotos|export|finanzas|historial|reportes|discipulado|consolidacion|seguimiento|oracion|comunicados|eventos|backup|users|permisos|perfil|import|busqueda|mp|stripe|paypal|transferencia|plan|oauth|verificacion|iglesia|notificaciones|promo-codes|bug-report|soporte|terminos|mi-perfil|excel-ia|godmode|culto-asignaciones|analytics|whatsapp|webhooks|sesiones|inventario|chat|miembro|subscriptions|payments)/.test(req.path)
     if (isApi) return res.status(404).json({ error: 'Ruta no encontrada' })
     noCache(res)
     return res.sendFile(path.join(distDir, 'index.html'))
