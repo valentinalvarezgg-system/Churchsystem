@@ -1,9 +1,31 @@
 # BITÁCORA — Church System
 ---
 
+## Fixes de seguridad/conectividad: IDOR en ministerios, legacy core-sync, apiBase en Documentos — 2026-12-15
+
+**Estado actual:** aplicado el plan de fixes diagnosticado por subagentes (review de código + silent-failure hunt). Gate previo OK: la copia de producción no tiene `db.js` legacy, así que el stub de core-sync no cambia comportamiento. Todo verificado y deployado a la copia local de producción.
+
+### Cambios aplicados
+- **IDOR multi-tenant (alta)** en `backend/src/routes/ministerios.js`: los 5 POST posteriores a la línea 600 (`turnos`, `evaluaciones`, `recursos`, `coberturas`, `onboarding`) insertaban con el `ministerioId` arbitrario de la URL sin `checkAcceso()` — un usuario de la iglesia A podía escribir sobre ministerios de la iglesia B (y en coberturas, disparar WhatsApp a sus miembros). Ahora los 5 handlers validan `checkAcceso(ministerioId, iglesiaId)` → 404 `Ministerio no encontrado`, mismo patrón que el resto del archivo. Los catch vacíos de WhatsApp en coberturas ahora logean con `logger.warn` (logger ya importado).
+- **Legacy muerto** `backend/src/lib/core-sync.js` reemplazado por stub no-op de 2 exports (mismos nombres): el legacy importaba un `db.js` inexistente, usaba placeholders `?` y todo caía en catch → `[]`, quemando 2–6 COUNT por tenant en cold-start desde 29 call sites en 7 rutas. Stub = comportamiento idéntico actual, sin tocar las rutas.
+- **`frontend/src/pages/Documentos.jsx`**: `apiBase` ya no se deriva de `window.location.origin` (en Capacitor daba `https://localhost/api` y en dev Vite `:5173`, ambos mal): usa `getApiUrl() + '/api'`, el mismo resolver que el resto de la app.
+- **Privacidad**: redactada la Gmail personal que la entrada de Email Routing dejó escrita más abajo (hallazgo MEDIUM de la review: queda en el historial git; si el repo se hace público, evaluar reescritura).
+
+### Verificación
+- Nuevo `backend/tests/ministerios-tenant.test.js` (patrón terminos-http: JWT + routers reales sobre PG efímero): POST cross-tenant a turnos/coberturas/recursos de la iglesia B → 404 y 0 filas; POST propio → 201. **2/2 verde.**
+- Suite backend completa sobre PG efímero (binarios del template, puerto 55461): **34/34 verde** (`--test-concurrency=1`). PG efímero detenido y borrado al terminar.
+- `pnpm build` frontend OK con `frontend/dist` regenerado y commiteado.
+- **Producción**: mirror completo de `backend/src/` a `~/.local/church-system` (backups `src.pre-fixconn.bak` y `dist.pre-fixconn.bak`) + `frontend/dist` nuevo, restart con launchd, `/health` 200 y checks públicos (home 200, ministerios sin token 401, precios billing intactos).
+
+### Pendiente / notas
+- Los catch vacíos benignos relevados (`server.js` mkdir/parse, `documentos.js`, `discipulado.js`, `chat.js` SSE ping, `setup.js`, `subscriptions.js`) se dejaron como están a propósito: son best-effort y loguearlos es ruido.
+- Auditoría tenant de otras rutas fuera de `ministerios.js` queda para una pasada específica si se pide.
+
+---
+
 ## Email del dominio mudado a Cloudflare Routing (adiós Workspace) — 2026-12-14
 
-**Estado actual:** la recepción de `churchsystem.com.ar` ya no pasa por Google Workspace (cuenta con problema de facturación, sin posibilidad de pago). Cloudflare Email Routing reenvía todo a la Gmail personal existente: regla específica `soporte@` + catch-all activos, ambos hacia `valentin.alvarez.gg@gmail.com` (destino verificado por email). El backend ya resuelve cada alias a su dirección pública (`soporte@`, `contacto@`, `ventas@`, `legal@`, `seguridad@`), sin caer en el fallback `admin@`.
+**Estado actual:** la recepción de `churchsystem.com.ar` ya no pasa por Google Workspace (cuenta con problema de facturación, sin posibilidad de pago). Cloudflare Email Routing reenvía todo a la Gmail personal existente: regla específica `soporte@` + catch-all activos, ambos hacia una Gmail personal ya verificada (destino verificado por email). El backend ya resuelve cada alias a su dirección pública (`soporte@`, `contacto@`, `ventas@`, `legal@`, `seguridad@`), sin caer en el fallback `admin@`.
 
 ### Cambios aplicados
 - Cloudflare Email Routing: destino Gmail verificado; creada regla `soporte@churchsystem.com.ar` → Gmail y catch-all de dominio → Gmail (ambas Active). Los alias restantes llegan por el catch-all, sin formularios repetidos.

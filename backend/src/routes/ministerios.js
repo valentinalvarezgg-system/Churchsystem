@@ -601,6 +601,8 @@ router.get('/:id/turnos', requireAuth, wrap(async (req, res) => {
 router.post('/:id/turnos', requireAuth, wrap(async (req, res) => {
   const iglesiaId   = Number(req.user.iglesiaId)
   const ministerioId = Number(req.params.id)
+  if (!await checkAcceso(ministerioId, iglesiaId))
+    return res.status(404).json({ error: 'Ministerio no encontrado' })
   await initTurnos()
   const { miembroId, fecha, rol = 'SERVIDOR', notas = '' } = req.body || {}
   if (!miembroId || !fecha) return res.status(400).json({ error: 'miembroId y fecha requeridos' })
@@ -685,6 +687,8 @@ router.get('/:id/evaluaciones', requireAuth, wrap(async (req, res) => {
 router.post('/:id/evaluaciones', requireAuth, wrap(async (req, res) => {
   const iglesiaId   = Number(req.user.iglesiaId)
   const ministerioId = Number(req.params.id)
+  if (!await checkAcceso(ministerioId, iglesiaId))
+    return res.status(404).json({ error: 'Ministerio no encontrado' })
   await initEval()
   const { miembroId, tipo='AUTOEVALUACION', puntualidad, compromiso, habilidad, actitud, comentarios='', periodo='' } = req.body || {}
   if (!miembroId) return res.status(400).json({ error: 'miembroId requerido' })
@@ -749,6 +753,8 @@ router.get('/:id/recursos', requireAuth, wrap(async (req, res) => {
 router.post('/:id/recursos', requireAuth, wrap(async (req, res) => {
   const iglesiaId   = Number(req.user.iglesiaId)
   const ministerioId = Number(req.params.id)
+  if (!await checkAcceso(ministerioId, iglesiaId))
+    return res.status(404).json({ error: 'Ministerio no encontrado' })
   await initInventario()
   const { nombre, descripcion='', categoria='OTRO', estado='BUENO', responsableId=null, fechaCompra=null, fechaMantenimiento=null, valorEstimado=null, notas='' } = req.body || {}
   if (!nombre?.trim()) return res.status(400).json({ error: 'nombre requerido' })
@@ -837,6 +843,8 @@ router.get('/:id/coberturas', requireAuth, wrap(async (req, res) => {
 router.post('/:id/coberturas', requireAuth, wrap(async (req, res) => {
   const iglesiaId   = Number(req.user.iglesiaId)
   const ministerioId = Number(req.params.id)
+  if (!await checkAcceso(ministerioId, iglesiaId))
+    return res.status(404).json({ error: 'Ministerio no encontrado' })
   await initCobertura()
   const { solicitanteId, fecha, rol='SERVIDOR', motivo='', turnoId=null } = req.body || {}
   if (!solicitanteId || !fecha) return res.status(400).json({ error: 'solicitanteId y fecha requeridos' })
@@ -862,10 +870,10 @@ router.post('/:id/coberturas', requireAuth, wrap(async (req, res) => {
       const { sendWhatsAppText } = await import('../services/whatsapp.js')
       const texto = `📢 *Pedido de cobertura — ${ministerio.nombre}*\n\n${solicitante.nombre} ${solicitante.apellido} necesita cobertura para el *${fecha}* (rol: ${rol}).\n${motivo ? `Motivo: ${motivo}\n` : ''}¿Podés cubrirlo? Avisá al coordinador.`
       for (const m of miembros) {
-        try { await sendWhatsAppText({ iglesiaId, to: m.telefono, text: texto }) } catch {}
+        try { await sendWhatsAppText({ iglesiaId, to: m.telefono, text: texto }) } catch (e) { logger.warn({ err: e?.message, iglesiaId, ministerioId }, 'WhatsApp cobertura failed') }
       }
     }
-  } catch {}
+  } catch (e) { logger.warn({ err: e?.message, iglesiaId, ministerioId }, 'WhatsApp cobertura failed') }
 
   res.status(201).json(row)
 }))
@@ -933,6 +941,8 @@ router.get('/:id/onboarding', requireAuth, wrap(async (req, res) => {
 router.post('/:id/onboarding', requireAuth, wrap(async (req, res) => {
   const iglesiaId   = Number(req.user.iglesiaId)
   const ministerioId = Number(req.params.id)
+  if (!await checkAcceso(ministerioId, iglesiaId))
+    return res.status(404).json({ error: 'Ministerio no encontrado' })
   await initOnboarding()
   const { personaId, dones=[], disponibilidad=[], notasEntrevista='', asignadoA=null } = req.body || {}
   if (!personaId) return res.status(400).json({ error: 'personaId requerido' })

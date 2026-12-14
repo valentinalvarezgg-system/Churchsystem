@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import Menu from '../components/Menu.jsx'
-import { apiFetch, getUser, getAuthToken } from '../services/api.js'
+import { apiFetch, getUser, getAuthToken, getApiUrl } from '../services/api.js'
 import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 
@@ -22,7 +22,7 @@ const FORM0 = { nombre:'', tipo:'OTRO', descripcion:'', fechaVencimiento:'', ale
 export default function Documentos() {
   const user = getUser()
   const canEdit = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION'].includes(user?.rol)
-  const apiBase = (typeof window !== 'undefined' ? window.location.origin : '').replace('/app','') + '/api'
+  const apiBase = getApiUrl() + '/api'
 
   const [docs, setDocs]           = useState([])
   const [alertas, setAlertas]     = useState(0)
