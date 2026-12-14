@@ -1,6 +1,29 @@
 # BITÁCORA — Church System
 ---
 
+## Fase 2 del plan post-audit: tests, backup real y CSP — 2026-12-14
+
+**Estado actual:** ejecutada la Fase 2. Hay tests de comportamiento corriendo en CI (con Postgres efímero), CSP en modo report-only con colector de reportes, y — lo más importante — se descubrió que los backups de GitHub venían de la base equivocada: la DB de producción es el Postgres **local de la Mac** (`localhost:5432/church`, 60 tablas), no Neon. El backup real ahora corre diario en la Mac vía launchd y el restore quedó verificado en serio.
+
+### Cambios aplicados
+- Tests: `variation()` extraída a `lib/variation.js` y `mpAmountMatches()` a `lib/billing.js` (usada por el webhook MP). Nuevo `backend/tests/fase1-behavior.test.js`: bordes de `variation` (0→0, 0→5, 5→0), match de monto MP, e integración CAS de refresh contra DB real (un ganador, el perdedor `SESION_INVALIDA`, el token viejo ya no sirve) — se saltea sin `DATABASE_URL`. CI (`deploy.yml`): el job `check-backend` suma un Postgres 16 efímero y corre `node --test backend/tests/`.
+- Backup (hallazgo del drill): el workflow de GitHub estaba deshabilitado desde septiembre y su secret `DATABASE_URL` apuntaba a otra base (11 tablas públicas, sin `"User"`): los artefactos “exitosos” no eran de producción. Nuevo camino real: `scripts/backup-local.sh` (dump con `pg_dump` de Postgres.app, retención 14 días en `~/.local/church-system/backups`, verificación anti-truncado buscando el `COPY public."User"`) + launchd `com.churchsystem.backup` diario 06:00 (copia ejecutable en `~/.local/bin/church-backup-local.sh` porque launchd no puede leer `~/Documents` por TCC; la canónica vive en el repo). `db-backup.yml` quedó solo-dispatch, con guardia que falla explícito si el secret apunta a localhost, y paso opcional de copia a R2 inactivo hasta configurar credenciales.
+- CSP (`server.js`): helmet con directivas (`default-src 'self'` + fonts/imágenes externas necesarias) en **report-only**, con `POST /csp-report` que loguea directiva/bloqueado/documento. Enforce recién cuando no haya violaciones reales en los reportes.
+
+### Verificación
+- Tests locales: `node --test backend/tests/fase1-behavior.test.js` → **3/3 pass** (el de CAS contra la DB real, con limpieza). Sintaxis y YAML de workflows OK.
+- Backup local real: `OK backup … tablas=60 usercopy=1 bytes=34929`. **Drill de restore manual verificado**: backup restaurado en DB temporal local → 60 tablas y 3 usuarios; DB de drill eliminada. Job launchd cargado y ejecutado por kickstart: exit 0 con log OK.
+- CSP: el header `Content-Security-Policy-Report-Only` está en las respuestas y un report de prueba a `/csp-report` respondió 204 y quedó en el log.
+- Runs de CI del backup: el primer dispatch (antes del fix de secret) generó un artefacto de la DB equivocada — **no usar**; el secret ahora contiene la URL local a propósito para que la guardia falle con mensaje claro hasta que la DB sea remota.
+
+### Pendiente
+- Leer reportes CSP en `/tmp/church-back.log` (`grep "CSP report"`) durante ~1 semana y recién pasar a enforce (quitar `reportOnly: true`).
+- Copia fuera de la Mac: crear bucket R2 (tier gratis) + token y cargar `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY` + vars `R2_ACCOUNT_ID`/`BACKUP_R2_BUCKET`; para la DB local hace falta además subir desde la Mac (aws/rclone) — el paso R2 del workflow aplica si la DB vuelve a ser remota. Hoy los dumps viven en el mismo disco que la DB.
+- Al migrar la DB a un Postgres remoto: actualizar el secret `DATABASE_URL` de GitHub (hoy es la URL local de la Mac, inútil en CI a propósito).
+- Fase 3: delta KPI correctos, decisión de roles para datos ex Vista Ejecutiva, limpieza Prisma/iOS.
+
+---
+
 ## Fase 1 del plan post-audit: sesiones, DB, pagos y caché — 2026-12-14
 
 **Estado actual:** ejecutada la Fase 1: la rotación de refresh es atómica (compare-and-swap), las sesiones legacy en texto plano se eliminaron tras verificar 0 filas, el pool de Postgres falla cerrado sin CA en producción y tiene timeout de query, el webhook de Mercado Pago verifica el monto contra el precio antes de activar un plan, y stats quedó con caché de 30s. Hallazgo colateral importante: el runner de producción no exportaba `NODE_ENV=production`, así que varios guards de producción estaban inactivos en vivo (página `/setup` habilitada, códigos de verificación devueltos en respuestas, emails en modo demo); ya corregido.

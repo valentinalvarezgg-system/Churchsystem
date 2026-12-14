@@ -1,8 +1,13 @@
 name: Database Backup
 
+# NOTA (Fase 2): la DB de producción vive en la Mac de Valentín
+# (Postgres local, localhost:5432/church), no en Neon. Un runner de CI
+# no puede alcanzarla, así que el backup real corre en la Mac vía
+# launchd diario (scripts/backup-local.sh → ~/.local/church-system/backups).
+# Este workflow queda solo-dispatch para cuando la DB vuelva a ser remota:
+# con un DATABASE_URL secreto correcto, dump + artefacto (+ R2 opcional).
+
 on:
-  schedule:
-    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +28,14 @@ jobs:
             echo "DATABASE_URL secret is required"
             exit 1
           fi
+
+      - name: Guard: la DB no puede ser localhost
+        run: |
+          case "$DATABASE_URL" in
+            *localhost*|*127.0.0.1*)
+              echo "::error::DATABASE_URL apunta a localhost: la DB de producción vive en la Mac. El backup real corre con launchd (scripts/backup-local.sh); en CI solo tiene sentido con una DB remota."
+              exit 1 ;;
+          esac
 
       - name: Create backup directory
         run: mkdir -p backup
@@ -49,6 +62,7 @@ jobs:
       # Segunda copia fuera de GitHub (opcional): se activa seteando la
       # variable BACKUP_R2_BUCKET y los secrets R2_ACCESS_KEY_ID /
       # R2_SECRET_ACCESS_KEY + variable R2_ACCOUNT_ID en el repo.
+      # Ojo: con la DB local, la copia útil hoy es la que sube la Mac.
       - name: Copia a R2 (si está configurado)
         if: vars.BACKUP_R2_BUCKET != ''
         env:
@@ -57,45 +71,3 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: |
           aws --endpoint-url "https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" s3 cp "$BACKUP_FILE" "s3://${{ vars.BACKUP_R2_BUCKET }}/churchsystem_${{ github.run_id }}.sql.gz"
-
-  # Drill manual: dump fresco de producción restaurado en un Postgres limpio.
-  # Si esto pasa en verde, el backup sirve de verdad.
-  restore-drill:
-    name: Restore drill
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        # 18 a juego con el cliente pg_dump 18 del paso de dump (trae
-        # directivas como transaction_timeout que PG16 no entiende).
-        image: postgres:18
-        env:
-          POSTGRES_PASSWORD: test
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
-        ports:
-          - 5432:5432
-    env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-    steps:
-      - name: Dump de producción
-        run: |
-          mkdir -p backup
-          TS="$(date +'%Y%m%d_%H%M%S')"
-          FILE="churchsystem_${TS}.sql"
-          docker run --rm \
-            -e DATABASE_URL="${DATABASE_URL}" \
-            -v "${PWD}/backup:/backup" \
-            postgres:18 \
-            bash -lc "pg_dump \"\$DATABASE_URL\" --no-owner --no-privileges --format=plain --file=\"/backup/${FILE}\""
-          gzip -f "backup/${FILE}"
-          echo "BACKUP_FILE=backup/${FILE}.gz" >> "$GITHUB_ENV"
-
-      - name: Restaurar en Postgres limpio
-        run: |
-          gunzip -c "$BACKUP_FILE" | psql "postgres://postgres:test@localhost:5432/postgres" -v ON_ERROR_STOP=1 -q
-          echo "Tablas restauradas:"
-          psql "postgres://postgres:test@localhost:5432/postgres" -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public'"
-          echo "Usuarios:"
-          psql "postgres://postgres:test@localhost:5432/postgres" -tAc 'SELECT count(*) FROM "User"'
