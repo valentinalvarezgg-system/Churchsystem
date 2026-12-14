@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import Layout from '../components/Layout.jsx'
+import TerminosGate from '../components/TerminosGate.jsx'
 import Icons from '../components/Icons.jsx'
 import { apiFetch, getApiUrl, getAuthToken, getUser } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
@@ -141,6 +142,7 @@ export default function Finanzas() {
 
   return (
     <Layout>
+      <TerminosGate modulo="finanzas" onAceptado={() => cargar()}>
       <div className="page-shell">
         <div className="page-header" style={{ marginBottom: 4 }}>
           <div>
@@ -267,6 +269,7 @@ export default function Finanzas() {
           confirmLabel="Borrar"
         />
       </div>
+      </TerminosGate>
     </Layout>
   )
 }

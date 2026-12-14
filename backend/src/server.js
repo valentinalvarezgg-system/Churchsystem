@@ -50,6 +50,7 @@ import iglesiaRouter from './routes/iglesia.js'
 import verificacionRouter from './routes/verificacion.js'
 import registroRouter from './routes/registro.js'
 import notificacionesRouter from './routes/notificaciones.js'
+import terminosRouter from './routes/terminos.js'
 import checkinRouter from './routes/checkin.js'
 import documentosRouter from './routes/documentos.js'
 import chatRouter from './routes/chat.js'
@@ -296,6 +297,7 @@ app.use('/backup', backupRouter)
 app.use('/permisos', permisosRouter)
 app.use('/excel-ia', excelIaRouter)
 app.use('/notificaciones', notificacionesRouter)
+app.use('/terminos', terminosRouter)
 app.use('/registro', registroRouter)
 app.use('/mp', mpRouter)
 app.use('/ministerios', ministeriosRouter)
@@ -327,9 +329,11 @@ app.use('/iglesia', iglesiaRouter)
 app.use('/', subscriptionsRouter)
 
 const distDir = path.join(process.cwd(), '..', 'frontend', 'dist')
-const landingFile = path.join(process.cwd(), '..', 'landing', 'index.html')
-const registroFile = path.join(process.cwd(), '..', 'landing', 'registro.html')
-const sitemapFile = path.join(process.cwd(), '..', 'landing', 'sitemap.xml')
+const landingDir = path.join(process.cwd(), '..', 'landing')
+const landingFile = path.join(landingDir, 'index.html')
+const registroFile = path.join(landingDir, 'registro.html')
+const sitemapFile = path.join(landingDir, 'sitemap.xml')
+const descargarFile = path.join(landingDir, 'descargar.html')
 
 // Cache-Control helpers
 function noCache(res) {
@@ -416,6 +420,15 @@ if (fs.existsSync(sitemapFile)) {
     return res.sendFile(sitemapFile)
   })
 }
+
+// Página comercial de descargas (apps Windows/Mac/iOS/Android, planes y FAQ).
+if (fs.existsSync(descargarFile)) {
+  app.get('/descargar', (_req, res) => { noCache(res); return res.sendFile(descargarFile) })
+}
+const landingImgDir = path.join(landingDir, 'img')
+if (fs.existsSync(landingImgDir)) app.use('/img', express.static(landingImgDir, staticOpts()))
+const descargasDir = path.join(process.cwd(), '..', 'descargas')
+if (fs.existsSync(descargasDir)) app.use('/descargas', express.static(descargasDir, staticOpts()))
 
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir, staticOpts()))

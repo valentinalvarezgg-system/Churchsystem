@@ -1,8 +1,11 @@
 import { Router } from 'express'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
+import { requireTerminos } from '../middlewares/terminos.js'
 
 const router = Router()
+router.use(requireAuth)
+router.use(requireTerminos('oracion'))
 const ESTADOS = ['ACTIVA', 'RESPONDIDA', 'EN_ESPERA', 'ARCHIVADA']
 
 router.get('/', requireAuth, async (req, res) => {

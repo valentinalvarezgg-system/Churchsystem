@@ -2,10 +2,13 @@ import { Router } from 'express'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { ensureOperationalTenantDataSynced } from '../lib/core-sync.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
+import { requireTerminos } from '../middlewares/terminos.js'
 import { registrar } from '../utils/auditoria.js'
 import XLSX from '../lib/xlsx-safe.js'
 
 const router = Router()
+router.use(requireAuth)
+router.use(requireTerminos('finanzas'))
 
 router.get('/', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
