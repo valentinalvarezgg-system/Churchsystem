@@ -1,6 +1,26 @@
 # BITÁCORA — Church System
 ---
 
+## Android: firma release estable + AAB en CI — 2026-12-14
+
+**Estado actual:** la CI compila APK **y AAB firmados con la misma keystore en cada build** (identidad estable: el teléfono acepta actualizaciones sin desinstalar), generados desde las fuentes del repo y listos para sideload / Play Store. El APK+AAB actuales están en `pacchetti-test/05-Android-APK/`.
+
+### Cambios aplicados
+- Keystore PKCS12 nueva (alias `churchsystem`, certificado `CN=Church System, O=Church System, C=AR`, validez 100 años), generada con `openssl`. Vive **fuera del repo**: `../local-edition/android-signing/church-system-release.pkcs12` + contraseñas en `~/.config/church-system/android-signing.env` (permisos 600). En GitHub (repo `valentinalvarezgg-system/Churchsystem`): secrets `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`.
+- `frontend/android/app/build.gradle`: `signingConfigs.release` se configura solo si existe `KEYSTORE_PATH` por env (dev local sin secretos = release sin firmar, a propósito). `.gitignore` de Android: `*.jks`/`*.keystore`/`*.pkcs12` activos.
+- Workflow `android-release.yml`: decodifica la keystore a `$RUNNER_TEMP`, sincroniza versión desde el tag o el `package.json` raíz (`versionCode = major*10000+minor*100+patch` → 30200, `versionName` = versión), `assembleRelease bundleRelease`, verificación obligatoria con `apksigner verify --print-certs` (sin firma válida la CI queda en rojo en vez de publicar algo roto), artifact APK+AAB y adjunto a la Release en tags `v*`.
+
+### Verificación
+- El PKCS12 abre con su contraseña (`openssl pkcs12` OK) y los 4 secrets están cargados en el repo. CI run 49292398686 **verde** (primer intento cayó por un error transitorio de descarga en Maven Central — `error_prone_annotations` — el rerun pasó sin cambios). `apksigner`: esquema v2 verificado, 1 firmante, SHA-256 `50c09b7f41248a89be46325f44a5206663cc589abf061013541505dae2d28341`. Artefactos: `ChurchSystem-Android-3.2.0-beta.apk` (25,3 MB) y `.aab` (13,8 MB) en `pacchetti-test/05-Android-APK/`, reemplazando al debug anterior.
+
+### Pendiente
+- **Backup urgente:** copiar la keystore y las contraseñas a un gestor de contraseñas o USB. Si se pierden, se pierde para siempre la identidad de firma (habría que reinstalar la app en todos los teléfonos).
+- Probar el APK release en un Android real (sideload).
+- Play Console (25 USD, una sola vez) cuando haya ingresos: el AAB ya se genera solo en cada tag.
+- OAuth Google/Apple nativo vía deeplink, token en storage seguro, push nativo FCM, iOS (sin Apple Developer por ahora).
+
+---
+
 ## App Android (Capacitor): Fase 0 webview-ready + proyecto Android — 2026-12-14
 
 **Estado actual:** la misma SPA ahora puede correr dentro de una webview Capacitor en Android sin romperse: el proyecto `frontend/android/` está generado y sincronizado (con el plugin MLKit del scanner QR), los iconos son el Nodo-C en todas las densidades y hay workflow de CI que compila el APK y lo adjunta a la Release del tag. iOS queda para una fase con ingresos (Apple Developer = 99 USD/año, hoy no se paga).
