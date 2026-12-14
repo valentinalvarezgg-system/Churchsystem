@@ -4,6 +4,7 @@ node_modules/
 /pnpm-lock.yaml
 
 # Environment variables (sensibles)
+desktop/oauth.local.json
 .env
 **/.env
 *.env.local

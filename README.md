@@ -458,6 +458,38 @@ import { toast }    from '../components/Toast.jsx' // nunca alert()
 
 ---
 
+## Desktop (edición local) — paquetes descargables
+
+La app Electron (`desktop/` en este repo, payload en `../local-edition/`)
+se distribuye como **Release de GitHub** (`v3.2.0-beta` en adelante), no por
+GitHub Packages (pensado para npm/Docker, no para instaladores de usuario).
+
+**Regla anti-arretraso:** el código fuente vive solo en este repo
+(`frontend/`, `backend/`, `desktop/`). Los payloads de `../local-edition`
+son artefactos generados: nunca se editan a mano.
+
+```bash
+# Sincroniza payloads + fuente desktop + versión (lee root package.json)
+node scripts/sync-desktop-payloads.mjs
+
+# Build completo: DMG Apple Silicon + Intel, ZIPs portátiles (macOS/Windows),
+# smoke test real del DMG nativo (/health) y refresco de pacchetti-test/
+# con SHA256SUMS.txt
+scripts/build-desktop-local.sh
+```
+
+**En CI:** al pushear un tag `v*` a `valentinalvarezgg-system/Churchsystem`,
+el workflow `desktop-release.yml` ensambla los payloads desde el repo
+(`scripts/assemble-payload.mjs`: frontend compilado, backend con
+dependencias de producción, Node 22.24.0 y PostgreSQL 16.16 descargados),
+compila ambos DMG y publica los assets en la Release del tag.
+
+> Los DMG no están firmados (identidad `null`): macOS puede pedir abrir con
+> clic derecho → Abrir la primera vez. Los payloads no incluyen `.env`
+> ni secretos (la primera ejecución crea la cuenta admin local).
+
+---
+
 ## Alertas push
 
 El servidor programa automáticamente `enviarAlertas()` a las 8:30 AM. Notifica:

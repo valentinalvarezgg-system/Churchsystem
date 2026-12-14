@@ -190,6 +190,33 @@
 
 ---
 
+## Desktop: paquetes 3.2.0-beta regenerados + estrategia anti-arretraso — 2026-12-14
+
+**Estado actual:** los 5 artefactos desktop (DMG Apple Silicon, DMG Intel, ZIPs portátiles macOS y Windows) quedaron regenerados desde los payloads actuales con versión `3.2.0-beta`, verificados y actualizados en `pacchetti-test/` con checksums. La fuente Electron ahora vive en este repo (`desktop/`) y hay sync/build/CI para que no vuelvan a quedar atrás.
+
+### Diagnóstico inicial
+- Los instaladores commiteados a mano eran del 13/12 (versión desktop `0.1.0`, antes de todo el trabajo del 14): el código de los payloads sí estaba al día (sincronizado en cada cambio), pero los binarios no se habían recompilado.
+- `pacchetti-test/` duplicaba `dist/` (mismos archivos dos veces) y su `SHA256SUMS.txt` se generaba con un glob que fallaba en carpetas sin ZIP.
+- El host de desarrollo es Intel: el DMG ARM no puede lanzarse nativamente acá; el smoke real se hace con el DMG de la arquitectura del host (y con `open` vía LaunchServices — la ejecución directa del binario desde shell sin GUI no arranca Electron).
+
+### Cambios aplicados
+- Versión desktop `0.1.0` → `3.2.0-beta` (sincronizada desde el `package.json` raíz).
+- `desktop/` incorporado al repo: `main.mjs`, `package.json`, `electron-builder.arm.json`, iconos en `build/` y `payload-template/` (starters/README). La distribución local de Electron (`electron-arm64-dl`) no se versiona.
+- `scripts/sync-desktop-payloads.mjs`: regenera `app/frontend/dist`, `app/backend/src` (+`package.json`), landing y launchers en los 4 payloads, y la fuente Electron en `local-edition/desktop`, preservando `runtime/`, `node_modules/` y la distribución de Electron.
+- `scripts/assemble-payload.mjs`: para CI — ensambla payloads completos desde el repo (Node 22.24.0 y PostgreSQL 16.16 de Zonky/Maven por plataforma, `npm install --omit=dev` del backend, Electron darwin-arm64), con `--reuse-local-runtime` para pruebas locales sin descargar.
+- `scripts/build-desktop-local.sh`: sync + builds DMG arm/intel + ZIPs + verificación de binario ARM + smoke real (monta el DMG nativo, abre la app con puertos aislados 4021/55499 vía `launchctl setenv` + `open`, exige `/health`, limpia procesos/mounts/env) + refresco de `pacchetti-test/` (reemplazo de artefactos, versión en textos, `SHA256SUMS.txt` con `find`).
+- `.github/workflows/desktop-release.yml`: al pushear un tag `v*` (o manual), ensambla desde el repo en `macos-latest`, compila ambos DMG, arma ZIPs y checksums, sube artifacts y publica la Release.
+
+### Verificación
+- Script completo verde en esta Mac (Intel): DMGs `3.2.0-beta` generados, binario ARM64 confirmado dentro del DMG ARM, smoke del DMG Intel real con `/health` OK (intento ~90 bajo carga post-build; presupuesto de 120s), `pacchetti-test/` actualizado y `shasum -a 256 -c` OK en los 5 archivos. Producción web intacta (`/health` 200).
+
+### Pendiente
+- El primer run del workflow de CI en GitHub (se dispara con el tag `v3.2.0-beta`): revisar que el ensamblaje (descargas de runtime/Postgres) pase en el runner; los caches/URLs están pineados a lo verificado localmente.
+- Firma/notarización Apple en el futuro si se distribuye fuera de la iglesia (hoy: `identity: null`, apertura con clic derecho).
+- MercadoPago en standby (credenciales TEST; ver entradas anteriores).
+
+---
+
 ## Limpieza: fuera archivos muertos verificados (sin tocar la app) — 2026-12-14
 
 **Estado actual:** eliminados solo archivos demostrablemente sin uso; el bundle de producción no cambió (build idéntico), así que la app se comporta exactamente igual.

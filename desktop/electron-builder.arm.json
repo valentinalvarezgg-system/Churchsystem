@@ -1,0 +1,50 @@
+{
+  "appId": "ar.churchsystem.local",
+  "productName": "Church System Local",
+  "electronDist": "electron-dist-arm64",
+  "asar": true,
+  "directories": {
+    "buildResources": "build",
+    "output": "../dist/installers-arm"
+  },
+  "files": [
+    "main.mjs",
+    "package.json",
+    "oauth.local.json"
+  ],
+  "extraResources": [
+    {
+      "from": "../payload/mac-arm/Church-System-Trial",
+      "to": "app-payload"
+    }
+  ],
+  "mac": {
+    "category": "public.app-category.productivity",
+    "target": [
+      "dmg"
+    ],
+    "icon": "build/church-system.icns",
+    "minimumSystemVersion": "12.0",
+    "identity": null,
+    "gatekeeperAssess": false
+  },
+  "dmg": {
+    "sign": false,
+    "contents": [
+      {
+        "x": 160,
+        "y": 220
+      },
+      {
+        "x": 430,
+        "y": 220,
+        "type": "link",
+        "path": "/Applications"
+      }
+    ],
+    "window": {
+      "width": 600,
+      "height": 420
+    }
+  }
+}

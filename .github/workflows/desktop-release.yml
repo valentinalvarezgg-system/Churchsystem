@@ -1,0 +1,66 @@
+name: Desktop Release
+
+# Al pushear un tag v* (ej. v3.2.0-beta) compila los paquetes desktop desde
+# las fuentes del repo y los publica como assets de la Release.
+# También se puede lanzar a mano (workflow_dispatch) para solo artifacts.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Instalar dependencias y compilar frontend
+        run: |
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir frontend build
+
+      - name: Ensamblar payloads (runtime + Postgres + desktop)
+        run: node scripts/assemble-payload.mjs .desktop-stage
+
+      - name: Dependencias del builder desktop
+        working-directory: .desktop-stage/desktop
+        run: pnpm install --ignore-scripts
+
+      - name: Build DMG Apple Silicon
+        working-directory: .desktop-stage/desktop
+        run: ./node_modules/.bin/electron-builder -c electron-builder.arm.json --mac dmg --arm64
+
+      - name: Build DMG Intel
+        working-directory: .desktop-stage/desktop
+        run: ./node_modules/.bin/electron-builder --mac dmg --x64
+
+      - name: Armar ZIPs y checksums
+        run: |
+          mkdir -p artifacts
+          cp .desktop-stage/dist/installers-arm/*.dmg artifacts/
+          cp .desktop-stage/dist/installers/*.dmg artifacts/
+          ditto -c -k --sequesterRsrc --keepParent .desktop-stage/payload/mac-arm/Church-System-Trial artifacts/Church-System-Trial-macOS-AppleSilicon.zip
+          ditto -c -k --sequesterRsrc --keepParent .desktop-stage/payload/mac-intel/Church-System-Trial artifacts/Church-System-Trial-macOS-Intel.zip
+          (cd .desktop-stage/payload/windows && zip -qr "$GITHUB_WORKSPACE/artifacts/Church-System-Trial-Windows-x64.zip" Church-System-Trial -x "*.DS_Store")
+          cd artifacts && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt && ls -lh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: church-system-desktop
+          path: artifacts/
+
+      - name: Publicar en la Release del tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true

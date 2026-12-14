@@ -1,0 +1,67 @@
+{
+  "name": "church-system-local-desktop",
+  "version": "3.2.0-beta",
+  "private": true,
+  "description": "Church System local desktop application",
+  "author": "Church System",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "dev": "electron .",
+    "build:mac:intel": "electron-builder --mac dmg --x64",
+    "build:mac:arm": "electron-builder -c electron-builder.arm.json --mac dmg --arm64"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "ar.churchsystem.local",
+    "productName": "Church System Local",
+    "asar": true,
+    "directories": {
+      "buildResources": "build",
+      "output": "../dist/installers"
+    },
+    "files": [
+      "main.mjs",
+      "package.json",
+      "oauth.local.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../payload/mac-intel/Church-System-Trial",
+        "to": "app-payload"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/church-system.icns",
+      "minimumSystemVersion": "12.0",
+      "identity": null,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "sign": false,
+      "contents": [
+        {
+          "x": 160,
+          "y": 220
+        },
+        {
+          "x": 430,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 600,
+        "height": 420
+      }
+    }
+  }
+}
