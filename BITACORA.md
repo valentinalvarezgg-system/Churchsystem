@@ -4,6 +4,14 @@
 
 ---
 
+## Limpieza Tier 1 de GitHub: .env.docker fuera de git, branches muertas borradas, tags alineados — 2026-12-15
+
+**Estado actual:** auditoría de ambos remotes (`origin` Tano99ARG/iglesia-sistema, `churchsystem` valentinalvarezgg-system/Churchsystem; master alineado en ambos) y limpieza del nivel seguro, sin tocar branches con commits únicos. `.env.docker` quedó **fuera de git** (sigue en disco; agregado a `.gitignore` porque `**/.env` no lo cubría): verificado valor por valor que todo es placeholder o vacío, **sin secretos reales ni rotación necesaria** (commit `1095e9a`, pusheado a ambos). Locales borradas las 4 mergeadas (`agents/church-system-bitacora-update`, `claude/ecstatic-euler-aff1cd` −460, `release/render-cutover`, `ui/tahoe-preview`). Remoto: borrada `origin/archive/old-churchsystem-master` (0 commits fuera de master) y pusheados los tags `v1`, `v3.2.0-beta`, `v3.2.1-beta` a origin (quedaron 3 en ambos remotes; el de descarga pública es churchsystem). Intento fallido informativo: GitHub rechazó borrar `origin/main` por ser **la branch default del repo `iglesia-sistema`** en el servidor (el `origin/HEAD` local apunta a master, está desactualizado): para eliminarla hay que cambiar el default branch a `master` desde la UI de GitHub y recién ahí borrarla; su tip 73258c3 ya está conservado en `origin/archive/main-2026-12-11`.
+
+**Queda sin tocar (decisión explícita):** locales con únicos — `codex/payments-stable-checkout` (1 commit, watchdog `d039d28`, no está en ningún remoto), `codex/sync-premerge-20260530` (1 WIP), `stabilization-v1` (2); remotos duplicados entre sí — `claude/code-review-H1k1R` (7 únicos), `cloudflare/workers-autoconfig` (1 único), `codex/payments-stable-checkout`, y el resto de `origin/archive/*`. Tamaño: `.git` 230M (pack 202M) por el churn de `dist/` commiteado; no se reescribe historia.
+
+---
+
 ## Organización de carpetas del workspace: categorías por color Finder + tag, catálogo completo — 2026-12-15
 
 **Estado actual:** el workspace `Church Sistem/` quedó organizado por categoría **sin mover rutas activas** (el canónico y la copia de producción conservan sus rutas: scripts, launchd y sesiones paralelas dependen de ellas). Cada carpeta/archivo restante tiene color Finder (label index) + tag `com.apple.metadata:_kMDItemUserTags`: 🔴 `01-Proyecto` (rojo: `church-system-alpha/` y `~/.local/church-system/`), 🟠 `02-BuildLocal` (naranja: `local-edition/` y sus subcarpetas template/payload/pacchetti-test/desktop/android-signing/prototype/test-dmg-data* + captura suelta), 🟣 `03-Archivo` (violeta: `Archivio/` completo y `_archivo-docs/` dentro de la copia de prod), 🟢 `04-Docs` (verde: `Documentazione/` y subcarpetas, `Marketing/`, `README-organizzazione.md`). Verificado por lectura de vuelta del xattr (tags legibles por carpeta) y `/health` 200 en la copia de producción (solo metadata, cero movimientos de runtime).
