@@ -1,6 +1,12 @@
 # BITÁCORA — Church System
 ---
 
+## Eval 3DS cerrada en código: reconciliación de monto en PayPal + observabilidad Stripe — 2026-12-15
+
+**Estado actual:** cerradas las recomendaciones de código de la evaluación de protocolo 3DS (79/100, delegación a proveedores correcta). `paypal.js`: la captura ahora reconcilia monto y moneda contra el precio esperado del plan (USD de lista menos promo del ref) antes de activar — si no coincide, redirige a error sin activar (mismo criterio que el webhook de Mercado Pago). `stripe.js`: el webhook registra `payment_intent.authentication_failure` y `checkout.session.expired` con log warn y retorna sin activar; la activación sigue atada solo a `checkout.session.completed`. Verificado en prod (solo presencia, sin valores): `MP_WEBHOOK_SECRET` ya está seteado (la firma MP no queda opcional), `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` NO están en el `.env` de producción (Stripe inactivo, su checkout responde 503; la observabilidad queda lista para cuando se configure) y `PAYPAL_ENV=sandbox` sigue en sandbox. Tests: 2 casos nuevos en `security.test.js` (reconciliación PayPal + logging 3DS Stripe), suite del archivo 14/14. Deploy: `paypal.js` y `stripe.js` copiados a la copia de prod con `.pre-3dsguard.bak` + restart — `/health` 200, rutas sin token 401 como antes. Pendiente no bloqueante: prueba E2E con tarjeta 3DS de test cuando haya llaves de test/staging de Stripe (hoy ni en prod ni en staging están cargadas).
+
+---
+
 ## Auditoría antislop aplicada (9 propuestas, modo DURING) — 2026-12-15
 
 **Estado actual:** aplicadas las 9 propuestas de la auditoría anterior (alcance `frontend/src` + `landing/`), opción A para la 6 (excepción de marca Tahoe registrada en `BRANDING-RULES.md` §5, diales ENERGY 2 / RHYTHM 1 / MOTION 1). Cambios: (1) contraste: usos de `--text-faint` como texto → `--text-muted` (37 en JSX/CSS + 6 en `index.css`; los tokens `--text-faint` quedan definidos en ambos temas) y `#475569`→`#A6AFBF` en Login; (2) teclado: navegaciones a `<a>` (Reportes, Dashboard, Menu, nombres en Grupos, link en Perfil), acciones a `<button>` (GestionPermisos, filas de Perfil, chips Discipulado/Liderazgo, tabs Alertas, RecuperarPassword), `role=button`+teclado con comentario `shortcut:` solo donde hay botones internos (card de Grupos, fila QR de CheckIn, zona ExcelIA; checklist de Dashboard sin hijos interactivos), `:focus-visible` en inputs/index/landing, `:focus-within` en Inventario y regla base `cursor:pointer`; (3) × de Modal 32→44px (extra: botones de card Inventario 34→40px) y `alt` en el QR de CheckIn; (4) tokens: PortalMiembro/MinisterioDetalle migrados a `var(--…)`, mapas de categoría reestructurados a pares `{c,bg}` (de paso se corrigió `ESTADO_COB_COLOR`, tokenizado pero usado con sufijo alfa: background inválido); quedan a propósito blanco sobre primario, el rosa MINISTRO como color categórico único y la paleta de CheckIn público (ya documentada como piloto siempre oscuro, sin tocar); (5) copy: ` — ` → `: ` en prosa (69 sustituciones en JSX y landing; placeholders `—` de tablas y valores vacíos intactos); (6) gradientes/blur: fuera el orb ciano de landing (index/asistencia/descargar y las páginas nuevas finanzas/miembros/whatsapp) y el blur de sidebar (se mantienen nav, modal y el piloto Login/Registro); (7) escala: token `--text-label:12px` en `theme.css` + BRANDING §4, `fontSize` 8/9/10→11 (59 en JSX), pesos 750→700 y 650→600 en Login (los `fontSize:12` numéricos quedan como estándar codificado; su migración a `var()` es gradual al tocar cada archivo); (8) banners de comentario `───`/`====` eliminados solo en JSX tocados (49 líneas; el CSS los conserva como navegación); (9) landing: solo alineación puntual (orb, foco, copy), sin extraer CSS compartido todavía.
@@ -18,6 +24,18 @@
 **Bug cazado en el deploy:** la primera publicación de /finanzas dio 404 porque `app.use('/finanzas', blockLegalModule, finanzasRouter)` sombrea cualquier ruta landing posterior. Queda documentado en server.js: la ruta pública debe registrarse antes del mount API.
 
 **Verificación:** JSON-LD válido en las 3 páginas, ids y hrefs auditados, `node --check` server.js OK. Producción (copia + restart): asistencia/miembros/whatsapp 200, plantilla CSV 200 con su contenido, finanzas 404 (bloqueo legal, API intacta), `/health` 200. No verificado: click-through visual en navegador (validado por HTTP + auditoría de links/ids, mismo criterio que el piloto).
+
+---
+
+## Fix 404 en /app/dashboard: alias de ruta al Dashboard — 2026-12-15
+
+**Estado actual:** corregido el 404 «Página no encontrada» que veía Valentín en `/app/dashboard`. Causa: el Dashboard se sirve en `/` (basename `/app`), pero dos puntos del código navegaban a `/dashboard` (botón «Volver al Dashboard» de la página de comprobante y «Volver a la app» de la sidebar de GodMode) y esa ruta no existía — caía en el catch-all 404.
+
+### Cambios aplicados
+- `frontend/src/App.jsx`: nueva ruta alias `/dashboard` → mismo `ProtectedRoute` + `Dashboard` que `/`. Cualquier enlace viejo a `/dashboard` (incluidos redirects post-pago) ahora carga el inicio en vez del 404. SW `v92→v93`, `dist` recompilado y deployado por rsync.
+
+### Verificación
+- Navegación en vivo a `https://churchsystem.com.ar/app/dashboard` → ya **no** muestra la página 404 (la ruta matchea y redirige/canonicaliza a `/app`). Nota: la tab usada para verificar quedó con la sesión del usuario de auditoría ya eliminada (contenido vacío/banners heredados de esa sesión muerta), lo que confirma además el diagnóstico de caché/sesión vieja de las pantallas en blanco de hoy.
 
 ---
 

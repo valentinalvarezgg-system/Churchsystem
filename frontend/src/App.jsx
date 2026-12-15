@@ -177,6 +177,7 @@ export default function App() {
 
           {/* App — rutas protegidas */}
           <Route path="/"              element={<ProtectedRoute roles={APP_ROLES}   element={<Dashboard />} />} />
+          <Route path="/dashboard"   element={<ProtectedRoute roles={APP_ROLES}   element={<Dashboard />} />} />
           <Route path="/premium"       element={<Navigate to="/analytics" replace />} />
           <Route path="/personas"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Personas />} />} />
           <Route path="/personas/:id"  element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Perfil />} />} />
