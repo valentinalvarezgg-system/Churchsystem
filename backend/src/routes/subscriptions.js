@@ -216,10 +216,8 @@ export async function ensureSubscriptionSchema() {
         actualizado_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     `)
-    await pgExec(`CREATE INDEX IF NOT EXISTS idx_suscripciones_iglesia ON suscripciones(iglesia_id)`)
-    await pgExec(`CREATE INDEX IF NOT EXISTS idx_suscripciones_estado  ON suscripciones(estado)`)
-    // Si otra fixture/código creó antes una suscripciones mínima, completar columnas:
-    // sin esto las queries por `estado` explotan en DBs frescas/compartidas (CI).
+    // Si otra fixture/código creó antes una suscripciones mínima, completar columnas
+    // ANTES de los índices (sin esto las queries por `estado` explotan en DBs frescas/CI).
     await pgExec(`
       ALTER TABLE suscripciones
         ADD COLUMN IF NOT EXISTS preapproval_id TEXT,
@@ -236,6 +234,8 @@ export async function ensureSubscriptionSchema() {
         ADD COLUMN IF NOT EXISTS actualizado_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     `).catch(() => {})
     await pgExec(`CREATE UNIQUE INDEX IF NOT EXISTS suscripciones_preapproval_uidx ON suscripciones(preapproval_id)`).catch(() => {})
+    await pgExec(`CREATE INDEX IF NOT EXISTS idx_suscripciones_iglesia ON suscripciones(iglesia_id)`)
+    await pgExec(`CREATE INDEX IF NOT EXISTS idx_suscripciones_estado  ON suscripciones(estado)`)
 
     await pgExec(`
       CREATE TABLE IF NOT EXISTS subscription_plans (
