@@ -173,8 +173,6 @@ export default function App() {
           <Route path="/faq"        element={<FAQ />} />
           <Route path="/app/faq"    element={<FAQ />} />
           <Route path="/vault-login" element={<GodModeLogin />} />
-          <Route path="/godmode/login" element={<GodModeLogin />} />
-          <Route path="/app/godmode/login" element={<GodModeLogin />} />
 
           {/* App — rutas protegidas */}
           <Route path="/"              element={<ProtectedRoute roles={APP_ROLES}   element={<Dashboard />} />} />

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch, setAuthToken, setRefreshToken } from '../services/api.js'
 import BrandLogo from '../components/BrandLogo.jsx'
@@ -10,18 +10,28 @@ export default function GodModeLogin() {
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
 
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex, nofollow'
+    document.head.appendChild(meta)
+    return () => meta.remove()
+  }, [])
+
   async function submit(e) {
     e.preventDefault()
     setErr('')
     setLoading(true)
     try {
-      const r = await apiFetch('/auth/login', {
+      const r = await apiFetch('/godmode/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
         skipAuthRedirect: true,
       })
-      if (!r || !r.token || !r.user) {
-        throw new Error('Respuesta inválida del servidor en GodMode login.')
+      // Defensa en profundidad: la garantía es server-side (/godmode/login
+      // solo emite sesión a superadmins); acá solo se valida antes de guardar.
+      if (!r?.token || !r?.user?.es_superadmin || r.user?.rol !== 'GODMODE') {
+        throw new Error('Credenciales inválidas')
       }
       setAuthToken(r.token); setRefreshToken(r.refreshToken)
       localStorage.setItem('user', JSON.stringify(r.user))
