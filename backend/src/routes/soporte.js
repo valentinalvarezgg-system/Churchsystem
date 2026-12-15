@@ -123,7 +123,7 @@ router.post('/', requireAuth, limitePorUsuario, wrap(async (req, res) => {
   const iglesiaNombre = String(nombreRow?.valor || '').replace(/^"|"$/g, '') || 'tu iglesia'
 
   const result = await sendSystemEmail({
-    to: getContactMailRecipients(['soporte', 'contacto']),
+    to: getContactMailRecipients(['soporte']),
     subject: `[Soporte][${categoria}][${urgencia}] #${created.id} — ${iglesiaNombre}`,
     html: `
       <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 640px; margin: 0 auto;">

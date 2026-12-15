@@ -1,6 +1,24 @@
 # BITÁCORA — Church System
 ---
 
+## Prueba en vivo del bot de soporte + fix de destinatarios duplicados — 2026-12-15
+
+**Estado actual:** prueba end-to-end en producción contra `POST /soporte` con usuario temporal de la iglesia 2 (GODHOUSE), ya eliminado junto con los tickets creados. El bot funciona (email estructurado + dedupe silencioso), pero la prueba destapó que las notificaciones iban a **dos** destinatarios (`soporte@` + `contacto@`) y llegaban con doble etiqueta en Gmail. Corregido a un solo destinatario.
+
+### Resultados de la prueba
+- 4 tickets únicos (BUG/ALTA, FACTURACION/NORMAL, CUENTA/BAJA, SUGERENCIA/BAJA) → `201 emailSkipped:false`, asunto `[Soporte][CAT][URG] #id — GODHOUSE`, cuerpo con categoría/urgencia, usuario, iglesia/plan y detalle.
+- 5.º ticket idéntico al BUG → `201 duplicadoPosible:true` y **sin email** (verificado en Gmail: no hay quinto mensaje).
+- En Gmail las 4 mails pre-fix muestran `To: soporte, contacto` y chips **Contacto + Soporte** (un solo mensaje con dos destinatarios, etiquetado por ambos filtros `to:`).
+
+### Causa y fix
+- `routes/soporte.js` enviaba a `getContactMailRecipients(['soporte', 'contacto'])`. Cuando ambos alias resolvían al mismo fallback no se notaba (el `Set` deduplicaba); al separar las env el 2026-12-14 quedaron dos destinatarios reales.
+- Fix de una línea: `getContactMailRecipients(['soporte'])`. Verificación: ticket de confirmación #12 llegó **solo** con chip Soporte; `backend/tests/soporte-http.test.js` 4/4; mirror de producción actualizado (solo `routes/soporte.js`) y backend reiniciado (`/health` OK).
+
+### Pendiente
+- Borrar a mano las mails de prueba de Gmail si molestan (quedan 4 con doble chip + 1 de confirmación; en la DB ya no existe rastro).
+
+---
+
 ## Precios redefinidos 10/10: escalera completa sin dominancia + gate API de Analytics — 2026-12-15
 
 **Estado actual:** por pedido expreso del usuario (“definilos a todos para que queden 10/10”, métricas ajustables al vender), se redefinieron precios y cupos completos sin dominancia entre planes y con gate real de Analytics también en la API. Reemplaza la escalera anterior (0/12/19/25/129/249/499) por **0/12/24/39 · 59/149/299**.
