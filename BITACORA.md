@@ -94,6 +94,22 @@
 
 ---
 
+## Credenciales IA/email: fuera de Configuración, solo desde GodMode — 2026-12-15
+
+**Estado actual:** las secciones Inteligencia Artificial y Email de Configuración ya no aparecen para pastores comunes (ni por menú ni por link directo `?sec=`): son credenciales de plataforma y solo el owner superadmin las configura, desde GodMode. El backend lo refuerza: un `PUT /config` con claves IA/email de un no-superadmin recibe 403.
+
+### Cambios aplicados
+- `Configuracion.jsx`: `ia` y `email` se filtran de las categorías si el usuario no es `es_superadmin` (el `getUser()` ya trae el flag), con guarda en la inicialización de `sec` y en efecto posterior.
+- `config.js` PUT: claves `groq_key/anthropic_key/openai_key/ia_proveedor/modelo_*/resend_key/email_from/email_nombre` exigen superadmin en DB (403 “solo se configuran desde GodMode”); los placeholders enmascarados (`••`) nunca pisan valores guardados. Los demás campos de Configuración no cambian. (El gate cazó un bug real en el probe: faltaba importar `pgOne` → 500; corregido.)
+- GodMode: nuevo `POST /godmode/iglesias/credenciales` (gdProtect + audit `CREDENCIALES_IA_EMAIL`, guarda `groq_key`/`resend_key` por iglesia vía `upsertTenantConfig`) y form en la card de iglesias operables (selector de iglesia + inputs password + Guardar).
+
+### Verificación
+- Suites godmode+auth 12/12; build pnpm OK.
+- Probe en vivo con cuenta temporal (limpieza verificada): pastor común `PUT /config {groq_key}` → **403** sin escribir nada; el mismo PUT con sesión GodMode (superadmin vía `/godmode/login`) → 200; `POST /godmode/iglesias/credenciales` → 200 y fila guardada.
+- Nota CI: el primer run dio rojo por el guard de frescura de `dist` (el `dist` committato incluía cambios sin commitear de otra sesión); se resolvió con rebuild limpio desde HEAD en worktree (`39c8bd6`). CI verde en run `49666796363`.
+
+---
+
 ## Rebranding Bosco: del violeta al verde bosque + lima en toda la superficie — 2026-12-15
 
 **Estado actual:** aplicada la Propuesta A (“Bosco”, elegida por Valentín sobre su reference `#0F1F17/#1E3A2E/#3E5A3F/#6B7F67/#C7CBB8`): verdes como neutros y acento lima, con el éxito movido al teal para no confundirlo con el primario. Logo, favicon, PWA, landing, login/registro/check-in bespoke y tokens app ya hablan verde; SW v103.
@@ -221,7 +237,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49656290223` y `49660478992` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49660478992` y `49666796363` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
