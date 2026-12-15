@@ -12,7 +12,7 @@
 - `POST /paypal/crear-orden` como pastor de GODHOUSE → **200** con orderId y approveUrl reales, `finalPrice USD 24` (PRO); la orden quedó sin aprobar (vence sola) y las claves de checkout en Configuracion se restauraron a su valor previo.
 
 ### Pendiente (paso de Valentín)
-- Prueba de pago completa con la cuenta compradora sandbox (Testing tools → Sandbox accounts): Billing → PayPal → aprobar → la captura activa el plan. Verificar luego `ultimo_pago` en GodMode → Pagos.
+- Prueba de pago completa con la cuenta compradora sandbox (Testing tools → Sandbox accounts): Billing → PayPal → aprobar → la captura activa el plan. Verificar luego `ultimo_pago` en GodMode → Pagos. **Primer intento (2026-12-15):** orden real creada desde el checkout (CHURCH_1000, USD 299, `2BH55162G4381303H`) pero estado PayPal `CREATED` — el comprador nunca aprobó en PayPal y el navegador nunca volvió a `/paypal/capturar` (sin requests en el log); plan/pago no activados (correcto: sin captura no hay activación). Falta completar la aprobación con la cuenta sandbox Personal.
 - Pasar a **live** cuando la prueba ande: copiar el par Live del dashboard (ya probado válido) y `PAYPAL_ENV=live` en el mismo `.env`, reiniciar backend. Precios PayPal siempre en USD.
 
 ---
