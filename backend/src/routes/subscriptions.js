@@ -75,7 +75,7 @@ function ppRequest(method, path, body, accessToken) {
   })
 }
 
-function mpRequest(method, path, body) {
+export function mpRequest(method, path, body) {
   return new Promise((resolve, reject) => {
     const bodyStr = body ? JSON.stringify(body) : ''
     const headers = {
@@ -97,6 +97,7 @@ function mpRequest(method, path, body) {
       })
     })
     req.on('error', reject)
+    req.setTimeout(15000, () => req.destroy(new Error('Mercado Pago timeout')))
     if (bodyStr) req.write(bodyStr)
     req.end()
   })

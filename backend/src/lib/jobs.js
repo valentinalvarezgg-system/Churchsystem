@@ -1,6 +1,8 @@
 import logger from './logger.js'
-import { pgMany, pgExec, pgOne } from './pg.js'
+import { pgMany, pgExec, pgOne, pgTx } from './pg.js'
 import { upsertTenantConfig } from './tenant-config.js'
+import { mpAmountMatches, undiscountAmount } from './billing.js'
+import { mpRequest as mpRequestReal } from '../routes/subscriptions.js'
 import { invalidarCotizacion } from './pricing.js'
 import { sendNotificationEmail, buildSystemEmail, sendSystemEmail } from './email.js'
 
@@ -212,6 +214,102 @@ async function procesarGracia() {
   }
 }
 
+async function revertirPromoIglesia(iglesiaId, mpReq) {
+  const sus = await pgOne(
+    `SELECT id, preapproval_id, monto_ars FROM suscripciones
+      WHERE iglesia_id=$1 AND proveedor='mercadopago' AND lower(estado)='authorized' AND preapproval_id IS NOT NULL
+      ORDER BY actualizado_at DESC LIMIT 1`,
+    [iglesiaId]
+  ).catch(() => null)
+  if (!sus) return
+
+  const cfgPct = await pgOne(
+    `SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave='promo_descuento' LIMIT 1`,
+    [iglesiaId]
+  ).catch(() => null)
+  const listArs = undiscountAmount(Number(sus.monto_ars || 0), Number(cfgPct?.valor || 0))
+  if (listArs == null) {
+    logger.error({ iglesiaId }, 'Promo vencida MP: descuento/monto invalido — no se revierte')
+    return
+  }
+
+  const detalle = await mpReq('GET', `/preapproval/${sus.preapproval_id}`, null)
+  const data = detalle?.data
+  if (detalle?.status < 200 || detalle?.status >= 300 || !data?.id) {
+    logger.error({ iglesiaId, preapprovalId: sus.preapproval_id, status: detalle?.status }, 'Promo vencida MP: GET preapproval fallo')
+    return
+  }
+
+  const statusMp = String(data.status || '').toLowerCase()
+  if (statusMp === 'cancelled') {
+    await upsertConfig(iglesiaId, 'promo_hasta', '')
+    logger.info({ iglesiaId }, 'Promo vencida MP: suscripcion cancelada — solo se limpia el marker')
+    return
+  }
+  if (statusMp !== 'authorized' && statusMp !== 'pending') {
+    logger.warn({ iglesiaId, statusMp }, 'Promo vencida MP: estado no procesable — se omite')
+    return
+  }
+
+  const actual = Number(data.auto_recurring?.transaction_amount || 0)
+  const yaRevertido = mpAmountMatches(actual, listArs)
+  const sigueConDescuento = mpAmountMatches(actual, Number(sus.monto_ars || 0))
+  if (!yaRevertido && !sigueConDescuento) {
+    logger.error({ iglesiaId, actual, esperado: listArs, guardado: Number(sus.monto_ars || 0) }, 'Promo vencida MP: monto actual inesperado — no se toca')
+    return
+  }
+
+  if (!yaRevertido) {
+    const putRes = await mpReq('PUT', `/preapproval/${sus.preapproval_id}`, {
+      auto_recurring: { ...data.auto_recurring, transaction_amount: listArs },
+    })
+    if (putRes.status < 200 || putRes.status >= 300) {
+      logger.error({ iglesiaId, preapprovalId: sus.preapproval_id, status: putRes.status }, 'Promo vencida MP: PUT fallo — se reintenta en proximo tick')
+      return
+    }
+  }
+
+  await pgExec(
+    `UPDATE suscripciones SET monto_ars=$3, last_event='promo-reverted', actualizado_at=CURRENT_TIMESTAMP
+      WHERE iglesia_id=$1 AND preapproval_id=$2`,
+    [iglesiaId, sus.preapproval_id, listArs]
+  ).catch(() => {})
+  await upsertConfig(iglesiaId, 'promo_hasta', '')
+  logger.info({ iglesiaId, preapprovalId: sus.preapproval_id, desde: Number(sus.monto_ars || 0), hasta: listArs }, 'Promo MP revertida al precio de lista')
+}
+
+export async function procesarPromosVencidas({ mpRequest: mpReq = mpRequestReal, now = new Date() } = {}) {
+  const mpToken = String(process.env.MP_ACCESS_TOKEN || '')
+  if (!mpToken || mpToken.startsWith('TEST-')) {
+    logger.warn('procesarPromosVencidas: sin token MP de produccion — se omite')
+    return
+  }
+  const hoy = now.toISOString().slice(0, 10)
+  try {
+    await pgTx(async (client) => {
+      const lock = await client.query('SELECT pg_try_advisory_xact_lock($1) AS ok', [918273646])
+      if (!lock.rows[0]?.ok) {
+        logger.warn('procesarPromosVencidas: lock ocupado por otro proceso — se omite')
+        return
+      }
+      const dueRows = await pgMany(
+        `SELECT "iglesiaId", "valor" AS promo_hasta FROM "Configuracion"
+          WHERE clave='promo_hasta' AND "iglesiaId" IS NOT NULL AND "valor"<>'' AND "valor" < $1`,
+        [hoy]
+      ).catch(() => [])
+      for (const iglesiaId of uniqueChurchIds(dueRows, 'iglesiaId')) {
+        try {
+          await revertirPromoIglesia(iglesiaId, mpReq)
+        } catch (err) {
+          logger.error({ err: err.message, iglesiaId }, 'Promo vencida MP: error por iglesia (sigue al proximo tick)')
+        }
+      }
+    })
+  } catch (err) {
+    logger.error({ err: err.message }, 'procesarPromosVencidas error')
+  }
+}
+
 async function procesarEmailsOnboarding() {
   const ahora = new Date()
 
@@ -296,6 +394,7 @@ export async function tickDiario() {
     invalidarCotizacion()
     await procesarTrials()
     await procesarGracia()
+    await procesarPromosVencidas()
     await procesarEmailsOnboarding()
     logger.info('tickDiario: completado')
   } catch (err) {

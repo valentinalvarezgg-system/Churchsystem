@@ -317,6 +317,16 @@ export function applyDiscount(amount, percentage = 0) {
   return { amount: discounted, discountAmount: Math.round((base - discounted) * 100) / 100 }
 }
 
+// Inverso de applyDiscount para revertir el monto de una preapproval cuando
+// vence la promo: restaura el precio contratado al crearla (no el de lista de
+// hoy). Fail-closed null si el % o el monto no permiten reconstruirlo.
+export function undiscountAmount(amount, percentage = 0) {
+  const pct = Number(percentage || 0)
+  const base = Number(amount || 0)
+  if (!Number.isFinite(pct) || pct <= 0 || pct >= 100 || !Number.isFinite(base) || base <= 0) return null
+  return Math.round((base * 100 / (100 - pct)) * 100) / 100
+}
+
 export function publicBillingContext({ country, currency, language } = {}) {
   const countryInfo = normalizeCountry(country)
   const lang = normalizeLanguage(language, countryInfo)

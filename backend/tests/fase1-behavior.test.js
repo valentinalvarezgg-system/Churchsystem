@@ -15,7 +15,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import { variation } from '../src/lib/variation.js'
-import { mpAmountMatches } from '../src/lib/billing.js'
+import { mpAmountMatches, undiscountAmount, applyDiscount, COMMERCIAL_PLANS } from '../src/lib/billing.js'
 
 test('variation: bordes', () => {
   assert.equal(variation(0, 0), 0)
@@ -32,6 +32,19 @@ test('mpAmountMatches: monto MP vs esperado', () => {
   assert.equal(mpAmountMatches(15000, null), false)
   assert.equal(mpAmountMatches(15000, 0), false)
   assert.equal(mpAmountMatches(0, 15000), false)
+})
+
+test('undiscountAmount: inverso de applyDiscount y fail-closed', () => {
+  assert.equal(undiscountAmount(23040, 20), 28800)
+  for (const plan of Object.values(COMMERCIAL_PLANS).filter(p => !p.free)) {
+    const ars = Number(plan.prices?.ARS || 0)
+    if (ars > 0) assert.equal(undiscountAmount(applyDiscount(ars, 15).amount, 15), ars)
+  }
+  assert.equal(undiscountAmount(1000, 0), null)
+  assert.equal(undiscountAmount(1000, 100), null)
+  assert.equal(undiscountAmount(1000, null), null)
+  assert.equal(undiscountAmount(0, 20), null)
+  assert.equal(undiscountAmount(null, 20), null)
 })
 
 const hasDb = Boolean(process.env.DATABASE_URL)
