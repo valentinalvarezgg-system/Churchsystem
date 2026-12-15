@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Evaluación GodMode (43/100) y roadmap de funciones útiles — 2026-12-15
+
+**Estado actual:** evaluada la GodMode actual contra los criterios de un panel operable para vender el SaaS. Conclusión: la base backend es sólida (guarda DB por request, audit, rate-limit), pero el panel está **inoperable** (0 superadmins en prod) y la UI desperdicia lo que el backend ya devuelve. Score ponderado **43/100 — FAIL** (umbral 70). Detalle y roadmap priorizado acá; sin cambios de código en esta entrada.
+
+### Criterios y scores (0–10)
+- Acceso seguro y usable (20%): **4** — login `/vault-login`, `ProtectedRoute`+`es_superadmin`, re-chequeo DB y rate-limit 30/min están bien; pero hay 0 superadmins en prod (nadie entra) y el deep-link `/godmode` recién se fixó hoy.
+- Visión global del negocio (20%): **5** — 4 KPIs, planes en uso y cuentas OAuth (20); el `overview` ya devuelve `billing`/`recentPayments` pero la UI no los renderiza (cero referencias en `GodMode.jsx`); sin buscador ni detalle por iglesia.
+- Operación comercial (25%): **3** — existen `GET /godmode/transferencias` + `POST /aprobar` con audit y la página `/promo-codes`, pero la UI de GodMode no muestra transferencias ni botón de aprobar: hoy es **el** flujo de cobro real (Mercado Pago sigue en standby) y no es operable desde el panel.
+- Soporte y diagnóstico (20%): **5** — mail-test outbound/inbound y estado de alias funcionan (cadena de correo probada en vivo el 2026-12-14/15); sin lista de tickets, sin salud de servicios (WA/FCM/MP/backup) en el panel.
+- Auditoría y control (15%): **5** — `godmode_audit` registra aprobar/mail-test y hay `GET /audit-log`, pero la UI no lo muestra; sin 2FA específico.
+
+### Roadmap priorizado (del menor al mayor trabajo)
+- **P0 — Desbloquear:** otorgar superadmin a una cuenta dedicada (`make-superadmin.mjs`); sin esto todo lo demás es teórico. Pendiente decisión de Valentín sobre el email.
+- **P1 — UI de transferencias:** sección en `GodMode.jsx` con pendientes + botón Aprobar usando los endpoints que ya existen (incl. todo el set de claves `onboarding_*`). Es el cobro operativo actual: máximo valor, mínimo código.
+- **P2 — Iglesias operables:** lista buscable desde el `billing[]` que ya devuelve el overview (plan, pago sí/no, alta) + acciones por iglesia: cambiar plan, extender trial, suspender/reactivar.
+- **P3 — Audit visible:** tabla con el `GET /audit-log` existente, al pie del panel.
+- **P4 — Salud de servicios:** tarjetas de estado sin secretos (Resend, FCM, WA/Meta, MP test/live, último backup R2) reusando chequeos existentes.
+- **P5 — Bandeja de tickets:** vista cross-iglesia de `soporte_tickets` para el dueño (hoy `GET /soporte` es solo por iglesia y solo Pastor General).
+- Descartado por ahora: impersonate/login-as (riesgo seguridad/legal sin necesidad), edición arbitraria de config, dashboards decorativos.
+
+---
+
 ## GodMode: existe y la API responde, pero no hay superadmin en producción (+ fix deep-link 404) — 2026-12-15
 
 **Estado actual:** la página GodMode sigue en el código (`pages/GodMode.jsx` + `GodModeLogin`, rutas `/godmode` y alias `/vault`, login en `/vault-login`/`/godmode/login`; backend `routes/godmode.js` con overview, transferencias/aprobar, mail-test y audit-log, re-verificando `es_superadmin` contra DB en cada request). Verificado en vivo: la API responde bien (401 sin token, 403 con usuario común). **Pero hoy nadie puede entrar**: en la DB de producción hay **0 usuarios** con `es_superadmin=true` o rol `GODMODE` (las cuentas QA de junio no están en esta DB / quedaron tras resets) y la columna `es_superadmin` ni existía hasta que el bootstrap perezoso del router la creó al primer acceso (default `false` para todos).
