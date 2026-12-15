@@ -111,7 +111,10 @@ function cleanUrl(raw) {
   catch { return raw }
 }
 
-const pool = new Pool({ connectionString: cleanUrl(DATABASE_URL), ssl: sslConfig })
+// Localhost sin SSL (mismo criterio que backend/src/lib/pg.js): el Postgres
+// local no soporta conexiones SSL y forzarlas rompe el script.
+const isLocalhost = /localhost|127\.0\.0\.1/.test(DATABASE_URL)
+const pool = new Pool({ connectionString: cleanUrl(DATABASE_URL), ssl: isLocalhost ? false : sslConfig })
 
 async function run() {
   const client = await pool.connect()

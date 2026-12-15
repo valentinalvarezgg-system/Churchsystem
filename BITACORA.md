@@ -18,6 +18,7 @@
 ### Verificación
 - `node --check` en ambos archivos; suites `godmode-http` + `auth-http` **8/8** en verde tras los fixes (misma corrida local).
 - Producción: restart por launchd, `/health` OK; probe `POST /godmode/login` con email inexistente → 401 genérico.
+- Ajuste post-revisión (activación): `make-superadmin.mjs` fallaba con «The server does not support SSL connections» contra el Postgres local porque forzaba SSL siempre; ahora usa `ssl:false` en localhost (mismo criterio que `lib/pg.js`), verificado conectando con un email inexistente (error esperado, sin crear nada). La activación del owner sigue pendiente de Valentín (password al prompt).
 
 ### Pendiente (sin cambios)
 - Activación del owner por Valentín (password offline) y roadmap P1–P5 de GodMode, como quedaron en la entrada anterior. El guard OAuth no tiene test HTTP propio (mockear el intercambio con Google/Apple excede el alcance; quedó cubierto por inspección + el invariante compartido).
