@@ -97,10 +97,10 @@ jobs:
     name: Deploy status
     needs: [build-frontend, check-backend]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Deployment mode
         run: |
           echo "✅ Build y checks pasaron."
-          echo "Servidor: Render (auto-deploy on push to master)"
+          echo "Servidor: Render (auto-deploy on push to main)"
           echo "URL: https://churchsystem.com.ar"

@@ -4,7 +4,7 @@
 # clona el repo, hace el primer build y levanta el proceso con PM2.
 #
 # Uso (desde el servidor):
-#   curl -fsSL https://raw.githubusercontent.com/<org>/<repo>/master/scripts/setup-server.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/<org>/<repo>/main/scripts/setup-server.sh | bash
 #   —— o ——
 #   bash scripts/setup-server.sh
 #
@@ -84,7 +84,7 @@ fi
 # 6. Clonar repositorio
 if [[ -d "$APP_DIR/.git" ]]; then
   warn "Repositorio ya clonado en $APP_DIR — haciendo git pull …"
-  cd "$APP_DIR" && git pull origin master
+  cd "$APP_DIR" && git pull origin main
 else
   log "Clonando repositorio …"
   git clone "$REPO_URL" "$APP_DIR"

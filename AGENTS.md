@@ -16,7 +16,7 @@ y bitácora de cambios. **Actualizala siempre al terminar tu turno.**
 ## Contexto del proyecto
 
 **Church System** es una plataforma SaaS multi-tenant para gestión de iglesias.
-Rama principal: `master` (sin ramas secundarias activas).
+Rama principal: `main` (sin ramas secundarias activas).
 
 ### Backend (`backend/`)
 - Node.js + Express, módulos ES (`type: module`).
@@ -61,7 +61,7 @@ SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
 1. Leer `/BITACORA.md` completo.
 2. Implementar lo solicitado por Valentín siguiendo las convenciones de arriba.
 3. Verificar: `cd frontend && pnpm build` debe pasar.
-4. Commit + push a `master`.
+4. Commit + push a `main`.
 5. Actualizar `/BITACORA.md` (mover de Pendientes → Estado actual, agregar entrada).
 
 ## Estructura clave de archivos
