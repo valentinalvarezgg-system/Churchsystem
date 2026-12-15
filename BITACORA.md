@@ -1,6 +1,18 @@
 # BITÁCORA — Church System
 ---
 
+## Botones a Stripe/PayPal/Mercado Pago en la sección Pagos — 2026-12-15
+
+**Estado actual:** la card **Pagos recientes** de GodMode abre con tres botones de acceso directo a los paneles de los proveedores de pago, con sus logos de marca: Stripe (`dashboard.stripe.com`), PayPal (`paypal.com`) y Mercado Pago (`mercadopago.com.ar`), en pestaña nueva.
+
+### Cambios aplicados
+- `frontend/src/pages/GodMode.jsx`: fila de tres anchors `btn-secondary` con logo + nombre sobre la card Pagos. Los SVG de marca se descargaron una sola vez desde Simple Icons (CDN) y quedaron **versionados en el repo** en `frontend/public/vendor-logos/{stripe,paypal,mercadopago}.svg` (colores oficiales: #635BFF, #002991, #00B1EA) — cero dependencias runtime de CDN y sin problemas de CSP. SW caché `v82→v83`.
+
+### Verificación
+- `pnpm build` OK; el chunk compilado contiene los enlaces y la referencia `vendor-logos`. `dist` deployado por rsync; probes públicos: los tres SVG en `/app/vendor-logos/*.svg` → **200**.
+
+---
+
 ## Promo-codes reparado e integrado en GodMode — 2026-12-15
 
 **Estado actual:** los códigos promo quedaron integrados en el panel GodMode (sección propia con alta, enlace copiable y activar/desactivar) y se corrigieron los huecos del flujo completo. La ruta separada `/promo-codes` sigue funcionando para enlaces existentes.

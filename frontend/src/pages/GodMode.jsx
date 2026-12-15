@@ -510,6 +510,19 @@ export default function GodMode() {
 
             <div className={`card${collapsed.has('pagos') ? ' gm-collapsed' : ''}`} id="pagos" style={{ scrollMarginTop: 16 }}>
               {cardHead('pagos', 'Pagos recientes')}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                {[
+                  ['Stripe', 'https://dashboard.stripe.com', 'stripe'],
+                  ['PayPal', 'https://www.paypal.com', 'paypal'],
+                  ['Mercado Pago', 'https://www.mercadopago.com.ar', 'mercadopago'],
+                ].map(([label, href, slug]) => (
+                  <a key={slug} href={href} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, textDecoration: 'none' }}>
+                    <img src={`${import.meta.env.BASE_URL}vendor-logos/${slug}.svg`} alt="" width="16" height="16" style={{ display: 'block' }} />
+                    {label}
+                  </a>
+                ))}
+              </div>
               {(data.recentPayments || []).length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>Sin pagos registrados todavía.</p>
               ) : (
