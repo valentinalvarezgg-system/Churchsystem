@@ -319,7 +319,7 @@ async function auditDatabase(qaPassword, strictQaPassword) {
 
 async function auditAuthRuntime(baseUrl, qaPassword, strictQaPassword) {
   if (!qaPassword) return
-  const login = await fetchJson(buildUrl(baseUrl, '/auth/login'), {
+  const login = await fetchJson(buildUrl(baseUrl, '/godmode/login'), {
     method: 'POST',
     body: JSON.stringify({ email: 'qa.godmode@churchsystem.test', password: qaPassword }),
   })

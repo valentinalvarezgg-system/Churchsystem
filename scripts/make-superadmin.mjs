@@ -3,12 +3,18 @@
  * make-superadmin.mjs — Activa el acceso GodMode (superadmin) para un email.
  *
  * Uso:
- *   node scripts/make-superadmin.mjs <email>
+ *   node scripts/make-superadmin.mjs <email>            → promueve un usuario existente
+ *   node scripts/make-superadmin.mjs <email> --create   → crea la cuenta owner dedicada
  *
  * Qué hace:
  *   1. Busca el usuario por email en la DB.
  *   2. Setea es_superadmin = true y rol = 'GODMODE'.
  *   3. El usuario puede ingresar desde /vault-login con sus credenciales.
+ *   Con --create (email inexistente) crea la cuenta en GODMODE-ROOT sin tocar
+ *   ninguna cuenta pastoral; la password se pide por prompt oculto (TTY) o
+ *   OWNER_PASSWORD en el entorno — nunca por argv. Si el email ya existe,
+ *   --create aborta sin cambios (la password jamás se sobrescribe).
+ *   Ojo: promover mueve al usuario a GODMODE-ROOT (pierde su iglesia habitual).
  *
  * Prerrequisitos:
  *   - DATABASE_URL en backend/.env (o en el entorno actual).
@@ -16,9 +22,12 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Pool } from 'pg'
+const requireFromBackend = createRequire(new URL('../backend/package.json', import.meta.url))
+const bcrypt = requireFromBackend('bcryptjs')
+const { Pool } = requireFromBackend('pg')
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -41,10 +50,39 @@ function loadEnv(envPath) {
 loadEnv(path.join(ROOT, 'backend', '.env'))
 loadEnv(path.join(ROOT, '.env'))
 
-const email = (process.argv[2] || '').trim().toLowerCase()
+const createFlag = process.argv.includes('--create')
+const email = (process.argv.find(a => a.includes('@')) || '').trim().toLowerCase()
 if (!email || !email.includes('@')) {
-  console.error('Uso: node scripts/make-superadmin.mjs <email>')
+  console.error('Uso: node scripts/make-superadmin.mjs <email> [--create]')
   process.exit(1)
+}
+
+// Password oculta por TTY (nunca argv: queda en `ps`/historial). Alternativa:
+// OWNER_PASSWORD en el entorno (fuera de git).
+function promptPassword() {
+  if (!process.stdin.isTTY) {
+    return Promise.reject(new Error('Sin TTY interactivo: seteá OWNER_PASSWORD en el entorno.'))
+  }
+  process.stdout.write('Password del owner (oculta): ')
+  return new Promise((resolve) => {
+    let out = ''
+    const cleanup = () => {
+      process.stdin.setRawMode(false)
+      process.stdin.pause()
+      process.stdin.removeListener('data', onData)
+      process.stdout.write('\n')
+    }
+    const onData = (buf) => {
+      const s = buf.toString()
+      if (s.includes('\r') || s.includes('\n')) { cleanup(); resolve(out) }
+      else if (s === '\x03') { cleanup(); process.exit(130) }
+      else if (s === '\x7f' || s === '\b') { out = out.slice(0, -1) }
+      else { out += s }
+    }
+    process.stdin.setRawMode(true)
+    process.stdin.resume()
+    process.stdin.on('data', onData)
+  })
 }
 
 const DATABASE_URL = process.env.DATABASE_URL
@@ -88,21 +126,6 @@ async function run() {
     )
     const user = rows[0]
 
-    if (!user) {
-      console.error(`\n✗ No se encontró ningún usuario con email: ${email}`)
-      console.error('  Verificá que el email esté registrado en la aplicación.')
-      process.exit(1)
-    }
-
-    if (user.deletedAt) {
-      console.error(`\n✗ El usuario ${email} está eliminado (deletedAt=${user.deletedAt}).`)
-      process.exit(1)
-    }
-
-    if (!user.activo) {
-      console.warn(`\n⚠ El usuario ${email} está inactivo. Activándolo también...`)
-    }
-
     // Crear/asegurar rol GODMODE
     await client.query(
       `INSERT INTO "Rol" ("codigo","nombre","createdAt","updatedAt")
@@ -124,6 +147,47 @@ async function run() {
       'SELECT id FROM "Iglesia" WHERE "token"=\'GODMODE-ROOT\' LIMIT 1'
     )
     const iglesiaId = igRows[0]?.id
+
+    if (!user) {
+      if (!createFlag) {
+        console.error(`\n✗ No se encontró ningún usuario con email: ${email}`)
+        console.error('  Verificá que el email esté registrado, o creá la cuenta dedicada con --create.')
+        process.exit(1)
+      }
+      const password = process.env.OWNER_PASSWORD || await promptPassword()
+      if (!password || password.length < 8) {
+        console.error('\n✗ La password del owner necesita al menos 8 caracteres.')
+        process.exit(1)
+      }
+      const hash = await bcrypt.hash(password, 12)
+      const { rows: created } = await client.query(
+        `INSERT INTO "User"
+           ("nombre","email","password","rol","activo","emailVerificado","plan","iglesiaId","rolId","pais","divisa","idioma","es_superadmin","createdAt","updatedAt")
+         VALUES ('GodMode Owner',$1,$2,'GODMODE',true,true,'GODMODE',$3,$4,'AR','ARS','es',true,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+         RETURNING id`,
+        [email, hash, iglesiaId, roleId]
+      )
+      console.log(`\n✓ Cuenta owner creada correctamente`)
+      console.log(`  Email:  ${email}`)
+      console.log(`  User id: ${created[0].id} · rol GODMODE · iglesia GODMODE-ROOT`)
+      console.log(`  Ingresá desde: /vault-login (puerta única; /auth/login la rechaza a propósito)`)
+      return
+    }
+
+    if (createFlag) {
+      console.error(`\n✗ El email ${email} ya existe (id=${user.id}). --create solo crea cuentas nuevas;`)
+      console.error('  sin tocar nada: para promoverla corré sin --create (la password no se modifica).')
+      process.exit(1)
+    }
+
+    if (user.deletedAt) {
+      console.error(`\n✗ El usuario ${email} está eliminado (deletedAt=${user.deletedAt}).`)
+      process.exit(1)
+    }
+
+    if (!user.activo) {
+      console.warn(`\n⚠ El usuario ${email} está inactivo. Activándolo también...`)
+    }
 
     // Aplicar cambios
     await client.query(

@@ -157,6 +157,13 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ code: 'AUTH_INVALID_CREDENTIALS', error: 'Credenciales inválidas' })
     }
 
+    // Puerta única del owner: un superadmin jamás agarra sesión por el login
+    // normal (su única puerta es POST /godmode/login). Mismo 401 genérico.
+    if (toBool(user.es_superadmin)) {
+      failed.set(key, { n: (entry.n || 0) + 1, t: Date.now() })
+      return res.status(401).json({ code: 'AUTH_INVALID_CREDENTIALS', error: 'Credenciales inválidas' })
+    }
+
     failed.delete(key)
     const session = await issueSession(user, req, res, { persistent: req.body?.rememberMe !== false })
     registrar({ userId: user.id, email: user.email, rol: user.rol, accion: 'LOGIN', entidad: 'USER', entidadId: user.id, iglesiaId: user.iglesiaId })

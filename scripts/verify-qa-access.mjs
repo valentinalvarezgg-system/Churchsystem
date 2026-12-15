@@ -96,7 +96,10 @@ async function fetchJson(url, options = {}) {
 }
 
 async function login(baseUrl, email, password) {
-  return fetchJson(buildUrl(baseUrl, '/auth/login'), {
+  // Puerta única del owner: las cuentas godmode entran por /godmode/login;
+  // /auth/login las rechaza a propósito.
+  const path = String(email).toLowerCase().includes('godmode') ? '/godmode/login' : '/auth/login'
+  return fetchJson(buildUrl(baseUrl, path), {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })

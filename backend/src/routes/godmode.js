@@ -1,5 +1,8 @@
 import { Router } from 'express'
+import rateLimit from 'express-rate-limit'
+import bcrypt from 'bcryptjs'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { issueSession } from '../lib/sessions.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { normalizePlan, PLANES } from '../lib/billing.js'
 import { getContactMailStatus, runContactMailSmoke } from '../lib/contact-mail.js'
@@ -61,6 +64,51 @@ async function requiereSuperadmin(req, res, next) {
 // El acceso GodMode se otorga solo via script offline: node scripts/make-superadmin.mjs <email>
 // El login usa el flujo normal /auth/login — este stack valida es_superadmin en DB en cada request.
 const gdProtect = [requireAuth, requiereSuperadmin]
+
+// ── POST /godmode/login — puerta única del owner ──────────────────────────────
+// La sesión owner SOLO la emite este endpoint (y el filtro es_superadmin va en
+// la misma decisión server-side). Cualquier otro caso (no existe, no es owner,
+// password mala) recibe el mismo 401 genérico que /auth/login: sin enumeración.
+// El login normal rechaza a los superadmin (ver routes/auth.js).
+const godmodeLoginLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || req.ip,
+  message: { code: 'AUTH_RATE_LIMITED', error: 'Demasiados intentos. Esperá un rato y volvé a intentar.' },
+})
+
+const esSuper = (u) => u?.es_superadmin === true || u?.es_superadmin === 1 || u?.es_superadmin === '1'
+
+router.post('/login', godmodeLoginLimiter, async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase()
+  const password = String(req.body?.password || '')
+  const genericDenied = async (userId) => {
+    await ensureGodModeSchema().catch(() => {})
+    await auditLog(userId || 0, 'LOGIN_DENIED', { email }, req.ip)
+    return res.status(401).json({ code: 'AUTH_INVALID_CREDENTIALS', error: 'Credenciales inválidas' })
+  }
+  if (!email || !password) {
+    return res.status(400).json({ code: 'AUTH_MISSING_CREDENTIALS', error: 'Email y contraseña requeridos' })
+  }
+  await new Promise(r => setTimeout(r, 50 + Math.random() * 100))
+  try {
+    await ensureGodModeSchema()
+    const user = await pgOne(
+      'SELECT * FROM "User" WHERE lower("email")=lower($1) AND "activo"=true AND "deletedAt" IS NULL LIMIT 1',
+      [email]
+    )
+    if (!user) return genericDenied(0)
+    const passwordHash = String(user.password || '').trim()
+    if (!passwordHash || !(await bcrypt.compare(password, passwordHash))) return genericDenied(user.id)
+    if (!esSuper(user)) return genericDenied(user.id)
+    const session = await issueSession(user, req, res, { persistent: false })
+    await auditLog(user.id, 'LOGIN_OK', {}, req.ip)
+    return res.json({ token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user })
+  } catch (error) {
+    logger.error({ err: error?.message }, 'Error en godmode login')
+    return res.status(500).json({ code: 'AUTH_UNEXPECTED', error: 'Error de autenticación' })
+  }
+})
 
 // ── GET /godmode/overview ─────────────────────────────────────────────────────
 router.get('/overview', ...gdProtect, async (_req, res) => {
