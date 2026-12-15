@@ -36,7 +36,7 @@ export default function Comprobante() {
 
   return (
     <Layout title="Comprobante de pago" subtitle="Recibo de tu última suscripción">
-      <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+      <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', maxWidth: 720, margin: '0 auto 16px' }}>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/dashboard')}>Volver al Dashboard</button>
         {c && (
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.print()}>
@@ -46,14 +46,14 @@ export default function Comprobante() {
       </div>
 
       {loading ? (
-        <div className="empty"><p>Cargando comprobante…</p></div>
+        <div className="empty" style={{ maxWidth: 720, margin: '0 auto' }}><p>Cargando comprobante…</p></div>
       ) : err || !c ? (
-        <div className="card" style={{ maxWidth: 720 }}>
+        <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
           <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>{err || 'Todavía no hay pagos registrados.'}</p>
         </div>
       ) : (
         <div id="comprobante-recibo" style={{
-          maxWidth: 720, background: 'var(--surface)', border: '1px solid var(--border)',
+          maxWidth: 720, margin: '0 auto', background: 'var(--surface)', border: '1px solid var(--border)',
           borderRadius: 'var(--r-2xl)', padding: 32, boxShadow: 'var(--shadow-card)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 20 }}>

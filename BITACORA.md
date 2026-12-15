@@ -4,6 +4,14 @@
 
 ---
 
+## Comprobante: recibo centrado (columna de 720px con margin auto) — 2026-12-15
+
+**Estado actual:** corregida la asimetría de `/app/comprobante` señalada por Valentín con screenshot: el recibo (maxWidth 720 sin centrar) quedaba pegado a la izquierda con un vacío enorme a la derecha en pantallas anchas, y la fila de botones ocupaba todo el ancho. Cambio mínimo en `Comprobante.jsx`: `margin: 0 auto` en el recibo, en la tarjeta de error y en el estado de carga, y la fila de botones acotada a la misma columna de 720px centrada. Motivo: un comprobante es un documento; centrado se lee como tal y la acción principal queda sobre el documento. La stampa no cambia (las reglas print ocultan el chrome y el `margin: auto` centra también en papel). SW `v95→v96`.
+
+**Verificación:** `pnpm build` OK; deploy del `dist` por rsync (sin restart) y chequeo visual en Chrome real contra producción: recibo centrado en el área de contenido (medido por bounding box) con los botones alineados sobre su borde, estados de carga/error con el mismo ancho de columna. Click-through acotado a la carga de la página (sin imprimir).
+
+---
+
 ## Mi perfil: columnas balanceadas (Backup y Zona de peligro a la columna del formulario) — 2026-12-15
 
 **Estado actual:** reestructurada la grilla de Mi perfil, señalada asimétrica por Valentín con screenshot: la columna derecha era solo la tarjeta del formulario (corta) y debajo quedaba un vacío enorme, mientras la izquierda apilaba cuatro tarjetas. Cambio mínimo de layout en `MiPerfil.jsx`: la columna izquierda conserva identidad + Suscripción + Mi actividad; la derecha pasa a ser un stack flex (formulario «Mis datos/Contraseña» → Backup → Zona de peligro, esta última sin el `gridColumn 1/-1` de ancho completo). Motivo de cada movimiento: Backup y Zona de peligro son información de la cuenta/sistema, mismo sujeto que el formulario, y equilibran las alturas de ambas columnas sin tocar estilos ni copy. SW `v94→v95`.
