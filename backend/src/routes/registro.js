@@ -217,7 +217,8 @@ export async function crearCuentaHandler(req, res) {
     // Emitir sesión con refresh token revocable
     const session = await issueSession(created, req, res)
 
-    const appUrl = `https://${tenantId}.churchsystem.com.ar/app`
+    // Sin subdominios por tenant (no hay DNS wildcard): la app vive en el apex.
+    const appUrl = `${String(process.env.PUBLIC_URL || 'https://churchsystem.com.ar').replace(/\/$/, '')}/app`
     logger.info({ tenantId, iglesiaCreada, plan: selectedPlanKey }, 'Nueva cuenta registrada')
 
     await sendNotificationEmail({
