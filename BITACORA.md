@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## ON CONFLICT (iglesiaId,clave) eliminado de todo el runtime + schema suscripciones auto-reparable — 2026-12-15
+
+**Estado actual:** corregida la causa raíz de los CI rojos encadenados (tests colgados 300s en Postgres efímero). Dos defectos de la misma familia: (1) el patrón `INSERT … ON CONFLICT ("iglesiaId","clave")` explotaba en DBs sin esa UNIQUE — ya quedaba latente en 17 sitios de 9 archivos además de los dos helpers ya corregidos; (2) `ensureSubscriptionSchema()` no completaba una tabla `suscripciones` mínima preexistente (la del fixture de `auth-http`), así que `getBillingEstadoSummary` explotaba con `column "estado" does not exist` y los handlers async sin wrap dejaban requests colgadas (Express 4).
+
+### Cambios aplicados
+- `lib/tenant-config.js`: `upsertTenantConfig(iglesiaId, values, { allowEmpty })` — con `allowEmpty: true` también escribe `''` (los clears `plan_pendiente:''` de webhook/capturas siguen funcionando); default conserva el skip de vacíos para los usos actuales.
+- Delegación a ese helper en los `setCfg`/`upsertConfig` locales de `lib/jobs.js`, `routes/transferencia.js`, `routes/mercadopago.js`, `routes/paypal.js` y `routes/stripe.js`, y reemplazo de los loops inline por una sola llamada en `mercadopago.js` (preferencia + webhook), `paypal.js` (captura), `stripe.js` (webhook), `subscriptions.js` (promo MP, activar y degradar a Free), `oauth.js` (config trial) y `eventos.js` (`ics_token`). `setup.js` conserva su transacción: UPDATE-primero inline sobre el `client` dedicado.
+- `subscriptions.js`: tras el `CREATE TABLE IF NOT EXISTS suscripciones`, `ALTER TABLE … ADD COLUMN IF NOT EXISTS` para las 12 columnas reales + índice único de `preapproval_id` (best-effort); `wrap()` anti-cuelgue en `billing-estado`, `ultimo-comprobante` e `historial`.
+- `landing/descargar.html`: los DMG apuntan a la Release `v3.2.1-beta` en GitHub (nombres de asset verificados por API: `Church.System.Local-3.2.1-beta[-arm64].dmg`) en vez de los `/descargas/*.3.2.0-beta.*` viejos.
+
+### Verificación
+- Guardia: `grep -rn 'ON CONFLICT ("iglesiaId","clave")' backend/src` → **0**. `node --check` OK en los 10 archivos tocados.
+- Suites locales contra DB real compartida: `comprobante-http` 3/3 + `godmode-http` 7/7 + `promo-codes-http` 2/2 + `auth-http` 4/4 → total 17/17 (la prueba definitiva en DB fresca es el CI post-push).
+- Producción: mirror actualizado con los 10 archivos backend + `landing/descargar.html`, restart por launchd `/health` OK; la landing pública ya muestra el link `3.2.1-beta-arm64`.
+
+### Pendiente
+- Confirmar CI verde post-push (`Church System CI` + deploy) como prueba en Postgres efímero.
+- Opcional/follow-up: crear la UNIQUE real `(iglesiaId,clave)` en DBs frescas (hoy el patrón update-first la vuelve innecesaria; en prod existe de la migración legacy), y el `ON CONFLICT` de `backend/scripts/seed-demo.mjs` (script, fuera del runtime).
+
+---
+
 ## Audit wizard de registro: la sección «Facturación» de Ivan era caché vieja; 3 fixes en el flujo actual — 2026-12-15
 
 **Estado actual:** auditado el wizard de creación de cuenta a pedido de Valentín (video de Ivan Franco Gómez trabado en un paso «2 Facturación» que **ya no existe en el código actual**). El flujo vigente se probó end-to-end en producción y funciona (Plan → Cuenta → Verificar email con código enviado); Ivan estaba en una versión cacheada por el service worker. Se corrigieron 3 defectos reales del flujo actual.
