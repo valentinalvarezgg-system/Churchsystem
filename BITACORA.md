@@ -4,6 +4,12 @@
 
 ---
 
+## Fondo mate ajustado: un solo tono uniforme (sin gradiente vertical) y grano visible — 2026-12-15
+
+**Estado actual:** ajuste del fondo global tras la observación de Valentín («sigue imperceptible y la división de los dos colores debe desaparecer: arriba gris y abajo negro»). Se quitó el intento intermedio de gradiente vertical (iban en dirección contraria: creaba el dos tonos) y la base quedó en **un solo tono `--bg` uniforme** bajo los dos halos radiales locales (sin borde horizontal posible: ningún elemento del árbol pinta fondo sobre `.main`, verificado por computed styles y escaneo de elementos con fondo en Grupos). La grana se reforzó para que se perciba de verdad en las zonas vacías: tile 220px, `baseFrequency` 0.55 (smerigliato más grueso) y opacidad .22 en dark / .14 en light. SW `v98→v101` en los tres despliegues de la tarde. Verificación: computed styles (`grainOpacity .22`, sin `linear-gradient` en el pseudo) y screenshots en prod de Grupos/Dashboard sin cucitura; la grana fina se atenúa en las capturas comprimidas, a resolución nativa se ve en las áreas vacías.
+
+---
+
 ## Fondo global mate fijo al viewport (halos de marca + grano, sin backdrop-filter) — 2026-12-15
 
 **Estado actual:** atendiendo el pedido de Valentín (screenshot de Grupos con una cucitura horizontal a mitad de pantalla y fondo plano desigual), todo el fondo de la app pasa a ser **una sola capa mate oscura fija al viewport**: `body::before` con dos radial-gradients del color de marca a baja intensidad (violeta `--primary` arriba a la izquierda, cian `#06B6D4` abajo a la derecha, eco de los orbes de la landing) y `body::after` con grano SVG `feTurbulence` desaturado en tile de 180px (opacidad .07 en dark, .05 en light), ambos `position: fixed; inset: 0; z-index: -1; pointer-events: none`. `html` recibe también `background: var(--bg)` para que el overscroll no destelle. Decisión antislop consciente: **sin `backdrop-filter` en toda la pantalla** (costo de GPU y glassmorphism como default, R-10); el efecto «vidrio esmerilado» se logra con materia opaca + grano, y las tarjetas quedan sólidas para legibilidad. Oculto en `@media print` para no afectar el comprobante. SW `v96→v98` (v97 fue el primer deploy con la misma capa a menor intensidad, ajustada antes de commitear).
