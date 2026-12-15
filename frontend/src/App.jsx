@@ -105,13 +105,11 @@ function useSetupCheck() {
         // readTenantConfig hace JSON.parse de los valores: '1' vuelve como número 1.
         const isOne = v => v === '1' || v === true || v === 1
         const completado  = isOne(cfg.setup_completado)
-        const billingOk = isOne(cfg.onboarding_billing_confirmed)
-        const onboardingPlan = normalizeCommercialPlan(cfg.onboarding_plan || user?.plan || 'FREE') || 'FREE'
-        const requiresBillingConfirmation = onboardingPlan !== 'FREE'
         const tieneNombre = !!cfg.nombre_iglesia
-        const hasOnboardingState = typeof cfg.onboarding_billing_confirmed !== 'undefined'
-          || typeof cfg.onboarding_plan !== 'undefined'
-        const showWizard = !completado || !tieneNombre || (hasOnboardingState && requiresBillingConfirmation && !billingOk)
+        // Saltar el wizard también lo completa (setup_completado=1): la
+        // facturación se revisa después desde Configuración, no se reabre
+        // el wizard por billing sin confirmar (eso creaba un loop).
+        const showWizard = !completado || !tieneNombre
         setMostrarWizard(showWizard)
         if (!showWizard) localStorage.removeItem('church_force_setup')
         setCheckeado(true)

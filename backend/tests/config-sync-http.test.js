@@ -196,6 +196,19 @@ test('PUT /config sin la clave nombre_iglesia deja Iglesia.nombre intacto', { sk
   assert.equal(await igNombre(), 'Iglesia Central')
 })
 
+test('PUT /config del pastor con eco de ia_proveedor no gatilla el guard de credenciales', { skip: !hasDb }, async () => {
+  // El wizard reenvia el config completo del GET (ia_proveedor sintetizado):
+  // eso NO debe responder 403 ni bloquear el guardado (bug real 2026-12-15).
+  const eco = await putConfig({ ia_proveedor: 'groq', setup_completado: '1' })
+  assert.equal(eco.status, 200, JSON.stringify(eco.body))
+  const flag = await pg.pgOne(`SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave='setup_completado' LIMIT 1`, [pastor.iglesiaId])
+  assert.equal(flag?.valor, '1')
+
+  // Pero cambiar un secreto real desde una cuenta pastor sigue bloqueado.
+  const cred = await putConfig({ groq_key: 'sk-test-pastor-no-deberia' })
+  assert.equal(cred.status, 403)
+})
+
 test('POST /registro/crear sin token exige nombre real de 2–80 y lo guarda recortado', { skip: !hasDb }, async () => {
   const ts = Date.now()
   const malo = await postJson('/registro/crear', {
@@ -214,6 +227,10 @@ test('POST /registro/crear sin token exige nombre real de 2–80 y lo guarda rec
   userIds.push(ok.body.user.id)
   const row = await pg.pgOne(`SELECT "nombre" FROM "Iglesia" WHERE id=$1`, [newIglesiaId])
   assert.equal(row.nombre, 'Iglesia Real Test')
+  // El nombre real tambien queda sembrado en Configuracion (el gate del
+  // wizard lo usa como tieneNombre y el espejo de PUT /config lo mantiene).
+  const cfgRow = await pg.pgOne(`SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave='nombre_iglesia' LIMIT 1`, [newIglesiaId])
+  assert.equal(cfgRow?.valor, 'Iglesia Real Test')
 })
 
 test('POST /registro/crear con token válido no exige nombre ni crea iglesia nueva', { skip: !hasDb }, async () => {

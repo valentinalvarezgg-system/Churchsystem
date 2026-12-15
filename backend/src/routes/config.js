@@ -294,8 +294,16 @@ router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res)
   const iglesiaId = req.user.iglesiaId || null
   // Credenciales de plataforma (IA/email): solo el owner superadmin las configura,
   // desde GodMode. Un pastor común ni siquiera ve esas secciones en Configuración.
-  const CRED_PLATAFORMA = ['groq_key', 'anthropic_key', 'openai_key', 'ia_proveedor', 'modelo_groq', 'modelo_anthropic', 'modelo_openai', 'resend_key', 'email_from', 'email_nombre']
-  const intentoCred = Object.entries(req.body || {}).filter(([k, v]) => CRED_PLATAFORMA.includes(k) && String(v ?? '').trim() && !String(v).includes('••'))
+  const CRED_PLATAFORMA = ['groq_key', 'anthropic_key', 'openai_key', 'resend_key']
+  // Solo cuenta como intento si el valor CAMBIA respecto de la DB: el wizard
+  // reenvia el config completo tal como lo devolvio el GET (incluido
+  // ia_proveedor sintetizado), y eso no debe gatillar el 403.
+  const credsEnBody = Object.entries(req.body || {}).filter(([k, v]) => CRED_PLATAFORMA.includes(k) && String(v ?? '').trim() && !String(v).includes('••'))
+  let intentoCred = []
+  if (credsEnBody.length) {
+    const cfgActual = await readTenantConfig(req.user.iglesiaId || 0).catch(() => ({}))
+    intentoCred = credsEnBody.filter(([k, v]) => String(cfgActual[k] ?? '') !== String(v))
+  }
   if (intentoCred.length) {
     const usr = await pgOne(`SELECT es_superadmin FROM "User" WHERE id=$1 LIMIT 1`, [req.user.id]).catch(() => null)
     const esSup = usr?.es_superadmin === true || usr?.es_superadmin === 1 || usr?.es_superadmin === '1'

@@ -153,7 +153,7 @@ export default function Checkout() {
       </button>
 
       {!planKey || (catalog.length > 0 && !plan) ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center' }}>
+        <div className="card" style={{ padding: 28, textAlign: 'center', maxWidth: 760, margin: '0 auto' }}>
           <Icons.AlertTriangle size={28} color="var(--c-warning)" />
           <p style={{ marginTop: 12, color: 'var(--text)' }}>
             {L('No se encontró el plan seleccionado. Elegilo desde Facturación.', 'O plano selecionado não foi encontrado. Escolha-o em Faturamento.', 'Selected plan not found. Choose it from Billing.')}
@@ -163,7 +163,7 @@ export default function Checkout() {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gap: 20, maxWidth: 760 }}>
+        <div style={{ display: 'grid', gap: 20, maxWidth: 760, margin: '0 auto' }}>
           <div className="card" style={{ padding: 24 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>
               {L('Resumen del pedido', 'Resumo do pedido', 'Order summary')}

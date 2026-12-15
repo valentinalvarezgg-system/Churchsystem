@@ -44,15 +44,17 @@ export default function SetupWizard({ onCompleto }) {
     telefono_iglesia:'',
     email_iglesia:   '',
     sitio_web:       '',
-    color_primario:  '#2563EB',
+    color_primario:  getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#3E5A3F',
     logo_url:        '',
     onboarding_plan: user?.plan || 'FREE',
     onboarding_billing_confirmed: '0',
   })
 
-  // Aplicar color en tiempo real
+  // Aplicar color en tiempo real (y restaurarlo al salir: si no, el azul
+  // del wizard se filtra al resto de la app vía la propiedad inline)
   useEffect(() => {
     document.documentElement.style.setProperty('--primary', config.color_primario)
+    return () => document.documentElement.style.removeProperty('--primary')
   }, [config.color_primario])
 
   useEffect(() => {
@@ -145,6 +147,22 @@ export default function SetupWizard({ onCompleto }) {
     if (ok && paso < PASOS.length - 1) setPaso(p => p + 1)
   }
 
+  // Saltar también completa: persiste setup_completado para que el wizard
+  // no reaparezca al navegar (el gate de App.jsx manda sobre este flag).
+  async function persistirCompletado() {
+    try {
+      await apiFetch('/config', {
+        method: 'PUT',
+        body: JSON.stringify({ ...config, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) }),
+      })
+    } catch { /* al saltar no bloqueamos la salida */ }
+  }
+
+  async function saltar() {
+    await persistirCompletado()
+    setPaso(p => p + 1)
+  }
+
   async function completar() {
     if (!validarPasoActual()) return
     setSaving(true)
@@ -168,7 +186,7 @@ export default function SetupWizard({ onCompleto }) {
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 9000,
-      background: 'linear-gradient(135deg, #0A0E1A 0%, #0F1E3C 50%, #0A0E1A 100%)',
+      background: 'linear-gradient(135deg, #0C1A13 0%, #122B1C 50%, #0C1A13 100%)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: 20, fontFamily: '-apple-system, sans-serif',
     }}>
@@ -287,8 +305,8 @@ export default function SetupWizard({ onCompleto }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
                   padding: '14px 16px', borderRadius: 12,
-                  background: 'rgba(37,99,235,0.12)',
-                  border: '1px solid rgba(37,99,235,0.22)',
+                  background: 'color-mix(in srgb, var(--primary) 14%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--primary) 30%, transparent)',
                 }}>
                   <div style={{ color: '#93C5FD', fontWeight: 800, fontSize: 14, marginBottom: 4 }}>
                     Trial activo por {billing?.diasTrial ?? 30} días
@@ -476,8 +494,8 @@ export default function SetupWizard({ onCompleto }) {
 
                 <div style={{
                   padding: '12px 14px', borderRadius: 10,
-                  background: 'rgba(37,99,235,0.12)',
-                  border: '1px solid rgba(37,99,235,0.2)',
+                  background: 'color-mix(in srgb, var(--primary) 14%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--primary) 28%, transparent)',
                 }}>
                   <div style={{ color: '#60A5FA', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
                     <Icons.AI /> IA pastoral con Groq activa
@@ -511,7 +529,7 @@ export default function SetupWizard({ onCompleto }) {
               <div style={{ textAlign: 'center', padding: '8px 0' }}>
                 <div style={{ fontSize: 64, marginBottom: 16 }}><Icons.Premium /></div>
                 <h3 style={{ color: 'white', fontSize: 20, fontWeight: 800, marginBottom: 10 }}>
-                  ¡{config.nombre_iglesia || 'Bienvenido'} está listo!
+                  {config.nombre_iglesia ? `¡${config.nombre_iglesia} ya está lista!` : '¡Ya está listo!'}
                 </h3>
                 <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14, lineHeight: 1.7, margin: '0 0 20px' }}>
                   Church System está configurado para tu iglesia.<br />
@@ -522,8 +540,8 @@ export default function SetupWizard({ onCompleto }) {
                     padding: '12px 14px',
                     borderRadius: 12,
                     margin: '0 0 20px',
-                    background: 'rgba(37,99,235,0.12)',
-                    border: '1px solid rgba(37,99,235,0.22)',
+                    background: 'color-mix(in srgb, var(--primary) 14%, transparent)',
+                    border: '1px solid color-mix(in srgb, var(--primary) 30%, transparent)',
                     color: 'rgba(255,255,255,0.74)',
                     fontSize: 13,
                     lineHeight: 1.6,
@@ -542,7 +560,7 @@ export default function SetupWizard({ onCompleto }) {
                     [Icons.Settings, 'Más configuración', '/configuracion'],
                   ].map(([Icon, label, path]) => (
                     <button key={path}
-                      onClick={() => { onCompleto?.(); navigate(path) }}
+                      onClick={async () => { await persistirCompletado(); onCompleto?.(); navigate(path) }}
                       style={{
                         display: 'flex', alignItems: 'center', gap: 8,
                         padding: '10px 14px', borderRadius: 10,
@@ -580,8 +598,8 @@ export default function SetupWizard({ onCompleto }) {
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-              {paso < PASOS.length - 1 && paso !== 1 && paso !== 2 && (
-                <button onClick={() => setPaso(p => p + 1)} disabled={saving || loading}
+              {paso < PASOS.length - 1 && (
+                <button onClick={saltar} disabled={saving || loading}
                   style={{
                     padding: '10px 20px', borderRadius: 10, cursor: saving || loading ? 'default' : 'pointer',
                     background: 'transparent', border: '1px solid rgba(255,255,255,0.15)',
@@ -607,7 +625,7 @@ export default function SetupWizard({ onCompleto }) {
                 <button onClick={completar} disabled={saving || loading}
                   style={{
                     padding: '12px 28px', borderRadius: 10, cursor: saving || loading ? 'default' : 'pointer',
-                    background: `linear-gradient(135deg, ${config.color_primario}, #7C3AED)`,
+                    background: `linear-gradient(135deg, ${config.color_primario}, var(--primary))`,
                     border: 'none', color: 'white', fontSize: 15, fontWeight: 800,
                     opacity: saving || loading ? 0.6 : 1,
                   }}>

@@ -141,6 +141,7 @@ export async function crearCuentaHandler(req, res) {
         [iglesiaId]
       )
       await upsertTenantConfig(iglesiaId, {
+        nombre_iglesia: nombreIglesiaTrim,
         trial_inicio: new Date().toISOString().slice(0, 10),
         trial_fin: trialFin,
         onboarding_plan: selectedPlanKey,

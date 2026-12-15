@@ -336,7 +336,6 @@ app.use('/', subscriptionsRouter)
 const distDir = path.join(process.cwd(), '..', 'frontend', 'dist')
 const landingDir = path.join(process.cwd(), '..', 'landing')
 const landingFile = path.join(landingDir, 'index.html')
-const registroFile = path.join(landingDir, 'registro.html')
 const sitemapFile = path.join(landingDir, 'sitemap.xml')
 const descargarFile = path.join(landingDir, 'descargar.html')
 const asistenciaFile = path.join(landingDir, 'asistencia.html')
@@ -412,11 +411,9 @@ if (isLocalEdition) {
 
 if (fs.existsSync(landingFile)) {
   app.get('/', (_req, res) => { noCache(res); res.sendFile(landingFile) })
-  app.get('/registro', (_req, res) => {
-    noCache(res)
-    if (fs.existsSync(registroFile)) return res.sendFile(registroFile)
-    return res.sendFile(landingFile)
-  })
+  // Alta pública única: el wizard de la SPA (con verificación de email).
+  // El form legacy de landing/registro.html ya no se sirve.
+  app.get('/registro', (_req, res) => res.redirect(301, '/app/registro'))
   app.use('/app', express.static(distDir, staticOpts()))
   app.get('/app/*', (_req, res) => { noCache(res); res.sendFile(path.join(distDir, 'index.html')) })
   logger.info({ route: '/', mode: 'landing' }, 'Landing activa')
