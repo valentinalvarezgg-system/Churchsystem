@@ -1,6 +1,19 @@
 # BITÁCORA — Church System
 ---
 
+## GodMode: existe y la API responde, pero no hay superadmin en producción (+ fix deep-link 404) — 2026-12-15
+
+**Estado actual:** la página GodMode sigue en el código (`pages/GodMode.jsx` + `GodModeLogin`, rutas `/godmode` y alias `/vault`, login en `/vault-login`/`/godmode/login`; backend `routes/godmode.js` con overview, transferencias/aprobar, mail-test y audit-log, re-verificando `es_superadmin` contra DB en cada request). Verificado en vivo: la API responde bien (401 sin token, 403 con usuario común). **Pero hoy nadie puede entrar**: en la DB de producción hay **0 usuarios** con `es_superadmin=true` o rol `GODMODE` (las cuentas QA de junio no están en esta DB / quedaron tras resets) y la columna `es_superadmin` ni existía hasta que el bootstrap perezoso del router la creó al primer acceso (default `false` para todos).
+
+### Cambios aplicados
+- Fix deep-link: `GET /godmode` y `/godmode/login` daban 404 porque el fallback SPA trataba el prefijo `godmode` como API. Se quitó `godmode` de la regex `isApi` en `server.js` (las rutas API reales siguen montadas antes del fallback). Verificado en público: `/godmode`, `/godmode/login`, `/vault`, `/vault-login` → 200; `/godmode/overview` sin token → 401. Mirror de producción actualizado (solo `server.js`) + restart, `/health` OK.
+
+### Pendiente (decisión de Valentín)
+- Otorgar superadmin a una cuenta: `node scripts/make-superadmin.mjs <email>` (`pnpm godmode:grant`) pone `es_superadmin=true`, rol/plan `GODMODE` y mueve al usuario a la iglesia raíz `GODMODE-ROOT`. **No conviene hacerlo sobre la cuenta pastoral normal** (pierde su iglesia/tenant habitual): mejor una cuenta dedicada solo para GodMode. Falta que Valentín indique el email o pida crear la cuenta dedicada.
+- Sin superadmin, las acciones del panel (aprobar transferencias manuales, promo-codes) quedan sin operador web; el resto del sistema no se afecta.
+
+---
+
 ## Prueba en vivo del bot de soporte + fix de destinatarios duplicados — 2026-12-15
 
 **Estado actual:** prueba end-to-end en producción contra `POST /soporte` con usuario temporal de la iglesia 2 (GODHOUSE), ya eliminado junto con los tickets creados. El bot funciona (email estructurado + dedupe silencioso), pero la prueba destapó que las notificaciones iban a **dos** destinatarios (`soporte@` + `contacto@`) y llegaban con doble etiqueta en Gmail. Corregido a un solo destinatario.
