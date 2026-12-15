@@ -4,6 +4,14 @@
 
 ---
 
+## Mi perfil: columnas balanceadas (Backup y Zona de peligro a la columna del formulario) — 2026-12-15
+
+**Estado actual:** reestructurada la grilla de Mi perfil, señalada asimétrica por Valentín con screenshot: la columna derecha era solo la tarjeta del formulario (corta) y debajo quedaba un vacío enorme, mientras la izquierda apilaba cuatro tarjetas. Cambio mínimo de layout en `MiPerfil.jsx`: la columna izquierda conserva identidad + Suscripción + Mi actividad; la derecha pasa a ser un stack flex (formulario «Mis datos/Contraseña» → Backup → Zona de peligro, esta última sin el `gridColumn 1/-1` de ancho completo). Motivo de cada movimiento: Backup y Zona de peligro son información de la cuenta/sistema, mismo sujeto que el formulario, y equilibran las alturas de ambas columnas sin tocar estilos ni copy. SW `v94→v95`.
+
+**Verificación:** `pnpm build` OK (chunk MiPerfil sin referencias a `gridColumn`). Deploy por rsync del `dist` a la copia de prod (sin restart, estático) y verificación visual en el Chrome real contra producción: mediciones por tarjeta — izquierda Avatar/Suscripción/Actividad apiladas; derecha Formulario (391px) → Backup (260px) → Zona de peligro (177px) en la misma columna, sin vacío bajo el form. Click-through limitado a carga de página y lectura de layout (sin enviar el formulario).
+
+---
+
 ## Sitemap auditado y robots.txt propio: 6 URLs sanas, /registro canonicalizado — 2026-12-15
 
 **Estado actual:** auditoría completa de `sitemap.xml` contra producción. Las 5 URLs cargadas responden 200 con canonical coincidente y `/finanzas` correctamente ausente (404 por el bloqueo legal). Correcciones aplicadas: (1) **`/registro`** es una landing real y distinta («Creá la cuenta de tu iglesia…») pero no tenía canonical ni estaba en el sitemap — agregados ambos (canonical autorreferencial, priority 0.8, lastmod hoy); (2) **`robots.txt` propio** en `landing/` servido por ruta nueva en `server.js` antes del fallback SPA: el origen no tenía archivo y Cloudflare inyectaba su bloque managed **sin línea Sitemap** y con el HTML de la SPA pegado al final (respuesta inválida); ahora la salida pública es el bloque de Cloudflare + el nuestro (`Allow: /`, `Disallow: /app/`, `Disallow: /api/`, `Sitemap: https://churchsystem.com.ar/sitemap.xml`); (3) `lastmod` de la home actualizado a 2026-12-15 (cambió hoy: nav Descargar + footer SEO). XML validado por parser (6 locs). Deploy a la copia de prod con `.pre-robots.bak` + restart: robots.txt local y público correctos, sitemap con 6 URLs, `/registro` con canonical, `/health` 200. Sigue pendiente del usuario: enviar el sitemap en Google Search Console y Bing (el archivo ya es público y está referenciado en robots.txt).

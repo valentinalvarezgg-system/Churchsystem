@@ -122,19 +122,8 @@ export default function MiPerfil() {
                 </div>
               ))}
             </div>
-            {perfil.rol==='PASTOR_GENERAL'&&backupInfo&&(
-              <div className="card">
-                <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}> Backup</h3>
-                <p style={{fontSize:12,color:'var(--text-muted)',marginBottom:4}}>Motor: <strong>PostgreSQL</strong></p>
-                <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:12}}>
-                  {Object.entries(backupInfo.totales||{}).map(([k,v])=>(
-                    <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'2px 0'}}><span>{k}</span><strong>{v}</strong></div>
-                  ))}
-                </div>
-                <p style={{fontSize:11,color:'var(--text-muted)',textAlign:'center',margin:0,lineHeight:1.5}}>Respaldos vía <strong>Neon</strong> · <code>pg_dump</code></p>
-              </div>
-            )}
           </div>
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
           <div className="card">
             <div style={{display:'flex',gap:4,marginBottom:20}}>
               {[['datos','Mis datos'],['password','Contraseña']].map(([k,l])=>(
@@ -167,8 +156,21 @@ export default function MiPerfil() {
             </form>
           </div>
 
+          {perfil.rol==='PASTOR_GENERAL'&&backupInfo&&(
+            <div className="card">
+              <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}> Backup</h3>
+              <p style={{fontSize:12,color:'var(--text-muted)',marginBottom:4}}>Motor: <strong>PostgreSQL</strong></p>
+              <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:12}}>
+                {Object.entries(backupInfo.totales||{}).map(([k,v])=>(
+                  <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'2px 0'}}><span>{k}</span><strong>{v}</strong></div>
+                ))}
+              </div>
+              <p style={{fontSize:11,color:'var(--text-muted)',textAlign:'center',margin:0,lineHeight:1.5}}>Respaldos vía <strong>Neon</strong> · <code>pg_dump</code></p>
+            </div>
+          )}
+
           {/* Zona de peligro — requerido por Apple App Store guideline 5.1.1 */}
-          <div className="card" style={{gridColumn:'1 / -1',border:'1px solid var(--c-danger,#DC2626)',borderRadius:'var(--r)'}}>
+          <div className="card" style={{border:'1px solid var(--c-danger,#DC2626)',borderRadius:'var(--r)'}}>
             <div style={{padding:'14px 18px',borderBottom:'1px solid var(--c-danger,#DC2626)'}}>
               <span style={{fontSize:12,fontWeight:700,textTransform:'uppercase',letterSpacing:.4,color:'var(--c-danger,#DC2626)'}}>Zona de peligro</span>
             </div>
@@ -181,6 +183,7 @@ export default function MiPerfil() {
                 Eliminar mi cuenta
               </button>
             </div>
+          </div>
           </div>
         </div>
       </main>
