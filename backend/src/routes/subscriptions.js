@@ -4,7 +4,8 @@ import crypto from 'crypto'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
-import { COMMERCIAL_PLANS, getCommercialPlan, normalizePlan, mpAmountMatches } from '../lib/billing.js'
+import { COMMERCIAL_PLANS, applyDiscount, getCommercialPlan, normalizePlan, mpAmountMatches } from '../lib/billing.js'
+import { getPromoDisponible } from './promo-codes.js'
 import { montoARS, getCotizacion } from '../lib/pricing.js'
 import { sendNotificationEmail, buildSystemEmail, sendSystemEmail } from '../lib/email.js'
 
@@ -521,7 +522,10 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
         return res.status(400).json({ error: 'Falta email del usuario para crear la suscripción en Mercado Pago.' })
       }
       const months = FREQUENCY_TO_MONTHS[frequency]
-      const amount = Number(plan.price_ars || 0)
+      const precioOriginal = Number(plan.price_ars || 0)
+      const promoCode = await getPromoDisponible(req.body?.promo).catch(() => null)
+      const discount = promoCode ? applyDiscount(precioOriginal, promoCode.descuento_porcentaje) : { amount: precioOriginal, discountAmount: 0 }
+      const amount = discount.amount
       const extRef = `${req.user.id}|${req.user.iglesiaId}|${planName}|${frequency}|${Date.now()}`
       const payload = {
         reason: `Church System ${planName} (${frequency})`,
@@ -563,6 +567,22 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
         proximoCobro: createRes.data.next_payment_date || null,
         lastEvent: `created:${createRes.data.status || 'pending'}`,
       })
+      if (promoCode) {
+        const hasta = new Date(); hasta.setMonth(hasta.getMonth() + Number(promoCode.duracion_meses || 0))
+        for (const [k, v] of [
+          ['promo_codigo', promoCode.code],
+          ['promo_descuento', promoCode.descuento_porcentaje],
+          ['promo_meses', promoCode.duracion_meses || 0],
+          ['promo_hasta', hasta.toISOString().slice(0, 10)],
+        ]) {
+          await pgExec(
+            `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+             VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+             ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
+            [req.user.iglesiaId, k, String(v)]
+          ).catch(() => {})
+        }
+      }
       logger.info({ platform, planName, frequency, userId: req.user.id, subscriptionId: createRes.data.id }, 'Subscription created')
       return res.json({
         ok: true,
@@ -571,6 +591,7 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
         checkout_url: createRes.data.init_point || createRes.data.sandbox_init_point || '',
         init_point: createRes.data.init_point || '',
         subscriptionId: createRes.data.id,
+        ...(promoCode ? { promo: { codigo: promoCode.code, descuentoPorcentaje: Number(promoCode.descuento_porcentaje || 0), precioOriginal, precioFinal: amount } } : {}),
       })
     }
 

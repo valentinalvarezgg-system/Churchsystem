@@ -1,6 +1,29 @@
 # BITÁCORA — Church System
 ---
 
+## Promo-codes reparado e integrado en GodMode — 2026-12-15
+
+**Estado actual:** los códigos promo quedaron integrados en el panel GodMode (sección propia con alta, enlace copiable y activar/desactivar) y se corrigieron los huecos del flujo completo. La ruta separada `/promo-codes` sigue funcionando para enlaces existentes.
+
+### Bugs corregidos
+- **Sin creación de tabla en el backend** (solo existía en la migración legacy de Prisma): `ensurePromoSchema()` perezoso en `promo-codes.js` (mismo patrón que GodMode), invocado en listar/crear/validar/toggle; en DBs nuevas ya no hay 500 por relación inexistente.
+- **Mercado Pago ignoraba el descuento**: Stripe y PayPal sí lo aplicaban (`applyDiscount`), pero `subscriptions/create` ni leía el `promo` que manda Checkout — el % nunca llegaba al precio en el canal principal (AR). Ahora MP calcula el monto con `applyDiscount`, guarda el cobro con el monto final y registra `promo_codigo/descuento/meses/hasta` en `Configuracion` de la iglesia; la respuesta incluye el detalle del descuento aplicado. Las tres rutas de checkout ahora comparten **un solo** helper `getPromoDisponible` (se eliminaron las copias locales idénticas de `stripe.js`/`paypal.js`).
+- **Registro aplicaba códigos vencidos/agotados/inactivos**: ahora gatea con `isDisponible` (y tolera tabla ausente sin romper el alta). Los `dias_extra` por fin se aplican: extienden el trial de la iglesia recién creada (`trial_hasta`).
+- **Crear sin límites ni freno**: clamps en POST (días 0–365, % 0–100, meses 0–24) y nuevo `POST /promo-codes/toggle` para desactivar un código filtrado sin tocar la DB a mano.
+
+### Integración en GodMode
+- Nueva sección **Códigos promo** en el panel (ítem en sidebar → Operación, y el botón del footer ahora hace scroll a la sección en vez de navegar a la página separada): formulario de alta con vencimiento opcional, tabla con beneficio/usos/enlace copiable/estado/creado y acción Activar–Desactivar. SW `v81→v82`.
+
+### Verificación
+- Nuevo `backend/tests/promo-codes-http.test.js` (2 casos: schema perezoso + CRUD + guards 401/403; toggle ↔ validar) junto a `godmode-http`: **9/9** en DB real. `pnpm build` OK (chunk con la sección nueva).
+- Producción: mirror actualizado solo con los 5 archivos backend tocados + restart (`/health` OK); probes con token owner: `GET /promo-codes` → 1 código (`15OFF`), `GET /validar/15OFF` → 200 con su descuento. `dist` deployado por rsync.
+
+### Pendiente / limitaciones honestas
+- En MP el descuento se aplica al monto de la preapproval al crearla; la **reversión automática al vencer `duracion_meses`** queda pendiente (requiere job contra la API de MP). Hoy MP está en modo TEST, sin impacto real. En Stripe/PayPal el % aplica sobre la sesión/orden creada (un cobro).
+- La página separada `/promo-codes` se conserva por compatibilidad; la operatoria diaria es la sección de GodMode.
+
+---
+
 ## GodMode ágil: filtros, colapso/densidad y recap de acceso al entrar — 2026-12-15
 
 **Estado actual:** el panel ahora se puede escanear en segundos: al entrar, una card **Resumen de acceso** muestra lo importante (stats clave, alertas, tickets graves, últimos ingresos y altas de la semana) y se cierra con un botón; todas las secciones son colapsables (individual o todas) con vista compacta opcional, y Actividad/Tickets suman filtros instantáneos con conteo «mostrando X de Y».

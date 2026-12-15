@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LayoutDashboard, ArrowLeftRight, Building2, Users, CreditCard, Server, LifeBuoy, Mail, AtSign, ScrollText, ShieldCheck, KeyRound, LogOut, ArrowLeft, Tag, Layers, Menu as MenuIcon } from 'lucide-react'
 import BrandLogo from '../components/BrandLogo.jsx'
-import { apiFetch, clearAuthToken, getRefreshToken } from '../services/api.js'
+import { apiFetch, clearAuthToken, getRefreshToken, getStoredContext } from '../services/api.js'
 import { syncNativeChrome } from '../lib/native.js'
 import { toast } from '../components/Toast.jsx'
 
@@ -15,6 +15,7 @@ const SECCIONES = [
   { id: 'iglesias', label: 'Iglesias', Icon: Building2 },
   { id: 'usuarios', label: 'Usuarios', Icon: Users },
   { id: 'pagos', label: 'Pagos', Icon: CreditCard },
+  { id: 'promo', label: 'Códigos promo', Icon: Tag },
   { titulo: 'Sistema' },
   { id: 'servicios', label: 'Servicios', Icon: Server },
   { id: 'tickets', label: 'Tickets de soporte', Icon: LifeBuoy },
@@ -96,6 +97,8 @@ export default function GodMode() {
   const [actRango, setActRango] = useState('todo')
   const [tkUrgencia, setTkUrgencia] = useState('ALL')
   const [tkQ, setTkQ] = useState('')
+  const [promos, setPromos] = useState([])
+  const [promoForm, setPromoForm] = useState({ code: '', dias_extra: 0, descuento_porcentaje: 15, duracion_meses: 3, max_usos: 1, expiresAt: '' })
 
   function toggleSec(id) {
     setCollapsed(prev => {
@@ -173,6 +176,10 @@ export default function GodMode() {
       const r = await apiFetch('/godmode/recap')
       if (r?.ok) setRecap(r)
     } catch { /* el recap es decorativo: el panel funciona sin él */ }
+    try {
+      const r = await apiFetch('/promo-codes')
+      setPromos(Array.isArray(r) ? r : [])
+    } catch { setPromos([]) }
   }, [fetchUsuarios])
 
   useEffect(() => { loadAll() }, [loadAll])
@@ -214,6 +221,15 @@ export default function GodMode() {
   const services = data?.services || {}
   const fecha = (v) => v ? String(v).slice(0, 10) : '—'
 
+  function inviteLink(code) {
+    const ctx = getStoredContext()
+    const qp = new URLSearchParams({ promo: code })
+    if (ctx.country) qp.set('country', ctx.country)
+    if (ctx.currency) qp.set('currency', ctx.currency)
+    if (ctx.lang) qp.set('lang', ctx.lang)
+    return `${window.location.origin}/app/registro?${qp.toString()}`
+  }
+
   const actAcciones = [...new Set(actividad.map(a => a.action).filter(Boolean))]
   const actividadFiltrada = actividad.filter(a => {
     if (actAccion && a.action !== actAccion) return false
@@ -244,7 +260,7 @@ export default function GodMode() {
         open={sbOpen}
         active={active}
         onGo={goTo}
-        onPromo={() => { setSbOpen(false); navigate('/promo-codes') }}
+        onPromo={() => goTo('promo')}
         onApp={() => { setSbOpen(false); navigate('/dashboard') }}
         onLogout={logout}
       />
@@ -517,6 +533,69 @@ export default function GodMode() {
                       <td>{s.iglesia || `#${s.iglesia_id}`}</td><td>{s.plan}</td><td>{s.estado}</td>
                       <td>{s.monto_ars ? `$${s.monto_ars}` : s.monto_usd ? `US$${s.monto_usd}` : '—'}</td>
                       <td>{fecha(s.proximo_cobro_at)}</td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
+            </div>
+
+            <div className={`card${collapsed.has('promo') ? ' gm-collapsed' : ''}`} id="promo" style={{ scrollMarginTop: 16 }}>
+              {cardHead('promo', 'Códigos promo')}
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 14 }}>
+                {[
+                  ['Código', 'code', 'text'],
+                  ['Días extra', 'dias_extra', 'number'],
+                  ['Descuento (%)', 'descuento_porcentaje', 'number'],
+                  ['Duración (meses)', 'duracion_meses', 'number'],
+                  ['Usos máx. (0 = ∞)', 'max_usos', 'number'],
+                  ['Vence (opcional)', 'expiresAt', 'date'],
+                ].map(([label, key, type]) => (
+                  <label key={key} style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
+                    {label}
+                    <input type={type} className="form-input" style={{ minWidth: 120, textTransform: key === 'code' ? 'uppercase' : undefined }}
+                      value={promoForm[key]}
+                      onChange={e => setPromoForm(f => ({ ...f, [key]: type === 'number' ? (parseInt(e.target.value) || 0) : e.target.value }))} />
+                  </label>
+                ))}
+                <button type="button" className="btn btn-primary btn-sm" disabled={busy === 'promo-create'}
+                  onClick={() => act('promo-create', async () => {
+                    if (!promoForm.code.trim()) throw new Error('Ingresá un código')
+                    await apiFetch('/promo-codes', {
+                      method: 'POST',
+                      body: JSON.stringify({ code: promoForm.code.trim().toUpperCase(), dias_extra: promoForm.dias_extra, descuento_porcentaje: promoForm.descuento_porcentaje, duracion_meses: promoForm.duracion_meses, max_usos: promoForm.max_usos, expiresAt: promoForm.expiresAt || null }),
+                    })
+                    setPromoForm({ code: '', dias_extra: 0, descuento_porcentaje: 15, duracion_meses: 3, max_usos: 1, expiresAt: '' })
+                  }, 'Código creado')}>
+                  Crear código
+                </button>
+              </div>
+              {promos.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin códigos promo creados.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Código</th><th>Beneficio</th><th>Usos</th><th>Enlace</th><th>Estado</th><th>Creado</th><th>Acción</th>
+                </tr></thead><tbody>
+                  {promos.map(c => (
+                    <tr key={c.id}>
+                      <td style={{ fontWeight: 600, fontFamily: 'monospace' }}>{c.code}</td>
+                      <td>{Number(c.descuento_porcentaje || 0) > 0 ? `${c.descuento_porcentaje}% OFF por ${c.duracion_meses || 0} meses` : `${c.dias_extra || 0} días extra`}</td>
+                      <td>{c.usos || 0}/{Number(c.max_usos || 0) === 0 ? '∞' : c.max_usos}</td>
+                      <td>
+                        <button type="button" className="btn btn-secondary btn-sm"
+                          onClick={async () => { try { await navigator.clipboard.writeText(inviteLink(c.code)); toast.success('Enlace copiado') } catch { toast.error('No se pudo copiar el enlace') } }}>
+                          Copiar enlace
+                        </button>
+                      </td>
+                      <td>{c.disponible ? 'Disponible' : Number(c.activo ?? 1) !== 1 ? 'Desactivado' : 'Usado'}</td>
+                      <td>{fecha(c.createdAt)}</td>
+                      <td>
+                        <button type="button" className="btn btn-secondary btn-sm" disabled={busy === `promo-toggle-${c.id}`}
+                          onClick={() => act(`promo-toggle-${c.id}`, () => apiFetch('/promo-codes/toggle', {
+                            method: 'POST', body: JSON.stringify({ id: c.id, activo: Number(c.activo ?? 1) !== 1 }),
+                          }), Number(c.activo ?? 1) !== 1 ? 'Código activado' : 'Código desactivado')}>
+                          {Number(c.activo ?? 1) !== 1 ? 'Activar' : 'Desactivar'}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody></table></div>

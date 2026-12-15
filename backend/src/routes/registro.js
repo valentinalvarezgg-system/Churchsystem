@@ -7,6 +7,7 @@ import { getPlanPrice, getSeatsLimit, normalizeCountry, normalizeLanguage, norma
 import { effectivePlanDetail } from '../middlewares/plan.js'
 import { sendNotificationEmail, sendSystemEmail, buildSystemEmail } from '../lib/email.js'
 import { issueSession } from '../lib/sessions.js'
+import { isDisponible } from './promo-codes.js'
 
 const router = Router()
 
@@ -82,9 +83,10 @@ export async function crearCuentaHandler(req, res) {
     const selectedDivisa = String(divisa || countryInfo.currency || 'USD').toUpperCase()
     const price = getPlanPrice(selectedPlanKey, selectedDivisa)
     const planInfo = PLANES[selectedPlanKey]
-    const promoCode = promo
-      ? await pgOne('SELECT * FROM "promo_codes" WHERE "code"=$1 LIMIT 1', [String(promo).toUpperCase()])
+    const promoRow = promo
+      ? await pgOne('SELECT * FROM "promo_codes" WHERE "code"=$1 LIMIT 1', [String(promo).trim().toUpperCase()]).catch(() => null)
       : null
+    const promoCode = promoRow && isDisponible(promoRow) ? promoRow : null
 
     // ── Resolver iglesia ──────────────────────────────────────────────────────
     let iglesiaId
@@ -145,6 +147,14 @@ export async function crearCuentaHandler(req, res) {
           return res.status(403).json({ error: 'Límite de usuarios de esta iglesia alcanzado', code: 'SEATS_LIMIT', seatsLimit })
         }
       }
+    }
+
+    // Promo con días extra: extiende el trial recién creado de la iglesia nueva.
+    if (promoCode && iglesiaCreada && Number(promoCode.dias_extra || 0) > 0) {
+      await pgExec(
+        `UPDATE "Iglesia" SET trial_hasta = COALESCE(trial_hasta, NOW()) + INTERVAL '1 day' * $2 WHERE id=$1`,
+        [iglesiaId, Number(promoCode.dias_extra)]
+      ).catch(() => {})
     }
 
     const roleId = await ensureRoleId('PASTOR_GENERAL')

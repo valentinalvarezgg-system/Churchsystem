@@ -11,6 +11,7 @@ import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { applyDiscount, getPlanPrice, normalizePlan, PLANES } from '../lib/billing.js'
+import { getPromoDisponible as getPromo } from './promo-codes.js'
 
 const router = Router()
 
@@ -44,17 +45,7 @@ async function setCfg(iglesiaId, clave, valor) {
   )
 }
 
-async function getPromo(code = '') {
-  if (!code) return null
-  const promo = await pgOne('SELECT * FROM "promo_codes" WHERE "code"=$1 LIMIT 1', [String(code).trim().toUpperCase()])
-  if (!promo || Number(promo.activo ?? 1) !== 1) return null
-  if (promo.expiresAt && new Date(promo.expiresAt) < new Date()) return null
-  const maxUsos = Number(promo.max_usos ?? 1)
-  if (maxUsos > 0 && Number(promo.usos || 0) >= maxUsos) return null
-  if (Number(promo.usado || 0) === 1 && maxUsos <= 1) return null
-  if (Number(promo.descuento_porcentaje || 0) <= 0) return null
-  return promo
-}
+// getPromo: compartido en promo-codes.js (getPromoDisponible)
 
 // ── POST /stripe/crear-sesion ─────────────────────────────────────
 router.post('/crear-sesion', requireAuth, requireRol('PASTOR_GENERAL'), async (req, res) => {
