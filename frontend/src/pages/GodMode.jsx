@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
+import { toast } from '../components/Toast.jsx'
+
+const PLANES = ['FREE', 'STARTER', 'PRO', 'MAX', 'CHURCH_100', 'CHURCH_500', 'CHURCH_1000']
 
 function Kpi({ label, value }) {
   return (
@@ -17,10 +20,36 @@ export default function GodMode() {
   const [mailMsg, setMailMsg] = useState('')
   const [alias, setAlias] = useState('soporte')
   const [mode, setMode] = useState('outbound')
+  const [pendientes, setPendientes] = useState([])
+  const [audit, setAudit] = useState([])
+  const [tickets, setTickets] = useState([])
+  const [q, setQ] = useState('')
+  const [planSel, setPlanSel] = useState({})
+  const [busy, setBusy] = useState('')
 
-  useEffect(() => {
-    apiFetch('/godmode/overview').then(setData).catch(e => setErr(e.message))
+  const loadAll = useCallback(async () => {
+    try {
+      const overview = await apiFetch('/godmode/overview')
+      setData(overview)
+      setErr('')
+    } catch (e) {
+      setErr(e.message)
+      return
+    }
+    const safe = async (path, setter) => {
+      try {
+        const r = await apiFetch(path)
+        setter(r?.items || r?.pendientes || [])
+      } catch { /* la sección queda vacía; el overview es la fuente principal */ }
+    }
+    await Promise.all([
+      safe('/godmode/transferencias', setPendientes),
+      safe('/godmode/audit-log', setAudit),
+      safe('/godmode/soporte-tickets', setTickets),
+    ])
   }, [])
+
+  useEffect(() => { loadAll() }, [loadAll])
 
   async function sendMailTest() {
     setMailMsg('')
@@ -36,14 +65,34 @@ export default function GodMode() {
     }
   }
 
+  async function act(key, fn, okMsg) {
+    setBusy(key)
+    try {
+      await fn()
+      toast.success(okMsg)
+      await loadAll()
+    } catch (e) {
+      toast.error(e.message)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const planDe = (id, actual) => planSel[id] || actual || 'PRO'
+  const iglesias = (data?.billing || []).filter(b =>
+    !q.trim() || String(b.iglesia || '').toLowerCase().includes(q.trim().toLowerCase())
+  )
+  const services = data?.services || {}
+
   return (
     <div className="layout"><Menu />
       <main className="main">
         <div className="page-header">
           <div>
             <h1 className="page-title">GodMode</h1>
-            <p className="page-subtitle">Control global de cuentas, cobros, OAuth, correo y estado comercial.</p>
+            <p className="page-subtitle">Control global de iglesias, cobros, correo y estado del sistema.</p>
           </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={loadAll} disabled={busy}>Actualizar</button>
         </div>
 
         {err && <div className="alert alert-error">{err}</div>}
@@ -56,6 +105,124 @@ export default function GodMode() {
               <Kpi label="Iglesias" value={data.kpis.totalChurches} />
               <Kpi label="Con pago" value={data.kpis.paidChurches} />
               <Kpi label="Sin pago" value={data.kpis.unpaidChurches} />
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Servicios</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10 }}>
+                {[
+                  ['Email (Resend)', services.resend ? 'Configurado' : 'Sin configurar'],
+                  ['Push (FCM)', services.fcm ? 'Configurado' : 'Sin configurar'],
+                  ['Mercado Pago', services.mercadoPago === 'live' ? 'En vivo' : services.mercadoPago === 'test' ? 'Modo test' : 'Sin configurar'],
+                  ['Backup R2', services.backupR2 ? 'Configurado' : 'Sin configurar'],
+                ].map(([label, value]) => (
+                  <div key={label} style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface)' }}>
+                    <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Transferencias pendientes</h3>
+              {pendientes.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin transferencias pendientes de aprobación.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Iglesia</th><th>Plan</th><th>Monto</th><th>Fecha</th><th>Acción</th>
+                </tr></thead><tbody>
+                  {pendientes.map(t => (
+                    <tr key={t.iglesiaId}>
+                      <td>{t.iglesia || `#${t.iglesiaId}`}</td>
+                      <td>
+                        <select className="form-input" style={{ minWidth: 130 }} value={planDe(t.iglesiaId, t.plan)}
+                          onChange={e => setPlanSel(prev => ({ ...prev, [t.iglesiaId]: e.target.value }))}>
+                          {PLANES.map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
+                      </td>
+                      <td>{t.monto || '—'}</td>
+                      <td>{t.fecha || '—'}</td>
+                      <td>
+                        <button type="button" className="btn btn-primary btn-sm" disabled={busy === `apr-${t.iglesiaId}`}
+                          onClick={() => act(`apr-${t.iglesiaId}`, () => apiFetch('/godmode/transferencias/aprobar', {
+                            method: 'POST', body: JSON.stringify({ iglesiaId: t.iglesiaId, plan: planDe(t.iglesiaId, t.plan) }),
+                          }), 'Transferencia aprobada')}>
+                          Aprobar
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Iglesias</h3>
+              <input className="form-input" style={{ maxWidth: 320, marginBottom: 12 }} placeholder="Buscar iglesia…"
+                value={q} onChange={e => setQ(e.target.value)} />
+              {iglesias.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin iglesias para mostrar.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Iglesia</th><th>Plan</th><th>Pago</th><th>Vence</th><th>Activa</th><th>Acciones</th>
+                </tr></thead><tbody>
+                  {iglesias.map(ig => (
+                    <tr key={ig.iglesiaId}>
+                      <td>{ig.iglesia || `#${ig.iglesiaId}`}</td>
+                      <td>
+                        <select className="form-input" style={{ minWidth: 130 }} value={planDe(ig.iglesiaId, ig.plan)}
+                          onChange={e => setPlanSel(prev => ({ ...prev, [ig.iglesiaId]: e.target.value }))}>
+                          {PLANES.map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
+                      </td>
+                      <td>{ig.pagoRegistrado ? 'Sí' : 'No'}</td>
+                      <td>{ig.suscripcionVence || '—'}</td>
+                      <td>{ig.suscripcionActiva ? 'Sí' : 'No'}</td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <button type="button" className="btn btn-primary btn-sm" disabled={busy === `plan-${ig.iglesiaId}`}
+                            onClick={() => act(`plan-${ig.iglesiaId}`, () => apiFetch('/godmode/iglesias/plan', {
+                              method: 'POST', body: JSON.stringify({ iglesiaId: ig.iglesiaId, plan: planDe(ig.iglesiaId, ig.plan) }),
+                            }), 'Plan actualizado')}>
+                            Cambiar plan
+                          </button>
+                          <button type="button" className="btn btn-secondary btn-sm" disabled={busy === `ext-${ig.iglesiaId}`}
+                            onClick={() => act(`ext-${ig.iglesiaId}`, () => apiFetch('/godmode/iglesias/extender', {
+                              method: 'POST', body: JSON.stringify({ iglesiaId: ig.iglesiaId, dias: 30 }),
+                            }), 'Suscripción extendida 30 días')}>
+                            +30 días
+                          </button>
+                          <button type="button" className="btn btn-secondary btn-sm" disabled={busy === `sus-${ig.iglesiaId}`}
+                            onClick={() => act(`sus-${ig.iglesiaId}`, () => apiFetch('/godmode/iglesias/suspender', {
+                              method: 'POST', body: JSON.stringify({ iglesiaId: ig.iglesiaId, suspender: !!ig.suscripcionActiva }),
+                            }), ig.suscripcionActiva ? 'Iglesia suspendida' : 'Iglesia reactivada')}>
+                            {ig.suscripcionActiva ? 'Suspender' : 'Reactivar'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Tickets de soporte recientes</h3>
+              {tickets.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets cargados.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>#</th><th>Iglesia</th><th>Categoría</th><th>Urgencia</th><th>Detalle</th><th>Estado</th><th>Fecha</th>
+                </tr></thead><tbody>
+                  {tickets.map(t => (
+                    <tr key={t.id}>
+                      <td>{t.id}</td><td>{t.iglesia || `#${t.iglesiaId}`}</td><td>{t.categoria}</td><td>{t.urgencia}</td>
+                      <td>{String(t.detalle || '').slice(0, 90)}</td><td>{t.estado}</td><td>{t.createdAt ? String(t.createdAt).slice(0, 10) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
             </div>
 
             <div className="card">
@@ -75,7 +242,7 @@ export default function GodMode() {
                   <option value="outbound">Smoke outbound</option>
                   <option value="inbound">Smoke inbound</option>
                 </select>
-                <button className="btn btn-primary btn-sm" onClick={sendMailTest}>Ejecutar</button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={sendMailTest}>Ejecutar</button>
               </div>
               {!!mailMsg && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-2)' }}>{mailMsg}</div>}
             </div>
@@ -103,6 +270,26 @@ export default function GodMode() {
             <div className="card">
               <h3 style={{ marginBottom: 10 }}>Planes en uso</h3>
               {(data.plans || []).map(p => <div key={p.plan} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}><span>{p.plan}</span><b>{p.total}</b></div>)}
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Auditoría GodMode</h3>
+              {audit.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin movimientos de auditoría todavía.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th>
+                </tr></thead><tbody>
+                  {audit.map(a => (
+                    <tr key={a.id}>
+                      <td>{a.creado_at ? String(a.creado_at).slice(0, 16).replace('T', ' ') : '—'}</td>
+                      <td>{a.email || `#${a.usuario_id}`}</td>
+                      <td>{a.accion}</td>
+                      <td>{JSON.stringify(a.detalle || {}).slice(0, 120)}</td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
             </div>
 
             <div className="card">

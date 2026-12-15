@@ -1,6 +1,24 @@
 # BITÁCORA — Church System
 ---
 
+## GodMode mejorado (roadmap P1–P5): panel operable completo — 2026-12-15
+
+**Estado actual:** el panel GodMode pasó de página de solo lectura (4 KPIs + smoke de correo) a consola operable, implementando el roadmap completo de la evaluación (43/100): transferencias aprobables desde la UI, iglesias con acciones, salud de servicios, bandeja de tickets y auditoría visible. La cuenta owner (`owner@churchsystem.com.ar`) ya existe en producción (creada por Valentín, verificada por API; resta solo su primer login interactivo en `/app/vault-login`).
+
+### Cambios aplicados
+- Backend (`routes/godmode.js`): helpers compartidos `setConfig`/`applyPlanConfig` (aprobar transferencias refactorizado sin cambio de comportamiento). Nuevos endpoints con `gdProtect` + `auditLog` por acción: `POST /godmode/iglesias/plan` (valida contra `PLANES`), `POST /godmode/iglesias/extender` (1–365 días desde el vencimiento vigente o hoy, reactiva), `POST /godmode/iglesias/suspender` (boolean explícito), `GET /godmode/soporte-tickets` (cross-iglesia, últimos 50). `overview.billing` enriquecido con `plan`, `suscripcionVence`, `suscripcionActiva`; nuevo campo `services` con salud sin secretos (Resend bool, FCM bool por env/archivo de service-account, Mercado Pago `none|test|live` por prefijo del token sin exponerlo, Backup R2 bool por archivo de credenciales).
+- Frontend (`GodMode.jsx` reescrito, SW `v77→v78`): secciones Servicios, Transferencias pendientes (aprobar con selector de plan usando los endpoints que ya existían), Iglesias (buscador client-side; por fila: cambiar plan, +30 días, suspender/reactivar), Tickets de soporte, Auditoría (tabla de `GET /audit-log`), conservando KPIs, inbox/mail-test, estado de contacto, planes en uso y OAuth. Botón Actualizar recarga todo; acciones con `toast` y busy por botón.
+
+### Verificación
+- Nuevo caso en `godmode-http.test.js` (cambiar plan/extender/suspender/reactivar + bandeja con fila sembrada + 403 a usuario común): suite **5/5** en DB real; `pnpm build` OK y el chunk `GodMode-*.js` contiene las nuevas rutas.
+- Producción: mirror actualizado solo con `godmode.js` (diff = solo este cambio) + restart, `/health` OK. Probes con token owner firmado server-side: overview 200 con billing enriquecido y `services` reales (`resend:true, fcm:true, mercadoPago:'test', backupR2:true`), tickets 200 (0 ítems: los de prueba ya se habían limpiado), plan inválido 400 sin mutar nada. `dist` deployado por rsync al mirror.
+
+### Pendiente
+- Primer login interactivo de Valentín en `/app/vault-login` (confirma el `LOGIN_OK` en auditoría).
+- La evaluación 43/100 queda atrás: con P1–P5 el panel cubre los 5 criterios; re-puntuar tras unos días de uso real.
+
+---
+
 ## Revisión P0 GodMode: cerrados bypass OAuth y timing en la puerta owner — 2026-12-15
 
 **Estado actual:** revisadas las dos commits de la P0 (`3949e94` backend, `8a36c70` frontend) buscando errores. Encontrados y corregidos 2 huecos reales; el resto (INSERT de `--create` contra el schema real de `User`, rate-limit por email, frontend) quedó verificado sin cambios. Todo desplegado en producción (mirror: solo `oauth.js` + `godmode.js`, diff = solo estos fixes) con `/health` OK.

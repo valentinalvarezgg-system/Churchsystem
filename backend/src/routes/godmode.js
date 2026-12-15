@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import rateLimit from 'express-rate-limit'
 import bcrypt from 'bcryptjs'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
@@ -146,12 +148,37 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
 
   const paidChurchIds = new Set(payments.map(p => Number(p.iglesiaid || p.iglesiaId)).filter(Boolean))
   const allChurchRows = await pgMany('SELECT "id","nombre","createdAt" FROM "Iglesia" WHERE "deletedAt" IS NULL ORDER BY "createdAt" DESC LIMIT 100')
-  const billing = allChurchRows.map(ch => ({
-    iglesiaId: ch.id, iglesia: ch.nombre, createdAt: ch.createdAt,
-    pagoRegistrado: paidChurchIds.has(Number(ch.id)),
-  }))
+  const cfgRows = await pgMany(
+    `SELECT "iglesiaId", clave, valor FROM "Configuracion"
+      WHERE clave IN ('plan','suscripcion_vence','suscripcion_activa')`
+  ).catch(() => [])
+  const cfgByIglesia = {}
+  for (const row of cfgRows) {
+    const id = Number(row.iglesiaId ?? row.iglesiaid)
+    if (!id) continue
+    ;(cfgByIglesia[id] ||= {})[row.clave] = row.valor
+  }
+  const billing = allChurchRows.map(ch => {
+    const cfg = cfgByIglesia[Number(ch.id)] || {}
+    return {
+      iglesiaId: ch.id, iglesia: ch.nombre, createdAt: ch.createdAt,
+      pagoRegistrado: paidChurchIds.has(Number(ch.id)),
+      plan: cfg.plan || '',
+      suscripcionVence: cfg.suscripcion_vence || '',
+      suscripcionActiva: cfg.suscripcion_activa === '1',
+    }
+  })
 
   const contactMail = getContactMailStatus()
+  // Salud de servicios sin secretos: solo booleanos/modo, jamás valores.
+  const mpToken = String(process.env.MP_ACCESS_TOKEN || '')
+  const services = {
+    resend: Boolean(process.env.RESEND_API_KEY),
+    fcm: Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS)
+      || existsSync(path.join(process.env.HOME || '', '.config/church-system/firebase-service-account.json')),
+    mercadoPago: !mpToken ? 'none' : mpToken.startsWith('TEST-') ? 'test' : 'live',
+    backupR2: existsSync(path.join(process.env.HOME || '', '.config/church-system/backup-r2.env')),
+  }
   const ownerInbox  = String(process.env.OWNER_REPORTS_EMAIL || '').trim().toLowerCase()
   const supportInbox = contactMail.aliases.find(a => a.key === 'soporte')?.targetEmail || contactMail.adminFallbackEmail
 
@@ -163,6 +190,7 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
       unpaidChurches: billing.filter(b => !b.pagoRegistrado).length,
     },
     plans, billing, recentPayments: payments, oauthAccounts: oauth, mailConfigs: mailCfg,
+    services,
     contactMail,
     mailboxHint: {
       recommended: ownerInbox || contactMail.adminFallbackEmail,
@@ -190,37 +218,96 @@ router.get('/transferencias', ...gdProtect, async (_req, res) => {
   return res.json({ ok: true, pendientes: rows })
 })
 
+// ── Helpers de configuración comercial (aprobar / cambiar plan comparten) ───
+async function setConfig(iglesiaId, clave, valor) {
+  await pgExec(
+    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
+    [Number(iglesiaId), clave, String(valor ?? '')]
+  )
+}
+
+async function applyPlanConfig(iglesiaId, planKey, metodo) {
+  const planInfo = PLANES[planKey]
+  const vence = new Date(); vence.setMonth(vence.getMonth() + 1)
+  await setConfig(iglesiaId, 'plan',                   planKey)
+  await setConfig(iglesiaId, 'plan_label',             planInfo.label.es)
+  await setConfig(iglesiaId, 'plan_personas_max',      String(planInfo.personas))
+  await setConfig(iglesiaId, 'suscripcion_activa',     '1')
+  await setConfig(iglesiaId, 'suscripcion_vence',      vence.toISOString().slice(0, 10))
+  await setConfig(iglesiaId, 'ultimo_pago',            new Date().toISOString().slice(0, 10))
+  await setConfig(iglesiaId, 'onboarding_plan',        planKey)
+  await setConfig(iglesiaId, 'onboarding_billing_confirmed', '1')
+  await setConfig(iglesiaId, 'plan_pendiente',         '')
+  await setConfig(iglesiaId, 'transferencia_solicitada','0')
+  await setConfig(iglesiaId, 'metodo_pago',            metodo)
+  return vence
+}
+
 // ── POST /godmode/transferencias/aprobar ─────────────────────────────────────
 router.post('/transferencias/aprobar', ...gdProtect, async (req, res) => {
   const { iglesiaId, plan } = req.body || {}
   if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
 
-  const planKey  = normalizePlan(plan || 'PRO')
-  const planInfo = PLANES[planKey]
-  const vence    = new Date(); vence.setMonth(vence.getMonth() + 1)
-
-  async function set(clave, valor) {
-    await pgExec(
-      `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-       VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-       ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-      [Number(iglesiaId), clave, String(valor ?? '')]
-    )
-  }
-  await set('plan',                   planKey)
-  await set('plan_label',             planInfo.label.es)
-  await set('plan_personas_max',      String(planInfo.personas))
-  await set('suscripcion_activa',     '1')
-  await set('suscripcion_vence',      vence.toISOString().slice(0, 10))
-  await set('ultimo_pago',            new Date().toISOString().slice(0, 10))
-  await set('onboarding_plan',        planKey)
-  await set('onboarding_billing_confirmed', '1')
-  await set('plan_pendiente',         '')
-  await set('transferencia_solicitada','0')
-  await set('metodo_pago',            'transferencia')
+  const planKey = normalizePlan(plan || 'PRO')
+  const vence = await applyPlanConfig(iglesiaId, planKey, 'transferencia')
 
   await auditLog(req.user.id, 'APROBAR_TRANSFERENCIA', { iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) }, req.ip)
   return res.json({ ok: true, iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) })
+})
+
+// ── POST /godmode/iglesias/plan — cambiar plan manual de una iglesia ─────────
+router.post('/iglesias/plan', ...gdProtect, async (req, res) => {
+  const { iglesiaId, plan } = req.body || {}
+  if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
+  const planKey = String(plan || '').trim().toUpperCase()
+  if (!PLANES[planKey]) return res.status(400).json({ error: 'Plan inválido' })
+
+  const vence = await applyPlanConfig(iglesiaId, planKey, 'godmode')
+  await auditLog(req.user.id, 'CAMBIAR_PLAN', { iglesiaId, plan: planKey }, req.ip)
+  return res.json({ ok: true, iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) })
+})
+
+// ── POST /godmode/iglesias/extender — sumar días a la suscripción ────────────
+router.post('/iglesias/extender', ...gdProtect, async (req, res) => {
+  const { iglesiaId } = req.body || {}
+  if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
+  const dias = Number.parseInt(req.body?.dias ?? 30, 10)
+  if (!Number.isInteger(dias) || dias < 1 || dias > 365) return res.status(400).json({ error: 'dias debe ser entre 1 y 365' })
+
+  const row = await pgOne(`SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave='suscripcion_vence' LIMIT 1`, [Number(iglesiaId)]).catch(() => null)
+  const actual = row?.valor ? new Date(String(row.valor).slice(0, 10)) : null
+  const base = actual && !Number.isNaN(actual.getTime()) && actual > new Date() ? actual : new Date()
+  base.setDate(base.getDate() + dias)
+  await setConfig(iglesiaId, 'suscripcion_vence', base.toISOString().slice(0, 10))
+  await setConfig(iglesiaId, 'suscripcion_activa', '1')
+
+  await auditLog(req.user.id, 'EXTENDER_SUSCRIPCION', { iglesiaId, dias, vence: base.toISOString().slice(0, 10) }, req.ip)
+  return res.json({ ok: true, iglesiaId, dias, vence: base.toISOString().slice(0, 10) })
+})
+
+// ── POST /godmode/iglesias/suspender — suspender/reactivar una iglesia ───────
+router.post('/iglesias/suspender', ...gdProtect, async (req, res) => {
+  const { iglesiaId, suspender } = req.body || {}
+  if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
+  if (typeof suspender !== 'boolean') return res.status(400).json({ error: 'suspender debe ser true o false' })
+
+  await setConfig(iglesiaId, 'suscripcion_activa', suspender ? '0' : '1')
+  await auditLog(req.user.id, suspender ? 'SUSPENDER_IGLESIA' : 'REACTIVAR_IGLESIA', { iglesiaId }, req.ip)
+  return res.json({ ok: true, iglesiaId, suscripcionActiva: !suspender })
+})
+
+// ── GET /godmode/soporte-tickets — bandeja cross-iglesia (solo lectura) ──────
+router.get('/soporte-tickets', ...gdProtect, async (_req, res) => {
+  const rows = await pgMany(
+    `SELECT t.id, t.categoria, t.urgencia, t.estado, t.detalle, t.posible_duplicado, t."createdAt",
+            t."iglesiaId", i."nombre" AS iglesia
+       FROM soporte_tickets t
+       LEFT JOIN "Iglesia" i ON i.id = t."iglesiaId"
+      ORDER BY t.id DESC LIMIT 50`
+  ).catch(() => [])
+  return res.json({ ok: true, items: rows })
 })
 
 // ── POST /godmode/mail-test ───────────────────────────────────────────────────

@@ -26,6 +26,7 @@ let pg = null
 let owner = null
 let normal = null
 let iglesiaIds = []
+let tenantId = null
 const PASS = 'TestGodMode123!'
 
 async function seedUser(email, rol, plan, esSuperadmin, iglesiaId, rolId) {
@@ -69,6 +70,11 @@ before(async () => {
     );
     ALTER TABLE public."Configuracion" ADD COLUMN IF NOT EXISTS "createdAt" TIMESTAMPTZ DEFAULT NOW();
     ALTER TABLE public."Configuracion" ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMPTZ DEFAULT NOW();
+    CREATE TABLE IF NOT EXISTS public.soporte_tickets (
+      id SERIAL PRIMARY KEY, "iglesiaId" INTEGER NOT NULL, "userId" INTEGER, categoria TEXT NOT NULL,
+      detalle TEXT NOT NULL, urgencia TEXT NOT NULL DEFAULT 'NORMAL', estado TEXT NOT NULL DEFAULT 'abierto',
+      contexto JSONB, posible_duplicado BOOLEAN DEFAULT false, "createdAt" TIMESTAMPTZ DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS public."AuditLog" (
       id SERIAL PRIMARY KEY, "iglesiaId" INTEGER, "userId" INTEGER, action TEXT, entity TEXT,
       "entityId" TEXT, detail TEXT, "createdAt" TIMESTAMPTZ DEFAULT NOW()
@@ -83,6 +89,7 @@ before(async () => {
   const root = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('GodMode Test Root',$1,NOW()) RETURNING id`, [`GMROOT-${ts}`])
   const tenant = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('GodMode Test Tenant',$1,NOW()) RETURNING id`, [`GMTEST-${ts}`])
   iglesiaIds = [root.id, tenant.id]
+  tenantId = tenant.id
 
   owner = { ...(await seedUser(`owner-${ts}@test.local`, 'GODMODE', 'GODMODE', true, root.id, rolIdBase)), email: `owner-${ts}@test.local` }
   normal = { ...(await seedUser(`normal-${ts}@test.local`, 'PASTOR_GENERAL', 'STARTER', false, tenant.id, rolIdBase)), email: `normal-${ts}@test.local` }
@@ -109,6 +116,7 @@ after(async () => {
       await pg.pgExec(`DELETE FROM "User" WHERE id = ANY($1::int[])`, [ids]).catch(() => {})
     }
     if (iglesiaIds.length) {
+      await pg.pgExec(`DELETE FROM soporte_tickets WHERE "iglesiaId" = ANY($1::int[])`, [iglesiaIds]).catch(() => {})
       await pg.pgExec(`DELETE FROM "Configuracion" WHERE "iglesiaId" = ANY($1::int[])`, [iglesiaIds]).catch(() => {})
       await pg.pgExec(`DELETE FROM "Iglesia" WHERE id = ANY($1::int[])`, [iglesiaIds]).catch(() => {})
     }
@@ -167,4 +175,47 @@ test('overview sin token 401; con token de usuario común 403', { skip: !hasDb }
   assert.equal(normalLogin.status, 200)
   const r = await fetch(`${baseUrl}/godmode/overview`, { headers: { Authorization: `Bearer ${normalLogin.body.token}` } })
   assert.equal(r.status, 403)
+})
+
+test('operaciones de iglesias: cambiar plan, extender, suspender/reactivar y bandeja de tickets', { skip: !hasDb }, async () => {
+  const login = await postJson('/godmode/login', { email: owner.email, password: PASS })
+  assert.equal(login.status, 200)
+  const H = { Authorization: `Bearer ${login.body.token}` }
+  const cfg = async (clave) => (await pg.pgOne(`SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave=$2 LIMIT 1`, [tenantId, clave]))?.valor
+
+  const plan = await postJson('/godmode/iglesias/plan', { iglesiaId: tenantId, plan: 'PRO' }, H)
+  assert.equal(plan.status, 200)
+  assert.equal(plan.body.plan, 'PRO')
+  assert.equal(await cfg('plan'), 'PRO')
+  assert.equal(await cfg('suscripcion_activa'), '1')
+
+  const planMalo = await postJson('/godmode/iglesias/plan', { iglesiaId: tenantId, plan: 'INVENTADO' }, H)
+  assert.equal(planMalo.status, 400)
+
+  const ext = await postJson('/godmode/iglesias/extender', { iglesiaId: tenantId, dias: 30 }, H)
+  assert.equal(ext.status, 200)
+  assert.ok(String(ext.body.vence) >= new Date().toISOString().slice(0, 10))
+
+  const sus = await postJson('/godmode/iglesias/suspender', { iglesiaId: tenantId, suspender: true }, H)
+  assert.equal(sus.status, 200)
+  assert.equal(sus.body.suscripcionActiva, false)
+  assert.equal(await cfg('suscripcion_activa'), '0')
+
+  const rea = await postJson('/godmode/iglesias/suspender', { iglesiaId: tenantId, suspender: false }, H)
+  assert.equal(rea.status, 200)
+  assert.equal(await cfg('suscripcion_activa'), '1')
+
+  const ticket = await pg.pgOne(
+    `INSERT INTO soporte_tickets ("iglesiaId","userId",categoria,detalle,urgencia) VALUES ($1,$2,'BUG','Detalle de prueba de la bandeja cross-iglesia, suficientemente largo','ALTA') RETURNING id`,
+    [tenantId, normal.id]
+  )
+  const tickets = await fetch(`${baseUrl}/godmode/soporte-tickets`, { headers: H })
+  assert.equal(tickets.status, 200)
+  const ticketsBody = await tickets.json()
+  assert.ok(Array.isArray(ticketsBody.items))
+  assert.ok(ticketsBody.items.some(t => t.id === ticket.id && t.categoria === 'BUG'))
+
+  const normalLogin = await postJson('/auth/login', { email: normal.email, password: PASS })
+  const ticketsForbidden = await fetch(`${baseUrl}/godmode/soporte-tickets`, { headers: { Authorization: `Bearer ${normalLogin.body.token}` } })
+  assert.equal(ticketsForbidden.status, 403)
 })
