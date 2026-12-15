@@ -136,7 +136,7 @@ export default function BusquedaGlobal({ onClose }) {
                   )}
                 </div>
                 <span style={{
-                  fontSize:10, fontWeight:600, padding:'2px 7px', borderRadius:3,
+                  fontSize:11, fontWeight:600, padding:'2px 7px', borderRadius:3,
                   background:'var(--bg)', color:'var(--text-muted)',
                   border:'1px solid var(--border)', flexShrink:0,
                 }}>

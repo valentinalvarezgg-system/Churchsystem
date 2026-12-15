@@ -154,7 +154,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
             <Icons.CheckCircle size={16} color="var(--primary)" />
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-title)' }}>{txt('firstSteps')} — {done}/{steps.length}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-title)' }}>{txt('firstSteps')}: {done}/{steps.length}</div>
             <div style={{ fontSize: 12, color: 'var(--text-2)' }}>
               {txt('trialDays').replace('{days}', billingEstado.diasTrial ?? 0)}
             </div>
@@ -172,7 +172,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {steps.map(s => (
-              <div key={s.key} onClick={() => !s.done && navigate(s.path)}
+              <div key={s.key} onClick={() => !s.done && navigate(s.path)} role={s.done ? undefined : 'button'} tabIndex={s.done ? undefined : 0} onKeyDown={e => { if (!s.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); navigate(s.path) } }}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '8px 10px', borderRadius: 8,
@@ -251,7 +251,6 @@ export default function Dashboard({ initialTab }) {
     <div className="layout"><Menu />
       <main className="main">
 
-        {/* ── Tabs del hub ─────────────────────────────────────────── */}
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
           {[['resumen',Icons.Dashboard,txt('tabResumen')],['analytics',Icons.Reports,txt('tabAnalytics')]].filter(([id])=>id!=='analytics'||tieneModulo('analytics')).map(([id,Ic,lbl])=>(
             <button key={id} type="button" onClick={()=>{setTabHub(id); hapticTap()}}
@@ -262,7 +261,6 @@ export default function Dashboard({ initialTab }) {
         </div>
 
         {tabHub==='resumen' && (<>
-        {/* ── Bienvenida ─────────────────────────────────────────── */}
         <div className="dashboard-welcome" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:24, flexWrap:'wrap', gap:12 }}>
           <div>
             <h1 style={{ fontSize:28, fontWeight:800, letterSpacing:'-0.6px', margin:'0 0 4px', fontFamily:'var(--font-title)' }}>
@@ -271,7 +269,7 @@ export default function Dashboard({ initialTab }) {
             <p style={{ fontSize:14, color:'var(--text-2)', margin:0 }}>{hoyStr.charAt(0).toUpperCase() + hoyStr.slice(1)}</p>
           </div>
           {t.nuevosMes > 0 && (
-            <div onClick={() => navigate('/personas')} style={{
+            <a href="/personas" onClick={e => { e.preventDefault(); navigate('/personas') }} style={{ textDecoration:'none', color:'inherit',
               padding:'10px 16px', borderRadius:'var(--r)', cursor:'pointer',
               background:'var(--c-success-bg)', border:'1px solid var(--c-success-brd)',
               display:'flex', alignItems:'center', gap:8,
@@ -281,14 +279,12 @@ export default function Dashboard({ initialTab }) {
                 <div style={{ fontSize:14, fontWeight:700, color:'var(--c-success)' }}>+{t.nuevosMes} {txt('newThisMonth')}</div>
                 <div style={{ fontSize:12, color:'var(--text-2)' }}>{txt('newPeople')}</div>
               </div>
-            </div>
+            </a>
           )}
         </div>
 
-        {/* ── Onboarding checklist (trial) ─────────────────────────── */}
         <OnboardingChecklist navigate={navigate} prog={overview?.onboarding || null} billingEstado={overview?.billing || null} copy={copy} txt={txt} />
 
-        {/* ── Stats principales ──────────────────────────────────── */}
         <div style={{ display:'grid', gridTemplateColumns:`repeat(${ori.colsStats},1fr)`, gap: ori.isPhone ? 8 : 12, marginBottom: 20 }}>
           {[
             { val: t.personas || 0,  lbl: txt('total'),      Ic: Icons.Users,       color:'var(--primary)', path:'/personas' },
@@ -296,9 +292,9 @@ export default function Dashboard({ initialTab }) {
             { val: t.grupos   || 0,  lbl: txt('groups'),     Ic: Icons.Groups,      color:'var(--primary)', path:'/grupos' },
             { val: pct+'%',          lbl: txt('attendance'), Ic: Icons.Reports,     color: pctColor, path:'/asistencia' },
           ].map(s => (
-            <div key={s.lbl} onClick={() => navigate(s.path)}
+            <a href={s.path} key={s.lbl} onClick={e => { e.preventDefault(); navigate(s.path) }}
               style={{
-                background:'var(--surface)', border:'1px solid var(--border)', boxShadow:'var(--shadow-card)',
+                background:'var(--surface)', border:'1px solid var(--border)', boxShadow:'var(--shadow-card)', textDecoration:'none', color:'inherit',
                 borderRadius:'var(--r-lg)', padding: ori.isPhone ? '16px 10px' : '22px 16px',
                 display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
                 gap:8, cursor:'pointer', transition:'box-shadow .15s, transform .15s, border-color .15s', textAlign:'center',
@@ -314,13 +310,12 @@ export default function Dashboard({ initialTab }) {
               </div>
               <div style={{ fontSize: ori.isPhone ? 24 : 29, fontWeight:800, color:s.color, lineHeight:1, letterSpacing:'-1px' }}>{s.val}</div>
               <div style={{ fontSize:12, fontWeight:600, color:'var(--text-2)', lineHeight:1.2 }}>{s.lbl}</div>
-            </div>
+            </a>
           ))}
         </div>
 
-        {/* ── Alertas urgentes ────────────────────────────────────── */}
         {(t.seguimientosVencidos > 0 || t.visitantesSinConsolidar > 0) && (
-          <div onClick={() => navigate('/alertas')} style={{
+          <a href="/alertas" onClick={e => { e.preventDefault(); navigate('/alertas') }} style={{ textDecoration:'none', color:'inherit',
             display:'flex', alignItems:'center', gap:12, padding:'11px 16px',
             borderRadius:'var(--r-lg)', marginBottom:20, cursor:'pointer',
             background:'var(--c-danger-bg)', border:'1px solid var(--c-danger-brd)',
@@ -336,10 +331,9 @@ export default function Dashboard({ initialTab }) {
               </span>
             </div>
             <span style={{ fontSize:13, color:'var(--c-danger)', fontWeight:700 }}>{txt('viewAlerts')}</span>
-          </div>
+          </a>
         )}
 
-        {/* ── Grid principal ───────────────────────────────────────── */}
         <div className="dashboard-grid" style={{ display:'grid', gridTemplateColumns:`repeat(${ori.cols2},1fr)`, gap: ori.isPhone ? 10 : 16, marginBottom:16 }}>
 
           {/* Últimos cultos */}
@@ -470,7 +464,6 @@ export default function Dashboard({ initialTab }) {
           </div>
         </div>
 
-        {/* ── Fila inferior ─────────────────────────────────────────── */}
         <div className="dashboard-grid" style={{ display:'grid', gridTemplateColumns:`repeat(${ori.cols2},1fr)`, gap: ori.isPhone ? 10 : 16, marginBottom:16 }}>
 
           {/* Crecimiento mensual (barras) */}
@@ -523,8 +516,8 @@ export default function Dashboard({ initialTab }) {
                 { lbl:txt('consolidation'), val: t.consolidacionActiva || 0, icon:<Icons.Heart size={16} color="var(--c-danger)" />,          path:'/consolidacion', warn: t.consolidacionActiva > 0 },
                 { lbl:txt('noTracking'), val: t.sinSeguimiento    || 0, icon:<Icons.AlertTriangle size={16} color="var(--c-warning)" />,   path:'/alertas',       danger: t.sinSeguimiento > 0 },
               ].map(s => (
-                <div key={s.lbl} onClick={() => navigate(s.path)}
-                  style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'11px 12px', borderRadius:'var(--r)', cursor:'pointer', background:'var(--bg)', border:'1px solid var(--border)', transition:'background .15s' }}
+                <a href={s.path} key={s.lbl} onClick={e => { e.preventDefault(); navigate(s.path) }}
+                  style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'11px 12px', borderRadius:'var(--r)', cursor:'pointer', background:'var(--bg)', border:'1px solid var(--border)', transition:'background .15s', textDecoration:'none', color:'inherit' }}
                   onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-2)'}
                   onMouseLeave={e => e.currentTarget.style.background = 'var(--bg)'}>
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
@@ -535,7 +528,7 @@ export default function Dashboard({ initialTab }) {
                     fontSize:16, fontWeight:800,
                     color: s.danger && s.val > 0 ? 'var(--c-danger)' : s.ok && s.val > 0 ? 'var(--c-success)' : s.warn && s.val > 0 ? 'var(--c-warning)' : 'var(--text-muted)',
                   }}>{s.val}</span>
-                </div>
+                </a>
               ))}
             </div>
           </div>

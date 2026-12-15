@@ -7,7 +7,6 @@ import { toast } from '../components/Toast.jsx'
 import QRScannerNativo from '../components/QRScannerNativo.jsx'
 import BrandLogo, { BrandMark } from '../components/BrandLogo.jsx'
 
-// ── Pantalla pública — lo que ve el miembro al escanear el QR ────────────────
 export function CheckInPublico() {
   const { cultoId, token } = useParams()
   const [culto, setCulto]     = useState(null)
@@ -372,7 +371,6 @@ export function CheckInPublico() {
   )
 }
 
-// ── Panel admin — genera QR ───────────────────────────────────────────────────
 const LS_BASE = 'church_qr_base_url'
 
 export default function CheckInAdmin() {
@@ -425,7 +423,7 @@ export default function CheckInAdmin() {
     <h1>${qrData.culto?.nombre}</h1>
     <p>${fechaFmt}</p>
     <p style="font-size:15px;color:#6D4AFF;font-weight:700">Escaneá para registrar tu asistencia</p>
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrData.url)}" width="300" height="300"/>
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrData.url)}" alt="Código QR de check-in" width="300" height="300"/>
     <p class="url">${qrData.url}</p>
     <button onclick="window.print()" style="margin-top:20px;padding:12px 28px;background:#6D4AFF;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Imprimir</button>
     </body></html>`)
@@ -497,8 +495,9 @@ export default function CheckInAdmin() {
                 const esSel = qrData?.culto?.id === c.id
                 const fechaFmt = c.fecha ? String(c.fecha).slice(0, 10).split('-').reverse().join('/') : ''
                 return (
-                <div key={c.id} onClick={() => !loading && generarQR(c.id)}
+                <div key={c.id} onClick={() => !loading && generarQR(c.id)} role="button" tabIndex={0} onKeyDown={e => { if (e.target === e.currentTarget && !loading && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); generarQR(c.id) } }}
                   style={{display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, padding:'10px 10px', margin:'0 -10px', borderRadius:'var(--r)', cursor:'pointer', border:`1px solid ${esSel ? 'var(--primary)' : 'transparent'}`, background: esSel ? 'var(--primary-soft)' : 'transparent', borderBottom:`1px solid ${esSel ? 'var(--primary)' : 'var(--border)'}`, transition:'background .15s'}}>
+                  {/* shortcut: fila con botón interno; role=button + teclado, migrar a <button> si se quita el botón interno */}
                   <div style={{minWidth:0}}>
                     <div style={{fontWeight:700, fontSize:14}}>{c.nombre}</div>
                     <div style={{fontSize:12, color:'var(--text-2)'}}>{fechaFmt} · {c.presentes||0} presentes</div>

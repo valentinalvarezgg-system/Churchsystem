@@ -327,7 +327,7 @@ export default function GodMode() {
                     {(recap.ticketsGraves || []).length === 0
                       ? <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets ALTA abiertos.</p>
                       : recap.ticketsGraves.map(t => (
-                        <div key={t.id} style={{ fontSize: 13, padding: '4px 0' }}><b>#{t.id}</b> <IglesiaTag nombre={t.iglesia} id={t.iglesiaId} /> — {String(t.detalle || '').slice(0, 80)}</div>
+                        <div key={t.id} style={{ fontSize: 13, padding: '4px 0' }}><b>#{t.id}</b> <IglesiaTag nombre={t.iglesia} id={t.iglesiaId} />: {String(t.detalle || '').slice(0, 80)}</div>
                       ))}
                   </div>
                   <div>

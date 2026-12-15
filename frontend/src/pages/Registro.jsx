@@ -552,7 +552,7 @@ export default function Registro() {
                           <div style={{
                             position:'absolute', top:-11, left:'50%', transform:'translateX(-50%)',
                             background:`linear-gradient(135deg,${c.pri},${c.priD})`,
-                            color:'white', fontSize:10, fontWeight:700,
+                            color:'white', fontSize:11, fontWeight:700,
                             padding:'2px 10px', borderRadius:100, whiteSpace:'nowrap',
                           }}>{planBadge(plan) || t('popular')}</div>
                         )}
@@ -560,7 +560,7 @@ export default function Registro() {
                           <div style={{
                             position:'absolute', top:-11, left:'50%', transform:'translateX(-50%)',
                             background:`linear-gradient(135deg,${c.pri},${c.priD})`,
-                            color:'white', fontSize:10, fontWeight:700,
+                            color:'white', fontSize:11, fontWeight:700,
                             padding:'2px 10px', borderRadius:100,
                           }}>{t('selected')}</div>
                         )}

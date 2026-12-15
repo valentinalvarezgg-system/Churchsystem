@@ -17,7 +17,7 @@ const GRUP_I18N = {
   es: { title:'Grupos', newGroup:'+ Nuevo grupo', noGroups:'No hay grupos',
         editModal:'Editar grupo', newModal:'Nuevo grupo',
         nameLabel:'Nombre *', serviceLabel:'Culto', shiftLabel:'Turno', noLeader:'Sin líder', noAssign:'Sin asignar',
-        nameRequired:'El nombre del grupo es obligatorio', namePlaceholder:'Ej: Grupo de jóvenes — Domingo mañana',
+        nameRequired:'El nombre del grupo es obligatorio', namePlaceholder:'Ej: Grupo de jóvenes: Domingo mañana',
         addMember:'Agregar miembro', add:'Agregar', searchMemberPh:'Buscar por nombre o apellido…', searchHint:'Escribí al menos 2 letras para buscar',
         memberAdded:'Miembro agregado al grupo', memberRemoved:'Miembro quitado del grupo', removeMember:'Quitar', currentlyIn:'Actualmente en',
         tabGrupos:'Grupos', tabDiscipulado:'Discipulado', tabArbol:'Árbol genealógico', tabLiderazgo:'Liderazgo',
@@ -28,7 +28,7 @@ const GRUP_I18N = {
   pt: { title:'Grupos', newGroup:'+ Novo grupo', noGroups:'Sem grupos',
         editModal:'Editar grupo', newModal:'Novo grupo',
         nameLabel:'Nome *', serviceLabel:'Culto', shiftLabel:'Turno', noLeader:'Sem líder', noAssign:'Sem atribuição',
-        nameRequired:'O nome do grupo é obrigatório', namePlaceholder:'Ex: Grupo de jovens — Domingo de manhã',
+        nameRequired:'O nome do grupo é obrigatório', namePlaceholder:'Ex: Grupo de jovens: Domingo de manhã',
         addMember:'Adicionar membro', add:'Adicionar', searchMemberPh:'Buscar por nome ou sobrenome…', searchHint:'Digite pelo menos 2 letras para buscar',
         memberAdded:'Membro adicionado ao grupo', memberRemoved:'Membro removido do grupo', removeMember:'Remover', currentlyIn:'Atualmente em',
         tabGrupos:'Grupos', tabDiscipulado:'Discipulado', tabArbol:'Árvore genealógica', tabLiderazgo:'Liderança',
@@ -39,7 +39,7 @@ const GRUP_I18N = {
   en: { title:'Groups', newGroup:'+ New group', noGroups:'No groups',
         editModal:'Edit group', newModal:'New group',
         nameLabel:'Name *', serviceLabel:'Service', shiftLabel:'Shift', noLeader:'No leader', noAssign:'Not assigned',
-        nameRequired:'Group name is required', namePlaceholder:'E.g.: Youth group — Sunday morning',
+        nameRequired:'Group name is required', namePlaceholder:'E.g.: Youth group: Sunday morning',
         addMember:'Add member', add:'Add', searchMemberPh:'Search by first or last name…', searchHint:'Type at least 2 letters to search',
         memberAdded:'Member added to group', memberRemoved:'Member removed from group', removeMember:'Remove', currentlyIn:'Currently in',
         tabGrupos:'Groups', tabDiscipulado:'Discipleship', tabArbol:'Family tree', tabLiderazgo:'Leadership',
@@ -52,7 +52,6 @@ const GRUP_I18N = {
 const CULTOS = ['','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO']
 const EMPTY  = {nombre:'',cultoDia:'',cultoTurno:0,liderId:'',descripcion:'',tipo:'REGULAR',fechaFin:'',cupo:''}
 
-// ── Tab Inscripciones para grupos temporales ─────────────────
 function TabInscripciones({ grupoId, cupo }) {
   const [inscripciones, setInscripciones] = useState([])
   const [personas, setPersonas]           = useState([])
@@ -142,7 +141,6 @@ const ETAPA_COLOR = {
 }
 const ESTADO_COLOR = { ACTIVO:'#22C55E', VISITANTE:'#6D4AFF', INACTIVO:'#94A3B8' }
 
-// ── Panel de estadísticas ────────────────────────────────────
 function StatsPanel({ grupoId }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -253,7 +251,7 @@ function StatsPanel({ grupoId }) {
       {ultimo && (
         <div style={{fontSize:13,color:'var(--text-2)',padding:'10px 12px',background:'var(--bg)',border:'1px solid var(--border)',borderRadius:'var(--r)'}}>
           Último ingreso: <strong style={{color:'var(--text)'}}>{ultimo.nombre} {ultimo.apellido}</strong>
-          {' — '}{new Date(ultimo.createdAt).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'})}
+          {': '}{new Date(ultimo.createdAt).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'})}
         </div>
       )}
 
@@ -284,7 +282,6 @@ function StatsPanel({ grupoId }) {
   )
 }
 
-// ── Componente principal ─────────────────────────────────────
 export default function Grupos({ initialTab }) {
   const t = makeI18n(GRUP_I18N)
   const user = getUser()
@@ -413,7 +410,8 @@ export default function Grupos({ initialTab }) {
           : <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
               {grupos.length===0 && <div className="card empty"><div className="empty-icon"><Icons.Groups /></div><p>{t('noGroups')}</p></div>}
               {grupos.map(g=>(
-                <div key={g.id} className="card" style={{cursor:'pointer'}} onClick={()=>openDetalle(g)}>
+                <div key={g.id} className="card" style={{cursor:'pointer'}} onClick={()=>openDetalle(g)} role="button" tabIndex={0} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetalle(g) } }}>
+                  {/* shortcut: tarjeta con botones internos (editar/eliminar); role=button + teclado, migrar a <button> si se quitan los botones internos */}
                   <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between'}}>
                     <div>
                       <h3 style={{fontSize:16,fontWeight:700,marginBottom:4}}>{g.nombre}</h3>
@@ -536,7 +534,7 @@ export default function Grupos({ initialTab }) {
                         {(detalle.miembros||[]).map(m=>(
                           <div key={m.id} className="member-card-mobile">
                             <div style={{flex:1}}>
-                              <div className="member-name persona-link" onClick={()=>navigate(`/personas/${m.id}`)}>{m.nombre} {m.apellido}</div>
+                              <a href={`/personas/${m.id}`} className="member-name persona-link" onClick={e => { e.preventDefault(); navigate(`/personas/${m.id}`) }}>{m.nombre} {m.apellido}</a>
                               <div className="member-meta">{m.telefono||'Sin teléfono'}</div>
                             </div>
                             <span className={`badge badge-${m.estado?.toLowerCase()}`}>{m.estado}</span>
@@ -551,7 +549,7 @@ export default function Grupos({ initialTab }) {
                           <thead><tr><th>{t('nameCol')}</th><th>{t('phoneCol')}</th><th>{t('statusCol')}</th><th></th></tr></thead>
                           <tbody>{(detalle.miembros||[]).map(m=>(
                             <tr key={m.id}>
-                              <td><span className="persona-link" onClick={()=>navigate(`/personas/${m.id}`)}>{m.nombre} {m.apellido}</span></td>
+                              <td><a href={`/personas/${m.id}`} className="persona-link" onClick={e => { e.preventDefault(); navigate(`/personas/${m.id}`) }}>{m.nombre} {m.apellido}</a></td>
                               <td>{m.telefono||'—'}</td>
                               <td><span className={`badge badge-${m.estado?.toLowerCase()}`}>{m.estado}</span></td>
                               <td><button type="button" className="btn btn-ghost btn-sm" disabled={asignandoId===m.id} onClick={()=>asignarMiembro(m,null)}>{asignandoId===m.id?'…':t('removeMember')}</button></td>

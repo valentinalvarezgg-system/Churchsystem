@@ -54,24 +54,24 @@ const TAB_ICONS = {
 }
 
 const PRIOR_COLOR = {
-  URGENTE: '#DC2626',
-  ALTA: '#D97706',
-  MEDIA: '#2563EB',
-  BAJA: '#6B7280',
+  URGENTE: 'var(--c-danger)',
+  ALTA: 'var(--c-warning)',
+  MEDIA: 'var(--c-info)',
+  BAJA: 'var(--text-muted)',
 }
 
 const ESTADO_COLOR = {
-  PENDIENTE: '#6B7280',
-  EN_PROGRESO: '#2563EB',
-  COMPLETADA: '#15803D',
-  CANCELADA: '#DC2626',
+  PENDIENTE: 'var(--text-muted)',
+  EN_PROGRESO: 'var(--c-info)',
+  COMPLETADA: 'var(--c-success)',
+  CANCELADA: 'var(--c-danger)',
 }
 
 const ROL_COLOR = {
-  COORDINADOR: '#6B5CFF',
-  LIDER: '#10B981',
-  SERVIDOR: '#3B82F6',
-  LECTURA: '#6B7280',
+  COORDINADOR: 'var(--primary)',
+  LIDER: 'var(--c-success)',
+  SERVIDOR: 'var(--c-info)',
+  LECTURA: 'var(--text-muted)',
 }
 
 const fmt = iso =>
@@ -223,7 +223,7 @@ function TabTareas({ ministerioId }) {
 
       {tareas.length === 0 && !nueva ? (
         <div style={S.empty}>
-          <MinIcons.CheckSquare size={40} color="var(--text-faint)" />
+          <MinIcons.CheckSquare size={40} color="var(--text-muted)" />
           <p style={{ color: 'var(--text-muted)' }}>Sin tareas. Todo al día.</p>
         </div>
       ) : (
@@ -265,13 +265,13 @@ function TabTareas({ ministerioId }) {
                   </span>
                   {dueDate && (
                     <span style={S.fecha}>
-                      <MinIcons.Calendar size={11} color="var(--text-faint)" style={{ marginRight: 3 }} />
+                      <MinIcons.Calendar size={11} color="var(--text-muted)" style={{ marginRight: 3 }} />
                       {dueDate}
                     </span>
                   )}
                   <span style={{ flex: 1 }} />
                   <button onClick={() => setConfirmDeleteId(tarea.id)} style={S.btnIcono} title="Eliminar">
-                    <MinIcons.Trash size={15} color="var(--text-faint)" />
+                    <MinIcons.Trash size={15} color="var(--text-muted)" />
                   </button>
                 </div>
               </div>
@@ -311,14 +311,14 @@ function TabMiembros({ ministerioId }) {
     <div>
       {miembros.length === 0 ? (
         <div style={S.empty}>
-          <MinIcons.Users size={40} color="var(--text-faint)" />
+          <MinIcons.Users size={40} color="var(--text-muted)" />
           <p style={{ color: 'var(--text-muted)' }}>Sin miembros asignados</p>
         </div>
       ) : (
         <div style={S.list}>
           {miembros.map(miembro => (
             <div key={miembro.id} style={S.memberCard}>
-              <div style={{ ...S.avatar, background: `${ROL_COLOR[miembro.rol] || '#6B7280'}20`, color: ROL_COLOR[miembro.rol] || '#6B7280' }}>
+              <div style={{ ...S.avatar, background: `${ROL_COLOR[miembro.rol] || 'var(--text-muted)'}20`, color: ROL_COLOR[miembro.rol] || 'var(--text-muted)' }}>
                 {initials(miembro.userName)}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -329,7 +329,7 @@ function TabMiembros({ ministerioId }) {
                   {miembro.email}
                 </div>
               </div>
-              <span style={{ ...S.badge, color: ROL_COLOR[miembro.rol] || '#6B7280', background: `${ROL_COLOR[miembro.rol] || '#6B7280'}18`, flexShrink: 0 }}>
+              <span style={{ ...S.badge, color: ROL_COLOR[miembro.rol] || 'var(--text-muted)', background: `${ROL_COLOR[miembro.rol] || 'var(--text-muted)'}18`, flexShrink: 0 }}>
                 {miembro.rol}
               </span>
             </div>
@@ -419,7 +419,7 @@ function TabCanciones({ ministerioId }) {
 
       {canciones.length === 0 && !nueva ? (
         <div style={S.empty}>
-          <MinIcons.Music size={40} color="var(--text-faint)" />
+          <MinIcons.Music size={40} color="var(--text-muted)" />
           <p style={{ color: 'var(--text-muted)' }}>El repertorio está vacío</p>
         </div>
       ) : (
@@ -492,10 +492,10 @@ function TabEquipos({ ministerioId }) {
   }
 
   const equipmentStateColors = {
-    OPERATIVO: '#15803D',
-    FALLA: '#DC2626',
-    MANTENIMIENTO: '#D97706',
-    BAJA: '#6B7280',
+    OPERATIVO: 'var(--c-success)',
+    FALLA: 'var(--c-danger)',
+    MANTENIMIENTO: 'var(--c-warning)',
+    BAJA: 'var(--text-muted)',
   }
 
   if (loading) return <div style={S.spinner} />
@@ -542,7 +542,7 @@ function TabEquipos({ ministerioId }) {
 
       {equipos.length === 0 && !nuevo ? (
         <div style={S.empty}>
-          <MinIcons.Package size={40} color="var(--text-faint)" />
+          <MinIcons.Package size={40} color="var(--text-muted)" />
           <p style={{ color: 'var(--text-muted)' }}>Sin equipos en el inventario</p>
         </div>
       ) : (
@@ -553,7 +553,7 @@ function TabEquipos({ ministerioId }) {
                 <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: 14 }}>{equipo.nombre}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                   {[equipo.tipo, equipo.marca, equipo.modelo].filter(Boolean).join(' · ')}
-                  {equipo.ubicacion ? ` — ${equipo.ubicacion}` : ''}
+                  {equipo.ubicacion ? `: ${equipo.ubicacion}` : ''}
                 </div>
               </div>
               <select
@@ -566,7 +566,7 @@ function TabEquipos({ ministerioId }) {
                   fontSize: 12,
                   fontWeight: 700,
                   color: equipmentStateColors[equipo.estado] || 'var(--text-muted)',
-                  borderColor: `${equipmentStateColors[equipo.estado] || '#6B7280'}50`,
+                  borderColor: `${equipmentStateColors[equipo.estado] || 'var(--text-muted)'}50`,
                   flexShrink: 0,
                 }}
               >
@@ -678,7 +678,7 @@ function TabChecklists({ ministerioId }) {
 
       {checklists.length === 0 && !nuevo ? (
         <div style={S.empty}>
-          <MinIcons.CheckSquare size={40} color="var(--text-faint)" />
+          <MinIcons.CheckSquare size={40} color="var(--text-muted)" />
           <p style={{ color: 'var(--text-muted)' }}>Sin checklists todavía</p>
         </div>
       ) : (
@@ -694,7 +694,7 @@ function TabChecklists({ ministerioId }) {
                     <span style={{ fontWeight: 700, color: 'var(--text)', fontSize: 14 }}>{checklist.nombre}</span>
                     <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 8 }}>{checklist.tipo}</span>
                   </div>
-                  <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0, color: progress === 100 ? '#15803D' : 'var(--text-muted)' }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0, color: progress === 100 ? 'var(--c-success)' : 'var(--text-muted)' }}>
                     {completedItems}/{items.length}
                   </span>
                 </div>
@@ -704,7 +704,7 @@ function TabChecklists({ ministerioId }) {
                     style={{
                       ...S.progressFill,
                       width: `${progress}%`,
-                      background: progress === 100 ? '#15803D' : '#6B5CFF',
+                      background: progress === 100 ? 'var(--c-success)' : 'var(--primary)',
                     }}
                   />
                 </div>
@@ -808,7 +808,7 @@ function TabArchivos({ ministerioId }) {
 
       {!drive.connected && (
         <div style={{ ...S.empty, marginBottom: 16 }}>
-          <MinIcons.FolderOpen size={40} color="var(--text-faint)" />
+          <MinIcons.FolderOpen size={40} color="var(--text-muted)" />
           <p style={{ color: 'var(--text-muted)', textAlign: 'center', maxWidth: 420 }}>
             Primero conectá Google Drive desde Configuración. Después podés pegar acá la carpeta del ministerio.
           </p>
@@ -869,7 +869,7 @@ function TabArchivos({ ministerioId }) {
 
           <div style={S.list}>
             {visibleFiles.map(file => {
-              const iconColor = file.category === 'carpeta' ? '#8B5CF6' : file.category === 'cronograma' ? '#2563EB' : file.category === 'produccion' ? '#D97706' : '#6B7280'
+              const iconColor = file.category === 'carpeta' ? 'var(--c-purple)' : file.category === 'cronograma' ? 'var(--c-info)' : file.category === 'produccion' ? 'var(--c-warning)' : 'var(--text-muted)'
               return (
                 <div key={file.id} style={S.fileCard}>
                   <div style={{ ...S.fileIcon, color: iconColor, background: `${iconColor}15` }}>
@@ -891,7 +891,7 @@ function TabArchivos({ ministerioId }) {
                     rel="noreferrer"
                     style={S.btnIcono}
                   >
-                    <Icons.External size={15} color="var(--text-faint)" />
+                    <Icons.External size={15} color="var(--text-muted)" />
                   </a>
                 </div>
               )
@@ -903,7 +903,6 @@ function TabArchivos({ ministerioId }) {
   )
 }
 
-// ── Tab Turnos (#11) ─────────────────────────────────────────
 const ROLES_TURNO = ['SERVIDOR','COORDINADOR','TECNICO','APOYO']
 function TabTurnos({ ministerioId }) {
   const [mes, setMes]         = useState(new Date().toISOString().slice(0,7))
@@ -1036,7 +1035,6 @@ function TabTurnos({ ministerioId }) {
   )
 }
 
-// ── Tab Evaluaciones (#12) ───────────────────────────────────
 const STARS = n => '★'.repeat(n) + '☆'.repeat(5-n)
 
 function TabEvaluaciones({ ministerioId }) {
@@ -1074,11 +1072,11 @@ function TabEvaluaciones({ ministerioId }) {
     <div style={{marginBottom:8}}>
       <div style={{display:'flex',justifyContent:'space-between',fontSize:12,marginBottom:3}}>
         <span style={{color:'var(--text-muted)'}}>{label}</span>
-        <span style={{color:'#F59E0B',fontWeight:700}}>{STARS(form[campo])}</span>
+        <span style={{color:'var(--c-warning)',fontWeight:700}}>{STARS(form[campo])}</span>
       </div>
       <input type="range" min={1} max={5} value={form[campo]}
         onChange={e=>setForm(f=>({...f,[campo]:Number(e.target.value)}))}
-        style={{width:'100%',accentColor:'#F59E0B'}}/>
+        style={{width:'100%',accentColor:'var(--c-warning)'}}/>
     </div>
   )
 
@@ -1102,14 +1100,14 @@ function TabEvaluaciones({ ministerioId }) {
                 {e.periodo && <span style={{fontSize:11,marginLeft:6,color:'var(--text-muted)'}}>{e.periodo}</span>}
               </div>
               <div style={{display:'flex',alignItems:'center',gap:8}}>
-                <span style={{fontSize:18,fontWeight:800,color:'#F59E0B'}}>{prom}</span>
+                <span style={{fontSize:18,fontWeight:800,color:'var(--c-warning)'}}>{prom}</span>
                 <button onClick={()=>setConfirmId(e.id)} style={{background:'none',border:'none',color:'var(--c-danger)',cursor:'pointer',fontSize:16,padding:0}}>×</button>
               </div>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:6,fontSize:11,marginBottom:6}}>
               {[['Puntualidad',e.puntualidad],['Compromiso',e.compromiso],['Habilidad',e.habilidad],['Actitud',e.actitud]].map(([l,v])=>(
                 <div key={l} style={{textAlign:'center',background:'var(--bg)',borderRadius:6,padding:'4px 6px'}}>
-                  <div style={{color:'#F59E0B'}}>{STARS(Number(v||0))}</div>
+                  <div style={{color:'var(--c-warning)'}}>{STARS(Number(v||0))}</div>
                   <div style={{color:'var(--text-muted)',marginTop:2}}>{l}</div>
                 </div>
               ))}
@@ -1172,9 +1170,8 @@ function TabEvaluaciones({ ministerioId }) {
   )
 }
 
-// ── Tab Inventario (#13) ─────────────────────────────────────
-const CAT_COLOR = { INSTRUMENTO:'#6D5DFB', AUDIO:'#3B82F6', VIDEO:'#8B5CF6', MOBILIARIO:'#F59E0B', OTRO:'#64748B' }
-const ESTADO_REC_COLOR = { BUENO:'var(--c-success)', REGULAR:'var(--c-warning)', REPARACION:'var(--c-danger)', BAJA:'#94A3B8' }
+const CAT_COLOR = { INSTRUMENTO:{c:'var(--primary-dark)',bg:'var(--primary-soft)'}, AUDIO:{c:'var(--c-info)',bg:'var(--c-info-bg)'}, VIDEO:{c:'var(--c-purple)',bg:'var(--c-purple-bg)'}, MOBILIARIO:{c:'var(--c-warning)',bg:'var(--c-warning-bg)'}, OTRO:{c:'var(--text-muted)',bg:'var(--bg-2)'} }
+const ESTADO_REC_COLOR = { BUENO:'var(--c-success)', REGULAR:'var(--c-warning)', REPARACION:'var(--c-danger)', BAJA:'var(--text-muted)' }
 const CATEGORIAS = ['INSTRUMENTO','AUDIO','VIDEO','MOBILIARIO','OTRO']
 const ESTADOS_REC = ['BUENO','REGULAR','REPARACION','BAJA']
 
@@ -1233,7 +1230,7 @@ function TabInventario({ ministerioId }) {
   return (
     <div>
       {alertas.length > 0 && (
-        <div style={{background:'var(--c-warning-bg)',borderRadius:8,padding:'10px 14px',marginBottom:12,fontSize:12,color:'#92400E'}}>
+        <div style={{background:'var(--c-warning-bg)',borderRadius:8,padding:'10px 14px',marginBottom:12,fontSize:12,color:'var(--c-warning)'}}>
           ⚠️ {alertas.length} recurso(s) con mantenimiento próximo: {alertas.map(a=>a.nombre).join(', ')}
         </div>
       )}
@@ -1250,7 +1247,7 @@ function TabInventario({ ministerioId }) {
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6}}>
                 <div>
                   <div style={{fontSize:13,fontWeight:700}}>{r.nombre}</div>
-                  <span style={{fontSize:10,padding:'1px 7px',borderRadius:20,background:CAT_COLOR[r.categoria]+'20',color:CAT_COLOR[r.categoria],fontWeight:600}}>{r.categoria}</span>
+                  <span style={{fontSize:11,padding:'1px 7px',borderRadius:20,background:(CAT_COLOR[r.categoria]||{bg:'var(--bg-2)'}).bg,color:(CAT_COLOR[r.categoria]||{c:'var(--text-muted)'}).c,fontWeight:600}}>{r.categoria}</span>
                 </div>
                 <span style={{fontSize:11,fontWeight:700,color:ESTADO_REC_COLOR[r.estado]}}>{r.estado}</span>
               </div>
@@ -1317,8 +1314,7 @@ function TabInventario({ ministerioId }) {
   )
 }
 
-// ── Tab Cobertura (#14) ──────────────────────────────────────
-const ESTADO_COB_COLOR = { PENDIENTE:'var(--c-warning)', CUBIERTO:'var(--c-success)', SIN_COBERTURA:'var(--c-danger)' }
+const ESTADO_COB_COLOR = { PENDIENTE:{c:'var(--c-warning)',bg:'var(--c-warning-bg)'}, CUBIERTO:{c:'var(--c-success)',bg:'var(--c-success-bg)'}, SIN_COBERTURA:{c:'var(--c-danger)',bg:'var(--c-danger-bg)'} }
 
 function TabCobertura({ ministerioId }) {
   const [coberturas, setCoberturas] = useState([])
@@ -1342,7 +1338,7 @@ function TabCobertura({ ministerioId }) {
     if (!form.solicitanteId || !form.fecha) return toast.error('Completá solicitante y fecha')
     try {
       await apiFetch(`/ministerios/${ministerioId}/coberturas`, { method:'POST', body:JSON.stringify(form) })
-      toast.success('Pedido de cobertura creado — se notificó al equipo por WhatsApp')
+      toast.success('Pedido de cobertura creado: se notificó al equipo por WhatsApp')
       setModal(false); setForm({ solicitanteId:'', fecha:'', rol:'SERVIDOR', motivo:'' }); load()
     } catch(e) { toast.error(e.message) }
   }
@@ -1378,7 +1374,7 @@ function TabCobertura({ ministerioId }) {
             <div style={{ fontWeight:600, fontSize:13 }}>{c.solicitanteNombre} {c.solicitanteApellido}</div>
             <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
               📅 {c.fecha} · {c.rol}
-              {c.motivo && <span> — {c.motivo}</span>}
+              {c.motivo && <span>: {c.motivo}</span>}
             </div>
             {c.cubiertoPorNombre && (
               <div style={{ fontSize:12, color:'var(--c-success)', marginTop:3 }}>
@@ -1387,7 +1383,7 @@ function TabCobertura({ ministerioId }) {
             )}
           </div>
           <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:6 }}>
-            <span style={{ fontSize:11, fontWeight:700, color:ESTADO_COB_COLOR[c.estado], padding:'2px 8px', borderRadius:20, background:ESTADO_COB_COLOR[c.estado]+'18' }}>{c.estado}</span>
+            <span style={{ fontSize:11, fontWeight:700, color:(ESTADO_COB_COLOR[c.estado]||{c:'var(--text-muted)'}).c, padding:'2px 8px', borderRadius:20, background:(ESTADO_COB_COLOR[c.estado]||{bg:'var(--bg-2)'}).bg }}>{c.estado}</span>
             {c.estado === 'PENDIENTE' && (
               <div style={{ display:'flex', gap:4 }}>
                 <select
@@ -1443,9 +1439,8 @@ function TabCobertura({ ministerioId }) {
   )
 }
 
-// ── Tab Onboarding (#15) ─────────────────────────────────────
 const ETAPAS_OB = ['FORMULARIO','ENTREVISTA','COMPROMISO','ACTIVO']
-const ETAPA_OB_COLOR = { FORMULARIO:'#3B82F6', ENTREVISTA:'#F59E0B', COMPROMISO:'#8B5CF6', ACTIVO:'#22C55E' }
+const ETAPA_OB_COLOR = { FORMULARIO:{c:'var(--c-info)',bg:'var(--c-info-bg)'}, ENTREVISTA:{c:'var(--c-warning)',bg:'var(--c-warning-bg)'}, COMPROMISO:{c:'var(--c-purple)',bg:'var(--c-purple-bg)'}, ACTIVO:{c:'var(--c-success)',bg:'var(--c-success-bg)'} }
 
 function TabOnboarding({ ministerioId }) {
   const [data, setData]         = useState({ rows:[], dones:[], dias:[] })
@@ -1522,10 +1517,10 @@ function TabOnboarding({ ministerioId }) {
                     const current = ob.etapa === e
                     const done = ETAPAS_OB.indexOf(ob.etapa) > i
                     return (
-                      <span key={e} style={{ fontSize:10, padding:'2px 8px', borderRadius:20, fontWeight:600,
-                        background: done ? ETAPA_OB_COLOR[e]+'30' : current ? ETAPA_OB_COLOR[e] : 'var(--bg)',
-                        color: done ? ETAPA_OB_COLOR[e] : current ? '#fff' : 'var(--text-muted)',
-                        border: `1px solid ${done||current ? ETAPA_OB_COLOR[e] : 'var(--border)'}` }}>
+                      <span key={e} style={{ fontSize:11, padding:'2px 8px', borderRadius:20, fontWeight:600,
+                        background: done ? ETAPA_OB_COLOR[e].bg : current ? ETAPA_OB_COLOR[e].c : 'var(--bg)',
+                        color: done ? ETAPA_OB_COLOR[e].c : current ? '#fff' : 'var(--text-muted)',
+                        border: `1px solid ${done||current ? ETAPA_OB_COLOR[e].c : 'var(--border)'}` }}>
                         {done ? '✓ ' : ''}{e}
                       </span>
                     )
@@ -1590,7 +1585,7 @@ function TabOnboarding({ ministerioId }) {
           <div className="modal">
             <div className="modal-header"><h3 className="modal-title">{verDetalle.nombre} {verDetalle.apellido}</h3><button className="btn btn-ghost btn-sm" onClick={() => setVerDetalle(null)}>×</button></div>
             <div className="modal-body">
-              <p style={{ fontSize:13, fontWeight:600, marginBottom:8 }}>Etapa: <span style={{ color:ETAPA_OB_COLOR[verDetalle.etapa] }}>{verDetalle.etapa}</span></p>
+              <p style={{ fontSize:13, fontWeight:600, marginBottom:8 }}>Etapa: <span style={{ color:ETAPA_OB_COLOR[verDetalle.etapa].c }}>{verDetalle.etapa}</span></p>
               {verDetalle.dones && <p style={{ fontSize:12, color:'var(--text-muted)', marginBottom:6 }}>Dones: {(() => { try { return JSON.parse(verDetalle.dones).join(', ') } catch { return '—' } })()}</p>}
               {verDetalle.disponibilidad && <p style={{ fontSize:12, color:'var(--text-muted)', marginBottom:6 }}>Disponibilidad: {(() => { try { return JSON.parse(verDetalle.disponibilidad).join(', ') } catch { return '—' } })()}</p>}
               {verDetalle.notasEntrevista && <p style={{ fontSize:12, color:'var(--text-muted)', marginBottom:6 }}>Notas: {verDetalle.notasEntrevista}</p>}
@@ -1633,7 +1628,7 @@ export default function MinisterioDetalle() {
   if (!ministerio) return null
 
   const tabs = TABS_POR_TIPO[ministerio.tipo] || TABS_POR_TIPO.default
-  const color = ministerio.color || '#6B5CFF'
+  const color = ministerio.color || 'var(--primary)'
   const IconComponent = MINISTERIO_ICONS[ministerio.tipo] || MinIcons.Building
 
   return (
@@ -1700,19 +1695,19 @@ export default function MinisterioDetalle() {
           {tab === 'checklists' && <TabChecklists ministerioId={id} />}
           {tab === 'setlists' && (
             <div style={S.empty}>
-              <MinIcons.Music size={40} color="var(--text-faint)" />
+              <MinIcons.Music size={40} color="var(--text-muted)" />
               <p style={{ color: 'var(--text-muted)' }}>Setlists disponible en el próximo sprint.</p>
             </div>
           )}
           {tab === 'salas' && (
             <div style={S.empty}>
-              <MinIcons.Building size={40} color="var(--text-faint)" />
+              <MinIcons.Building size={40} color="var(--text-muted)" />
               <p style={{ color: 'var(--text-muted)' }}>Salas disponible en el próximo sprint.</p>
             </div>
           )}
           {tab === 'checkin' && (
             <div style={S.empty}>
-              <MinIcons.Child size={40} color="var(--text-faint)" />
+              <MinIcons.Child size={40} color="var(--text-muted)" />
               <p style={{ color: 'var(--text-muted)' }}>Check-in de niños disponible en el próximo sprint.</p>
             </div>
           )}
@@ -1796,7 +1791,7 @@ const S = {
   tareaFila1: { display:'flex', alignItems:'flex-start', gap:10 },
   tareaFila2: { display:'flex', alignItems:'center', flexWrap:'wrap', gap:6, paddingLeft:28 },
   tareaTitulo: { fontSize:14, fontWeight:600, lineHeight:1.45, flex:1 },
-  checkbox: { width:18, height:18, flexShrink:0, cursor:'pointer', accentColor:'#6B5CFF', marginTop:1 },
+  checkbox: { width:18, height:18, flexShrink:0, cursor:'pointer', accentColor:'var(--primary)', marginTop:1 },
   badge: { display:'inline-flex', alignItems:'center', fontSize:11, fontWeight:700, padding:'2px 7px', borderRadius:6, flexShrink:0 },
   fecha: { display:'inline-flex', alignItems:'center', fontSize:11, color:'var(--text-muted)' },
   filterChip: {
@@ -1890,7 +1885,7 @@ const S = {
     display:'inline-flex',
     alignItems:'center',
     padding:'9px 16px',
-    background:'#6B5CFF',
+    background:'var(--primary)',
     color:'#fff',
     border:'none',
     borderRadius:9,
@@ -1912,5 +1907,5 @@ const S = {
     WebkitTapHighlightColor:'transparent',
   },
   empty: { display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', minHeight:180, gap:10, textAlign:'center' },
-  spinner: { width:32, height:32, border:'3px solid var(--border)', borderTopColor:'#6B5CFF', borderRadius:'50%', animation:'spin 1s linear infinite', margin:'60px auto' },
+  spinner: { width:32, height:32, border:'3px solid var(--border)', borderTopColor:'var(--primary)', borderRadius:'50%', animation:'spin 1s linear infinite', margin:'60px auto' },
 }

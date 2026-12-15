@@ -121,7 +121,7 @@ export default function ExcelIA() {
               {['Subir archivo','Mapear columnas','Resultado'].map((s,i)=>(
                 <React.Fragment key={s}>
                   <div style={{display:'flex',alignItems:'center',gap:6}}>
-                    <div style={{width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,background:paso>i?'var(--c-success)':paso===i?'var(--primary)':'#f1f5f9',color:paso>=i?'var(--surface)':'var(--text-faint)'}}>{paso>i?'OK':i+1}</div>
+                    <div style={{width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,background:paso>i?'var(--c-success)':paso===i?'var(--primary)':'#f1f5f9',color:paso>=i?'var(--surface)':'var(--text-muted)'}}>{paso>i?'OK':i+1}</div>
                     <span style={{fontSize:13,fontWeight:paso===i?600:400,color:paso===i?'var(--primary)':paso>i?'var(--c-success)':'var(--text-muted)'}}>{s}</span>
                   </div>
                   {i<2&&<div style={{flex:1,height:2,background:paso>i?'var(--c-success)':'#f1f5f9',borderRadius:2,maxWidth:60}}/>}
@@ -131,10 +131,11 @@ export default function ExcelIA() {
 
             {paso===0&&(
               <div className="card">
-                <div style={{textAlign:'center',padding:'40px 20px',border:'2px dashed var(--border)',borderRadius:12,cursor:'pointer'}} onClick={()=>fileRef.current?.click()}>
+                <div style={{textAlign:'center',padding:'40px 20px',border:'2px dashed var(--border)',borderRadius:12,cursor:'pointer'}} onClick={()=>fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileRef.current?.click() } }}>
+                  {/* shortcut: zona de carga con botón interno; role=button + teclado, migrar a <button> si se quita el botón interno */}
                   <div style={{fontSize:56,marginBottom:12}}><Icons.Reports /></div>
                   <h3 style={{fontSize:17,fontWeight:700,marginBottom:8}}>Arrastrá tu planilla o hacé click</h3>
-                  <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:16}}>Acepta .xlsx y .xls — la IA detecta las columnas automáticamente</p>
+                  <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:16}}>Acepta .xlsx y .xls: la IA detecta las columnas automáticamente</p>
                   <button className="btn btn-primary" disabled={loading}>{loading?'Analizando...':'Seleccionar archivo'}</button>
                   <input name="file_upload" ref={fileRef} type="file" accept=".xlsx,.xls" onChange={handleFile} style={{display:'none'}}/>
                 </div>
@@ -167,7 +168,7 @@ export default function ExcelIA() {
                           <div style={{fontSize:14,fontWeight:600,wordBreak:'break-word'}}>{col}</div>
                           {analisis.muestra?.[0]?.[col]&&<div style={{fontSize:11,color:'var(--text-muted)',marginTop:2}}>Ej: "{String(analisis.muestra[0][col]).slice(0,25)}"</div>}
                         </div>
-                        <span style={{fontSize:16,color:'var(--text-faint)',textAlign:'center'}}>↓</span>
+                        <span style={{fontSize:16,color:'var(--text-muted)',textAlign:'center'}}>↓</span>
                         <div style={{flex:1}}>
                           <div style={{fontSize:11,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3,marginBottom:2}}>Sistema</div>
                           <select name="select_154" value={mapeo[col]||''} onChange={e=>setMapeo(m=>({...m,[col]:e.target.value||null}))}

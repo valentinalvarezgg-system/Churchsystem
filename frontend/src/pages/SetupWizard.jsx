@@ -197,7 +197,7 @@ export default function SetupWizard({ onCompleto }) {
                 transition: 'background 0.3s',
               }} />
               <div style={{
-                fontSize: 10, marginTop: 5, textAlign: 'center',
+                fontSize: 11, marginTop: 5, textAlign: 'center',
                 color: i === paso ? 'white' : 'rgba(255,255,255,0.3)',
                 fontWeight: i === paso ? 700 : 400,
                 transition: 'all 0.3s',

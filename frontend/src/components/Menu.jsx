@@ -270,7 +270,6 @@ export default function Menu() {
 
   return (
     <>
-      {/* ── Header mobile (solo visible en < 1024px) ─────────── */}
       <header className="mobile-header">
         <button className="mobile-menu-btn" onClick={() => setOpen(true)} aria-label={tt('openMenu')}>
           <Icons.Menu />
@@ -295,18 +294,18 @@ export default function Menu() {
         </button>
       </header>
 
-      {/* ── Overlay detrás del sidebar ────────────────────────── */}
       <div className={`sidebar-overlay${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
 
-      {/* ── Sidebar ───────────────────────────────────────────── */}
       <aside className={`sidebar${open ? ' open' : ''}`}>
-        <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+        <div className="sidebar-logo">
+          <a href="/" onClick={e => { e.preventDefault(); navigate('/') }} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, textDecoration: 'none', color: 'inherit' }} aria-label="Church System">
           <BrandLogo variant={dark ? 'dark' : 'light'} size={40} wordmark={false} />
           <div className="sidebar-logo-text">
             Church{' '}
             <span style={{ display: 'inline', fontFamily: 'var(--font)', fontWeight: 400, color: 'var(--text-2)' }}>System</span>
             <span>{tt('smart')}</span>
           </div>
+          </a>
           <button className="sidebar-theme-btn" onClick={() => { setDark(d => !d); hapticTap() }}
             title={dark ? tt('lightMode') : tt('darkMode')}>
             <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
@@ -344,7 +343,7 @@ export default function Menu() {
 
         <div className="sidebar-footer">
           <div style={{ display:'grid', gap:6, marginBottom:8 }}>
-            <label style={{ fontSize:11, color:'var(--text-faint)' }}>Región</label>
+            <label style={{ fontSize:11, color:'var(--text-muted)' }}>Región</label>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 72px', gap:6, alignItems:'center' }}>
               <div style={{ position:'relative' }}>
                 <div style={{
@@ -374,13 +373,13 @@ export default function Menu() {
               </select>
             </div>
           </div>
-          <div className="sidebar-user" onClick={() => navigate('/mi-perfil')}>
+          <a href="/mi-perfil" onClick={e => { e.preventDefault(); navigate('/mi-perfil') }} className="sidebar-user" style={{ display: 'flex', textDecoration: 'none', color: 'inherit' }}>
             <div className="sidebar-user-avatar">{initials}</div>
             <div className="sidebar-user-info">
               <div className="sidebar-user-name">{user?.nombre || user?.email}</div>
               <div className="sidebar-user-rol">{rol?.replace(/_/g,' ')}</div>
             </div>
-          </div>
+          </a>
           {soportado && permiso !== 'denied' && (
             <button onClick={async () => { if(!suscrito){ const ok = await suscribir(); if(ok){ /* ya suscrito, el botón se oculta */ } } }}
               style={{
@@ -398,7 +397,6 @@ export default function Menu() {
         </div>
       </aside>
 
-      {/* ── Bottom Navigation (solo mobile < 1024px) ─────────── */}
       <nav className="bottom-nav">
         {bottomLinks.map(link => {
           const IconComponent = Icons[link.icon]
@@ -428,7 +426,6 @@ export default function Menu() {
       </nav>
 
 
-      {/* ── Icon Rail (landscape mobile solamente) ─────────────── */}
       <nav className="landscape-rail">
         {railLinks.map(link => {
           const isActive = link.exact

@@ -43,7 +43,7 @@ const REP_I18N = {
     exportExcel: 'Exportar membresía en Excel',
     viewPdf: 'Ver lista de membresía en PDF',
     generatedOn: 'Generado el',
-    reportTitle: 'Church System — Reporte',
+    reportTitle: 'Church System: Reporte',
     brandAlt: 'Church System',
     footer: 'Church System · https://churchsystem.com.ar · Uso interno',
   },
@@ -82,7 +82,7 @@ const REP_I18N = {
     exportExcel: 'Exportar membrosia em Excel',
     viewPdf: 'Ver lista de membrosia em PDF',
     generatedOn: 'Gerado em',
-    reportTitle: 'Church System — Relatório',
+    reportTitle: 'Church System: Relatório',
     brandAlt: 'Church System',
     footer: 'Church System · https://churchsystem.com.ar · Uso interno',
   },
@@ -121,7 +121,7 @@ const REP_I18N = {
     exportExcel: 'Export membership to Excel',
     viewPdf: 'View membership list in PDF',
     generatedOn: 'Generated on',
-    reportTitle: 'Church System — Report',
+    reportTitle: 'Church System: Report',
     brandAlt: 'Church System',
     footer: 'Church System · https://churchsystem.com.ar · Internal use',
   },
@@ -241,7 +241,6 @@ export default function Reportes() {
   return (
     <div className="layout"><Menu />
       <main className="main">
-        {/* ── PHONE: header compacto ───────────────────────────── */}
         {isPhone ? (
           <div style={{marginBottom:16}}>
             <h1 className="page-title" style={{marginBottom:6}}><Icons.Reports /> {t('title')}</h1>
@@ -259,7 +258,6 @@ export default function Reportes() {
             </div>
           </div>
         ) : (
-          /* ── TABLET / DESKTOP: header completo ─────────────── */
           <div className="page-header">
             <div>
               <h1 className="page-title"><Icons.Reports /> {t('title')}</h1>
@@ -305,34 +303,34 @@ export default function Reportes() {
 
             {/* Stats cards */}
             <div className="stats-grid" style={{ marginBottom: 20, gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', maxWidth: 900 }}>
-              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+              <a href="/personas" className="stat-card" onClick={e => { e.preventDefault(); navigate('/personas') }} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', textDecoration: 'none', color: 'inherit' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--primary-soft)', flexShrink: 0 }}><Icons.Users size={18} color="var(--primary)" /></span>
                 <div>
                   <div className="stat-val" style={{ fontSize: 24, marginBottom: 0 }}>{r.totales?.personas || totalPersonas}</div>
                   <div className="stat-lbl">{t('personas')}</div>
                 </div>
-              </div>
-              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+              </a>
+              <a href="/personas" className="stat-card" onClick={e => { e.preventDefault(); navigate('/personas') }} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', textDecoration: 'none', color: 'inherit' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-success-bg)', flexShrink: 0 }}><Icons.Attendance size={18} color="var(--c-success)" /></span>
                 <div>
                   <div className="stat-val" style={{ color: 'var(--c-success)', fontSize: 24, marginBottom: 0 }}>{r.totales?.activos || 0}</div>
                   <div className="stat-lbl">{t('activos')}</div>
                 </div>
-              </div>
-              <div className="stat-card" onClick={() => navigate('/personas')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+              </a>
+              <a href="/personas" className="stat-card" onClick={e => { e.preventDefault(); navigate('/personas') }} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', textDecoration: 'none', color: 'inherit' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-warning-bg)', flexShrink: 0 }}><Icons.UserPlus size={18} color="var(--c-warning)" /></span>
                 <div>
                   <div className="stat-val" style={{ color: 'var(--c-warning)', fontSize: 24, marginBottom: 0 }}>{r.totales?.visitantes || 0}</div>
                   <div className="stat-lbl">{t('visitantes')}</div>
                 </div>
-              </div>
-              <div className="stat-card" onClick={() => navigate('/grupos')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
+              </a>
+              <a href="/grupos" className="stat-card" onClick={e => { e.preventDefault(); navigate('/grupos') }} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', textDecoration: 'none', color: 'inherit' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-info-bg)', flexShrink: 0 }}><Icons.Groups size={18} color="var(--c-info)" /></span>
                 <div>
                   <div className="stat-val" style={{ color: 'var(--c-info)', fontSize: 24, marginBottom: 0 }}>{r.totales?.grupos || 0}</div>
                   <div className="stat-lbl">{t('grupos')}</div>
                 </div>
-              </div>
+              </a>
               {tipo !== 'mensual' && (
                 <div className="stat-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'var(--c-purple-bg)', flexShrink: 0 }}><Icons.History size={18} color="var(--c-purple)" /></span>

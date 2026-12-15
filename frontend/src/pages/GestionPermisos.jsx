@@ -80,13 +80,13 @@ export default function GestionPermisos() {
             <div style={{padding:'12px 16px',borderBottom:'1px solid var(--border)',fontSize:12,fontWeight:600,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4}}>Equipo ({usuarios.length})</div>
             {usuarios.length===0 ? <div className="empty" style={{padding:24}}><p>Sin usuarios</p></div>
               : usuarios.map(u=>(
-                <div key={u.id} onClick={()=>seleccionar(u)}
-                  style={{padding:'12px 16px',cursor:'pointer',borderBottom:'1px solid var(--border)',background:selUser?.id===u.id?'#eff6ff':'transparent',borderLeft:selUser?.id===u.id?'3px solid var(--primary)':'3px solid transparent'}}>
+                <button type="button" key={u.id} aria-pressed={selUser?.id===u.id} onClick={()=>seleccionar(u)}
+                  style={{display:'block',width:'100%',font:'inherit',textAlign:'left',padding:'12px 16px',cursor:'pointer',borderTop:'0',borderRight:'0',borderBottom:'1px solid var(--border)',background:selUser?.id===u.id?'var(--primary-soft)':'transparent',color:'var(--text)',borderLeft:selUser?.id===u.id?'3px solid var(--primary)':'3px solid transparent'}}>
                   <div style={{fontWeight:600,fontSize:13,marginBottom:4}}>{u.nombre||u.email}</div>
                   <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:4}}>{u.email}</div>
-                  <span style={{fontSize:10,padding:'2px 7px',borderRadius:10,fontWeight:700,background:ROL_BG[u.rol]||'var(--bg-2)',color:ROL_COLOR[u.rol]||'var(--text-muted)'}}>{u.rol}</span>
-                  {!u.activo&&<span style={{marginLeft:6,fontSize:10,color:'var(--c-danger)'}}>inactivo</span>}
-                </div>
+                  <span style={{fontSize:11,padding:'2px 7px',borderRadius:10,fontWeight:700,background:ROL_BG[u.rol]||'var(--bg-2)',color:ROL_COLOR[u.rol]||'var(--text-muted)'}}>{u.rol}</span>
+                  {!u.activo&&<span style={{marginLeft:6,fontSize:11,color:'var(--c-danger)'}}>inactivo</span>}
+                </button>
               ))
             }
           </div>
@@ -115,7 +115,7 @@ export default function GestionPermisos() {
                         <div style={{display:'flex',gap:4}}>
                           {NIVELES.map(n=>(
                             <button key={n.val} onClick={()=>setNivel(m.key,n.val)} title={n.label}
-                              style={{width:32,height:32,borderRadius:8,border:'none',cursor:'pointer',fontSize:14,background:nivelActual===n.val?n.color:'#f1f5f9',color:nivelActual===n.val?'var(--surface)':'var(--text-faint)',transform:nivelActual===n.val?'scale(1.1)':'scale(1)',transition:'all .15s'}}>
+                              style={{width:32,height:32,borderRadius:8,border:'none',cursor:'pointer',fontSize:14,background:nivelActual===n.val?n.color:'#f1f5f9',color:nivelActual===n.val?'var(--surface)':'var(--text-muted)',transform:nivelActual===n.val?'scale(1.1)':'scale(1)',transition:'all .15s'}}>
                               {n.icon}
                             </button>
                           ))}

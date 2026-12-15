@@ -434,7 +434,7 @@ export default function Personas() {
                   [t('birthdayLabel'), personaPreview.fechaNacimiento || t('noDateVal')],
                 ].map(([label, value]) => (
                   <div key={label} style={{padding:12,border:'1px solid var(--border)',borderRadius:'var(--r)',background:'var(--bg)'}}>
-                    <div style={{fontSize:11,textTransform:'uppercase',letterSpacing:.3,color:'var(--text-faint)',fontWeight:700,marginBottom:4}}>{label}</div>
+                    <div style={{fontSize:11,textTransform:'uppercase',letterSpacing:.3,color:'var(--text-muted)',fontWeight:700,marginBottom:4}}>{label}</div>
                     <div style={{fontSize:13,color:'var(--text-2)',wordBreak:'break-word'}}>{value}</div>
                   </div>
                 ))}
@@ -442,7 +442,7 @@ export default function Personas() {
 
               {personaPreview.notas && (
                 <div style={{padding:12,border:'1px solid var(--border)',borderRadius:'var(--r)',background:'var(--bg)'}}>
-                  <div style={{fontSize:11,textTransform:'uppercase',letterSpacing:.3,color:'var(--text-faint)',fontWeight:700,marginBottom:6}}>{t('notesLabel')}</div>
+                  <div style={{fontSize:11,textTransform:'uppercase',letterSpacing:.3,color:'var(--text-muted)',fontWeight:700,marginBottom:6}}>{t('notesLabel')}</div>
                   <p style={{margin:0,fontSize:13,lineHeight:1.6,color:'var(--text-2)'}}>{personaPreview.notas}</p>
                 </div>
               )}

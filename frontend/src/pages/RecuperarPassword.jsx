@@ -137,7 +137,7 @@ export default function RecuperarPassword() {
               </button>
             </form>
             <p style={S.back}>
-              <span style={S.link} onClick={() => setPaso(1)}>← Usar otro email</span>
+              <button type="button" style={{...S.link, background:'none', border:'none', font:'inherit', padding:0}} onClick={() => setPaso(1)}>← Usar otro email</button>
             </p>
           </>
         )}

@@ -175,7 +175,6 @@ export function AnalyticsContenido() {
   const plan = data?.plan || 'STARTER'
   const kpis = data?.kpis || {}
 
-  // ── Preparar datasets ───────────────────────────────────────────
   const segTrend = data?.seguimientoTrend || []
   const segChart = {
     labels: segTrend.map(d => d.semana),
@@ -282,7 +281,6 @@ export function AnalyticsContenido() {
           </p>
         </div>
 
-        {/* ── KPIs STARTER (todos) ─────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
           <KPI icon={<Icons.Users />}         label="Total personas"    value={kpis.totalPersonas ?? 0}       color={C.primary} delta={kpis.deltas?.totalPersonas} />
           <KPI icon={<Icons.CheckCircle />}   label="Activos"           value={kpis.personasActivas ?? 0}     color={C.success} />
@@ -296,7 +294,6 @@ export function AnalyticsContenido() {
           )}
         </div>
 
-        {/* ── KPIs PRO/MAX ─────────────────────────────────────── */}
         {(plan === 'PRO' || plan === 'MAX') && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
             <KPI icon={<Icons.Attendance />}    label="Cultos accesibles"   value={kpis.totalCultos ?? 0}        color={C.teal} />
@@ -311,30 +308,27 @@ export function AnalyticsContenido() {
           </div>
         )}
 
-        {/* ── KPIs MAX ─────────────────────────────────────────── */}
         {plan === 'MAX' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 24 }}>
             <KPI icon={<Icons.Users />} label="Usuarios activos" value={kpis.totalUsuarios ?? 0} color={C.teal} />
           </div>
         )}
 
-        {/* ── Insights rápidos ─────────────────────────────────── */}
         {kpis.sinSeguimiento > 0 && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 10, marginBottom: 24 }}>
             <InsightBadge icon={<Icons.AlertTriangle />} color={C.danger}
               text={`${kpis.sinSeguimiento} persona${kpis.sinSeguimiento === 1 ? '' : 's'} activa${kpis.sinSeguimiento === 1 ? '' : 's'} sin contacto en los últimos 30 días`} />
             {tasaRetencion !== null && tasaRetencion < 70 && (
               <InsightBadge icon={<Icons.TrendingDown />} color={C.warning}
-                text={`Tasa de retención en ${tasaRetencion}% — por debajo del objetivo del 70%`} />
+                text={`Tasa de retención en ${tasaRetencion}%: por debajo del objetivo del 70%`} />
             )}
             {tasaRetencion !== null && tasaRetencion >= 70 && (
               <InsightBadge icon={<Icons.TrendingUp />} color={C.success}
-                text={`Tasa de retención en ${tasaRetencion}% — por encima del objetivo del 70%`} />
+                text={`Tasa de retención en ${tasaRetencion}%: por encima del objetivo del 70%`} />
             )}
           </div>
         )}
 
-        {/* ── Gráficos fila 1 ─────────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16, marginBottom: 16 }}>
 
           {segTrend.length > 0 && (
@@ -360,7 +354,6 @@ export function AnalyticsContenido() {
           )}
         </div>
 
-        {/* ── Gráficos PRO/MAX ────────────────────────────────── */}
         {(plan === 'PRO' || plan === 'MAX') && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 16, marginBottom: 16 }}>
 
@@ -382,7 +375,6 @@ export function AnalyticsContenido() {
           </div>
         )}
 
-        {/* ── Gráficos MAX ────────────────────────────────────── */}
         {plan === 'MAX' && crecData.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <ChartCard title="Crecimiento de personas (últimos 6 meses)" height={200}
@@ -394,7 +386,6 @@ export function AnalyticsContenido() {
           </div>
         )}
 
-        {/* ── Actividad reciente (ex Vista Ejecutiva) ─────────── */}
         {premium?.actividad && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 16, marginBottom: 16 }}>
             <ChartCard title="Personas recientes" height="auto">

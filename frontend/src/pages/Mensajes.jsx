@@ -294,7 +294,7 @@ function SegmentadorAvanzado({ grupos }) {
               {[['Total', resultado.total, 'var(--primary)'], ['📱 Con tel.', resultado.conTelefono, 'var(--c-success)'], ['✉️ Con email', resultado.conEmail, 'var(--c-info)']].map(([l,v,c]) => (
                 <div key={l} style={{ textAlign:'center', background:'var(--bg-2)', borderRadius:8, padding:'10px 6px' }}>
                   <div style={{ fontSize:22, fontWeight:800, color:c }}>{v}</div>
-                  <div style={{ fontSize:10, color:'var(--text-muted)' }}>{l}</div>
+                  <div style={{ fontSize:11, color:'var(--text-muted)' }}>{l}</div>
                 </div>
               ))}
             </div>
@@ -432,7 +432,7 @@ export default function Mensajes() {
           method: 'POST',
           body: JSON.stringify({ personaId: Number(form.personaId), tipo: form.tipo, mensaje: form.mensaje, asunto: form.asunto })
         })
-        const txt = res.demo ? 'Historial Mensaje guardado (email sin configurar — andá a Configuración → Integraciones → Email)'
+        const txt = res.demo ? 'Historial Mensaje guardado (email sin configurar: andá a Configuración → Integraciones → Email)'
           : res.enviado ? `Mensaje enviado por ${form.tipo}`
           : `Advertencia No se pudo enviar: ${res.error}`
         setMsg({ type: res.enviado || res.demo ? 'success' : 'warning', text: txt })
@@ -557,7 +557,7 @@ export default function Mensajes() {
                       <select name="personaId" className="form-input" value={form.personaId} onChange={e => f('personaId', e.target.value)} required>
                         <option value="">{t('selectPerson')}</option>
                         {personas.map(p => (
-                          <option key={p.id} value={p.id}>{p.nombre} {p.apellido} — {p.telefono || p.email || '—'}</option>
+                          <option key={p.id} value={p.id}>{p.nombre} {p.apellido}: {p.telefono || p.email || '—'}</option>
                         ))}
                       </select>
                     </div>
@@ -758,7 +758,7 @@ function MensajesHistorialDesktop({ historial, t, badgeColor }) {
               <td>
                 <span style={{ ...badgeColor(m.tipo), padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>{m.tipo}</span>
                 {m.direccion === 'ENTRANTE' &&
-                  <span style={{marginLeft:4,padding:'2px 6px',borderRadius:10,fontSize:10,fontWeight:600,background:'#EDE9FE',color:'#7C3AED'}}>{t('incomingLabel')}</span>}
+                  <span style={{marginLeft:4,padding:'2px 6px',borderRadius:10,fontSize:11,fontWeight:600,background:'#EDE9FE',color:'#7C3AED'}}>{t('incomingLabel')}</span>}
               </td>
               <td style={{ fontSize: 13 }}>{m.personaNombre ? `${m.personaNombre} ${m.personaApellido || ''}` : t('noPerson')}</td>
               <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.destino}</td>

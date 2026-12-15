@@ -126,7 +126,7 @@ function RsvpModal({ evento, onClose }) {
     <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
       <div className="modal" style={{maxWidth:480}}>
         <div className="modal-header">
-          <h3 className="modal-title">{t('confirmationsBtn')} — {evento.titulo}</h3>
+          <h3 className="modal-title">{t('confirmationsBtn')}: {evento.titulo}</h3>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
         </div>
         <div className="modal-body">
@@ -490,7 +490,7 @@ export default function Calendario() {
                               <div key={j}
                                 onClick={e2 => { e2.stopPropagation(); setSelEv(ev) }}
                                 style={{
-                                  fontSize:10, fontWeight:600, padding:'2px 5px', borderRadius:3,
+                                  fontSize:11, fontWeight:600, padding:'2px 5px', borderRadius:3,
                                   marginBottom:2, whiteSpace:'nowrap', overflowX:'auto', textOverflow:'ellipsis',
                                   background: (TCOLOR[ev.tipo]||'#64748B')+'20',
                                   color: TCOLOR[ev.tipo]||'#64748B',
@@ -501,7 +501,7 @@ export default function Calendario() {
                               </div>
                             ))}
                             {evs.length > 2 && (
-                              <div style={{ fontSize:10, color:'var(--text-muted)', paddingLeft:5 }}>{t('moreEvents').replace('{n}', evs.length - 2)}</div>
+                              <div style={{ fontSize:11, color:'var(--text-muted)', paddingLeft:5 }}>{t('moreEvents').replace('{n}', evs.length - 2)}</div>
                             )}
                           </>
                         )}
@@ -558,7 +558,7 @@ export default function Calendario() {
                                     color: TCOLOR[ev.tipo]||'#64748B',
                                   }}>
                                     <div style={{fontSize:13,fontWeight:800}}>{String(ev.fecha).slice(8,10)}</div>
-                                    <div style={{fontSize:10}}>{cap(MESES[Number(String(ev.fecha).slice(5,7))-1] || '').slice(0,3)}</div>
+                                    <div style={{fontSize:11}}>{cap(MESES[Number(String(ev.fecha).slice(5,7))-1] || '').slice(0,3)}</div>
                                   </div>
                                   <div style={{flex:1,minWidth:0}}>
                                     <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginBottom:4}}>
@@ -628,7 +628,7 @@ export default function Calendario() {
                           <div style={{ fontSize:11, fontWeight:800, color:TCOLOR[ev.tipo]||'#64748B', lineHeight:1 }}>
                             {String(ev.fecha.slice(8)).padStart(2,'0')}
                           </div>
-                          <div style={{ fontSize:9, color:'var(--text-muted)', lineHeight:1 }}>
+                          <div style={{ fontSize:11, color:'var(--text-muted)', lineHeight:1 }}>
                             {cap(MESES[Number(ev.fecha.slice(5,7))-1] || '').slice(0,3)}
                           </div>
                         </div>
@@ -636,10 +636,10 @@ export default function Calendario() {
                           <div style={{ fontSize:12, fontWeight:600, whiteSpace:'nowrap', overflowX:'auto', textOverflow:'ellipsis' }}>
                             {ev.titulo}
                           </div>
-                          <div style={{ fontSize:10, color:'var(--text-muted)' }}>{ev.hora||''}</div>
+                          <div style={{ fontSize:11, color:'var(--text-muted)' }}>{ev.hora||''}</div>
                         </div>
                         <span style={{
-                          fontSize:10, fontWeight:700, padding:'2px 7px', borderRadius:20, flexShrink:0,
+                          fontSize:11, fontWeight:700, padding:'2px 7px', borderRadius:20, flexShrink:0,
                           background: dias === 0 ? 'var(--c-success-bg)' : dias <= 3 ? 'var(--c-warning-bg)' : 'var(--bg)',
                           color: dias === 0 ? 'var(--c-success)' : dias <= 3 ? 'var(--c-warning)' : 'var(--text-muted)',
                         }}>
@@ -672,7 +672,7 @@ export default function Calendario() {
             <div className="modal" style={{ maxWidth:440 }}>
               <div className="modal-header" style={{ borderLeft:`4px solid ${TCOLOR[selEv.tipo]||'#64748B'}` }}>
                 <div>
-                  <span style={{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, color:TCOLOR[selEv.tipo]||'#64748B' }}>
+                  <span style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, color:TCOLOR[selEv.tipo]||'#64748B' }}>
                     {selEv.tipo}
                   </span>
                   <h3 className="modal-title" style={{ marginTop:2 }}>{selEv.titulo}</h3>

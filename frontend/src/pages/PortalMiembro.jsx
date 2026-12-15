@@ -14,12 +14,11 @@ async function apiFetch(path, opts = {}) {
   return r.json()
 }
 
-// ── Componentes de sección ───────────────────────────────────
 
 function SectionCard({ title, children, icon }) {
   return (
-    <div style={{ background: '#fff', borderRadius: 16, padding: '20px', marginBottom: 16, boxShadow: '0 1px 8px rgba(0,0,0,.06)' }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 8, color: '#0F172A' }}>
+    <div style={{ background: 'var(--surface)', borderRadius: 16, padding: '20px', marginBottom: 16, boxShadow: '0 1px 8px rgba(0,0,0,.06)' }}>
+      <h2 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text)' }}>
         <span>{icon}</span>{title}
       </h2>
       {children}
@@ -28,10 +27,10 @@ function SectionCard({ title, children, icon }) {
 }
 
 function BadgeEtapa({ etapa }) {
-  const colors = { NUEVO_CREYENTE:'#3B82F6', CONSOLIDADO:'#F59E0B', DISCIPULO:'#22C55E', LIDER:'#8B5CF6', MINISTRO:'#EC4899' }
-  const c = colors[etapa] || '#94A3B8'
+  const colors = { NUEVO_CREYENTE:{c:'var(--c-info)',bg:'var(--c-info-bg)'}, CONSOLIDADO:{c:'var(--c-warning)',bg:'var(--c-warning-bg)'}, DISCIPULO:{c:'var(--c-success)',bg:'var(--c-success-bg)'}, LIDER:{c:'var(--c-purple)',bg:'var(--c-purple-bg)'}, MINISTRO:{c:'#EC4899',bg:'rgba(236,72,153,.12)'} }
+  const c = colors[etapa] || {c:'var(--text-muted)',bg:'var(--bg-2)'}
   return (
-    <span style={{ fontSize: 11, padding: '2px 10px', borderRadius: 20, background: c + '20', color: c, fontWeight: 700 }}>
+    <span style={{ fontSize: 11, padding: '2px 10px', borderRadius: 20, background: c.bg, color: c.c, fontWeight: 700 }}>
       {(etapa || 'SIN ETAPA').replace(/_/g, ' ')}
     </span>
   )
@@ -58,18 +57,18 @@ function SeccionPerfil({ perfil, onActualizar }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {[['Email', perfil.portalEmail || perfil.email], ['Teléfono', perfil.telefono || '—'], ['Ocupación', perfil.ocupacion || '—'], ['Cumpleaños', fmt(perfil.fechaNacimiento)], ['Grupo', perfil.grupoNombre || '—'], ['Iglesia', perfil.iglesiaNombre || '—']].map(([l, v]) => (
               <div key={l}>
-                <div style={{ fontSize: 11, color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: .3 }}>{l}</div>
-                <div style={{ fontSize: 14, fontWeight: 500, color: '#0F172A', marginTop: 2 }}>{v}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: .3 }}>{l}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', marginTop: 2 }}>{v}</div>
               </div>
             ))}
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
             <BadgeEtapa etapa={perfil.estadoEspiritual} />
-            {perfil.bautizadoAgua && <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: '#DBEAFE', color: '#1D4ED8', fontWeight: 600 }}>Bautizado agua</span>}
-            {perfil.bautizadoEspiritu && <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: '#EDE9FE', color: '#6D28D9', fontWeight: 600 }}>Bautizado espíritu</span>}
+            {perfil.bautizadoAgua && <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: 'var(--c-info-bg)', color: 'var(--c-info)', fontWeight: 600 }}>Bautizado agua</span>}
+            {perfil.bautizadoEspiritu && <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: 'var(--primary-soft)', color: 'var(--primary-hover)', fontWeight: 600 }}>Bautizado espíritu</span>}
           </div>
           <button onClick={() => setEditando(true)}
-            style={{ alignSelf: 'flex-start', marginTop: 8, padding: '7px 16px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#F8FAFC', fontSize: 13, cursor: 'pointer', fontWeight: 600, color: '#374151' }}>
+            style={{ alignSelf: 'flex-start', marginTop: 8, padding: '7px 16px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', fontSize: 13, cursor: 'pointer', fontWeight: 600, color: 'var(--text-2)' }}>
             ✏️ Editar datos de contacto
           </button>
         </div>
@@ -77,14 +76,14 @@ function SeccionPerfil({ perfil, onActualizar }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {[['Email', 'email', 'email'], ['Teléfono', 'telefono', 'tel'], ['Ocupación', 'ocupacion', 'text']].map(([l, k, t]) => (
             <div key={k}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 4 }}>{l}</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)', display: 'block', marginBottom: 4 }}>{l}</label>
               <input type={t} value={form[k]} onChange={e => setForm(f => ({...f, [k]: e.target.value}))}
-                style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #E2E8F0', fontSize: 13, boxSizing: 'border-box', background: '#F8FAFC', color: '#0F172A' }} />
+                style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, boxSizing: 'border-box', background: 'var(--bg)', color: 'var(--text)' }} />
             </div>
           ))}
           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-            <button onClick={() => setEditando(false)} style={{ flex: 1, padding: '9px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#F8FAFC', fontSize: 13, cursor: 'pointer', fontWeight: 600, color: '#64748B' }}>Cancelar</button>
-            <button onClick={guardar} disabled={guardando} style={{ flex: 2, padding: '9px', borderRadius: 8, border: 'none', background: '#6D5DFB', color: '#fff', fontSize: 13, cursor: 'pointer', fontWeight: 700 }}>{guardando ? 'Guardando...' : 'Guardar'}</button>
+            <button onClick={() => setEditando(false)} style={{ flex: 1, padding: '9px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', fontSize: 13, cursor: 'pointer', fontWeight: 600, color: 'var(--text-muted)' }}>Cancelar</button>
+            <button onClick={guardar} disabled={guardando} style={{ flex: 2, padding: '9px', borderRadius: 8, border: 'none', background: 'var(--primary-dark)', color: '#fff', fontSize: 13, cursor: 'pointer', fontWeight: 700 }}>{guardando ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </div>
       )}
@@ -98,18 +97,18 @@ function SeccionAsistencia({ data }) {
   return (
     <SectionCard title="Mi asistencia" icon="📋">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10, marginBottom: 16 }}>
-        {[['Total', total, '#6D5DFB'], ['Presentes', presentes, '#22C55E'], ['Porcentaje', `${porcentaje}%`, porcentaje >= 75 ? '#22C55E' : porcentaje >= 50 ? '#F59E0B' : '#EF4444']].map(([l, v, c]) => (
-          <div key={l} style={{ textAlign: 'center', background: '#F8FAFC', borderRadius: 10, padding: '12px 8px' }}>
+        {[['Total', total, 'var(--primary-dark)'], ['Presentes', presentes, 'var(--c-success)'], ['Porcentaje', `${porcentaje}%`, porcentaje >= 75 ? 'var(--c-success)' : porcentaje >= 50 ? 'var(--c-warning)' : 'var(--c-danger)']].map(([l, v, c]) => (
+          <div key={l} style={{ textAlign: 'center', background: 'var(--bg)', borderRadius: 10, padding: '12px 8px' }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: c }}>{v}</div>
-            <div style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: .3, marginTop: 2 }}>{l}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: .3, marginTop: 2 }}>{l}</div>
           </div>
         ))}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 200, overflowY: 'auto' }}>
         {historial.slice(0, 12).map(a => (
-          <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: '#F8FAFC', borderRadius: 8, fontSize: 12 }}>
+          <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: 'var(--bg)', borderRadius: 8, fontSize: 12 }}>
             <span>{new Date(a.createdAt).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-            <span style={{ fontWeight: 700, color: a.presente ? '#22C55E' : '#EF4444' }}>{a.presente ? '✓ Presente' : '✗ Ausente'}</span>
+            <span style={{ fontWeight: 700, color: a.presente ? 'var(--c-success)' : 'var(--c-danger)' }}>{a.presente ? '✓ Presente' : '✗ Ausente'}</span>
           </div>
         ))}
       </div>
@@ -120,23 +119,23 @@ function SeccionAsistencia({ data }) {
 function SeccionEventos({ eventos }) {
   if (!eventos?.length) return (
     <SectionCard title="Próximos eventos" icon="📅">
-      <p style={{ color: '#94A3B8', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>Sin eventos próximos</p>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>Sin eventos próximos</p>
     </SectionCard>
   )
   return (
     <SectionCard title="Próximos eventos" icon="📅">
       {eventos.map(ev => (
-        <div key={ev.id} style={{ padding: '10px 0', borderBottom: '1px solid #F1F5F9', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-          <div style={{ textAlign: 'center', background: '#EDE9FE', borderRadius: 10, padding: '8px 10px', minWidth: 44 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#6D5DFB' }}>{new Date(ev.fecha + 'T12:00:00').getDate()}</div>
-            <div style={{ fontSize: 9, fontWeight: 700, color: '#8B5CF6', textTransform: 'uppercase' }}>{new Date(ev.fecha + 'T12:00:00').toLocaleDateString('es-AR', { month: 'short' })}</div>
+        <div key={ev.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--bg-2)', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+          <div style={{ textAlign: 'center', background: 'var(--primary-soft)', borderRadius: 10, padding: '8px 10px', minWidth: 44 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary-dark)' }}>{new Date(ev.fecha + 'T12:00:00').getDate()}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--c-purple)', textTransform: 'uppercase' }}>{new Date(ev.fecha + 'T12:00:00').toLocaleDateString('es-AR', { month: 'short' })}</div>
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, color: '#0F172A' }}>{ev.titulo}</div>
-            <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text)' }}>{ev.titulo}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
               {ev.hora && `🕐 ${ev.hora} `}{ev.lugar && `📍 ${ev.lugar}`}
             </div>
-            {ev.descripcion && <div style={{ fontSize: 12, color: '#94A3B8', marginTop: 3 }}>{ev.descripcion.slice(0, 80)}{ev.descripcion.length > 80 ? '...' : ''}</div>}
+            {ev.descripcion && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3 }}>{ev.descripcion.slice(0, 80)}{ev.descripcion.length > 80 ? '...' : ''}</div>}
           </div>
         </div>
       ))}
@@ -148,28 +147,28 @@ function SeccionComunicados({ comunicados }) {
   const [expandido, setExpandido] = useState(null)
   if (!comunicados?.length) return (
     <SectionCard title="Comunicados" icon="📢">
-      <p style={{ color: '#94A3B8', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>Sin comunicados</p>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>Sin comunicados</p>
     </SectionCard>
   )
-  const TIPO_COLOR = { GENERAL: '#3B82F6', URGENTE: '#EF4444', PASTORAL: '#22C55E', EVENTO: '#F59E0B' }
+  const TIPO_COLOR = { GENERAL:{c:'var(--c-info)',bg:'var(--c-info-bg)'}, URGENTE:{c:'var(--c-danger)',bg:'var(--c-danger-bg)'}, PASTORAL:{c:'var(--c-success)',bg:'var(--c-success-bg)'}, EVENTO:{c:'var(--c-warning)',bg:'var(--c-warning-bg)'} }
   return (
     <SectionCard title="Comunicados" icon="📢">
       {comunicados.map(c => (
-        <div key={c.id} style={{ padding: '10px 0', borderBottom: '1px solid #F1F5F9' }}>
+        <div key={c.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--bg-2)' }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
-                {c.fijado && <span style={{ fontSize: 10, fontWeight: 700, color: '#F59E0B' }}>📌</span>}
-                <span style={{ fontSize: 10, padding: '1px 7px', borderRadius: 20, background: (TIPO_COLOR[c.tipo]||'#94A3B8')+'20', color: TIPO_COLOR[c.tipo]||'#94A3B8', fontWeight: 700 }}>{c.tipo}</span>
-                <span style={{ fontSize: 10, color: '#CBD5E1' }}>{c.createdAt?.slice(0, 10)}</span>
+                {c.fijado && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--c-warning)' }}>📌</span>}
+                <span style={{ fontSize: 11, padding: '1px 7px', borderRadius: 20, background: (TIPO_COLOR[c.tipo]||{bg:'var(--bg-2)'}).bg, color: (TIPO_COLOR[c.tipo]||{c:'var(--text-muted)'}).c, fontWeight: 700 }}>{c.tipo}</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.createdAt?.slice(0, 10)}</span>
               </div>
-              <div style={{ fontWeight: 700, fontSize: 13, color: '#0F172A' }}>{c.titulo}</div>
-              <p style={{ fontSize: 12, color: '#64748B', margin: '4px 0 0', lineHeight: 1.5, overflow: expandido === c.id ? 'visible' : 'hidden', maxHeight: expandido === c.id ? 'none' : '2.8em' }}>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text)' }}>{c.titulo}</div>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: 1.5, overflow: expandido === c.id ? 'visible' : 'hidden', maxHeight: expandido === c.id ? 'none' : '2.8em' }}>
                 {c.contenido}
               </p>
               {c.contenido?.length > 100 && (
                 <button onClick={() => setExpandido(expandido === c.id ? null : c.id)}
-                  style={{ background: 'none', border: 'none', color: '#6D5DFB', fontSize: 12, cursor: 'pointer', padding: '3px 0', fontWeight: 600 }}>
+                  style={{ background: 'none', border: 'none', color: 'var(--primary-dark)', fontSize: 12, cursor: 'pointer', padding: '3px 0', fontWeight: 600 }}>
                   {expandido === c.id ? 'Ver menos ↑' : 'Ver más ↓'}
                 </button>
               )}
@@ -204,16 +203,16 @@ function SeccionCambiarPassword() {
       <form onSubmit={guardar} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {['actual','nuevo','confirmar'].map(k => (
           <div key={k}>
-            <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 3, textTransform: 'capitalize' }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)', display: 'block', marginBottom: 3, textTransform: 'capitalize' }}>
               {k === 'actual' ? 'Contraseña actual' : k === 'nuevo' ? 'Nueva contraseña' : 'Confirmar nueva'}
             </label>
             <input type="password" value={form[k]} onChange={e => setForm(f => ({...f, [k]: e.target.value}))} required
-              style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #E2E8F0', fontSize: 13, boxSizing: 'border-box', background: '#F8FAFC' }} />
+              style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, boxSizing: 'border-box', background: 'var(--bg)' }} />
           </div>
         ))}
-        {msg && <div style={{ fontSize: 12, padding: '8px 12px', borderRadius: 8, background: msg.type === 'error' ? '#FEF2F2' : '#F0FDF4', color: msg.type === 'error' ? '#DC2626' : '#16A34A' }}>{msg.text}</div>}
+        {msg && <div style={{ fontSize: 12, padding: '8px 12px', borderRadius: 8, background: msg.type === 'error' ? 'var(--c-danger-bg)' : 'var(--c-success-bg)', color: msg.type === 'error' ? 'var(--c-danger)' : 'var(--c-success)' }}>{msg.text}</div>}
         <button type="submit" disabled={loading}
-          style={{ padding: '10px', borderRadius: 8, border: 'none', background: '#6D5DFB', color: '#fff', fontSize: 13, cursor: 'pointer', fontWeight: 700, marginTop: 4 }}>
+          style={{ padding: '10px', borderRadius: 8, border: 'none', background: 'var(--primary-dark)', color: '#fff', fontSize: 13, cursor: 'pointer', fontWeight: 700, marginTop: 4 }}>
           {loading ? 'Actualizando...' : 'Actualizar contraseña'}
         </button>
       </form>
@@ -221,7 +220,6 @@ function SeccionCambiarPassword() {
   )
 }
 
-// ── Portal principal ─────────────────────────────────────────
 export default function PortalMiembro() {
   const [token, setToken]     = useState(() => localStorage.getItem('miembro_token'))
   const [persona, setPersona] = useState(() => { try { return JSON.parse(localStorage.getItem('miembro_persona') || 'null') } catch { return null } })
@@ -270,29 +268,29 @@ export default function PortalMiembro() {
   ]
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F1F5F9', fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-2)', fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" }}>
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#0F172A,#1E1B4B)', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 100 }}>
+      <div style={{ background: 'linear-gradient(135deg,var(--text),var(--primary-hover))', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 100 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 20 }}>⛪</span>
           <div>
             <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>Portal del Miembro</div>
-            {persona && <div style={{ fontSize: 11, color: '#94A3B8' }}>Hola, {persona.nombre} 👋</div>}
+            {persona && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Hola, {persona.nombre} 👋</div>}
           </div>
         </div>
-        <button onClick={logout} style={{ background: 'rgba(255,255,255,.1)', border: 'none', color: '#94A3B8', fontSize: 12, padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontWeight: 600 }}>
+        <button onClick={logout} style={{ background: 'rgba(255,255,255,.1)', border: 'none', color: 'var(--text-muted)', fontSize: 12, padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontWeight: 600 }}>
           Salir
         </button>
       </div>
 
       {/* Contenido */}
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '16px 16px 100px' }}>
-        {loadingData && !perfil && <p style={{ textAlign: 'center', color: '#94A3B8', padding: '40px 0' }}>Cargando...</p>}
+        {loadingData && !perfil && <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '40px 0' }}>Cargando...</p>}
 
         {tab === 'inicio' && (
           <>
             {perfil && (
-              <div style={{ background: 'linear-gradient(135deg,#6D5DFB,#8B5CF6)', borderRadius: 16, padding: '20px', marginBottom: 16, color: '#fff' }}>
+              <div style={{ background: 'linear-gradient(135deg,var(--primary-dark),var(--c-purple))', borderRadius: 16, padding: '20px', marginBottom: 16, color: '#fff' }}>
                 <div style={{ fontSize: 22, fontWeight: 800 }}>{perfil.nombre} {perfil.apellido}</div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                   <BadgeEtapa etapa={perfil.estadoEspiritual} />
@@ -319,7 +317,7 @@ export default function PortalMiembro() {
       {/* Bottom nav */}
       <div style={{
         position: 'fixed', bottom: 0, left: 0, right: 0,
-        background: '#fff', borderTop: '1px solid #E2E8F0',
+        background: 'var(--surface)', borderTop: '1px solid var(--border)',
         display: 'flex', justifyContent: 'space-around',
         padding: '8px 0 max(8px, env(safe-area-inset-bottom))'
       }}>
@@ -328,10 +326,10 @@ export default function PortalMiembro() {
             style={{
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
               background: 'none', border: 'none', cursor: 'pointer', padding: '4px 12px',
-              color: tab === t.id ? '#6D5DFB' : '#94A3B8', transition: 'color .15s'
+              color: tab === t.id ? 'var(--primary-dark)' : 'var(--text-muted)', transition: 'color .15s'
             }}>
             <span style={{ fontSize: 20 }}>{t.icon}</span>
-            <span style={{ fontSize: 10, fontWeight: tab === t.id ? 700 : 500 }}>{t.label}</span>
+            <span style={{ fontSize: 11, fontWeight: tab === t.id ? 700 : 500 }}>{t.label}</span>
           </button>
         ))}
       </div>

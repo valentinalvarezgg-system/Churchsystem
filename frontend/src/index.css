@@ -5,6 +5,8 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap');
 
+button, [role="button"] { cursor: pointer; }
+
 /* ══ TOKENS LIGHT (default) ══════════════════════════════════ */
 :root {
   /* ── Primario — Violeta marca ──────────────────────────── */
@@ -158,7 +160,7 @@
 [data-theme="dark"] .btn-ghost:hover { background: var(--nav-hover-bg); color: var(--text); }
 [data-theme="dark"] .pag-btn       { background: var(--surface); border-color: var(--border-med); color: var(--text-2); }
 [data-theme="dark"] .toolbar       { border-color: var(--border); }
-[data-theme="dark"] .nav-section   { color: var(--text-faint); }
+[data-theme="dark"] .nav-section   { color: var(--text-muted); }
 [data-theme="dark"] .search-trigger { background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--text-muted); }
 [data-theme="dark"] .search-trigger:hover { background: var(--nav-hover-bg); color: var(--text-2); }
 
@@ -170,7 +172,7 @@
   color: var(--text);
 }
 [data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder { color: var(--text-faint); }
+[data-theme="dark"] textarea::placeholder { color: var(--text-muted); }
 [data-theme="dark"] input:focus,
 [data-theme="dark"] select:focus,
 [data-theme="dark"] textarea:focus {
@@ -254,8 +256,6 @@ body {
 .sidebar {
   width: var(--sidebar-w);
   background: var(--sidebar-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   position: fixed;
   top: 0; left: 0; bottom: 0;
   display: flex;
@@ -343,7 +343,7 @@ body {
 .nav-section {
   font-size: 10px; font-weight: 600;
   text-transform: uppercase; letter-spacing: 0.8px;
-  color: var(--text-faint);
+  color: var(--text-muted);
   padding: 14px 8px 4px;
   font-family: var(--font);
 }
@@ -496,7 +496,7 @@ body {
   letter-spacing: -0.1px;
 }
 .stat-sub {
-  font-size: 11px; color: var(--text-faint);
+  font-size: 11px; color: var(--text-muted);
   margin-top: 2px;
 }
 
@@ -576,7 +576,8 @@ body {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-glow);
 }
-.input::placeholder, .form-input::placeholder { color: var(--text-faint); }
+.input:focus-visible, .form-input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.input::placeholder, .form-input::placeholder { color: var(--text-muted); }
 .input-search { flex: 1; }
 select.input, select.form-input { cursor: pointer; }
 textarea.form-input { resize: vertical; min-height: 80px; }
@@ -2271,7 +2272,7 @@ img, video, iframe { max-width: 100%; }
   }
 
   .bottom-nav-item {
-    color: var(--text-faint) !important;
+    color: var(--text-muted) !important;
   }
 
   .bottom-nav-item.active {
@@ -2284,7 +2285,7 @@ img, video, iframe { max-width: 100%; }
   }
 
   .landscape-rail-item {
-    color: var(--text-faint) !important;
+    color: var(--text-muted) !important;
   }
 
   .landscape-rail-item.active {

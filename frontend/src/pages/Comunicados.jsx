@@ -36,7 +36,7 @@ function ScheduledBadge({ scheduledAt }) {
   if (!scheduledAt) return null
   const d = new Date(scheduledAt)
   return (
-    <span style={{fontSize:10,padding:'2px 8px',borderRadius:20,background:'#FEF3C7',color:'#92400E',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}>
+    <span style={{fontSize:11,padding:'2px 8px',borderRadius:20,background:'#FEF3C7',color:'#92400E',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}>
       Programado: {d.toLocaleDateString('es-AR',{day:'numeric',month:'short'})} {d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
     </span>
   )
@@ -132,7 +132,7 @@ export default function Comunicados() {
               <button className="btn btn-ghost btn-sm" onClick={() => setShowProgramados(v => !v)}
                 style={{position:'relative'}}>
                 Programados
-                <span style={{position:'absolute',top:-6,right:-6,background:'var(--c-warning)',color:'#fff',borderRadius:20,fontSize:10,padding:'1px 5px',fontWeight:700}}>
+                <span style={{position:'absolute',top:-6,right:-6,background:'var(--c-warning)',color:'#fff',borderRadius:20,fontSize:11,padding:'1px 5px',fontWeight:700}}>
                   {programados.length}
                 </span>
               </button>
@@ -177,7 +177,7 @@ export default function Comunicados() {
                         <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:TBG[c.tipo],color:TCOLOR[c.tipo]}}>{c.tipo}</span>
                         <span style={{fontSize:11,color:'var(--text-muted)'}}>{c.createdAt?.slice(0,10)} · {c.autorNombre}</span>
                         {c.destinatarios && c.destinatarios !== 'TODOS' && (
-                          <span style={{fontSize:10,padding:'1px 6px',borderRadius:3,background:'var(--bg-2)',color:'var(--text-muted)'}}>→ {DEST_LABEL[c.destinatarios]||c.destinatarios}</span>
+                          <span style={{fontSize:11,padding:'1px 6px',borderRadius:3,background:'var(--bg-2)',color:'var(--text-muted)'}}>→ {DEST_LABEL[c.destinatarios]||c.destinatarios}</span>
                         )}
                       </div>
                       <h3 style={{fontSize:15,fontWeight:700,margin:'0 0 6px'}}>{c.titulo}</h3>
@@ -245,7 +245,7 @@ export default function Comunicados() {
 
                   {/* Variables dinámicas */}
                   <div>
-                    <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:5,fontWeight:600}}>VARIABLES — clic para insertar en el texto</div>
+                    <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:5,fontWeight:600}}>VARIABLES: clic para insertar en el texto</div>
                     <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
                       {VARS.map(v => (
                         <button key={v.key} type="button"
@@ -280,7 +280,7 @@ export default function Comunicados() {
 
                   {/* Programación */}
                   <div className="form-group" style={{margin:0}}>
-                    <label>Programar publicación <span style={{fontSize:11,color:'var(--text-muted)',fontWeight:400}}>(opcional — dejar vacío para publicar ahora)</span></label>
+                    <label>Programar publicación <span style={{fontSize:11,color:'var(--text-muted)',fontWeight:400}}>(opcional: dejar vacío para publicar ahora)</span></label>
                     <input type="datetime-local" className="form-input"
                       value={form.scheduledAt}
                       min={new Date(Date.now()+60000).toISOString().slice(0,16)}

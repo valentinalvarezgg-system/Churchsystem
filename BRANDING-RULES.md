@@ -88,7 +88,7 @@ Definidas en `index.css` («Forma y transición — Tahoe inspired», bloque glo
 
 - **Fuentes:** `--font: 'Inter', …` para texto; `--font-title: 'Sora', 'Inter', …`
   para títulos.
-- **Escala de texto** (`theme.css`): `--text-xs: 11px` · `sm: 13px` · `md: 14px` ·
+- **Escala de texto** (`theme.css`): `--text-xs: 11px` · `label: 12px` · `sm: 13px` · `md: 14px` ·
   `lg: 16px` · `xl: 20px` · `2xl: 28px`.
 - **Pesos** (`theme.css`): `--fw-medium: 500` · `semibold: 600` · `bold: 700` ·
   `extrabold: 800`.
@@ -104,6 +104,7 @@ Es el piloto del que nace Tahoe; toda pantalla nueva debe alinearse a él
 - **Misma paleta, profundidad y bordes** del piloto en Registro y en toda página nueva.
 - Inputs de **48 px**; botón primario con **microinteracciones**.
 - **Animación de entrada** en móvil.
+- **Excepción antislop registrada (2026-12-15):** el gradiente violeta y el blur translúcido de esta sección son identidad de marca deliberada; se mantienen solo en el piloto Login/Registro, la landing y superficies overlay puntuales (nav, modal), no como decoración en pantallas internas. Diales: ENERGY 2 / RHYTHM 1 / MOTION 1.
 
 ## 6. Mobile-first (obligatorio, 90 % de usuarios)
 

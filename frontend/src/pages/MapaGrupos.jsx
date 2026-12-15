@@ -68,7 +68,7 @@ function EtapaChip({ code }) {
   const color = ETAPA_COLOR[code] || 'var(--text-muted)'
   return (
     <span style={{
-      display: 'inline-block', fontSize: 10, fontWeight: 600, padding: '1px 7px',
+      display: 'inline-block', fontSize: 11, fontWeight: 600, padding: '1px 7px',
       borderRadius: 20, background: ETAPA_BG[code] || 'var(--bg-2)', color,
     }}>{stageLabel(code)}</span>
   )
@@ -509,7 +509,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexDirection: isPhone ? 'column' : 'row' }}>
             <div className="card" style={{ flex: 1, minWidth: 0, width: '100%', padding: 18, overflowX: 'auto' }}>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
-                El árbol crece desde las raíces — quienes discipulan sin haber sido discipulados en la iglesia — hacia sus discípulos y los discípulos de sus discípulos. Tocá una persona para ver a su mentor y a quienes discipula.
+                El árbol crece desde las raíces: quienes discipulan sin haber sido discipulados en la iglesia: hacia sus discípulos y los discípulos de sus discípulos. Tocá una persona para ver a su mentor y a quienes discipula.
               </p>
               {roots.map(r => renderNode(r, new Set()))}
             </div>

@@ -242,7 +242,6 @@ function matLabel(t, code) {
   return map[code] || code
 }
 
-// ── Select con búsqueda integrada ────────────────────────────────────
 // Reemplaza al <select> nativo (lista interminable sin buscador): el menú
 // trae su propio input para filtrar personas por nombre, con debounce.
 function PersonaSelect({ label, value, onChange, excludeId, open, onToggle, t }) {
@@ -307,7 +306,6 @@ function PersonaSelect({ label, value, onChange, excludeId, open, onToggle, t })
   )
 }
 
-// ── Modal agregar relación ───────────────────────────────────
 function ModalAgregarRelacion({ onClose, onGuardar, t }) {
   const [discipulador, setDiscipulador] = useState('')
   const [discipulado, setDiscipulado]   = useState('')
@@ -360,7 +358,6 @@ function ModalAgregarRelacion({ onClose, onGuardar, t }) {
   )
 }
 
-// ── Requisitos de discipulado personalizables ─────────────────────────
 // Lista por iglesia guardada en Configuracion (`materiales_discipulado`):
 // [{ id, label }]. El editor se comparte entre el wizard inicial y la
 // scheda Discipulado de Configuración (preferencias).
@@ -416,7 +413,6 @@ export function EditorMateriales({ value, onChange, texts }) {
   )
 }
 
-// ── Componente principal ─────────────────────────────────────
 export function DiscipuladoContenido({ title }) {
   const t = makeI18n(I18N)
   const navigate = useNavigate()
@@ -479,11 +475,11 @@ export function DiscipuladoContenido({ title }) {
         <>
           <div style={{display:'flex',overflowX:'auto',gap:10,paddingBottom:4,marginBottom:20}}>
             {ETAPAS.map(e=>(
-              <div key={e} onClick={()=>setFiltroEtapa(filtroEtapa===e?'':e)}
-                style={{padding:'14px 12px',borderRadius:'var(--r-lg)',border:filtroEtapa===e?`2px solid ${ETAPA_COLOR[e]}`:'1px solid var(--border)',background:filtroEtapa===e?ETAPA_BG[e]:'var(--surface)',cursor:'pointer',textAlign:'center',transition:'all .2s',minWidth:100}}>
+              <button type="button" key={e} aria-pressed={filtroEtapa===e} onClick={()=>setFiltroEtapa(filtroEtapa===e?'':e)}
+                style={{padding:'14px 12px',borderRadius:'var(--r-lg)',border:filtroEtapa===e?`2px solid ${ETAPA_COLOR[e]}`:'1px solid var(--border)',background:filtroEtapa===e?ETAPA_BG[e]:'var(--surface)',cursor:'pointer',textAlign:'center',transition:'all .2s',minWidth:100,font:'inherit'}}>
                 <div style={{fontSize:28,fontWeight:800,fontFamily:'var(--font-title)',color:filtroEtapa===e?ETAPA_COLOR[e]:'var(--text)'}}>{totalPorEtapa[e]||0}</div>
                 <div style={{fontSize:11,fontWeight:600,color:filtroEtapa===e?ETAPA_COLOR[e]:'var(--text-2)',textTransform:'uppercase',letterSpacing:.4,marginTop:3}}>{stageLabel(t, e)}</div>
-              </div>
+              </button>
             ))}
           </div>
           {stats?.bautizados&&(

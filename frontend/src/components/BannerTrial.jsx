@@ -45,7 +45,7 @@ export default function BannerTrial() {
       }}>
         <Icons.AlertTriangle size={16} color="var(--c-danger)" />
         <span style={{ fontSize: 13, color: 'var(--c-danger)', flex: 1, fontWeight: 600 }}>
-          Problema con tu pago — {diasGracia} día{diasGracia !== 1 ? 's' : ''} de gracia restantes
+          Problema con tu pago: {diasGracia} día{diasGracia !== 1 ? 's' : ''} de gracia restantes
         </span>
         <button className="btn btn-sm" style={{ background: 'var(--c-danger)', color: '#fff', border: 'none' }}
           onClick={() => navigate('/billing')}>

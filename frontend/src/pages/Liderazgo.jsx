@@ -178,15 +178,15 @@ export function LiderazgoContenido() {
         {/* Kanban header */}
         <div style={{ display:'flex', gap:10, overflowX:'auto', marginBottom:20, paddingBottom:4 }}>
           {ETAPAS.map(e => (
-            <div key={e} onClick={() => setFiltroEtapa(filtroEtapa === e ? '' : e)}
+            <button type="button" key={e} aria-pressed={filtroEtapa===e} onClick={() => setFiltroEtapa(filtroEtapa === e ? '' : e)}
               style={{ minWidth:120, padding:'12px 14px', borderRadius:10, cursor:'pointer', textAlign:'center',
                 border: filtroEtapa===e ? `2px solid ${ETAPA_COLOR[e]}` : '1px solid var(--border)',
-                background: filtroEtapa===e ? ETAPA_COLOR[e]+'15' : 'var(--surface)', transition:'all .2s' }}>
+                background: filtroEtapa===e ? ETAPA_COLOR[e]+'15' : 'var(--surface)', transition:'all .2s', font:'inherit' }}>
               <div style={{ fontSize:26, fontWeight:800, color:ETAPA_COLOR[e] }}>{porEtapa[e]}</div>
-              <div style={{ fontSize:10, fontWeight:700, color:ETAPA_COLOR[e], textTransform:'uppercase', letterSpacing:.3 }}>
+              <div style={{ fontSize:11, fontWeight:700, color:ETAPA_COLOR[e], textTransform:'uppercase', letterSpacing:.3 }}>
                 {ETAPA_LABEL[e]}
               </div>
-            </div>
+            </button>
           ))}
         </div>
 

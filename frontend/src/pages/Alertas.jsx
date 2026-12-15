@@ -196,22 +196,22 @@ export default function Alertas() {
         {/* Tabs */}
         <div className="alerts-tabs-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:10,marginBottom:20}}>
           {TABS.map(t => (
-            <div key={t.key} onClick={() => setTab(t.key)}
+            <button type="button" key={t.key} aria-pressed={tab===t.key} onClick={() => setTab(t.key)}
               style={{
                 background: tab===t.key ? t.color : 'var(--surface)',
                 borderRadius:10, padding:'14px 12px', textAlign:'center',
                 border: tab===t.key ? `2px solid ${t.color}` : '1px solid var(--border)',
-                cursor:'pointer', transition:'all .2s',
+                cursor:'pointer', transition:'all .2s', font:'inherit', width:'100%',
                 boxShadow: tab===t.key ? `0 4px 12px ${t.color}40` : 'none',
               }}>
               <div style={{fontSize:22,marginBottom:4,display:'flex',justifyContent:'center'}}>{typeof t.icon === 'function' ? <t.icon size={20} color={tab===t.key?'var(--surface)':t.color} /> : t.icon}</div>
               <div style={{fontSize:26,fontWeight:800,color:tab===t.key?'var(--surface)':t.color,lineHeight:1}}>
                 {t.count}
               </div>
-              <div style={{fontSize:10,color:tab===t.key?'rgba(255,255,255,.75)':'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginTop:3}}>
+              <div style={{fontSize:11,color:tab===t.key?'rgba(255,255,255,.75)':'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginTop:3}}>
                 {t.label}
               </div>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -349,7 +349,7 @@ function AlertasDesktop({ current, navigate, t, tab, seleccionados, toggleSelecc
                     {p.nombre} {p.apellido}
                   </strong>
                   {p.liderNombre && tab!=='sinSeguimiento' && tab!=='sinAsistir' && (
-                    <div style={{fontSize:10,color:'var(--text-muted)'}}><Icons.Profile /> {p.liderNombre}</div>
+                    <div style={{fontSize:11,color:'var(--text-muted)'}}><Icons.Profile /> {p.liderNombre}</div>
                   )}
                 </td>
                 <td style={{fontSize:12,color:'var(--text-muted)'}}>{p.telefono||'—'}</td>

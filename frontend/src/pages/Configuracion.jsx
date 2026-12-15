@@ -26,7 +26,7 @@ const I18N = {
     descGeneral:'Nombre, pastor, contacto', descCultos:'Días, turnos y horarios',
     descApariencia:'Color y logo', descWhatsapp:'Meta Cloud API oficial',
     descDrive:'Carpetas y archivos por ministerio', descIa:'Groq · GPT-OSS 20B',
-    descEmail:'Resend — emails masivos', descAlertas:'Umbrales automáticos',
+    descEmail:'Resend: emails masivos', descAlertas:'Umbrales automáticos',
     descSeguimiento:'Frecuencias', descSeguridad:'Sesiones y acceso',
     secDiscipulado:'Discipulado', descDiscipulado:'Requisitos de formación',
     discipuladoAyuda:'Estos son los requisitos que aparecen en el progreso de discipulado de cada persona. Renombralos, agregá o quitá los que correspondan a tu iglesia.',
@@ -47,7 +47,7 @@ const I18N = {
     errorSolicitud:'Error al registrar la solicitud',
     estadoSuscripcion:'Estado de tu suscripción',
     ok:'OK', advertencia:'Advertencia',
-    trialDias:'Trial — {dias} días restantes',
+    trialDias:'Trial: {dias} días restantes',
     suscripcionActiva:'Suscripción activa',
     sinSuscripcion:'Sin suscripción activa',
     historial:'Historial de compras',
@@ -122,7 +122,7 @@ const I18N = {
     boton:'Botón',
     // WhatsApp
     metaCloudActiva:'Meta Cloud API activa',
-    sinConfigurarDemo:'Sin configurar — modo demo / fallback',
+    sinConfigurarDemo:'Sin configurar: modo demo / fallback',
     iglesiaWaOficial:'La iglesia ya puede enviar por WhatsApp oficial',
     mensajesRegistrados:'Los mensajes se registran; podés seguir con Twilio solo como legado temporal',
     irAMeta:'Ir a Meta →',
@@ -134,7 +134,7 @@ const I18N = {
     waBusinessId:'WhatsApp Business Account ID',
     placeholderBusinessId:'987654321098765',
     accessToken:'Access Token',
-    vacioNoCambiar:' — vacío = no cambiar',
+    vacioNoCambiar:': vacío = no cambiar',
     placeholderTokenConfig:'EAAG••••••••', placeholderTokenNuevo:'EAAG...',
     verifyToken:'Verify Token',
     placeholderVerifyToken:'churchsystem-whatsapp-verify',
@@ -178,7 +178,7 @@ const I18N = {
     obtenerKey:'Obtener key →',
     groqApiKey:'Groq API Key',
     placeholderGroqConfig:'gsk_•••••••', placeholderGroqNuevo:'gsk_...',
-    gratisGroq:'Gratis en console.groq.com — sin tarjeta de crédito',
+    gratisGroq:'Gratis en console.groq.com: sin tarjeta de crédito',
     anthropicApiKey:'Anthropic API Key',
     placeholderAnthropicConfig:'sk-ant-•••', placeholderAnthropicNuevo:'sk-ant-api03-...',
     openaiApiKey:'OpenAI API Key',
@@ -189,8 +189,8 @@ const I18N = {
     modeloOpenai:'gpt-4o-mini', modeloOpenaiDesc:'Equilibrado · Popular',
     activo:'ACTIVO',
     // Email
-    emailActivo:'Email activo — Resend configurado',
-    sinConfigurarEmail:'Sin configurar — modo demo',
+    emailActivo:'Email activo: Resend configurado',
+    sinConfigurarEmail:'Sin configurar: modo demo',
     emailsReales:'Los emails se envían realmente',
     mensajesGuardados:'Los mensajes se guardan pero no se envían',
     irAResend:'Ir a Resend →',
@@ -241,8 +241,8 @@ const I18N = {
     prot3:'Rate limiting en login y API de IA',
     prot4:'Sanitización de inputs en todos los endpoints',
     prot5:'Aislamiento multi-tenant (datos por iglesia)',
-    prot6:'Helmet — headers HTTP de seguridad',
-    prot7:'CORS estricto — whitelist de orígenes',
+    prot6:'Helmet: headers HTTP de seguridad',
+    prot7:'CORS estricto: whitelist de orígenes',
     prot8:'Auditoría de acciones en historial',
     // Backup
     backupDescripcion:'Tus datos viven en PostgreSQL (Neon). Los respaldos automáticos se gestionan desde el panel de Neon o con pg_dump. Acá ves el resumen de tu información.',
@@ -277,7 +277,7 @@ const I18N = {
     descGeneral:'Nome, pastor, contato', descCultos:'Dias, turnos e horários',
     descApariencia:'Cor e logo', descWhatsapp:'Meta Cloud API oficial',
     descDrive:'Pastas e arquivos por ministério', descIa:'Groq · GPT-OSS 20B',
-    descEmail:'Resend — emails em massa', descAlertas:'Limiares automáticos',
+    descEmail:'Resend: emails em massa', descAlertas:'Limiares automáticos',
     descSeguimento:'Frequências', descSeguridad:'Sessões e acesso',
     descBackup:'PostgreSQL · Neon',
     mpMercadopago:'MercadoPago', mpMercadopagoDesc:'Cartão, débito, dinheiro (América Latina)',
@@ -292,7 +292,7 @@ const I18N = {
     errorSolicitud:'Erro ao registrar a solicitação',
     estadoSuscripcion:'Estado da sua assinatura',
     ok:'OK', advertencia:'Aviso',
-    trialDias:'Trial — {dias} dias restantes',
+    trialDias:'Trial: {dias} dias restantes',
     suscripcionActiva:'Assinatura ativa',
     sinSuscripcion:'Sem assinatura ativa',
     historial:'Histórico de compras',
@@ -362,7 +362,7 @@ const I18N = {
     pastor:'Pastor',
     boton:'Botão',
     metaCloudActiva:'Meta Cloud API ativa',
-    sinConfigurarDemo:'Sem configurar — modo demo / fallback',
+    sinConfigurarDemo:'Sem configurar: modo demo / fallback',
     igrejaWaOficial:'A igreja já pode enviar pelo WhatsApp oficial',
     mensajesRegistrados:'As mensagens são registradas; você pode continuar com o Twilio apenas como legado temporário',
     irAMeta:'Ir para Meta →',
@@ -374,7 +374,7 @@ const I18N = {
     waBusinessId:'WhatsApp Business Account ID',
     placeholderBusinessId:'987654321098765',
     accessToken:'Access Token',
-    vacioNoCambiar:' — vazio = não alterar',
+    vacioNoCambiar:': vazio = não alterar',
     placeholderTokenConfig:'EAAG••••••••', placeholderTokenNuevo:'EAAG...',
     verifyToken:'Verify Token',
     placeholderVerifyToken:'churchsystem-whatsapp-verify',
@@ -416,7 +416,7 @@ const I18N = {
     obterKey:'Obter key →',
     groqApiKey:'Groq API Key',
     placeholderGroqConfig:'gsk_•••••••', placeholderGroqNuevo:'gsk_...',
-    gratisGroq:'Grátis em console.groq.com — sem cartão de crédito',
+    gratisGroq:'Grátis em console.groq.com: sem cartão de crédito',
     anthropicApiKey:'Anthropic API Key',
     placeholderAnthropicConfig:'sk-ant-•••', placeholderAnthropicNuevo:'sk-ant-api03-...',
     openaiApiKey:'OpenAI API Key',
@@ -426,8 +426,8 @@ const I18N = {
     modeloAnthropic:'claude-haiku-4-5-20251001', modeloAnthropicDesc:'Econômico · Preciso',
     modeloOpenai:'gpt-4o-mini', modeloOpenaiDesc:'Equilibrado · Popular',
     activo:'ATIVO',
-    emailActivo:'Email ativo — Resend configurado',
-    sinConfigurarEmail:'Sem configurar — modo demo',
+    emailActivo:'Email ativo: Resend configurado',
+    sinConfigurarEmail:'Sem configurar: modo demo',
     emailsReais:'Os emails são enviados de verdade',
     mensajesGuardados:'As mensagens são salvas mas não enviadas',
     irAResend:'Ir para Resend →',
@@ -475,8 +475,8 @@ const I18N = {
     prot3:'Rate limiting no login e API de IA',
     prot4:'Sanitização de inputs em todos os endpoints',
     prot5:'Isolamento multi-tenant (dados por igreja)',
-    prot6:'Helmet — headers HTTP de segurança',
-    prot7:'CORS restrito — whitelist de origens',
+    prot6:'Helmet: headers HTTP de segurança',
+    prot7:'CORS restrito: whitelist de origens',
     prot8:'Auditoria de ações no histórico',
     backupDescripcion:'Seus dados vivem no PostgreSQL (Neon). Os backups automáticos são gerenciados no painel do Neon ou com pg_dump. Aqui você vê o resumo das suas informações.',
     motor:'Motor', postgresql:'PostgreSQL',
@@ -509,7 +509,7 @@ const I18N = {
     descGeneral:'Name, pastor, contact', descCultos:'Days, shifts and schedules',
     descApariencia:'Color and logo', descWhatsapp:'Official Meta Cloud API',
     descDrive:'Folders and files by ministry', descIa:'Groq · GPT-OSS 20B',
-    descEmail:'Resend — bulk emails', descAlertas:'Automatic thresholds',
+    descEmail:'Resend: bulk emails', descAlertas:'Automatic thresholds',
     descSeguimento:'Frequencies', descSeguridad:'Sessions and access',
     descBackup:'PostgreSQL · Neon',
     mpMercadopago:'MercadoPago', mpMercadopagoDesc:'Card, debit, cash (Latin America)',
@@ -524,7 +524,7 @@ const I18N = {
     errorSolicitud:'Error registering request',
     estadoSuscripcion:'Your subscription status',
     ok:'OK', advertencia:'Warning',
-    trialDias:'Trial — {dias} days left',
+    trialDias:'Trial: {dias} days left',
     suscripcionActive:'Active subscription',
     sinSuscripcion:'No active subscription',
     historial:'Purchase history',
@@ -594,7 +594,7 @@ const I18N = {
     pastor:'Pastor',
     boton:'Button',
     metaCloudActiva:'Meta Cloud API active',
-    sinConfigurarDemo:'Not configured — demo mode / fallback',
+    sinConfigurarDemo:'Not configured: demo mode / fallback',
     igrejaWaOficial:'The church can now send via official WhatsApp',
     mensajesRegistrados:'Messages are registered; you can keep using Twilio as a temporary legacy',
     irAMeta:'Go to Meta →',
@@ -606,7 +606,7 @@ const I18N = {
     waBusinessId:'WhatsApp Business Account ID',
     placeholderBusinessId:'987654321098765',
     accessToken:'Access Token',
-    vacioNoCambiar:' — empty = no change',
+    vacioNoCambiar:': empty = no change',
     placeholderTokenConfig:'EAAG••••••••', placeholderTokenNuevo:'EAAG...',
     verifyToken:'Verify Token',
     placeholderVerifyToken:'churchsystem-whatsapp-verify',
@@ -648,7 +648,7 @@ const I18N = {
     obtenerKey:'Get key →',
     groqApiKey:'Groq API Key',
     placeholderGroqConfig:'gsk_•••••••', placeholderGroqNuevo:'gsk_...',
-    gratisGroq:'Free at console.groq.com — no credit card',
+    gratisGroq:'Free at console.groq.com: no credit card',
     anthropicApiKey:'Anthropic API Key',
     placeholderAnthropicConfig:'sk-ant-•••', placeholderAnthropicNuevo:'sk-ant-api03-...',
     openaiApiKey:'OpenAI API Key',
@@ -658,8 +658,8 @@ const I18N = {
     modeloAnthropic:'claude-haiku-4-5-20251001', modeloAnthropicDesc:'Economical · Precise',
     modeloOpenai:'gpt-4o-mini', modeloOpenaiDesc:'Balanced · Popular',
     activo:'ACTIVE',
-    emailActivo:'Email active — Resend configured',
-    sinConfigurarEmail:'Not configured — demo mode',
+    emailActivo:'Email active: Resend configured',
+    sinConfigurarEmail:'Not configured: demo mode',
     emailsReais:'Emails are actually sent',
     mensajesGuardados:'Messages are saved but not sent',
     irAResend:'Go to Resend →',
@@ -707,8 +707,8 @@ const I18N = {
     prot3:'Rate limiting on login and AI API',
     prot4:'Input sanitization on all endpoints',
     prot5:'Multi-tenant isolation (data per church)',
-    prot6:'Helmet — HTTP security headers',
-    prot7:'Strict CORS — origin whitelist',
+    prot6:'Helmet: HTTP security headers',
+    prot7:'Strict CORS: origin whitelist',
     prot8:'Action audit in history',
     backupDescripcion:'Your data lives in PostgreSQL (Neon). Automatic backups are managed from the Neon panel or with pg_dump. Here you see a summary of your information.',
     motor:'Engine', postgresql:'PostgreSQL',
@@ -1316,8 +1316,8 @@ export default function Configuracion() {
                     <button onClick={() => setCollapsed(p=>({...p,[cat.key]:!p[cat.key]}))}
                       style={{width:'100%',padding:'7px 10px',border:'none',background:'transparent',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderRadius:'var(--r)'}}>
                       <span style={{fontSize:13, display:'flex', alignItems:'center'}}>{typeof cat.icon === 'function' ? <cat.icon size={14} /> : cat.icon}</span>
-                      <span style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.6px',color:'var(--text-muted)',flex:1,textAlign:'left'}}>{cat.label}</span>
-                      <span style={{fontSize:10,color:'var(--text-faint)'}}>{open?'▾':'▸'}</span>
+                      <span style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'.6px',color:'var(--text-muted)',flex:1,textAlign:'left'}}>{cat.label}</span>
+                      <span style={{fontSize:11,color:'var(--text-muted)'}}>{open?'▾':'▸'}</span>
                     </button>
                     {open && (cat?.secciones || []).map(s => {
                       const b = badge(s.key, config)
@@ -1328,7 +1328,7 @@ export default function Configuracion() {
                           <span style={{fontSize:13,flexShrink:0,display:'flex',alignItems:'center'}}>{typeof s.icon === 'function' ? <s.icon size={14} /> : s.icon}</span>
                           <div style={{flex:1,minWidth:0}}>
                             <div style={{fontSize:13,fontWeight:active?600:450,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.label}</div>
-                            {!active && <div style={{fontSize:10,opacity:.55,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.desc}</div>}
+                            {!active && <div style={{fontSize:11,opacity:.55,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.desc}</div>}
                           </div>
                           {b && <span style={{width:7,height:7,borderRadius:'50%',flexShrink:0,background:b==='ok'?'#16A34A':'#F59E0B'}}/>}
                         </button>
@@ -1516,8 +1516,8 @@ export default function Configuracion() {
                   <div style={{fontSize:24,marginBottom:6}}>Groq</div>
                   <div style={{fontSize:13,fontWeight:700,color:'var(--primary)'}}>{t('groq')}</div>
                   <div style={{fontSize:11,color:'var(--text-muted)',marginTop:2}}>{t('groqSub')}</div>
-                  {config.groq_ok&&<div style={{fontSize:10,marginTop:6,color:'var(--c-success)',fontWeight:600}}>{t('configurado')}</div>}
-                  <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" style={{fontSize:10,color:'var(--primary)',display:'block',marginTop:4}}>{t('obtenerKey')}</a>
+                  {config.groq_ok&&<div style={{fontSize:11,marginTop:6,color:'var(--c-success)',fontWeight:600}}>{t('configurado')}</div>}
+                  <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" style={{fontSize:11,color:'var(--primary)',display:'block',marginTop:4}}>{t('obtenerKey')}</a>
                 </div>
                 <div className="form-group" style={{marginBottom:16}}>
                   <label>{t('groqApiKey')}{config.groq_ok&&<span style={{fontWeight:400,color:'var(--text-muted)'}}> {t('vacioNoCambiar')}</span>}</label>
@@ -1528,7 +1528,7 @@ export default function Configuracion() {
                   <div style={{padding:'8px 14px',borderBottom:'1px solid var(--border)',fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('modelos')}</div>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 14px',fontSize:13,background:'var(--primary-soft)'}}>
                     <div><span style={{fontWeight:600,color:'var(--primary)'}}>{t('modeloGroq')}</span><span style={{fontSize:11,color:'var(--text-muted)',marginLeft:8}}>{t('modeloGroqDesc')}</span></div>
-                    <span style={{fontSize:10,color:'var(--primary)',fontWeight:700}}>{t('activo')}</span>
+                    <span style={{fontSize:11,color:'var(--primary)',fontWeight:700}}>{t('activo')}</span>
                   </div>
                 </div>
               </>}
@@ -1579,7 +1579,7 @@ export default function Configuracion() {
                         [t('variablesFaltantes'), emailDiag.render?.missing?.length ? emailDiag.render.missing.join(', ') : t('ninguna')],
                       ].map(([l,v])=>(
                         <div key={l} style={{padding:'9px 10px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'var(--r)'}}>
-                          <div style={{fontSize:10,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginBottom:3}}>{l}</div>
+                          <div style={{fontSize:11,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginBottom:3}}>{l}</div>
                           <div style={{fontSize:12,fontWeight:700,color:'var(--text)'}}>{v}</div>
                         </div>
                       ))}
@@ -1617,7 +1617,7 @@ export default function Configuracion() {
                     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:8}}>
                       {(emailDiag.contactMail.aliases || []).map(alias => (
                         <div key={alias.key} style={{padding:'10px 12px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'var(--r)'}}>
-                          <div style={{fontSize:10,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginBottom:4}}>{alias.label}</div>
+                          <div style={{fontSize:11,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.4,marginBottom:4}}>{alias.label}</div>
                           <div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:2}}>{alias.publicEmail}</div>
                           <div style={{fontSize:11,color:'var(--text-muted)',lineHeight:1.5}}>
                             {t('destino')} {alias.targetEmail}
@@ -1712,7 +1712,7 @@ export default function Configuracion() {
                     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:16}}>
                       {[[t('motor'),t('postgresql')],[t('estadoBackup'),t('activoNeon')],[t('actualizado'),backupInfo.modificado?.slice(0,10)||'—']].map(([l,v])=>(
                         <div key={l} style={{padding:'12px 14px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
-                          <div style={{fontSize:10,fontWeight:600,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)',marginBottom:4}}>{l}</div>
+                          <div style={{fontSize:11,fontWeight:600,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)',marginBottom:4}}>{l}</div>
                           <div style={{fontSize:18,fontWeight:800,color:'var(--primary)'}}>{v}</div>
                         </div>
                       ))}

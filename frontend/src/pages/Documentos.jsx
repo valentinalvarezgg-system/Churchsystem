@@ -147,7 +147,7 @@ export default function Documentos() {
                       <span style={{ fontSize:24 }}>{TIPO_ICON[doc.tipo]||'📄'}</span>
                       <div>
                         <div style={{ fontSize:14, fontWeight:700, lineHeight:1.3 }}>{doc.nombre}</div>
-                        <span style={{ fontSize:10, padding:'1px 7px', borderRadius:20, background:TIPO_COLOR[doc.tipo]+'20', color:TIPO_COLOR[doc.tipo], fontWeight:600 }}>{doc.tipo}</span>
+                        <span style={{ fontSize:11, padding:'1px 7px', borderRadius:20, background:TIPO_COLOR[doc.tipo]+'20', color:TIPO_COLOR[doc.tipo], fontWeight:600 }}>{doc.tipo}</span>
                       </div>
                     </div>
                     {canEdit && (
@@ -206,7 +206,7 @@ export default function Documentos() {
                   <textarea className="form-input" rows={2} value={form.descripcion} onChange={e => setForm(f=>({...f,descripcion:e.target.value}))}/>
                 </div>
                 {!editando && (
-                  <div className="form-group" style={{ margin:0 }}><label>Archivo (PDF, imagen, Word — máx. 20MB)</label>
+                  <div className="form-group" style={{ margin:0 }}><label>Archivo (PDF, imagen, Word: máx. 20MB)</label>
                     <input type="file" onChange={e => setArchivo(e.target.files[0])}
                       style={{ padding:'6px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg)', color:'var(--text)', width:'100%', fontSize:13 }}
                       accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"/>

@@ -56,7 +56,6 @@ function Avatar({ nombre, apellido, fotoUrl, size = 56 }) {
   )
 }
 
-// ── Panel de acceso al Portal del Miembro ───────────────────
 function PortalAccesoPanel({ personaId, personaNombre, personaEmail }) {
   const currentUser = getUser()
   const canActivate = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION'].includes(currentUser?.rol)
@@ -100,7 +99,7 @@ function PortalAccesoPanel({ personaId, personaNombre, personaEmail }) {
         <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setModal(false)}>
           <div className="modal" style={{ maxWidth:400 }}>
             <div className="modal-header">
-              <h3 className="modal-title">Activar acceso — {personaNombre}</h3>
+              <h3 className="modal-title">Activar acceso: {personaNombre}</h3>
               <button className="btn btn-ghost btn-sm" onClick={() => setModal(false)}>×</button>
             </div>
             <form onSubmit={activar}>
@@ -264,7 +263,7 @@ export default function Perfil() {
       const r = await apiFetch(`/perfil/${id}/foto`, { method: 'POST', body: JSON.stringify({ base64 }) })
       setShowCamara(false)
       load()
-      setMsg({ type: 'success', text: 'Foto guardada — disponible para reconocimiento facial' })
+      setMsg({ type: 'success', text: 'Foto guardada: disponible para reconocimiento facial' })
     } catch(e) { toast.error(e.message) }
   }
 
@@ -333,7 +332,7 @@ export default function Perfil() {
                         position: 'absolute', top: -4, right: -4,
                         width: 20, height: 20, borderRadius: '50%',
                         background: 'var(--danger)', border: '2px solid var(--surface)',
-                        color: 'var(--surface)', fontSize: 10, cursor: 'pointer',
+                        color: 'var(--surface)', fontSize: 11, cursor: 'pointer',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                       }}>
                       ×
@@ -413,7 +412,6 @@ export default function Perfil() {
 
             <div style={{ padding:20 }}>
 
-              {/* ── DATOS / EDICIÓN ────────────────────────────────────── */}
               {tab === 'info' && (
                 editando ? (
                   <form onSubmit={handleSaveEdit}>
@@ -455,14 +453,14 @@ export default function Perfil() {
                         ['Fecha ingreso', persona.fechaIngreso || '—'],
                       ].map(([l, v]) => (
                         <div key={l} style={{ padding:'8px 0', borderBottom:'1px solid var(--border)' }}>
-                          <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:2 }}>{l}</div>
+                          <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:2 }}>{l}</div>
                           <div style={{ fontSize:13, color:v==='—'?'var(--text-muted)':'var(--text)' }}>{v}</div>
                         </div>
                       ))}
                     </div>
                     {persona.notas && (
                       <div style={{ marginTop:14, padding:'12px 14px', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)' }}>
-                        <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:6 }}>Notas pastorales</div>
+                        <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:6 }}>Notas pastorales</div>
                         <p style={{ fontSize:13, lineHeight:1.6, margin:0 }}>{persona.notas}</p>
                       </div>
                     )}
@@ -470,12 +468,10 @@ export default function Perfil() {
                 )
               )}
 
-              {/* ── PORTAL DEL MIEMBRO ─────────────────────────────────── */}
               {tab === 'info' && !editando && (
                 <PortalAccesoPanel personaId={persona.id} personaNombre={`${persona.nombre} ${persona.apellido}`} personaEmail={persona.email} />
               )}
 
-              {/* ── FAMILIA ────────────────────────────────────────────── */}
               {tab === 'familia' && (
                 <div>
                   <div style={{ display:'flex', justifyContent:'space-between', marginBottom:16 }}>
@@ -532,8 +528,8 @@ export default function Perfil() {
                           {famResults.length > 0 && (
                             <div style={{ border:'1px solid var(--border)', borderRadius:'var(--r)', overflowX:'auto' }}>
                               {famResults.map(p => (
-                                <div key={p.id} onClick={() => addFamiliar(p.id)}
-                                  style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', cursor:'pointer', borderBottom:'1px solid var(--border)', transition:'background .1s' }}
+                                <button type="button" key={p.id} onClick={() => addFamiliar(p.id)}
+                                  style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', cursor:'pointer', borderBottom:'1px solid var(--border)', transition:'background .1s', width:'100%', font:'inherit', textAlign:'left', background:'transparent', color:'var(--text)', borderLeft:'0', borderRight:'0', borderTop:'0' }}
                                   onMouseEnter={e => e.currentTarget.style.background='var(--primary-soft)'}
                                   onMouseLeave={e => e.currentTarget.style.background='transparent'}>
                                   <Avatar nombre={p.nombre} apellido={p.apellido} size={32} />
@@ -542,7 +538,7 @@ export default function Perfil() {
                                     <div style={{ fontSize:11, color:'var(--text-muted)' }}>{p.detalle}</div>
                                   </div>
                                   <span style={{ marginLeft:'auto', fontSize:12, color:'var(--primary)', fontWeight:600 }}>Vincular →</span>
-                                </div>
+                                </button>
                               ))}
                             </div>
                           )}
@@ -556,7 +552,6 @@ export default function Perfil() {
                 </div>
               )}
 
-              {/* ── CONTACTOS EXTRA ────────────────────────────────────── */}
               {tab === 'contactos' && (
                 <div>
                   <div style={{ display:'flex', justifyContent:'space-between', marginBottom:16 }}>
@@ -568,7 +563,7 @@ export default function Perfil() {
                   <div style={{ marginBottom:12, padding:'12px 14px', background:'var(--bg)', borderRadius:'var(--r)', border:'2px solid var(--primary)', display:'flex', gap:10, alignItems:'center', flexWrap:'wrap'}}>
                     <span style={{ fontSize:20 }}><Icons.CheckIn /></span>
                     <div>
-                      <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--primary)' }}>WhatsApp principal</div>
+                      <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--primary)' }}>WhatsApp principal</div>
                       <div style={{ fontSize:14, fontWeight:600 }}>{persona.telefono || 'Sin teléfono'}</div>
                     </div>
                     {persona.telefono && (
@@ -589,7 +584,7 @@ export default function Perfil() {
                           <div style={{ fontSize:13, fontWeight:600 }}>{c.valor}</div>
                           {c.descripcion && <div style={{ fontSize:11, color:'var(--text-muted)' }}>{c.descripcion}</div>}
                         </div>
-                        {c.principal ? <span style={{ fontSize:10, padding:'2px 6px', background:'var(--c-info-bg)', color:'var(--c-info)', borderRadius:3, fontWeight:600 }}>Principal</span> : null}
+                        {c.principal ? <span style={{ fontSize:11, padding:'2px 6px', background:'var(--c-info-bg)', color:'var(--c-info)', borderRadius:3, fontWeight:600 }}>Principal</span> : null}
                         <button onClick={() => setConfirmRemoveCt(c.id)}
                           style={{ background:'none', border:'none', cursor:'pointer', color:'var(--text-muted)', fontSize:14, flexShrink:0 }}>×</button>
                       </div>
@@ -637,7 +632,6 @@ export default function Perfil() {
                 </div>
               )}
 
-              {/* ── ORIGEN ─────────────────────────────────────────────── */}
               {tab === 'origen' && (
                 <div>
                   <div style={{ display:'flex', justifyContent:'space-between', marginBottom:16 }}>
@@ -658,12 +652,12 @@ export default function Perfil() {
                           {origenResults.length > 0 && (
                             <div style={{ border:'1px solid var(--border)', borderRadius:'var(--r)', marginTop:4, overflowX:'auto' }}>
                               {origenResults.map(p => (
-                                <div key={p.id} onClick={() => { setOrigenForm(f=>({...f,traidoPorId:p.id,traidoPorNombre:`${p.nombre} ${p.apellido}`.trim()})); setOrigenSearch(''); setOrigenResults([]) }}
-                                  style={{ padding:'8px 12px', cursor:'pointer', fontSize:13, borderBottom:'1px solid var(--border)' }}
+                                <button type="button" key={p.id} onClick={() => { setOrigenForm(f=>({...f,traidoPorId:p.id,traidoPorNombre:`${p.nombre} ${p.apellido}`.trim()})); setOrigenSearch(''); setOrigenResults([]) }}
+                                  style={{ padding:'8px 12px', cursor:'pointer', fontSize:13, borderBottom:'1px solid var(--border)', width:'100%', font:'inherit', textAlign:'left', background:'transparent', color:'var(--text)', borderLeft:'0', borderRight:'0', borderTop:'0' }}
                                   onMouseEnter={e=>e.currentTarget.style.background='var(--primary-soft)'}
                                   onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                                   {p.nombre} {p.apellido}
-                                </div>
+                                </button>
                               ))}
                             </div>
                           )}
@@ -695,9 +689,9 @@ export default function Perfil() {
                         ['Notas', origen.notas || '—', null],
                       ].map(([l, v, linkId]) => (
                         <div key={l} style={{ padding:'12px 14px', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)' }}>
-                          <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:4 }}>{l}</div>
+                          <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:4 }}>{l}</div>
                           {linkId ? (
-                            <span style={{ fontSize:14, fontWeight:600, color:'var(--primary)', cursor:'pointer' }} onClick={() => navigate(`/personas/${linkId}`)}>{v} →</span>
+                            <a href={`/personas/${linkId}`} style={{ fontSize:14, fontWeight:600, color:'var(--primary)', textDecoration:'none' }} onClick={e => { e.preventDefault(); navigate(`/personas/${linkId}`) }}>{v} →</a>
                           ) : (
                             <div style={{ fontSize:14, color: v==='—' ? 'var(--text-muted)' : 'var(--text)' }}>{v}</div>
                           )}
@@ -715,7 +709,6 @@ export default function Perfil() {
                 </div>
               )}
 
-              {/* ── SEGUIMIENTO ────────────────────────────────────────── */}
               {tab === 'seguimiento' && (
                 <div>
                   <form onSubmit={handleAddSeg} style={{ marginBottom:20, padding:14, background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)' }}>
@@ -741,7 +734,6 @@ export default function Perfil() {
                 </div>
               )}
 
-              {/* ── ASISTENCIA ─────────────────────────────────────────── */}
               {tab === 'asistencia' && (
                 asistencias.length === 0 ? <div className="empty"><div className="empty-icon"></div><p>Sin registros de asistencia</p></div>
                 : <>
@@ -762,7 +754,6 @@ export default function Perfil() {
               )}
 
 
-              {/* ── TIMELINE ───────────────────────────────────────────── */}
               {tab === 'timeline' && (() => {
                 // Combinar todos los eventos en un timeline cronológico
                 const eventos = [
@@ -815,9 +806,9 @@ export default function Perfil() {
                             const col = pct >= 80 ? 'var(--c-success)' : pct >= 50 ? 'var(--c-warning)' : 'var(--c-danger)'
                             return (
                               <div key={mes} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
-                                <span style={{ fontSize:10, color:'var(--text-muted)', fontWeight:600 }}>{pct}%</span>
+                                <span style={{ fontSize:11, color:'var(--text-muted)', fontWeight:600 }}>{pct}%</span>
                                 <div style={{ width:'100%', height: Math.max(8, pct*0.44)+'px', background:col, borderRadius:'3px 3px 0 0', minHeight:8 }} title={`${mes}: ${d.presentes}/${d.total}`} />
-                                <span style={{ fontSize:9, color:'var(--text-faint)' }}>{mes.slice(5)}</span>
+                                <span style={{ fontSize:11, color:'var(--text-muted)' }}>{mes.slice(5)}</span>
                               </div>
                             )
                           })}
@@ -845,7 +836,7 @@ export default function Perfil() {
                           <div style={{ flex:1, paddingTop:4 }}>
                             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', gap:8, flexWrap:'wrap' }}>
                               <span style={{ fontSize:13, fontWeight:600, color:ev.color }}>{ev.titulo}</span>
-                              <span style={{ fontSize:11, color:'var(--text-faint)', flexShrink:0 }}>{ev.fecha}</span>
+                              <span style={{ fontSize:11, color:'var(--text-muted)', flexShrink:0 }}>{ev.fecha}</span>
                             </div>
                             {ev.sub && <p style={{ fontSize:12, color:'var(--text-muted)', margin:'2px 0 0', lineHeight:1.4 }}>{ev.sub}</p>}
                             {ev.tipo === 'mensaje' && (
@@ -861,7 +852,6 @@ export default function Perfil() {
                 )
               })()}
 
-              {/* ── MENSAJES ───────────────────────────────────────────── */}
               {tab === 'mensajes' && (
                 mensajes.length === 0 ? <div className="empty"><div className="empty-icon"><Icons.Messages /></div><p>Sin mensajes enviados</p></div>
                 : mensajes.map((m,i)=>(

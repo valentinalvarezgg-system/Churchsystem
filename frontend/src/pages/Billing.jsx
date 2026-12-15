@@ -249,7 +249,7 @@ export default function Billing() {
               {enTrial ? 'Elegí el plan que quedará activo cuando termine el trial' : 'Elegí el plan comercial de tu iglesia'}
             </h3>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 18 }}>
-              Podés pagar con Mercado Pago, PayPal, Stripe o transferencia — elegís el método en el checkout.
+              Podés pagar con Mercado Pago, PayPal, Stripe o transferencia: elegís el método en el checkout.
             </p>
 
             {groupedPlans.map(group => (

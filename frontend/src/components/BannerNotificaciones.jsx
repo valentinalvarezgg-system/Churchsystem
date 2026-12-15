@@ -120,12 +120,12 @@ export default function BannerNotificaciones() {
           padding: 4,
           fontSize: 18,
           lineHeight: 1,
-          color: 'var(--text-faint)',
+          color: 'var(--text-muted)',
           transition: 'color 0.15s',
           flexShrink: 0,
         }}
         onMouseEnter={e => !activando && (e.currentTarget.style.color = 'var(--text)')}
-        onMouseLeave={e => e.currentTarget.style.color = 'var(--text-faint)'}
+        onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
       >
         ×
       </button>

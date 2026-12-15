@@ -276,7 +276,7 @@
 [data-device="phone"][data-orient="landscape"] .landscape-rail::-webkit-scrollbar { display: none; }
 
 [data-device="phone"][data-orient="landscape"] .landscape-rail-item {
-  color: var(--text-faint) !important;
+  color: var(--text-muted) !important;
 }
 [data-device="phone"][data-orient="landscape"] .landscape-rail-item.active {
   background: var(--nav-active-bg) !important;

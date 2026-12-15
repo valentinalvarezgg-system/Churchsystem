@@ -275,7 +275,7 @@ export default function Asistencia() {
                         <div key={c.id} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0}}
                           title={`${c.nombre}\n${c.presentes}/${c.total} · ${Math.round(pct)}%`}>
                           <div style={{width:'100%',background:`hsl(${Math.round(pct*1.2)},65%,48%)`,borderRadius:'2px 2px 0 0',height:barH,minHeight:3}} />
-                          <span style={{fontSize:8,color:'var(--text-faint)',overflow:'hidden',whiteSpace:'nowrap',maxWidth:'100%',textAlign:'center'}}>{label}</span>
+                          <span style={{fontSize:11,color:'var(--text-muted)',overflow:'hidden',whiteSpace:'nowrap',maxWidth:'100%',textAlign:'center'}}>{label}</span>
                         </div>
                       )
                     })}
@@ -287,9 +287,9 @@ export default function Asistencia() {
                     <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
                       {stats.porDia.map(d => (
                         <div key={d.cultoDia} style={{padding:'8px 12px',background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)',minWidth:80}}>
-                          <div style={{fontSize:10,color:'var(--text-muted)',fontWeight:700,textTransform:'uppercase',marginBottom:2}}>{d.cultoDia}</div>
+                          <div style={{fontSize:11,color:'var(--text-muted)',fontWeight:700,textTransform:'uppercase',marginBottom:2}}>{d.cultoDia}</div>
                           <div style={{fontSize:22,fontWeight:800,color:'var(--text)',lineHeight:1.1}}>{d.promedio}</div>
-                          <div style={{fontSize:10,color:'var(--text-faint)',marginTop:2}}>{t('avgPresent')} · {d.cultos} {t('cultosLabel')}</div>
+                          <div style={{fontSize:11,color:'var(--text-muted)',marginTop:2}}>{t('avgPresent')} · {d.cultos} {t('cultosLabel')}</div>
                         </div>
                       ))}
                     </div>
@@ -352,7 +352,7 @@ export default function Asistencia() {
                 >
                   <div>
                     <div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',marginBottom:10}}>
-                      <span style={{fontSize:11,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-faint)',fontWeight:800}}>{dia}</span>
+                      <span style={{fontSize:11,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)',fontWeight:800}}>{dia}</span>
                       <span className="badge badge-activo">{c.presentes || 0} {t('present')}</span>
                     </div>
                     <div style={{fontSize:16,fontWeight:800,lineHeight:1.25,marginBottom:6}}>{c.nombre}</div>

@@ -106,8 +106,8 @@ function ModalNuevo({ onClose, onCreado }) {
                     color: selected ? tipoItem.color : 'var(--text-muted)',
                   }}
                 >
-                  <TIcon size={22} color={selected ? tipoItem.color : 'var(--text-faint)'} />
-                  <span style={{ fontSize: 10, fontWeight: 600, lineHeight: 1.2, textAlign: 'center' }}>
+                  <TIcon size={22} color={selected ? tipoItem.color : 'var(--text-muted)'} />
+                  <span style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.2, textAlign: 'center' }}>
                     {tipoItem.label.split('/')[0].trim()}
                   </span>
                 </button>
@@ -198,7 +198,7 @@ export default function Ministerios() {
 
         {ministerios.length === 0 ? (
           <div style={S.emptyState}>
-            <MinIcons.Building size={56} color="var(--text-faint)" />
+            <MinIcons.Building size={56} color="var(--text-muted)" />
             <h2 style={{ color: 'var(--text)', marginBottom: 8, fontSize: 18 }}>Organizá tu iglesia por ministerios</h2>
             <p style={{ color: 'var(--text-muted)', maxWidth: 400, textAlign: 'center', lineHeight: 1.6, margin: '0 0 20px' }}>
               Cada ministerio tiene su propio panel, tareas, miembros, checklists y reportes.

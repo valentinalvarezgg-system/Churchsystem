@@ -165,7 +165,7 @@ export default function Checkout() {
       ) : (
         <div style={{ display: 'grid', gap: 20, maxWidth: 760 }}>
           <div className="card" style={{ padding: 24 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: 1 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>
               {L('Resumen del pedido', 'Resumo do pedido', 'Order summary')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12, marginTop: 10 }}>
@@ -189,13 +189,13 @@ export default function Checkout() {
                 {' '}{L('El plan pago se activa al confirmarse el cobro.', 'O plano pago é ativado quando o pagamento for confirmado.', 'The paid plan activates once payment is confirmed.')}
               </p>
             )}
-            <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 10 }}>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10 }}>
               {L('Suscripción mensual renovable. Podés cancelar cuando quieras desde tu panel.', 'Assinatura mensal renovável. Você pode cancelar quando quiser no seu painel.', 'Renewable monthly subscription. You can cancel anytime from your dashboard.')}
             </p>
           </div>
 
           <div className="card" style={{ padding: 24 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 14 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 14 }}>
               {L('Método de pago', 'Método de pagamento', 'Payment method')}
             </div>
             <div style={{ display: 'grid', gap: 10 }}>
@@ -220,12 +220,12 @@ export default function Checkout() {
                     <span style={{ display: 'block', fontWeight: 700, color: 'var(--text)', fontSize: 14 }}>
                       {m.label}
                       {m.testMode && (
-                        <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 700, color: 'var(--c-warning)', background: 'var(--c-warning-bg)', border: '1px solid var(--c-warning-brd)', padding: '2px 8px', borderRadius: 999, textTransform: 'uppercase' }}>
+                        <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--c-warning)', background: 'var(--c-warning-bg)', border: '1px solid var(--c-warning-brd)', padding: '2px 8px', borderRadius: 999, textTransform: 'uppercase' }}>
                           {L('Modo de prueba', 'Modo de teste', 'Test mode')}
                         </span>
                       )}
                       {!m.configured && (
-                        <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', background: 'var(--bg-2)', border: '1px solid var(--border)', padding: '2px 8px', borderRadius: 999, textTransform: 'uppercase' }}>
+                        <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', background: 'var(--bg-2)', border: '1px solid var(--border)', padding: '2px 8px', borderRadius: 999, textTransform: 'uppercase' }}>
                           {L('No configurado', 'Não configurado', 'Not configured')}
                         </span>
                       )}

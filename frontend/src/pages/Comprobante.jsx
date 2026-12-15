@@ -98,7 +98,7 @@ export default function Comprobante() {
           </div>
 
           <p style={{ marginTop: 22, fontSize: 12, color: 'var(--text-muted)' }}>
-            Emitido el {c.emitidoEn ? String(c.emitidoEn).slice(0, 10) : ''} · Church System — guardá este comprobante como respaldo de tu pago.
+            Emitido el {c.emitidoEn ? String(c.emitidoEn).slice(0, 10) : ''} · Church System: guardá este comprobante como respaldo de tu pago.
           </p>
         </div>
       )}

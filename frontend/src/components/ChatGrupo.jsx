@@ -100,7 +100,7 @@ export default function ChatGrupo({ grupoId, grupoNombre }) {
     <div style={{ display:'flex', flexDirection:'column', height:420 }}>
       {/* Header */}
       <div style={{ padding:'8px 12px', borderBottom:'1px solid var(--border)', fontSize:12, color:'var(--text-muted)', display:'flex', justifyContent:'space-between' }}>
-        <span>💬 Chat — {grupoNombre}</span>
+        <span>💬 Chat: {grupoNombre}</span>
         <span>{mensajes.length} mensajes</span>
       </div>
 
@@ -123,7 +123,7 @@ export default function ChatGrupo({ grupoId, grupoNombre }) {
             <div key={m.id}>
               {/* Separador de día */}
               {(!mismoDia || i === 0) && (
-                <div style={{ textAlign:'center', fontSize:10, color:'var(--text-muted)', margin:'8px 0', display:'flex', alignItems:'center', gap:8 }}>
+                <div style={{ textAlign:'center', fontSize:11, color:'var(--text-muted)', margin:'8px 0', display:'flex', alignItems:'center', gap:8 }}>
                   <div style={{ flex:1, height:1, background:'var(--border)' }} />
                   {new Date(m.createdAt).toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long' })}
                   <div style={{ flex:1, height:1, background:'var(--border)' }} />
@@ -145,7 +145,7 @@ export default function ChatGrupo({ grupoId, grupoNombre }) {
                   }}>
                     {m.texto}
                   </div>
-                  <div style={{ fontSize:10, color:'var(--text-muted)', marginTop:2, textAlign: esPropio ? 'right' : 'left', paddingLeft: esPropio ? 0 : 4 }}>
+                  <div style={{ fontSize:11, color:'var(--text-muted)', marginTop:2, textAlign: esPropio ? 'right' : 'left', paddingLeft: esPropio ? 0 : 4 }}>
                     {formatHora(m.createdAt)}
                   </div>
                 </div>

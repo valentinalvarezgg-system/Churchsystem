@@ -253,10 +253,10 @@ function TabMiembros({ users, currentUser, onRefresh }) {
               <div style={{ fontWeight:600, fontSize:14, color:'var(--text)', display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
                 {u.nombre || '—'}
                 {u.id === currentUser?.id && (
-                  <span style={{ fontSize:10, background:'var(--primary-soft)', color:'var(--primary)', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Vos</span>
+                  <span style={{ fontSize:11, background:'var(--primary-soft)', color:'var(--primary)', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Vos</span>
                 )}
                 {!u.activo && (
-                  <span style={{ fontSize:10, background:'var(--c-danger-bg)', color:'var(--c-danger)', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Inactivo</span>
+                  <span style={{ fontSize:11, background:'var(--c-danger-bg)', color:'var(--c-danger)', padding:'1px 7px', borderRadius:99, fontWeight:700 }}>Inactivo</span>
                 )}
               </div>
               <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{u.email}</div>
@@ -442,7 +442,7 @@ function TabRoles({ users }) {
               {NIVELES.map(n => (
                 <span key={n.val} style={{ fontSize:11, color:n.color, background:n.bg,
                   padding:'2px 10px', borderRadius:99, fontWeight:700 }}>
-                  {n.short} — {n.label}
+                  {n.short}: {n.label}
                 </span>
               ))}
             </div>
@@ -718,7 +718,7 @@ function TabSesiones() {
                   {s.dispositivo || s.navegador || 'Dispositivo desconocido'}
                 </span>
                 {s.current && (
-                  <span style={{ fontSize:10, background:'var(--c-success-bg)', color:'var(--c-success)',
+                  <span style={{ fontSize:11, background:'var(--c-success-bg)', color:'var(--c-success)',
                     padding:'2px 8px', borderRadius:99, fontWeight:700 }}>
                     Esta sesión
                   </span>

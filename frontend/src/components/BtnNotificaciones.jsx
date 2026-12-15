@@ -66,7 +66,7 @@ export default function BtnNotificaciones() {
 
       <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, margin: '0 0 14px' }}>
         Recibí alertas en el browser o en tu celular cuando hay seguimientos vencidos,
-        cumpleaños o visitantes sin consolidar — aunque la app esté cerrada.
+        cumpleaños o visitantes sin consolidar, aunque la app esté cerrada.
       </p>
 
       {['Cumpleaños del día', 'Seguimientos vencidos', 'Visitantes +30 días sin consolidar'].map(item => (

@@ -23,10 +23,10 @@ const S = {
     border:'1px solid rgba(255,255,255,.12)',
     boxShadow:'0 28px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07)' },
   logoWrap: { textAlign:'center', marginBottom:32 },
-  h1: { fontSize:25, fontWeight:750, color:'#F7F8FC', margin:'0 0 5px',
+  h1: { fontSize:25, fontWeight:700, color:'#F7F8FC', margin:'0 0 5px',
     fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif", letterSpacing:'-.55px' },
   sub: { fontSize:13, color:'#A8AFBF', lineHeight:1.45 },
-  label: { display:'block', fontSize:12, fontWeight:650, color:'#C5CAD7',
+  label: { display:'block', fontSize:12, fontWeight:600, color:'#C5CAD7',
     marginBottom:7, letterSpacing:'-.05px' },
   input: { width:'100%', minHeight:48, padding:'12px 14px', fontSize:16,
     background:'rgba(8,11,20,.56)', border:'1px solid rgba(255,255,255,.105)',
@@ -45,17 +45,17 @@ const S = {
   },
   divider: { display:'flex', alignItems:'center', gap:12, margin:'20px 0' },
   divLine: { flex:1, height:1, background:'rgba(255,255,255,0.07)' },
-  divText: { fontSize:12, color:'#475569', fontWeight:500 },
+  divText: { fontSize:12, color:'#A6AFBF', fontWeight:500 },
   oauthGrid: { display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:28 },
   oauthBtn: { minHeight:46, padding:'11px 10px',
     background:'rgba(255,255,255,.055)', border:'1px solid rgba(255,255,255,.105)',
-    borderRadius:14, color:'#F7F8FC', fontSize:14, fontWeight:650,
+    borderRadius:14, color:'#F7F8FC', fontSize:14, fontWeight:600,
     cursor:'pointer', transition:'all .2s', display:'flex',
     alignItems:'center', justifyContent:'center', gap:8, fontFamily:'inherit' },
   link: { color:'#7C6FFF', fontWeight:600, textDecoration:'none' },
   footerLinks: { display:'flex', justifyContent:'center', gap:16,
     paddingTop:16, borderTop:'1px solid rgba(255,255,255,0.05)' },
-  footerLink: { fontSize:12, color:'#475569', textDecoration:'none' },
+  footerLink: { fontSize:12, color:'#A6AFBF', textDecoration:'none' },
   helpCard: {
     marginTop:14, padding:'12px 14px', borderRadius:12,
     background:'rgba(107,92,255,.08)', border:'1px solid rgba(107,92,255,.18)',
@@ -376,9 +376,9 @@ export default function Login() {
 
         <div style={S.footerLinks}>
           <a href="faq" style={S.footerLink}>FAQ</a>
-          <span style={{color:'var(--text-faint)'}}>·</span>
+          <span style={{color:'var(--text-muted)'}}>·</span>
           <a href="terminos" style={S.footerLink}>{t('terms')}</a>
-          <span style={{color:'var(--text-faint)'}}>·</span>
+          <span style={{color:'var(--text-muted)'}}>·</span>
           <a href="privacidad" style={S.footerLink}>{t('privacy')}</a>
         </div>
       </div>
