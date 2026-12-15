@@ -290,7 +290,7 @@ export default function PortalMiembro() {
         {tab === 'inicio' && (
           <>
             {perfil && (
-              <div style={{ background: 'linear-gradient(135deg,var(--primary-dark),var(--c-purple))', borderRadius: 16, padding: '20px', marginBottom: 16, color: '#fff' }}>
+              <div style={{ background: 'var(--gradient)', borderRadius: 16, padding: '20px', marginBottom: 16, color: '#fff' }}>
                 <div style={{ fontSize: 22, fontWeight: 800 }}>{perfil.nombre} {perfil.apellido}</div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                   <BadgeEtapa etapa={perfil.estadoEspiritual} />

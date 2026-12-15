@@ -16,7 +16,7 @@ button, [role="button"] { cursor: pointer; }
   --primary-dark:   #8B5CFF;
   --primary-fill:   #6D4AFF;
   --primary-glow:   rgba(109,74,255,0.2);
-  --gradient:       linear-gradient(135deg, #6D4AFF 0%, #8B5CFF 100%);
+  --gradient:       linear-gradient(135deg, #6D4AFF 0%, #5A3AEF 100%);
 
   /* ── Sidebar ───────────────────────────────────────────── */
   --sidebar-bg:     #F4F4F7;
@@ -73,6 +73,9 @@ button, [role="button"] { cursor: pointer; }
   --c-danger:      #B91C1C;
   --c-danger-bg:   #FBD9D9;
   --c-danger-brd:  rgba(239,68,68,0.25);
+  --c-success-fill: #166534;
+  --c-warning-fill: #92400E;
+  --c-danger-fill:  #B91C1C;
   --c-info:        #1D4ED8;
   --c-info-bg:     #DCE8FD;
   --c-info-brd:    rgba(59,130,246,0.25);
@@ -100,19 +103,19 @@ button, [role="button"] { cursor: pointer; }
   --gradient:       linear-gradient(135deg, #6D4AFF 0%, #5A3AEF 100%);
 
   /* ── Sidebar dark ──────────────────────────────────────── */
-  --sidebar-bg:     #0B0D12;
-  --sidebar-border: #1A1F2E;
+  --sidebar-bg:     #0D0B12;
+  --sidebar-border: #1F1A2E;
 
   /* ── Fondos dark ───────────────────────────────────────── */
-  --bg:             #08090D;
-  --bg-2:           #0E1016;
-  --surface:        #141720;
-  --surface-raised: #191D28;
+  --bg:             #09080D;
+  --bg-2:           #100E16;
+  --surface:        #171420;
+  --surface-raised: #1D1928;
 
   /* ── Bordes dark ───────────────────────────────────────── */
-  --border:         #252A36;
-  --border-med:     #343A49;
-  --border-strong:  #4A5268;
+  --border:         #292536;
+  --border-med:     #393449;
+  --border-strong:  #524A68;
 
   /* ── Texto dark ────────────────────────────────────────── */
   --text:           #F9FAFB;
@@ -138,6 +141,9 @@ button, [role="button"] { cursor: pointer; }
   --c-danger:      #F87171;
   --c-danger-bg:   #3A1518;
   --c-danger-brd:  rgba(239,68,68,0.2);
+  --c-success-fill: #166534;
+  --c-warning-fill: #92400E;
+  --c-danger-fill:  #B91C1C;
   --c-info:        #60A5FA;
   --c-info-bg:     #12233F;
   --c-info-brd:    rgba(59,130,246,0.2);
@@ -150,7 +156,7 @@ button, [role="button"] { cursor: pointer; }
   --nav-active-bg:   #241D45;
   --nav-active-text: #F9FAFB;
   --nav-active-icon: #8B7CFF;
-  --nav-hover-bg:    #1D2230;
+  --nav-hover-bg:    #221D30;
 }
 
 /* ── Overrides dark: componentes ─────────────────────────── */
@@ -393,7 +399,7 @@ body {
 }
 .nav-badge {
   margin-left: auto;
-  background: #EF4444; color: white;
+  background: var(--c-danger-fill); color: white;
   border-radius: 100px; font-size: 10px; font-weight: 700;
   padding: 0 6px; min-width: 18px; height: 18px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -675,10 +681,10 @@ tbody tr:last-child td { border-bottom: none; }
   font-size: 11.5px; font-weight: 600; letter-spacing: .1px;
   font-family: var(--font);
 }
-.badge-activo    { background:#EAFBF1; color:#15803D; }
-.badge-inactivo  { background:#FEECEC; color:#DC2626; }
-.badge-visitante { background:#FFF7E6; color:#B45309; }
-.badge-nuevo     { background:#EEEAFE; color:#6D5DFB; }
+.badge-activo    { background:var(--c-success-bg); color:var(--c-success); }
+.badge-inactivo  { background:var(--c-danger-bg); color:var(--c-danger); }
+.badge-visitante { background:var(--c-warning-bg); color:var(--c-warning); }
+.badge-nuevo     { background:var(--c-purple-bg); color:var(--primary-hover); }
 
 .rol-badge {
   display: inline-flex; align-items: center;
@@ -686,10 +692,10 @@ tbody tr:last-child td { border-bottom: none; }
   font-size: 10.5px; font-weight: 700; letter-spacing: .2px;
   text-transform: uppercase; font-family: var(--font);
 }
-.rol-PASTOR_GENERAL  { background:#EEEAFE; color:#6D5DFB; }
+.rol-PASTOR_GENERAL  { background:var(--c-purple-bg); color:var(--primary-hover); }
 .rol-PASTOR_CULTO    { background:#EAF2FF; color:#1D4ED8; }
-.rol-CONSOLIDACION   { background:#EAFBF1; color:#15803D; }
-.rol-STAFF           { background:#FFF7E6; color:#B45309; }
+.rol-CONSOLIDACION   { background:var(--c-success-bg); color:var(--c-success); }
+.rol-STAFF           { background:var(--c-warning-bg); color:var(--c-warning); }
 .rol-LIDER           { background:#F3F4F6; color:#6B7280; }
 
 /* ── Alerts — con botón × ───────────────────────────────────── */
@@ -959,7 +965,7 @@ tbody tr:last-child td { border-bottom: none; }
 .bottom-nav-item:active { transform: scale(0.9); }
 .bottom-nav-badge {
   position: absolute; top: 3px; right: calc(50% - 16px);
-  background: #EF4444; color: white;
+  background: var(--c-danger-fill); color: white;
   border-radius: 10px; font-size: 9px; font-weight: 800;
   padding: 1px 5px; min-width: 16px; text-align: center;
   border: 2px solid var(--sidebar-bg);
@@ -1306,7 +1312,7 @@ tbody tr:last-child td { border-bottom: none; }
   .landscape-rail-item:active  { background: rgba(255,255,255,.1); }
   .landscape-rail-badge {
     position: absolute; top: 2px; right: 5px;
-    background: #EF4444; color: white;
+    background: var(--c-danger-fill); color: white;
     border-radius: 6px; font-size: 8px; font-weight: 800;
     padding: 1px 3px; min-width: 12px; text-align: center;
     border: 1px solid var(--sidebar-bg);
@@ -1684,7 +1690,7 @@ tbody tr:last-child td { border-bottom: none; }
 
 /* ── A. Botón peligroso ───────────────────────────────────────────────────── */
 .btn-danger {
-  background:   #EF4444;
+  background: var(--c-danger-fill);
   color:        #FFFFFF;
   border:       1px solid transparent;
   border-radius: var(--r, 12px);

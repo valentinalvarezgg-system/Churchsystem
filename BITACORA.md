@@ -48,7 +48,7 @@
 - UNIQUE real `(iglesiaId,clave)` en DBs frescas (hoy innecesaria por el patrón update-first) y el `ON CONFLICT` de `backend/scripts/seed-demo.mjs` (script, fuera del runtime).
 - Rotar la clave de Groq de la iglesia 2.
 - Race UPDATE→INSERT en first-write concurrente sin UNIQUE (aceptada; solo aplica en DBs sin la constraint).
-- Propuestas antislop restantes sin aprobar (contraste ya aplicado en C1+C2; quedan C3 gradiente y C4 tinta dark/alcance de violetas, números 2–9 según aprobación de Valentín).
+
 
 ## Árbol de dependencias y mapa por dominio
 
@@ -142,7 +142,11 @@ Copia de producción NO canónica: ~/.local/church-system (mirror por rsync; el 
 - Nota operativa de deploy: el `dist` se deploya **sin `--delete`** de assets con hash (las pestañas abiertas piden chunks viejos → 404 → pantalla 500 por ErrorBoundary; verificado con sesión fresca que el código renderiza bien). El SW ya hacía `skipWaiting`+`claim`; el HTML sale `no-store` y los assets con hash son inmutables.
 
 ### 2026-12-15 — Visual, SEO y landing
-- Auditoría antislop (solo propuestas) y su aplicación: 9 propuestas en modo DURING (contraste con tokens semánticos/primary-fill C1+C2, excepción de marca Tahoe registrada en `BRANDING-RULES.md` §5, dials ENERGY 2/RHYTHM 1/MOTION 1); pendientes de decisión: gradiente C3 y tinta dark/alcance de violetas C4.
+- Auditoría antislop (solo propuestas) y su aplicación: 9 propuestas en modo DURING (contraste con tokens semánticos/primary-fill C1+C2, excepción de marca Tahoe registrada en `BRANDING-RULES.md` §5, dials ENERGY 2/RHYTHM 1/MOTION 1); C3+C4 y fills semánticos también aplicados (abajo).
+- **C3 gradiente:** stop2 light `#8B5CFF→#5A3AEF` (ambos temas `#6D4AFF→#5A3AEF`; blanco sobre stops 5.15/6.39:1). Se eligió stop oscuro sobre botones planos para no perder la firma Tahoe.
+- **C4 tinta y alcance:** neutros dark de hue 225→255 a igual lightness (bg `#09080D`, surface `#171420`, raised `#1D1928`, bordes `#292536/#393449/#524A68`); violets de landing/login/registro unificados a los tokens de la app (`--primary` landing `#8B7CFF` sobre oscuro, `--gradient`/`--primary-fill` donde hay texto blanco, tintes rgba a `139,124,255`); tabla de color de `BRANDING-RULES.md` §2 actualizada a los valores reales de `index.css`.
+- **Fills semánticos:** tokens `--c-success-fill/--c-warning-fill/--c-danger-fill` (`#166534/#92400E/#B91C1C`, iguales en ambos temas) para fondos con texto blanco: `.btn-danger` sólido, badges de nav/bottom/rail, badge de Billing, segmentos de Mensajes y steppers de Personas/Registro; badges y roles light tokenizados a pares `--c-*`.
+- **Verificación y deploy de esta tanda:** contrastes recalculados desde los tokens (landing: primario sobre bg 5.97, muted 8.83, hero 5.97/7.16; app dark tintada: texto 17.36, muted 8.21), `pnpm build` OK, screenshots locales revisados (`/app/login` en vite y home de landing: gradiente y tinta consistentes, sin roturas de layout) y sync al mirror realizado en la misma sesión (rsync de `dist` aditivo sin `--delete` + copia de landing; curl local: `/health`, `/app/`, `/app/login`, `/`, `/descargar`, `/asistencia`, `/registro` todos 200, hash de `index` coincidente repo↔mirror). Limitación: el screenshot desde el Chrome del equipo dio blanco por el 403 del middleware `solo_equipo` (`isLocalRequest` rechaza el path proxy de ese perfil; curl directo 200): preexistente y ajeno al dist, no se tocó la medida de seguridad; la verificación visual válida es la del dev server con el mismo código/CSS.
 - SEO de contenido: `/asistencia` (piloto check-in QR), `/miembros` (plantilla CSV real del importador) y `/whatsapp` publicados con el patrón Tahoe oscuro y copy desde el código real; `/finanzas` escrita pero **no publicada** (módulo oculto legalmente). `/descargar` orientada a venta (hero con producto, destacados, mobile) y link Descargar en la home.
 - Tema claro suavizado (menos luminancia, solo tokens) y branding Tahoe completo en Dashboard (KPI violeta de marca salvo semánticos, gráfico mensual visible).
 

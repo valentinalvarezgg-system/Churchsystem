@@ -119,11 +119,10 @@ const c = {
   surf:   'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))',
   border: 'rgba(255,255,255,.105)',
   input:  'rgba(8,11,20,.56)',
-  text:   '#F1F5F9',
-  text2:  '#CBD5E1',
-  muted:  '#64748B',
-  pri:    '#6B5CFF',
-  priD:   '#4845D2',
+  text:   '#F9FAFB',
+  text2:  '#D5D9E3',
+  muted:  '#A6AFBF',
+  pri:    '#8B7CFF',
   priL:   '#A78BFA',
   ok:     '#22c55e',
 }
@@ -137,7 +136,7 @@ const inp = {
 }
 const btnPri = {
   width:'100%', padding:'14px', fontSize:15, fontWeight:700,
-  background:`linear-gradient(135deg,${c.pri},${c.priD})`,
+  background:'var(--gradient)',
   color:'white', border:'none', borderRadius:12,
   cursor:'pointer', transition:'all .2s', letterSpacing:.3,
 }
@@ -160,7 +159,7 @@ function Stepper({ paso, labels=STEPS }) {
               <div style={{
                 width:28, height:28, borderRadius:'50%', fontSize:12, fontWeight:700,
                 display:'flex', alignItems:'center', justifyContent:'center',
-                background: done?c.ok : active?c.pri : 'rgba(255,255,255,0.07)',
+                background: done?'var(--c-success-fill)' : active?'var(--primary-fill)' : 'rgba(255,255,255,0.07)',
                 color: done||active ? '#fff' : c.muted,
                 transition:'all .3s',
               }}>{done ? 'OK' : i+1}</div>
@@ -543,15 +542,15 @@ export default function Registro() {
                       <div key={plan.key}
                         onClick={()=>setPlanSel(plan.key)}
                         style={{
-                          border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(107,92,255,.3)' : c.border}`,
+                          border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(139,124,255,.3)' : c.border}`,
                           borderRadius:16, padding:'20px 16px', cursor:'pointer',
-                          background: sel ? `rgba(107,92,255,.12)` : planIsPopular(plan) ? 'rgba(107,92,255,.05)' : 'rgba(255,255,255,.02)',
+                          background: sel ? `rgba(139,124,255,.12)` : planIsPopular(plan) ? 'rgba(139,124,255,.05)' : 'rgba(255,255,255,.02)',
                           position:'relative', transition:'all .2s',
                         }}>
                         {planIsPopular(plan) && !sel && (
                           <div style={{
                             position:'absolute', top:-11, left:'50%', transform:'translateX(-50%)',
-                            background:`linear-gradient(135deg,${c.pri},${c.priD})`,
+                            background:'var(--gradient)',
                             color:'white', fontSize:11, fontWeight:700,
                             padding:'2px 10px', borderRadius:100, whiteSpace:'nowrap',
                           }}>{planBadge(plan) || t('popular')}</div>
@@ -559,7 +558,7 @@ export default function Registro() {
                         {sel && (
                           <div style={{
                             position:'absolute', top:-11, left:'50%', transform:'translateX(-50%)',
-                            background:`linear-gradient(135deg,${c.pri},${c.priD})`,
+                            background:'var(--gradient)',
                             color:'white', fontSize:11, fontWeight:700,
                             padding:'2px 10px', borderRadius:100,
                           }}>{t('selected')}</div>
@@ -634,7 +633,7 @@ export default function Registro() {
             {/* Plan badge */}
             <div style={{
               display:'flex', alignItems:'center', justifyContent:'space-between',
-              background:'rgba(107,92,255,.1)', border:'1px solid rgba(107,92,255,.2)',
+              background:'rgba(139,124,255,.1)', border:'1px solid rgba(139,124,255,.2)',
               borderRadius:12, padding:'10px 14px', marginBottom:24,
             }}>
               <div>
@@ -779,8 +778,8 @@ export default function Registro() {
 
               {/* Token iglesia */}
               <div style={{
-                background:'rgba(107,92,255,.06)',
-                border:`1px solid rgba(107,92,255,.15)`,
+                background:'rgba(139,124,255,.06)',
+                border:`1px solid rgba(139,124,255,.15)`,
                 borderRadius:12, padding:'14px 16px',
               }}>
                 <TokenIglesiaInput

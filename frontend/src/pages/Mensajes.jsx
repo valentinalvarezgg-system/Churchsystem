@@ -178,7 +178,7 @@ function SegmentadorAvanzado({ grupos }) {
             return (
               <button key={i} type="button" onClick={() => setFiltros(f=>({...f,[campo]:boolVal}))}
                 style={{ padding:'3px 10px', borderRadius:20, fontSize:11, cursor:'pointer', fontWeight:active?700:400,
-                  background: active ? (boolVal===true?'var(--c-success)':boolVal===false?'var(--c-danger)':'var(--primary-fill)') : 'var(--bg-2)',
+                  background: active ? (boolVal===true?'var(--c-success-fill)':boolVal===false?'var(--c-danger-fill)':'var(--primary-fill)') : 'var(--bg-2)',
                   color: active ? '#fff' : 'var(--text)', border: active ? 'none' : '1px solid var(--border)' }}>
                 {v ?? 'Indiferente'}
               </button>

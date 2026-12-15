@@ -34,19 +34,20 @@ Radios premium · Aire visual»*.
 |---|---|---|
 | `--primary` | `#6D4AFF` | `#8B7CFF` |
 | `--primary-hover` | `#5A3AEF` | `#A195FF` |
-| `--primary-soft` | `#EDEBFF` | `#241D45` |
+| `--primary-soft` | `#E3DFFF` | `#241D45` |
 | `--primary-dark` | `#8B5CFF` | `#6D5DFB` |
+| `--primary-fill` | `#6D4AFF` | `#6D4AFF` |
 | `--primary-glow` | `rgba(109,74,255,0.2)` | `rgba(139,124,255,0.25)` |
-| `--gradient` | `linear-gradient(135deg, #6D4AFF 0%, #8B5CFF 100%)` | — |
+| `--gradient` | `linear-gradient(135deg, #6D4AFF 0%, #5A3AEF 100%)` | — |
 
 ### Fondos, superficies, bordes y texto
 
 | Token | Light | Dark |
 |---|---|---|
-| `--bg` / `--bg-2` | `#F8F8FB` / `#F0F1F7` | `#08090D` / `#0E1016` |
-| `--surface` / `--surface-raised` | `#FFFFFF` / `#FFFFFF` | `#141720` / `#191D28` |
-| `--sidebar-bg` / `--sidebar-border` | `#FFFFFF` / `#E5E7EB` | `#0B0D12` / `#1A1F2E` |
-| `--border` / `--border-med` / `--border-strong` | `#E5E7EB` / `#D1D5DB` / `#9CA3AF` | `#252A36` / `#343A49` / `#4A5268` |
+| `--bg` / `--bg-2` | `#E9EAEF` / `#DEE0E8` | `#09080D` / `#100E16` |
+| `--surface` / `--surface-raised` | `#F7F7F9` / `#FFFFFF` | `#171420` / `#1D1928` |
+| `--sidebar-bg` / `--sidebar-border` | `#F4F4F7` / `#E5E7EB` | `#0D0B12` / `#1F1A2E` |
+| `--border` / `--border-med` / `--border-strong` | `#D8DAE2` / `#C4C7D3` / `#9CA3AF` | `#292536` / `#393449` / `#524A68` |
 | `--text` / `--text-2` | `#111827` / `#4B5563` | `#F9FAFB` / `#D5D9E3` |
 | `--text-muted` / `--text-faint` | `#6B7280` / `#9CA3AF` | `#A6AFBF` / `#7A8396` |
 
@@ -54,13 +55,15 @@ Radios premium · Aire visual»*.
 
 | Semántico | Light | Dark |
 |---|---|---|
-| `--c-success` | `#15803D` / `#EAFBF1` / `rgba(34,197,94,0.25)` | `#22C55E` / `#123322` / `rgba(34,197,94,0.2)` |
-| `--c-warning` | `#B45309` / `#FFF7E6` / `rgba(245,158,11,0.25)` | `#F59E0B` / `#3A2910` / `rgba(245,158,11,0.2)` |
-| `--c-danger` | `#DC2626` / `#FEECEC` / `rgba(239,68,68,0.25)` | `#EF4444` / `#3A1518` / `rgba(239,68,68,0.2)` |
-| `--c-info` | `#1D4ED8` / `#EAF2FF` / `rgba(59,130,246,0.25)` | `#3B82F6` / `#12233F` / `rgba(59,130,246,0.2)` |
-| `--c-purple` | `#6D4AFF` / `#EDEBFF` / `rgba(109,74,255,0.25)` | `#A78BFA` / `#241D45` / `rgba(167,139,250,0.2)` |
+| `--c-success` | `#166534` / `#DFF5E7` / `rgba(34,197,94,0.25)` | `#22C55E` / `#123322` / `rgba(34,197,94,0.2)` |
+| `--c-warning` | `#92400E` / `#FCEFD3` / `rgba(245,158,11,0.25)` | `#F59E0B` / `#3A2910` / `rgba(245,158,11,0.2)` |
+| `--c-danger` | `#B91C1C` / `#FBD9D9` / `rgba(239,68,68,0.25)` | `#F87171` / `#3A1518` / `rgba(239,68,68,0.2)` |
+| `--c-info` | `#1D4ED8` / `#DCE8FD` / `rgba(59,130,246,0.25)` | `#60A5FA` / `#12233F` / `rgba(59,130,246,0.2)` |
+| `--c-purple` | `#6D4AFF` / `#E3DFFF` / `rgba(109,74,255,0.25)` | `#A78BFA` / `#241D45` / `rgba(167,139,250,0.2)` |
 | `--c-muted` | `#6B7280` | `#7C8494` |
-| Nav activa | bg `#EDEBFF`, texto/icono `#6D4AFF` | bg `#241D45`, texto `#F9FAFB`, icono `#8B7CFF` |
+| Nav activa | bg `#E1DCFF`, texto `#5A3AEF`, icono `#6D4AFF` | bg `#241D45`, texto `#F9FAFB`, icono `#8B7CFF` |
+
+- **Fills con texto blanco:** `--c-success-fill` `#166534` · `--c-warning-fill` `#92400E` · `--c-danger-fill` `#B91C1C`, iguales en ambos temas (en light coinciden con el texto semántico; en dark son el paso oscuro del par, para texto blanco ≥4.9:1).
 
 ## 3. Forma Tahoe — radios, sombras y transiciones
 

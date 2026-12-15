@@ -33,7 +33,7 @@ const S = {
     borderRadius:14, color:'#F7F8FC', outline:'none', transition:'border-color .18s, background .18s, box-shadow .18s',
     boxSizing:'border-box', fontFamily:'inherit', boxShadow:'inset 0 1px 2px rgba(0,0,0,.16)' },
   btnPrimary: { width:'100%', minHeight:48, padding:'13px', fontSize:15, fontWeight:700,
-    background:'linear-gradient(135deg,#7C6BFF 0%,#6253E7 100%)',
+    background:'var(--gradient)',
     color:'white', border:'1px solid rgba(255,255,255,.16)', borderRadius:14,
     cursor:'pointer', transition:'transform .16s, filter .16s, box-shadow .16s', letterSpacing:'-.1px',
     boxShadow:'0 10px 24px rgba(91,75,220,.28), inset 0 1px 0 rgba(255,255,255,.18)' },
@@ -52,7 +52,7 @@ const S = {
     borderRadius:14, color:'#F7F8FC', fontSize:14, fontWeight:600,
     cursor:'pointer', transition:'all .2s', display:'flex',
     alignItems:'center', justifyContent:'center', gap:8, fontFamily:'inherit' },
-  link: { color:'#7C6FFF', fontWeight:600, textDecoration:'none' },
+  link: { color:'#8B7CFF', fontWeight:600, textDecoration:'none' },
   footerLinks: { display:'flex', justifyContent:'center', gap:16,
     paddingTop:16, borderTop:'1px solid rgba(255,255,255,0.05)' },
   footerLink: { fontSize:12, color:'#A6AFBF', textDecoration:'none' },
@@ -307,7 +307,7 @@ export default function Login() {
               type="email" required disabled={loading} value={email}
               onChange={e=>setEmail(e.target.value)} placeholder="vos@iglesia.com"
               style={S.input}
-              onFocus={e=>e.target.style.borderColor='#6B5CFF'}
+              onFocus={e=>e.target.style.borderColor='#8B7CFF'}
               onBlur={e=>e.target.style.borderColor='rgba(255,255,255,0.08)'}/>
           </div>
           <div style={{marginBottom:22, position:'relative'}}>
@@ -322,7 +322,7 @@ export default function Login() {
                 type={showPass?'text':'password'} required disabled={loading} value={password}
                 onChange={e=>setPassword(e.target.value)} placeholder="••••••••"
                 style={{...S.input, paddingRight:44}}
-                onFocus={e=>e.target.style.borderColor='#6B5CFF'}
+                onFocus={e=>e.target.style.borderColor='#8B7CFF'}
                 onBlur={e=>e.target.style.borderColor='rgba(255,255,255,0.08)'}/>
               <button type="button" onClick={()=>setShowPass(!showPass)}
                 style={{position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',
@@ -337,7 +337,7 @@ export default function Login() {
           <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A8AFBF',cursor:'pointer'}}>
             <input type="checkbox" checked={rememberMe} disabled={loading}
               onChange={e=>setRememberMe(e.target.checked)}
-              style={{width:17,height:17,accentColor:'#6B5CFF',cursor:'pointer'}} />
+              style={{width:17,height:17,accentColor:'#8B7CFF',cursor:'pointer'}} />
             <span>{t('rememberMe')}</span>
           </label>
           <button type="submit" disabled={loading}
