@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Icons from '../components/Icons.jsx'
 import { useOrientation } from '../hooks/useOrientation.js'
+import { usePlan } from '../hooks/usePlan.js'
 import Menu from '../components/Menu.jsx'
 import BtnNotificaciones from '../components/BtnNotificaciones.jsx'
 import { apiFetch, getStoredContext } from '../services/api.js'
@@ -981,9 +982,11 @@ function SuscripcionTab() {
 
 export default function Configuracion() {
   const t = makeI18n(I18N)
-  const categorias = getCategorias(t)
+  const { tiene } = usePlan()
+  const categorias = getCategorias(t).map(cat => ({ ...cat, secciones: cat.secciones.filter(s => s.key !== 'backup' || tiene('backup')) }))
   const { isPhone } = useOrientation()
   const [sec, setSec]         = useState(() => new URLSearchParams(window.location.search).get('sec') || 'general')
+  useEffect(() => { if (sec === 'backup' && !tiene('backup')) setSec('seguridad') }, [sec, tiene])
   const [config, setConfig]   = useState({})
   const [form, setForm]       = useState({})
   const [msg, setMsg]         = useState(null)
@@ -1584,7 +1587,7 @@ export default function Configuracion() {
               </>}
 
               {/* BACKUP */}
-              {sec==='backup' && <>
+              {sec==='backup' && tiene('backup') && <>
                 <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:20}}>{t('backupDescripcion')}</p>
                 {backupInfo && (
                   <>

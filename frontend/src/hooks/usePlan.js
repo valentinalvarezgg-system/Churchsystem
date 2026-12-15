@@ -5,13 +5,14 @@ import { normalizeCommercialPlan, resolveAccessTier } from '../lib/commercialPla
 const FALLBACK = {
   STARTER:[
     'dashboard','personas','grupos','perfil','checkin',
-    'comunicados','seguimiento','discipulado','analytics',
+    'comunicados','seguimiento','discipulado','users',
   ],
   PRO:[
     'dashboard','personas','grupos','perfil','checkin',
     'comunicados','seguimiento','discipulado','analytics',
     'asistencia','calendario','mensajes','alertas',
     'reportes','historial','consolidacion','configuracion',
+    'backup',
   ],
   MAX:[
     'dashboard','personas','grupos','perfil','checkin',

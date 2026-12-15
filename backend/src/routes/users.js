@@ -5,6 +5,8 @@ import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { getPublicContactEmail } from '../lib/contact-mail.js'
 import { registrar } from '../utils/auditoria.js'
 import { sendNotificationEmail } from '../lib/email.js'
+import { getSeatsLimit } from '../lib/billing.js'
+import { effectivePlanDetail } from '../middlewares/plan.js'
 
 const router = Router()
 const ADMIN = requireRol('PASTOR_GENERAL')
@@ -40,6 +42,15 @@ router.post('/', requireAuth, ADMIN, async (req, res) => {
     [email.toLowerCase(), req.user.iglesiaId]
   )
   if (exists) return res.status(409).json({ error: 'Email ya registrado' })
+
+  const { plan: tierEfectivo } = await effectivePlanDetail(req.user.iglesiaId, req.user.plan)
+  const seatsLimit = getSeatsLimit(req.user.plan, tierEfectivo)
+  if (seatsLimit !== null) {
+    const cuenta = await pgOne('SELECT COUNT(*)::int AS n FROM "User" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL', [req.user.iglesiaId])
+    if ((cuenta?.n || 0) >= seatsLimit) {
+      return res.status(403).json({ error: 'Límite de usuarios de tu plan alcanzado', code: 'SEATS_LIMIT', seatsLimit })
+    }
+  }
 
   const hash = await bcrypt.hash(password, 10)
   const roleId = await ensureRoleId(rol)

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
 import { apiFetch, getStoredContext, getUser } from '../services/api.js'
 import { useDevice } from '../hooks/useDevice.js'
+import { usePlan } from '../hooks/usePlan.js'
 import { useRealtimeQuery } from '../hooks/useRealtimeQuery.js'
 import { AnalyticsContenido } from './Analytics.jsx'
 import { hapticTap } from '../lib/native.js'
@@ -200,6 +201,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
 export default function Dashboard({ initialTab }) {
   const navigate   = useNavigate()
   const user       = getUser()
+  const { tiene: tieneModulo } = usePlan()
   const ori = useDevice()
   const { data: overview, loading, error } = useRealtimeQuery('stats-overview', () => apiFetch('/stats/overview'), [], { intervalMs: ori.isPhone ? 15000 : 10000 })
   // Hub: Resumen (dashboard clásico) + Analytics (fusionado con la ex
@@ -208,6 +210,7 @@ export default function Dashboard({ initialTab }) {
     const p = initialTab || new URLSearchParams(window.location.search).get('tab')
     return p === 'analytics' || p === 'premium' ? 'analytics' : 'resumen'
   })
+  useEffect(() => { if (tabHub === 'analytics' && !tieneModulo('analytics')) setTabHub('resumen') }, [tabHub, tieneModulo])
   const lang = (localStorage.getItem('church_lang') || user?.idioma || getStoredContext().lang || 'es').slice(0, 2)
   const copy = DASH_I18N[lang] || DASH_I18N.es
   const txt = key => copy[key] || DASH_I18N.es[key] || key
@@ -250,7 +253,7 @@ export default function Dashboard({ initialTab }) {
 
         {/* ── Tabs del hub ─────────────────────────────────────────── */}
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
-          {[['resumen',Icons.Dashboard,txt('tabResumen')],['analytics',Icons.Reports,txt('tabAnalytics')]].map(([id,Ic,lbl])=>(
+          {[['resumen',Icons.Dashboard,txt('tabResumen')],['analytics',Icons.Reports,txt('tabAnalytics')]].filter(([id])=>id!=='analytics'||tieneModulo('analytics')).map(([id,Ic,lbl])=>(
             <button key={id} type="button" onClick={()=>{setTabHub(id); hapticTap()}}
               style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 16px',borderRadius:20,fontSize:13,fontWeight:700,cursor:'pointer',minHeight:38,border:`1px solid ${tabHub===id?'var(--primary)':'var(--border)'}`,background:tabHub===id?'var(--primary-soft)':'transparent',color:tabHub===id?'var(--primary)':'var(--text-2)'}}>
               <Ic size={16} />{lbl}
@@ -539,7 +542,7 @@ export default function Dashboard({ initialTab }) {
         </div>
         </>)}
 
-        {tabHub==='analytics' && <AnalyticsContenido />}
+        {tabHub==='analytics' && tieneModulo('analytics') && <AnalyticsContenido />}
       </main>
     </div>
   )

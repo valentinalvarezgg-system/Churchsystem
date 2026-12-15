@@ -87,9 +87,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Advanced scale for leadership with automation.',
     },
     features: {
-      es: ['Todo Pro', 'Usuarios y permisos', 'Excel + IA', 'Asistente IA', '1.500 WhatsApp incluidos'],
-      pt: ['Tudo do Pro', 'Usuários e permissões', 'Excel + IA', 'Assistente IA', '1.500 WhatsApp incluídos'],
-      en: ['Everything in Pro', 'Users and permissions', 'Excel + AI', 'AI assistant', '1,500 WhatsApp included'],
+      es: ['Todo Pro', 'Permisos avanzados', 'Excel + IA', 'Asistente IA', '1.500 WhatsApp incluidos'],
+      pt: ['Tudo do Pro', 'Permissões avançadas', 'Excel + IA', 'Assistente IA', '1.500 WhatsApp incluídos'],
+      en: ['Everything in Pro', 'Advanced permissions', 'Excel + AI', 'AI assistant', '1,500 WhatsApp included'],
     },
   },
   CHURCH_100: {

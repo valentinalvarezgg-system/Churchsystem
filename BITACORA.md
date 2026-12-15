@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Definición de planes 10/10: asientos reales, tiers corregidos y tabla honesta — 2026-12-15
+
+**Estado actual:** implementada la definición que pide la evaluación anterior (58/100), sin cambiar los precios decididos (0/12/19/25/129/249/499). Diferenciación real y exigible: asientos por plan con enforcement backend, analytics y backup desde Pro, permisos finos solo Max, y la tabla de `/descargar` corregida (seguimiento es STARTER). Sin campos inventados: NO se agregaron sedes ni soportes que el producto no tiene.
+
+### Cambios aplicados
+- `backend/src/lib/billing.js`: nuevo `seatsLimit` por plan (Free 1 · Starter 3 · Pro 10 · Max 25 · Church* ilimitado `null`) + helper `getSeatsLimit(planKey, effectiveTier)` (el trial PRO nunca baja del piso de su tier) y `seatsLimit` en el catálogo público de planes.
+- Enforcement de asientos: `POST /users` (`routes/users.js`) y el alta por token a iglesia existente (`routes/registro.js`) cuentan usuarios activos y frenan con `403 { code: 'SEATS_LIMIT', seatsLimit }` al llegar al límite. Los caminos de primera cuenta (registro de iglesia nueva, OAuth find-or-create, setup local) quedan exentos por construcción (cuenta en 0).
+- Tiers alineados en los 3 espejos (`backend/src/middlewares/plan.js`, `frontend/src/hooks/usePlan.js` FALLBACK, `UpgradeGate.jsx` MOD_PLAN): `analytics` STARTER→PRO, `backup` MAX→PRO (queda en MAX por inclusión), `users` queda STARTER en todos (manda el límite de asientos, no el acceso a la página).
+- Gates UI reales: `/users` y `/permisos` envueltos en `UpgradeGate` (`permisos` solo MAX); tab Analytics del Dashboard oculta/saltada sin el módulo (redirect a Resumen); sección Backup de Configuración oculta + redirect a Seguridad sin el módulo.
+- Textos comerciales alineados: `Permisos avanzados` solo en Max (commercialPlans es/pt/en, cards y TEXT de la landing, registro); la tabla de `/descargar` suma la fila **Usuarios (asientos)**, separa **Seguimiento y discipulado** (✓ desde Free, tier STARTER) de **Mensajes y alertas** (PRO+), renombra **Reportes y Analytics** (PRO+) y agrega **Backup automático de datos** (PRO+ y todo Congregacional).
+
+### Verificación
+- Nuevo `backend/tests/plan-seats.test.js` (patrón terminos-http + parche async del server replicado en el harness: sin él, un throw dejaba la respuesta abierta y el test colgaba): Starter en el límite (3) → 403 `SEATS_LIMIT`; Max (1/25) → 201. Encontrado y corregido en el proceso: el DDL mínimo del test sin `apellido`/`cultoDia` y el orden de creación de la tabla `User` en la suite compartida (`ALTER … ADD COLUMN IF NOT EXISTS`).
+- Suite backend completa en PG efímero (binarios del template): **36/36 verde** (`--test-concurrency=1`, timeout por test). `pnpm build` frontend OK.
+- **Producción**: mirror completo de `backend/src/` + dist a `~/.local/church-system` (backups `*.pre-seats.bak`), restart launchd, health OK; en público: fila de asientos/seguimiento/backup en `/descargar`, “Permisos avanzados” en home, `/users` sin token 401. PG efímero detenido y borrado.
+
+### Pendiente / notas
+- Sedes/multi-iglesia como límite vendible sigue **sin** implementarse (no hay entidad sede): si se quiere cobrar por sede, hace falta el campo + enforcement primero; hoy Congregacional se diferencia por asientos ilimitados, backup y volumen WhatsApp/SMS.
+- El margen de WhatsApp al límite de uso sigue fino en Max/Church (ver evaluación previa); los asientos no cambian esa economía.
+
+---
+
 ## Evaluación de pricing: opciones por plan para diferenciar y justificar (sin cambios de código) — 2026-12-15
 
 **Estado actual:** evaluación estructurada (comando Eval) de la arquitectura de planes: la página publica bien, pero el pricing tiene dominancia entre segmentos que hay que decidir. Sin cambios de código en esta vuelta; decisión pendiente del usuario.

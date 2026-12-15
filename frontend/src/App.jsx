@@ -202,9 +202,9 @@ export default function App() {
           <Route path="/mi-perfil"     element={<ProtectedRoute roles={APP_ROLES}   element={<MiPerfil />} />} />
           <Route path="/asistente-ia"  element={<ProtectedRoute roles={AUDIT_ROLES} element={<AsistenteIA />} />} />
           <Route path="/configuracion" element={<ProtectedRoute roles={ADMIN_ROLES} element={<Configuracion />} />} />
-          <Route path="/permisos"      element={<ProtectedRoute roles={ADMIN_ROLES} element={<GestionPermisos />} />} />
+          <Route path="/permisos"      element={<ProtectedRoute roles={ADMIN_ROLES} element={<UpgradeGate modulo="permisos"><GestionPermisos /></UpgradeGate>} />} />
           <Route path="/organizacion"  element={<ProtectedRoute roles={['PASTOR_GENERAL','PASTOR_CULTO']} element={<ConfiguracionOrganizacion />} />} />
-          <Route path="/users"         element={<ProtectedRoute roles={ADMIN_ROLES} element={<Users />} />} />
+          <Route path="/users"         element={<ProtectedRoute roles={ADMIN_ROLES} element={<UpgradeGate modulo="users"><Users /></UpgradeGate>} />} />
           <Route path="/promo-codes"   element={<ProtectedRoute roles={['GODMODE']} element={<PromoCodes />} />} />
           <Route path="/vault"         element={<ProtectedRoute roles={['GODMODE']} element={<GodMode />} />} />
           <Route path="/godmode"       element={<ProtectedRoute roles={['GODMODE']} element={<GodMode />} />} />

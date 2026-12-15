@@ -48,6 +48,7 @@ export const COMMERCIAL_PLANS = {
     personas: 50,
     includedWhatsApp: 0,
     includedSms: 0,
+    seatsLimit: 1,
     labels: { es: 'Free', pt: 'Free', en: 'Free' },
     descriptions: {
       es: 'Para probar Church System sin riesgo.',
@@ -67,6 +68,7 @@ export const COMMERCIAL_PLANS = {
     personas: 150,
     includedWhatsApp: 150,
     includedSms: 0,
+    seatsLimit: 3,
     labels: { es: 'Starter', pt: 'Starter', en: 'Starter' },
     descriptions: {
       es: 'Base operativa para líderes y equipos pastorales.',
@@ -86,6 +88,7 @@ export const COMMERCIAL_PLANS = {
     personas: 500,
     includedWhatsApp: 500,
     includedSms: 0,
+    seatsLimit: 10,
     labels: { es: 'Pro', pt: 'Pro', en: 'Pro' },
     descriptions: {
       es: 'Operación semanal completa para liderazgo activo.',
@@ -105,6 +108,7 @@ export const COMMERCIAL_PLANS = {
     personas: 1000,
     includedWhatsApp: 1500,
     includedSms: 50,
+    seatsLimit: 25,
     labels: { es: 'Max', pt: 'Max', en: 'Max' },
     descriptions: {
       es: 'Escala avanzada para liderazgo con automatización.',
@@ -124,6 +128,7 @@ export const COMMERCIAL_PLANS = {
     personas: 100,
     includedWhatsApp: 2000,
     includedSms: 100,
+    seatsLimit: null,
     labels: { es: 'Church 100', pt: 'Church 100', en: 'Church 100' },
     descriptions: {
       es: 'Iglesias pequeñas con operación y comunicación activa.',
@@ -143,6 +148,7 @@ export const COMMERCIAL_PLANS = {
     personas: 500,
     includedWhatsApp: 8000,
     includedSms: 300,
+    seatsLimit: null,
     labels: { es: 'Church 500', pt: 'Church 500', en: 'Church 500' },
     descriptions: {
       es: 'Iglesias medianas con seguimiento, reportes y comunicación fuerte.',
@@ -162,6 +168,7 @@ export const COMMERCIAL_PLANS = {
     personas: 1000,
     includedWhatsApp: 20000,
     includedSms: 800,
+    seatsLimit: null,
     labels: { es: 'Church 1000+', pt: 'Church 1000+', en: 'Church 1000+' },
     descriptions: {
       es: 'Iglesias grandes o multisede con operación integral.',
@@ -254,6 +261,17 @@ export function getPlanPrice(planKey, currency = 'USD') {
   }
 }
 
+// Asientos (usuarios) por plan. null = ilimitado (segmento congregacional).
+// El trial efectivo PRO nunca baja del piso de su tier efectivo.
+export function getSeatsLimit(planKey, effectiveTier) {
+  const plan = getCommercialPlan(planKey)
+  if (plan?.key?.startsWith('CHURCH_')) return null
+  const byTier = { STARTER: 3, PRO: 10, MAX: 25 }
+  const own = plan?.seatsLimit ?? byTier[resolveAccessTier(planKey)] ?? 3
+  const floor = byTier[String(effectiveTier || '').toUpperCase()] || 0
+  return Math.max(own, floor)
+}
+
 export function getPlanCatalog({ country = 'AR', language } = {}) {
   const countryInfo = normalizeCountry(country)
   const lang = normalizeLanguage(language, countryInfo)
@@ -271,6 +289,7 @@ export function getPlanCatalog({ country = 'AR', language } = {}) {
       personas: plan.personas,
       includedWhatsApp: plan.includedWhatsApp,
       includedSms: plan.includedSms,
+      seatsLimit: plan.seatsLimit ?? null,
       precio: price.amount,
       currency: price.currency,
       country: countryInfo.code,

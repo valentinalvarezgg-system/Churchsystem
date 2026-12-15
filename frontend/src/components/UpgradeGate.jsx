@@ -13,13 +13,14 @@ const MOD_PLAN = {
   // STARTER (y por ende PRO/MAX)
   dashboard:'STARTER', personas:'STARTER', grupos:'STARTER', perfil:'STARTER',
   checkin:'STARTER', comunicados:'STARTER', seguimiento:'STARTER',
-  discipulado:'STARTER', analytics:'STARTER',
+  discipulado:'STARTER', users:'STARTER',
   // PRO (y MAX)
   asistencia:'PRO', calendario:'PRO', mensajes:'PRO', alertas:'PRO',
   reportes:'PRO', historial:'PRO', consolidacion:'PRO', configuracion:'PRO',
+  analytics:'PRO', backup:'PRO',
   // MAX solamente
-  users:'MAX', permisos:'MAX', 'excel-ia':'MAX', 'asistente-ia':'MAX',
-  backup:'MAX', premium:'MAX',
+  permisos:'MAX', 'excel-ia':'MAX', 'asistente-ia':'MAX',
+  premium:'MAX',
 }
 
 export default function UpgradeGate({ modulo, children }) {

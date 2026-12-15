@@ -6,7 +6,7 @@ export const PLANES = {
     nombre: 'Starter', precio: 29,
     modulos: [
       'dashboard','personas','grupos','perfil','checkin',
-      'comunicados','seguimiento','discipulado','analytics',
+      'comunicados','seguimiento','discipulado','users',
     ],
   },
   PRO: {
@@ -16,6 +16,7 @@ export const PLANES = {
       'comunicados','seguimiento','discipulado','analytics',
       'asistencia','calendario','mensajes','alertas',
       'reportes','historial','consolidacion','configuracion',
+      'backup',
     ],
   },
   MAX: {

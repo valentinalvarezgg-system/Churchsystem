@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import logger from '../lib/logger.js'
 import { pgExec, pgOne } from '../lib/pg.js'
-import { getPlanPrice, normalizeCountry, normalizeLanguage, normalizePlan, PLANES } from '../lib/billing.js'
+import { getPlanPrice, getSeatsLimit, normalizeCountry, normalizeLanguage, normalizePlan, PLANES } from '../lib/billing.js'
+import { effectivePlanDetail } from '../middlewares/plan.js'
 import { sendNotificationEmail, sendSystemEmail, buildSystemEmail } from '../lib/email.js'
 import { issueSession } from '../lib/sessions.js'
 
@@ -130,6 +131,19 @@ export async function crearCuentaHandler(req, res) {
            ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
           [iglesiaId, k, v]
         )
+      }
+    }
+
+    // Asientos: al sumarse a una iglesia existente por token, vale el límite
+    // del plan efectivo de esa iglesia (la iglesia nueva siempre empieza en 0).
+    if (!iglesiaCreada) {
+      const { plan: tierEfectivo } = await effectivePlanDetail(iglesiaId, selectedPlanKey)
+      const seatsLimit = getSeatsLimit(selectedPlanKey, tierEfectivo)
+      if (seatsLimit !== null) {
+        const cuenta = await pgOne('SELECT COUNT(*)::int AS n FROM "User" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL', [iglesiaId])
+        if ((cuenta?.n || 0) >= seatsLimit) {
+          return res.status(403).json({ error: 'Límite de usuarios de esta iglesia alcanzado', code: 'SEATS_LIMIT', seatsLimit })
+        }
       }
     }
 
