@@ -26,6 +26,29 @@
 
 ---
 
+## Puerta única del owner (P0): login server-side, bloqueo en /auth/login y cuenta dedicada --create — 2026-12-15
+
+**Estado actual:** implementada la P0 de la evaluación GodMode con decisiones explícitas de Valentín: implementar ahora, **una sola puerta** (el owner queda bloqueado desde `/auth/login`), se mantiene `/vault-login` como único alias público, y la cuenta dedicada propuesta es `owner@churchsystem.com.ar` (activación pendiente: la password la carga Valentín al prompt offline, nunca por chat). Veredicto rector del diseño: esconder rutas/código **no** protege (el JS de la SPA es descargable); las paredes reales son el re-chequeo DB por request (ya existía), la cuenta separada y que la sesión owner la emita solo el servidor tras verificar `es_superadmin`.
+
+### Cambios aplicados
+- Backend (commit `3949e94`): nuevo `POST /godmode/login` en `routes/godmode.js` — rate-limit 5/h por email, delay anti-timing como `/auth/login`, bcrypt compare y filtro `es_superadmin` en la misma decisión; **todo** fallo (no existe / no es owner / password mala) devuelve el mismo `401 AUTH_INVALID_CREDENTIALS` sin emitir sesión ni cookie; éxito emite sesión con `issueSession(..., {persistent:false})` y audita `LOGIN_OK`/`LOGIN_DENIED` en `godmode_audit`. En `routes/auth.js`, el login normal ahora rechaza a cualquier `es_superadmin` con ese mismo 401 genérico tras el bcrypt OK (el refresh no cambia: usa la sesión ya emitida por la puerta owner).
+- Scripts: `make-superadmin.mjs` suma `--create` — crea la cuenta owner dedicada en `GODMODE-ROOT` (rol/plan GODMODE, bcrypt costo 12) con password por prompt TTY oculto o `OWNER_PASSWORD` en el entorno (nunca argv); si el email ya existe aborta sin tocar la password; sin `--create` promueve como antes (ojo: promueve **moviendo** al usuario a GODMODE-ROOT). De paso se corrigió el import de `pg`/`bcryptjs` vía `requireFromBackend` (el script no corría desde la raíz del repo). `verify-qa-access.mjs` y `audit-objective.mjs` ahora loguean las cuentas godmode por `/godmode/login`.
+- Frontend (commit `8a36c70`, desde worktree limpio sobre `origin/master` porque el árbol principal tenía WIP ajeno en `Calendario.jsx`/`dist` que no se tocó): `GodModeLogin` llama `/godmode/login`, valida `es_superadmin && rol==='GODMODE'` antes de guardar el token (defensa en profundidad, la garantía es server-side), error único genérico y `<meta robots noindex>`; `App.jsx` deja solo `/vault-login` (fuera `/godmode/login` y `/app/godmode/login`); SW caché `v76→v77` y `dist` commiteado + deployado.
+
+### Verificación
+- Nuevo `backend/tests/godmode-http.test.js` (4 casos: owner entra y abre overview; usuario común con password correcta = mismo 401 que password mala, sin token; owner bloqueado en `/auth/login` y usuario común sí entra; overview 401 sin token / 403 token común) + `auth-http.test.js`: **8/8 en verde** en DB real compartida.
+- Producción: mirror actualizado solo con `auth.js`+`godmode.js` (diff = solo este cambio) + restart launchd, `/health` OK; probes: `POST /godmode/login` con creds falsas → 401 genérico, overview sin token → 401. `dist` público verificado: el chunk `GodModeLogin-*.js` servido contiene la llamada a `/godmode/login`; `/vault-login` → 200.
+
+### Incidente menor (resuelto el mismo día)
+- Al probar `make-superadmin.mjs` se invocó `scripts/seed-test-users.mjs --help`, que **ignora `--help` y ejecuta el seed**: sembró 24 cuentas QA (incluidas 2 superadmin) + 8 iglesias QA en la DB compartida alpha=prod (verificado por host/db). Se eliminaron todas (users 37–60, iglesias 34–41) y los superadmins volvieron a 0. Lección: no invocar scripts operativos sin leerlos antes.
+
+### Pendiente
+- **Activación (Valentín, offline):** `node scripts/make-superadmin.mjs owner@churchsystem.com.ar --create` y tipear la password al prompt oculto; guardar copia offline segura (por diseño no hay recupero web). Post-activación: login en `/vault-login`, verificar overview 200 y que `/auth/login` rechaza al owner.
+- Las copias de `GodModeLogin.jsx`/`App.jsx`/`sw.js` en el árbol principal quedaron pre-P0 (el commit entró por worktree): no commitearlas sin pull/rebase previo.
+- Sigue el roadmap: P1 transferencias en UI, P2 iglesias operables, P3 audit visible, P4 salud de servicios, P5 tickets cross-iglesia.
+
+---
+
 ## Evaluación GodMode (43/100) y roadmap de funciones útiles — 2026-12-15
 
 **Estado actual:** evaluada la GodMode actual contra los criterios de un panel operable para vender el SaaS. Conclusión: la base backend es sólida (guarda DB por request, audit, rate-limit), pero el panel está **inoperable** (0 superadmins en prod) y la UI desperdicia lo que el backend ya devuelve. Score ponderado **43/100 — FAIL** (umbral 70). Detalle y roadmap priorizado acá; sin cambios de código en esta entrada.
