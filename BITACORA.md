@@ -1,6 +1,14 @@
 # BITÁCORA — Church System
 ---
 
+## Limpieza de trazas de test en producción (solo test, datos reales intactos) — 2026-12-15
+
+**Estado actual:** producción quedó sin los restos de las sesiones de prueba, sin tocar cuentas reales. Inventario previo (solo lectura): 13 iglesias / 6 usuarios. Borrados con DELETE físico transaccional (hijos primero: sesiones → AuditLog → Configuracion → tickets → User → Iglesia): las 7 iglesias vacías de test («Auth Iglesia A» ×6 #15/#18/#26/#42/#46/#75 y «UI Test Iglesia» #17, todas con 0 usuarios/personas), la iglesia seed #1 «Iglesia Principal» con el usuario `admin@iglesia.com`, sus 4 sesiones y 20 filas de AuditLog asociadas, y el ticket #23 de broma («me duele la cabezahh»). Resultado verificado: 5 iglesias (GODHOUSE #2 con 199 personas y pago PayPal, GODHOUSE-test #3, raíz GodMode #50, Ivan #65 y Karina #71 — estos dos como testers QA según la entrada anterior) y 5 usuarios; ticket #24 (reporte real ya corregido en código) conservado a pedido. `/health` 200, sin restart (cambio solo de datos). Backup fresco previo a la limpieza (`backup-local.sh` OK local+R2, `churchsystem_20261215_180443`).
+
+**Nota operativa:** las cuentas borradas quedan con el email **libre para volver a registrarse** porque el DELETE es físico — el chequeo de unicidad de `POST /registro/crear` busca por email sin filtrar `deletedAt`, así que un soft-delete habría bloqueado el email para siempre (409). Para futuras limpiezas: siempre hard delete + backup previo.
+
+---
+
 ## Iglesias homónimas en GodMode: tag #id siempre visible + nombre sincronizado y obligatorio — 2026-12-15
 
 **Estado actual:** GodMode distingue iglesias con el mismo nombre (el tag `#id` se ve siempre junto al nombre en todas las secciones, selects y buscador) y la causa raíz quedó cerrada: el nombre real elegido en el wizard ahora se espeja a `"Iglesia".nombre` al guardar, el registro público exige nombre real (2–80) y ya no nacen iglesias genéricas por la web. Backfill aplicado en producción (3 iglesias renombradas desde Configuracion; queda 1 genérica sin wizard, distinguible por su `#id`).
