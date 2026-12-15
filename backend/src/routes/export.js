@@ -18,6 +18,33 @@ async function getConfig(iglesiaId) {
   return c
 }
 
+// Logo de la iglesia (config logo_url): solo http(s), rutas del sitio o
+// data:image acotado. Un logo caído/inválido nunca rompe el export.
+function safeLogoUrl(cfg) {
+  const u = String(cfg?.logo_url || '').trim()
+  if (!u) return ''
+  if (u.startsWith('data:image/')) return u.length <= 500000 ? u : ''
+  if (u.startsWith('/')) return u
+  try {
+    const parsed = new URL(u)
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : ''
+  } catch { return '' }
+}
+
+function escAttr(v) {
+  return String(v || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
+
+async function fetchLogoBuffer(url) {
+  if (!/^https?:\/\//.test(url)) return null
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(3000) })
+    if (!r.ok || !(r.headers.get('content-type') || '').startsWith('image/')) return null
+    const buf = Buffer.from(await r.arrayBuffer())
+    return buf.byteLength <= 2 * 1024 * 1024 ? buf : null
+  } catch { return null }
+}
+
 function buildPlanilla(personas, cfg, cultoNombre = '', fecha = '', asistenciaMap = null) {
   const nombreIglesia = cfg.nombre_iglesia || 'CULTO'
   const fechaStr = fecha || new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
@@ -144,6 +171,7 @@ router.get('/pdf/:tipo', requireAuth, async (req, res) => {
   const cfg = await getConfig(iglesiaId)
   const iglesia = cfg.nombre_iglesia || 'CULTO'
   const color = cfg.color_primario || '#2563EB'
+  const logoUrl = safeLogoUrl(cfg)
   const fechaHoy = new Date().toLocaleDateString('es-AR')
 
   let titulo = '', personas = [], asistMap = null
@@ -231,7 +259,7 @@ router.get('/pdf/:tipo', requireAuth, async (req, res) => {
 <body>
 <button class="print-btn" onclick="window.print()"> Imprimir / PDF</button>
 <div class="header">
-  <div><h1>${iglesia}</h1><h2>${titulo}</h2></div>
+  <div style="display:flex;align-items:center;gap:12px">${logoUrl ? `<img src="${escAttr(logoUrl)}" alt="" style="height:40px;max-width:160px;object-fit:contain">` : ''}<div><h1>${iglesia}</h1><h2>${titulo}</h2></div></div>
   <div class="header-r">${fechaHoy}<br>${personas.length} miembros${tipo === 'asistencia' ? `<br><strong>${presentes} presentes (${pct}%)</strong>` : ''}</div>
 </div>
 ${tipo === 'asistencia' ? `<div class="stats">
@@ -318,6 +346,7 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
   const cfg = await getConfig(iglesiaId)
   const iglesia = cfg.nombre_iglesia || 'Church System'
   const color = cfg.color_primario || '#2563EB'
+  const logoUrl = safeLogoUrl(cfg)
   const fechaHoy = new Date().toLocaleDateString('es-AR')
 
   let desde, hasta, titulo
@@ -383,6 +412,7 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
   // ?format=pdf → PDF real (antes el botón PDF descargaba el HTML con nombre .xlsx)
   if (req.query.format === 'pdf') {
     const safeColor = /^#[0-9a-f]{6}$/i.test(color) ? color : '#2563EB'
+    const logoBuf = await fetchLogoBuffer(logoUrl)
     const doc = new PDFDocument({ size: 'A4', margins: { top: 40, left: 40, bottom: 40, right: 40 } })
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader('Content-Disposition', `attachment; filename="reporte-${tipo}-${desde}.pdf"`)
@@ -393,8 +423,11 @@ router.get('/reporte/:tipo', requireAuth, async (req, res) => {
     const w = pageW - 80
 
     doc.rect(x0, 40, w, 64).fill(safeColor)
-    doc.fillColor('white').font('Helvetica-Bold').fontSize(20).text(iglesia, x0 + 16, 52, { width: w - 190 })
-    doc.font('Helvetica').fontSize(12).text(titulo, x0 + 16, 78, { width: w - 190 })
+    const textX = logoBuf ? x0 + 166 : x0 + 16
+    const textW = logoBuf ? w - 340 : w - 190
+    if (logoBuf) doc.image(logoBuf, x0 + 16, 52, { fit: [140, 40] })
+    doc.fillColor('white').font('Helvetica-Bold').fontSize(20).text(iglesia, textX, 52, { width: textW })
+    doc.font('Helvetica').fontSize(12).text(titulo, textX, 78, { width: textW })
     doc.fontSize(10).text(`Generado: ${fechaHoy}`, x0 + w - 170, 54, { width: 154, align: 'right' })
     doc.text(`${totalPersonas} miembros en total`, x0 + w - 170, 68, { width: 154, align: 'right' })
 
@@ -509,7 +542,7 @@ td{padding:7px 10px;border-bottom:1px solid #F8FAFC;color:#334155}
 <button class="print-btn" onclick="window.print()"> Imprimir / Guardar PDF</button>
 <div class="wrap">
   <div class="header">
-    <div><h1>Cultos ${iglesia}</h1><h2>${titulo}</h2></div>
+    <div style="display:flex;align-items:center;gap:12px">${logoUrl ? `<img src="${escAttr(logoUrl)}" alt="" style="height:44px;max-width:180px;object-fit:contain">` : ''}<div><h1>Cultos ${iglesia}</h1><h2>${titulo}</h2></div></div>
     <div class="header-r">Generado: ${fechaHoy}<br>${totalPersonas} miembros en total</div>
   </div>
   <div class="cards">

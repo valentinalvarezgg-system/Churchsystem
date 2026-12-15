@@ -16,6 +16,7 @@ async function getCtx(iglesiaId) {
     ultimosCultos,
     gruposTop,
     proximasAlertas,
+    seguimientosRecientes,
   ] = await Promise.all([
     pgOne(
       `SELECT
@@ -63,6 +64,15 @@ async function getCtx(iglesiaId) {
        LIMIT 10`,
       [iglesiaId]
     ),
+    pgMany(
+      `SELECT p."nombre", p."apellido", s."tipo", s."createdAt", s."proximoContacto"
+         FROM "Seguimiento" s
+         JOIN "Persona" p ON p.id=s."personaId" AND p."iglesiaId"=s."iglesiaId"
+        WHERE s."iglesiaId"=$1 AND s."deletedAt" IS NULL
+        ORDER BY s."createdAt" DESC NULLS LAST, s.id DESC
+        LIMIT 15`,
+      [iglesiaId]
+    ),
   ])
 
   return {
@@ -79,6 +89,7 @@ async function getCtx(iglesiaId) {
     ultimosCultos,
     gruposTop,
     proximasAlertas,
+    seguimientosRecientes,
   }
 }
 
@@ -207,6 +218,8 @@ Datos de la congregación:
 - Peticiones de oración activas: ${ctx.totales.oracionActiva}
 - Últimos cultos: ${ctx.ultimosCultos.map(c=>`${c.nombre}(${c.fecha}):${c.presentes}/${c.total}`).join(', ')||'ninguno'}
 - Grupos principales: ${ctx.gruposTop.map(g=>`${g.nombre}:${g.total}`).join(', ')||'ninguno'}
+- Visitantes y nuevos recientes: ${ctx.proximasAlertas.map(p=>`${p.nombre} ${p.apellido} (${p.estado})`).join(', ')||'ninguno'}
+- Seguimientos recientes: ${ctx.seguimientosRecientes.map(s=>`${s.nombre} ${s.apellido} — ${s.tipo} (${String(s.createdAt).slice(0,10)})`).join(', ')||'ninguno'}
 Respondé en español rioplatense, de forma cálida y pastoral. Sé concreto y útil.`
 
   const messages = [

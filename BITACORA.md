@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## P1 cerrado: PDF con logo, contexto histórico IA, recurrencias y versiones verificadas — 2026-12-15
+
+**Estado actual:** ejecutado el plan Fase 2 (P1) del roadmap diagnosticado por subagentes, previa verificación de lo ya hecho para no reconstruir. P1#4, #5, #6 y #7 quedan completados y marcados en la tabla del roadmap; P2 sigue con #8 ampliado y #9/#11 bloqueados externamente.
+
+### Cambios aplicados
+- **PDF/HTML con logo** (`backend/src/routes/export.js`): helper `safeLogoUrl` (solo http/https, rutas del sitio o `data:image` ≤500k, con escape de atributo) + `fetchLogoBuffer` (timeout 3s, solo imágenes ≤2MB; cualquier fallo cae a texto y nunca rompe el export). Logo en la cabecera del HTML imprimible de `/pdf/:tipo`, del HTML de `/reporte/:tipo`, y embebido con `doc.image` en el PDF real (`?format=pdf`, con desplazamiento de textos si hay logo; data: no se fetch-ea, va solo en HTML).
+- **Contexto histórico en IA** (`backend/src/routes/ia.js`): el contexto ya traía últimos cultos y conteos; se agregan `visitantes/nuevos recientes` (la query `proximasAlertas` existía pero nunca llegaba al prompt) y `seguimientosRecientes` (últimos 15 por `createdAt` desc, tenant-scoped, con persona/tipo/fecha), inyectados en el system prompt con topes existentes.
+- **Verificados, sin código nuevo:** P1#5 recurrencias (expansión en `eventos.js` + select/fin/badge en Calendario) y P1#7 versiones (root y frontend en `3.2.1-beta`). Filas del roadmap actualizadas a ✅ con nota (la de versiones decía 2.8.1→2.9.5, texto stantio).
+- Nuevo `backend/tests/export-logo.test.js`: logo data-URI presente en ambos HTML imprimibles y PDF real válido (%PDF) con fallback a texto. Encontrado en el proceso: el DDL mínimo compartido entre suites (`User` sin `apellido` creada por otra prueba) — el test ahora agrega columnas con `ALTER … IF NOT EXISTS` y usa delete+insert en vez de `ON CONFLICT` (la tabla compartida puede no tener el unique).
+
+### Verificación
+- Suite backend completa en PG efímero fresco: **43/43 verde** (`--test-concurrency=1`); sintaxis export/ia OK en todas las copias. PG detenido y borrado.
+- **Producción**: `export.js` e `ia.js` copiados a `~/.local/church-system` (backups `*.pre-p1.bak`), restart launchd, health OK; en público home 200 y `/export/pdf/membresia` sin token 401 (ruta intacta). Template/payloads sincronizados.
+- Sin cambios de frontend en esta fase (el logo se lee de la config que la UI de Apariencia ya edita): no hizo falta rebuild de dist.
+
+### Pendiente / notas
+- Fase 3 sigue según plan: ampliar testing backend a personas/pagos (patrón existente, sin runner nuevo) tras P0/P1 estables — rutas de personas/pagos sin tests dedicados hoy.
+- #9 WhatsApp templates (Meta + número verificado) y #11 Finanzas/Oración (decisión legal) permanecen bloqueados por fuera del código; #10 iOS nativo recién tras sign-off de Capacitor/certificados.
+
+---
+
 ## P0 cerrado: i18n completo en Calendario + Estadísticas por culto — 2026-12-15
 
 **Estado actual:** ejecutadas Fase 0 (auditoría) y Fase 1 (P0) del plan de roadmap diagnosticado por subagentes, con verificación previa de qué ya estaba hecho para no reconstruir nada. Calendario quedó 100% i18n (es/pt/en) y Asistencia ganó comparativo + ausencias habituales reales desde el backend.
@@ -4373,10 +4394,10 @@ UPDATE "User" SET "es_superadmin"=true, "rol"='GODMODE', "plan"='GODMODE' WHERE 
 
 | # | Tarea | Notas |
 |---|-------|-------|
-| 4 | PDF con logo en Reportes | `export.js` + `Reportes.jsx` |
-| 5 | Recurrencias en Eventos | `eventos.js` + `Calendario.jsx` |
-| 6 | Contexto histórico en IA | `ia.js` — incluir asistencias + seguimientos recientes |
-| 7 | Versión sincronizada en package.json | Hoy fija en `2.8.1`, debería ser `2.9.5` |
+| ~~4~~ | ~~PDF con logo en Reportes~~ | ~~`export.js` + `Reportes.jsx`~~ | ✅ Completado — `logo_url` en HTML imprimible y PDF real (fallback sin logo), 2026-12-15 |
+| ~~5~~ | ~~Recurrencias en Eventos~~ | ~~`eventos.js` + `Calendario.jsx`~~ | ✅ Completado — expansión en backend + UI en Calendario (select, fin, badge), verificado 2026-12-15 |
+| ~~6~~ | ~~Contexto histórico en IA~~ | ~~`ia.js` — incluir asistencias + seguimientos recientes~~ | ✅ Completado — últimos cultos ya estaban; se agregan visitantes recientes + seguimientos recientes (tope 15), 2026-12-15 |
+| ~~7~~ | ~~Versión sincronizada en package.json~~ | ~~Hoy fija en `2.8.1`, debería ser `2.9.5`~~ | ✅ Completado — root y frontend en `3.2.1-beta` (verificado 2026-12-15; la fila quedó stantia) |
 
 ### P2 — Cuando P0/P1 estén cerrados
 
