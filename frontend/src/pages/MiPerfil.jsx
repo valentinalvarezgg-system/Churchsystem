@@ -14,6 +14,11 @@ const ROL_LABELS = {
   LIDER: 'Líder',
 }
 
+const PLAN_LABELS = {
+  FREE: 'Free', STARTER: 'Starter', PRO: 'Pro', MAX: 'Max',
+  CHURCH_100: 'Church 100', CHURCH_500: 'Church 500', CHURCH_1000: 'Church 1000+',
+}
+
 export default function MiPerfil() {
   const navigate = useNavigate()
   const [perfil, setPerfil]   = useState(null)
@@ -21,6 +26,8 @@ export default function MiPerfil() {
   const [msg, setMsg]         = useState(null)
   const [tab, setTab]         = useState('datos')
   const [backupInfo, setBackupInfo] = useState(null)
+  const [suscripcion, setSuscripcion] = useState(null)
+  const [ultimoPago, setUltimoPago] = useState(null)
   const [awaitingCode, setAwaitingCode] = useState(false)
   const [deleteModal, setDeleteModal] = useState(false)
   const [deletePass, setDeletePass]   = useState('')
@@ -29,6 +36,8 @@ export default function MiPerfil() {
   useEffect(()=>{
     apiFetch('/mi-perfil').then(p=>{ setPerfil(p); setForm(f=>({...f,nombre:p.nombre||''})) }).catch(()=>{})
     apiFetch('/backup/info').then(b=>setBackupInfo(b)).catch(()=>{})
+    apiFetch('/subscriptions/billing-estado').then(setSuscripcion).catch(()=>{})
+    apiFetch('/subscriptions/historial').then(h=>setUltimoPago(h?.historial?.[0] || null)).catch(()=>{})
   },[])
 
   async function handleSave(e) {
@@ -55,6 +64,13 @@ export default function MiPerfil() {
   }
 
   if (!perfil) return <div className="layout"><Menu /><main className="main"><div className="empty"><p>Cargando...</p></div></main></div>
+
+  const planActual = suscripcion ? (PLAN_LABELS[suscripcion.planPago || suscripcion.efectivePlan] || suscripcion.planPago || suscripcion.efectivePlan || '—') : '—'
+  const estadoSusTxt = !suscripcion ? '' : suscripcion.suscActiva
+    ? `Activa · vence ${suscripcion.suscVence || ''}`
+    : suscripcion.enGracia ? 'En período de gracia'
+    : suscripcion.enTrial ? `Trial · ${suscripcion.diasTrial} días restantes`
+    : 'Sin suscripción activa'
 
   return (
     <div className="layout">
@@ -93,6 +109,29 @@ export default function MiPerfil() {
                   ))}
                 </div>
                 <p style={{fontSize:11,color:'var(--text-muted)',textAlign:'center',margin:0,lineHeight:1.5}}>Respaldos vía <strong>Neon</strong> · <code>pg_dump</code></p>
+              </div>
+            )}
+            {perfil.rol==='PASTOR_GENERAL'&&suscripcion&&(
+              <div className="card">
+                <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>Suscripción</h3>
+                <div style={{display:'flex',gap:12,alignItems:'center',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                  <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:38,height:38,borderRadius:10,background:'var(--primary-soft)',flexShrink:0}}><Icons.Premium size={18} color="var(--primary)" /></span>
+                  <div>
+                    <div style={{fontSize:20,fontWeight:800,color:'var(--primary)',lineHeight:1.1}}>{planActual}</div>
+                    <div style={{fontSize:11,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3}}>{estadoSusTxt}</div>
+                  </div>
+                </div>
+                {ultimoPago && (
+                  <p style={{fontSize:12,color:'var(--text-muted)',margin:'10px 0 0'}}>
+                    Último pago: {ultimoPago.fecha ? String(ultimoPago.fecha).slice(0,10) : ''}{ultimoPago.metodo ? ` · ${ultimoPago.metodo}` : ''}
+                  </p>
+                )}
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={()=>navigate('/configuracion?sec=suscripcion')}>Cambiar plan</button>
+                  {ultimoPago && (
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={()=>navigate('/comprobante')}>Ver comprobante</button>
+                  )}
+                </div>
               </div>
             )}
           </div>

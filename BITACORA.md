@@ -1,6 +1,19 @@
 # BITÁCORA — Church System
 ---
 
+## Opción de cambiar plan desde Mi perfil — 2026-12-15
+
+**Estado actual:** la página **Mi perfil** ahora muestra una card **Suscripción** (solo `PASTOR_GENERAL`, igual que la card Backup) con el plan actual de la iglesia, su estado (activa/vence, trial o gracia) y el último pago, más los botones **Cambiar plan** y **Ver comprobante**. Antes había que descubrir sola la sección Suscripción dentro de Configuración.
+
+### Cambios aplicados
+- `frontend/src/pages/MiPerfil.jsx`: fetch de `/subscriptions/billing-estado` + primera fila de `/subscriptions/historial`; card bajo Backup en la columna izquierda con icono Premium, etiqueta legible del plan (`PLAN_LABELS`: Church 1000+, Pro, etc.), estado priorizando suscripción activa sobre trial, línea de último pago (fecha + método) y botones: **Cambiar plan** → `/configuracion?sec=suscripcion` (la sección completa con métodos, planes, historial y checkout ya existentes) y **Ver comprobante** → `/comprobante` (solo si hay pagos). Sin backend nuevo: reutiliza los endpoints de la sección Suscripción.
+- SW caché `v86→v87`.
+
+### Verificación
+- `pnpm build` OK; el chunk `MiPerfil-*.js` compilado contiene «Cambiar plan» y la ruta `configuracion?sec=suscripcion`, confirmado también en el chunk servido públicamente tras el rsync del `dist` al mirror.
+
+---
+
 ## Persona con culto multi-día (ticket #24) — 2026-12-15
 
 **Estado actual:** el editor de persona (sección Culto) ahora permite tildar **varios días** en vez de uno solo, tanto al crear como al editar. El valor se guarda en la misma columna `Persona.cultoDia` como lista ordenada separada por comas (`MIERCOLES,DOMINGO`), sin migración de schema.
