@@ -11,6 +11,7 @@
 
 ### Verificación
 - `pnpm build` OK; el chunk `MiPerfil-*.js` compilado contiene «Cambiar plan» y la ruta `configuracion?sec=suscripcion`, confirmado también en el chunk servido públicamente tras el rsync del `dist` al mirror.
+- Ajuste de posición: la card quedó **detrás de Backup**, casi fuera de pantalla (reporte de Valentín «ancora non c'è tutto»); se movió a **segunda posición** (bajo el avatar, antes de Mi actividad) y se verificó visualmente en su propio Chrome: card completa sobre el fold con ambos botones visibles. SW `v87→v88`.
 
 ---
 

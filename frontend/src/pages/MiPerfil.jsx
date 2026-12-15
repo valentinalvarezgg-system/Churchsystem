@@ -90,27 +90,6 @@ export default function MiPerfil() {
               <p style={{fontSize:12,color:'var(--text-muted)',margin:'0 0 8px'}}>{perfil.email}</p>
               <span className={`rol-badge rol-${perfil.rol}`}>{ROL_LABELS[perfil.rol] || perfil.rol}</span>
             </div>
-            <div className="card">
-              <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>Mi actividad</h3>
-              {[[Icons.Users,perfil.stats?.totalPersonas,'Personas a cargo'],[Icons.History,perfil.stats?.totalSeguimientos,'Seguimientos'],[Icons.Mail,perfil.stats?.totalMensajes,'Mensajes']].map(([Icon,v,l])=>(
-                <div key={l} style={{display:'flex',gap:12,alignItems:'center',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
-                  <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:38,height:38,borderRadius:10,background:'var(--primary-soft)',flexShrink:0}}><Icon size={18} color="var(--primary)" /></span>
-                  <div><div style={{fontSize:20,fontWeight:800,color:'var(--primary)',lineHeight:1.1}}>{v||0}</div><div style={{fontSize:11,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3}}>{l}</div></div>
-                </div>
-              ))}
-            </div>
-            {perfil.rol==='PASTOR_GENERAL'&&backupInfo&&(
-              <div className="card">
-                <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}> Backup</h3>
-                <p style={{fontSize:12,color:'var(--text-muted)',marginBottom:4}}>Motor: <strong>PostgreSQL</strong></p>
-                <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:12}}>
-                  {Object.entries(backupInfo.totales||{}).map(([k,v])=>(
-                    <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'2px 0'}}><span>{k}</span><strong>{v}</strong></div>
-                  ))}
-                </div>
-                <p style={{fontSize:11,color:'var(--text-muted)',textAlign:'center',margin:0,lineHeight:1.5}}>Respaldos vía <strong>Neon</strong> · <code>pg_dump</code></p>
-              </div>
-            )}
             {perfil.rol==='PASTOR_GENERAL'&&suscripcion&&(
               <div className="card">
                 <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>Suscripción</h3>
@@ -132,6 +111,27 @@ export default function MiPerfil() {
                     <button type="button" className="btn btn-secondary btn-sm" onClick={()=>navigate('/comprobante')}>Ver comprobante</button>
                   )}
                 </div>
+              </div>
+            )}
+            <div className="card">
+              <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>Mi actividad</h3>
+              {[[Icons.Users,perfil.stats?.totalPersonas,'Personas a cargo'],[Icons.History,perfil.stats?.totalSeguimientos,'Seguimientos'],[Icons.Mail,perfil.stats?.totalMensajes,'Mensajes']].map(([Icon,v,l])=>(
+                <div key={l} style={{display:'flex',gap:12,alignItems:'center',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                  <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:38,height:38,borderRadius:10,background:'var(--primary-soft)',flexShrink:0}}><Icon size={18} color="var(--primary)" /></span>
+                  <div><div style={{fontSize:20,fontWeight:800,color:'var(--primary)',lineHeight:1.1}}>{v||0}</div><div style={{fontSize:11,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.3}}>{l}</div></div>
+                </div>
+              ))}
+            </div>
+            {perfil.rol==='PASTOR_GENERAL'&&backupInfo&&(
+              <div className="card">
+                <h3 style={{fontSize:12,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}> Backup</h3>
+                <p style={{fontSize:12,color:'var(--text-muted)',marginBottom:4}}>Motor: <strong>PostgreSQL</strong></p>
+                <div style={{fontSize:11,color:'var(--text-muted)',marginBottom:12}}>
+                  {Object.entries(backupInfo.totales||{}).map(([k,v])=>(
+                    <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'2px 0'}}><span>{k}</span><strong>{v}</strong></div>
+                  ))}
+                </div>
+                <p style={{fontSize:11,color:'var(--text-muted)',textAlign:'center',margin:0,lineHeight:1.5}}>Respaldos vía <strong>Neon</strong> · <code>pg_dump</code></p>
               </div>
             )}
           </div>
