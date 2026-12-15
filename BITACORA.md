@@ -30,6 +30,23 @@
 
 ---
 
+## Favicon Nodo-C en todas las páginas (el público servía el logo viejo por caché) — 2026-12-15
+
+**Estado actual:** auditoría completa del favicon: el repo ya tenía el Nodo-C correcto en `favicon.svg`, `icon-192.png`, `icon-512.png` y el iconset de desktop, pero el público seguía viendo el logo anterior a diciembre (doble C con gradiente sobre tile blanco). Causa: `staticOpts()` marcaba `immutable` por un año todo png/svg/ico, también los de nombre estable fuera de `assets/`, y Cloudflare cacheó la versión vieja. Sin token de zona disponible para purgar, la salida es URL versionada.
+
+### Cambios aplicados
+- `backend/src/server.js`: `immutable` solo para archivos hasheados bajo `assets/`; los íconos de nombre estable (favicon, icon-*.png) salen con `max-age=86400` para que un rebrand no quede congelado un año en CDN/navegadores.
+- Todas las páginas referencian `/favicon.svg?v=nodo-c` (app en `frontend/index.html` y las 7 landings), lo que bypassa la caché vieja de Cloudflare y del navegador sin necesidad de purge.
+- `landing/registro.html`: le faltaba el link de icono por completo (era la única de las 7 sin favicon).
+- `frontend/index.html`: eliminado el `apple-touch-icon` duplicado. `manifest.json`: `theme_color` alineado al token de marca (`#6D5DFB` → `#6D4AFF` = `--primary`/`--primary-fill`).
+
+### Verificación
+- SVG del repo idéntico en geometría y color al `BrandMark` canónico (`BrandLogo.jsx`); PNG 192/512 e iconset desktop verificados visualmente (Nodo-C correcto). El backend local ya servía el archivo nuevo: el problema era solo la caché pública.
+- Producción: `/favicon.svg?v=nodo-c` público = nuevo (md5 coincide con el repo), las 6 rutas públicas con landing muestran el link versionado y `/app/` también; `/finanzas` responde 404 en producción por el flag legal (el archivo repo quedó correcto igual). Build con pnpm OK, CI verde en run `49652648543`.
+- Nota de entorno: en esta copia el remote `churchsystem` ya no existe; `origin` apunta a `valentinalvarezgg-system/Churchsystem` con la clave dedicada `github-cs`, así que el push va a un solo remoto.
+
+---
+
 ## Sección Suscripción: corregidos los elementos fuera de branding — 2026-12-15
 
 **Estado actual:** la pantalla de Configuración → Suscripción se veía "de debug" en producción (captura de Valentín): un `OK` gigante de placeholder, tarjeta de plan azul saturada, botón blanco ajeno y un historial con estados en inglés y los intentos de pago de nuestras pruebas. Corregido y desplegado (SW v94).
@@ -106,7 +123,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49628926831` y `49644404910` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49644404910` y `49652648543` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
