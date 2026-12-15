@@ -3,9 +3,23 @@ import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
 import { resolveWhatsAppConnection, sendWhatsAppText } from '../services/whatsapp.js'
+import logger from '../lib/logger.js'
 
 const router = Router()
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
+
+// Nunca persistir ni devolver el detalle crudo del proveedor (puede ser
+// HTML de un 502 del gateway): el detalle va al log, al cliente un mensaje propio.
+export function mensajeErrorProveedor(e, tipo) {
+  const raw = String(e?.message || e || '')
+  logger.warn({ tipo, err: raw.slice(0, 500) }, 'Mensajes: error de proveedor')
+  if (/no configurado|not configured|missing/i.test(raw)) {
+    return tipo === 'EMAIL'
+      ? 'El email no está configurado. Revisalo en Configuración.'
+      : 'WhatsApp no está conectado. Conectá el número de la iglesia en Configuración → WhatsApp.'
+  }
+  return 'El proveedor no respondió. Intentá de nuevo en unos minutos.'
+}
 
 let schemaReadyPromise = null
 async function ensureMensajeSchema() {
@@ -50,9 +64,9 @@ async function enviarWhatsApp(cfg, destino, texto) {
   })
   const response = await fetch(
     `https://api.twilio.com/2010-04-01/Accounts/${SID}/Messages.json`,
-    { method: 'POST', headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body }
+    { method: 'POST', headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(15000) }
   )
-  const data = await response.json()
+  const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(data.message || `Twilio error ${response.status}`)
   return true
 }
@@ -66,6 +80,7 @@ async function enviarEmail(cfg, destinatario, asunto, html, texto) {
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/json',
@@ -78,7 +93,7 @@ async function enviarEmail(cfg, destinatario, asunto, html, texto) {
       text: texto,
     }),
   })
-  const data = await response.json()
+  const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(data.message || `Email error ${response.status}`)
   return { id: data.id }
 }
@@ -182,7 +197,7 @@ router.post('/enviar', requireAuth, wrap(async (req, res) => {
       demo = !!result.demo
     }
   } catch (e) {
-    error = e.message
+    error = mensajeErrorProveedor(e, tipo)
     enviado = false
   }
 
@@ -207,7 +222,9 @@ router.post('/enviar', requireAuth, wrap(async (req, res) => {
   })
 
   if (!enviado && !demo) {
-    return res.status(502).json({ ok: false, enviado, demo, error: error || 'No se pudo enviar', id: created?.id || null, destino })
+    // 400 y no 502: Cloudflare reemplaza los 502 del origen por su pagina HTML
+    // y el cliente perderia el mensaje limpio (visto en prod 2026-12-15).
+    return res.status(400).json({ ok: false, enviado, demo, error: error || 'No se pudo enviar', id: created?.id || null, destino })
   }
   return res.json({ ok: true, enviado, demo, error, id: created?.id || null, destino })
 }))
@@ -261,7 +278,7 @@ router.post('/masivo', requireAuth, wrap(async (req, res) => {
         enviado = true
       }
     } catch (e) {
-      error = e.message
+      error = mensajeErrorProveedor(e, tipo)
       errores++
     }
 
@@ -430,7 +447,7 @@ router.post('/masivo-segmentado', requireAuth, wrap(async (req, res) => {
         await enviarEmail(cfg, destino, asunto, html, texto)
         enviado = true
       }
-    } catch (e) { error = e.message; errores++ }
+    } catch (e) { error = mensajeErrorProveedor(e, tipo); errores++ }
 
     await pgExec(
       `INSERT INTO "Mensaje"("iglesiaId","personaId","userId","tipo","destino","mensaje","enviado","error","createdAt")

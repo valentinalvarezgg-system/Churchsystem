@@ -193,7 +193,7 @@ export async function apiFetch(path, options = {}) {
 
   const raw = await res.text()
   let data = {}
-  try { data = raw ? JSON.parse(raw) : {} } catch { data = { error: raw || `Error ${res.status}` } }
+  try { data = raw ? JSON.parse(raw) : {} } catch { data = { error: `Error ${res.status} del servidor. Intentá de nuevo en unos minutos.` } }
   if (!res.ok) {
     const err = new Error(data.error || `Error ${res.status}`)
     if (data.code) err.code = data.code

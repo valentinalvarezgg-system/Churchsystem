@@ -380,9 +380,11 @@ export default function CheckInAdmin() {
   const [copied, setCopied]   = useState(false)
   const [baseUrl, setBaseUrl] = useState(() => localStorage.getItem(LS_BASE) || '')
   const [editingBase, setEditingBase] = useState(false)
+  const [urlPublica, setUrlPublica] = useState('')
 
   useEffect(() => {
     apiFetch('/cultos').then(c => setCultos(c||[])).catch(()=>{})
+    apiFetch('/config').then(cfg => setUrlPublica(cfg?.url_publica || '')).catch(()=>{})
   }, [])
 
   function saveBase(val) {
@@ -465,8 +467,8 @@ export default function CheckInAdmin() {
               </>
             ) : (
               <>
-                <code style={{fontSize:12, fontWeight:600, color: baseUrl ? 'var(--c-success)' : 'var(--text-2)', background:'var(--bg-2)', border:'1px solid var(--border)', padding:'4px 9px', borderRadius:6}}>
-                  {baseUrl || 'auto-detectar'}
+                <code style={{fontSize:12, fontWeight:600, color: (baseUrl || urlPublica) ? 'var(--c-success)' : 'var(--text-2)', background:'var(--bg-2)', border:'1px solid var(--border)', padding:'4px 9px', borderRadius:6}}>
+                  {baseUrl || urlPublica || 'auto-detectar'}
                 </code>
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditingBase(true)}>
                   {baseUrl ? 'Cambiar' : 'Configurar'}
@@ -475,7 +477,7 @@ export default function CheckInAdmin() {
               </>
             )}
           </div>
-          {!baseUrl && (
+          {!baseUrl && !urlPublica && (
             <p style={{fontSize:12.5, fontWeight:600, color:'var(--c-warning)', marginTop:8}}>
               Sin URL configurada los QR usan la URL detectada automáticamente (puede ser efímera si usás Cloudflare Tunnel). Configurá <strong>https://churchsystem.com.ar</strong> para QR permanentes.
             </p>

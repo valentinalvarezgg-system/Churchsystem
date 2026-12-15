@@ -228,6 +228,7 @@ router.get('/', requireAuth, wrap(async (req, res) => {
     email_configurado: !!(cfg.resend_key || process.env.RESEND_API_KEY),
     ia_configurada: !!(cfg.anthropic_key || cfg.openai_key || cfg.groq_key),
     ia_proveedor: cfg.ia_proveedor || 'groq',
+    url_publica: String(process.env.FRONTEND_URL || process.env.PUBLIC_URL || process.env.BASE_URL || '').trim().replace(/\/$/, ''),
     anthropic_ok: !!cfg.anthropic_key,
     openai_ok: !!cfg.openai_key,
     groq_ok: !!cfg.groq_key,

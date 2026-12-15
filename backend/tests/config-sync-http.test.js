@@ -209,6 +209,17 @@ test('PUT /config del pastor con eco de ia_proveedor no gatilla el guard de cred
   assert.equal(cred.status, 403)
 })
 
+test('GET /config expone url_publica (resuelta de env) sin secretos', { skip: !hasDb }, async () => {
+  const r = await fetch(`${baseUrl}/config`, { headers: { Authorization: `Bearer ${pastor.token}` } })
+  assert.equal(r.status, 200)
+  const body = await r.json()
+  assert.ok('url_publica' in body)
+  assert.equal(typeof body.url_publica, 'string')
+  assert.ok(!String(body.url_publica).includes('secret'))
+  // Las claves de plataforma nunca viajan en el GET de un pastor.
+  assert.ok(!('groq_key' in body) && !('resend_key' in body))
+})
+
 test('POST /registro/crear sin token exige nombre real de 2–80 y lo guarda recortado', { skip: !hasDb }, async () => {
   const ts = Date.now()
   const malo = await postJson('/registro/crear', {
