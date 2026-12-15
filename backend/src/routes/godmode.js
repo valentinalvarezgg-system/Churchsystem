@@ -8,6 +8,7 @@ import { issueSession, revocarTodas } from '../lib/sessions.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { normalizePlan, PLANES } from '../lib/billing.js'
 import { getContactMailStatus, runContactMailSmoke } from '../lib/contact-mail.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import logger from '../lib/logger.js'
 
 const router = Router()
@@ -291,6 +292,24 @@ router.post('/iglesias/plan', ...gdProtect, wrap(async (req, res) => {
   const vence = await applyPlanConfig(iglesiaId, planKey, 'godmode')
   await auditLog(req.user.id, 'CAMBIAR_PLAN', { iglesiaId, plan: planKey }, req.ip)
   return res.json({ ok: true, iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) })
+}))
+
+// ── POST /godmode/iglesias/credenciales — claves IA/email por iglesia ────────
+// Único lugar donde se configuran credenciales de plataforma (antes vivían en
+// Configuración de cada iglesia, visibles para cualquier pastor general).
+router.post('/iglesias/credenciales', ...gdProtect, wrap(async (req, res) => {
+  const { iglesiaId, groq_key, resend_key } = req.body || {}
+  const idNum = Number(iglesiaId)
+  if (!Number.isInteger(idNum) || idNum <= 0) return res.status(400).json({ error: 'iglesiaId requerido' })
+  const cambios = {}
+  if (String(groq_key || '').trim()) cambios.groq_key = String(groq_key).trim()
+  if (String(resend_key || '').trim()) cambios.resend_key = String(resend_key).trim()
+  if (!Object.keys(cambios).length) return res.status(400).json({ error: 'Sin credenciales nuevas' })
+  const ig = await pgOne(`SELECT id FROM "Iglesia" WHERE id=$1 AND "deletedAt" IS NULL LIMIT 1`, [idNum]).catch(() => null)
+  if (!ig) return res.status(404).json({ error: 'Iglesia no encontrada' })
+  await upsertTenantConfig(idNum, cambios)
+  await auditLog(req.user.id, 'CREDENCIALES_IA_EMAIL', { iglesiaId: idNum, campos: Object.keys(cambios) }, req.ip)
+  return res.json({ ok: true, iglesiaId: idNum, campos: Object.keys(cambios) })
 }))
 
 // ── POST /godmode/iglesias/extender — sumar días a la suscripción ────────────

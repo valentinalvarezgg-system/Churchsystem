@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import jwt from 'jsonwebtoken'
-import { pgExec } from '../lib/pg.js'
+import { pgExec, pgOne } from '../lib/pg.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { sendNotificationEmail, systemFrom } from '../lib/email.js'
 import { getContactMailStatus, runContactMailSmoke } from '../lib/contact-mail.js'
@@ -292,6 +292,15 @@ router.post('/contact-mail-smoke', requireAuth, requireRol('PASTOR_GENERAL'), wr
 router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res) => {
   const changed = []
   const iglesiaId = req.user.iglesiaId || null
+  // Credenciales de plataforma (IA/email): solo el owner superadmin las configura,
+  // desde GodMode. Un pastor común ni siquiera ve esas secciones en Configuración.
+  const CRED_PLATAFORMA = ['groq_key', 'anthropic_key', 'openai_key', 'ia_proveedor', 'modelo_groq', 'modelo_anthropic', 'modelo_openai', 'resend_key', 'email_from', 'email_nombre']
+  const intentoCred = Object.entries(req.body || {}).filter(([k, v]) => CRED_PLATAFORMA.includes(k) && String(v ?? '').trim() && !String(v).includes('••'))
+  if (intentoCred.length) {
+    const usr = await pgOne(`SELECT es_superadmin FROM "User" WHERE id=$1 LIMIT 1`, [req.user.id]).catch(() => null)
+    const esSup = usr?.es_superadmin === true || usr?.es_superadmin === 1 || usr?.es_superadmin === '1'
+    if (!esSup) return res.status(403).json({ error: 'Las credenciales de IA y email solo se configuran desde GodMode' })
+  }
   // Nombre de iglesia: fuente de verdad es Configuracion; Iglesia.nombre es espejo
   // (GodMode y listados leen Iglesia.nombre). Vacío/espacios: ignorar, nunca pisar.
   let nombreIglesiaSync = null
@@ -307,6 +316,7 @@ router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res)
   }
   for (const [key, val] of Object.entries(req.body || {})) {
     if (!ALLOWED.includes(key) || val === '' || val === null || val === undefined) continue
+    if (CRED_PLATAFORMA.includes(key) && String(val).includes('••')) continue // placeholder enmascarado: no cambiar
     if (key === 'nombre_iglesia' && nombreIglesiaSync === null) continue
     const valorGuardar = key === 'nombre_iglesia' ? nombreIglesiaSync : String(val)
     // UPDATE primero: no depender de UNIQUE(iglesiaId,clave) (ausente en DBs frescas/CI)

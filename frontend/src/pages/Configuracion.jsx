@@ -5,7 +5,7 @@ import { useOrientation } from '../hooks/useOrientation.js'
 import { usePlan } from '../hooks/usePlan.js'
 import Menu from '../components/Menu.jsx'
 import BtnNotificaciones from '../components/BtnNotificaciones.jsx'
-import { apiFetch, getStoredContext } from '../services/api.js'
+import { apiFetch, getStoredContext, getUser } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { CONTACT_CHANNELS, EMAILS } from '../utils/legal.js'
 import { APP_VERSION } from '../version.js'
@@ -1112,10 +1112,13 @@ function SuscripcionTab() {
 export default function Configuracion() {
   const t = makeI18n(I18N)
   const { tiene } = usePlan()
-  const categorias = getCategorias(t).map(cat => ({ ...cat, secciones: cat.secciones.filter(s => s.key !== 'backup' || tiene('backup')) }))
+  const _u = getUser()
+  const esSup = _u?.es_superadmin === true || _u?.es_superadmin === 1 || _u?.es_superadmin === '1'
+  const categorias = getCategorias(t).map(cat => ({ ...cat, secciones: cat.secciones.filter(s => (s.key !== 'backup' || tiene('backup')) && (esSup || (s.key !== 'ia' && s.key !== 'email'))) }))
   const { isPhone } = useOrientation()
-  const [sec, setSec]         = useState(() => new URLSearchParams(window.location.search).get('sec') || 'general')
+  const [sec, setSec]         = useState(() => { const s = new URLSearchParams(window.location.search).get('sec') || 'general'; return (!esSup && (s === 'ia' || s === 'email')) ? 'general' : s })
   useEffect(() => { if (sec === 'backup' && !tiene('backup')) setSec('seguridad') }, [sec, tiene])
+  useEffect(() => { if ((sec === 'ia' || sec === 'email') && !esSup) setSec('general') }, [sec, esSup])
   const [config, setConfig]   = useState({})
   const [form, setForm]       = useState({})
   const [msg, setMsg]         = useState(null)
