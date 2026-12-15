@@ -4,7 +4,7 @@ import path from 'node:path'
 import rateLimit from 'express-rate-limit'
 import bcrypt from 'bcryptjs'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
-import { issueSession } from '../lib/sessions.js'
+import { issueSession, revocarTodas } from '../lib/sessions.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { normalizePlan, PLANES } from '../lib/billing.js'
 import { getContactMailStatus, runContactMailSmoke } from '../lib/contact-mail.js'
@@ -117,7 +117,7 @@ router.post('/login', godmodeLoginLimiter, async (req, res) => {
 
 // ── GET /godmode/overview ─────────────────────────────────────────────────────
 router.get('/overview', ...gdProtect, async (_req, res) => {
-  const [users, churches, plans, payments, oauth, mailCfg] = await Promise.all([
+  const [users, churches, plans, payments, oauth, mailCfg, suscripcionesRecientes] = await Promise.all([
     pgOne('SELECT COUNT(*)::int AS total FROM "User" WHERE "deletedAt" IS NULL'),
     pgOne('SELECT COUNT(*)::int AS total FROM "Iglesia" WHERE "deletedAt" IS NULL'),
     pgMany('SELECT "plan", COUNT(*)::int AS total FROM "User" WHERE "deletedAt" IS NULL GROUP BY "plan" ORDER BY total DESC'),
@@ -144,6 +144,13 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
         WHERE c."clave" IN ('email_from','resend_key','resend_status')
         ORDER BY c."updatedAt" DESC LIMIT 100`
     ),
+    pgMany(
+      `SELECT s.id, s.iglesia_id, i."nombre" AS iglesia, s.proveedor, s.plan, s.estado,
+              s.monto_usd, s.monto_ars, s.proximo_cobro_at, s.gracia_hasta, s.creado_at
+         FROM suscripciones s
+         LEFT JOIN "Iglesia" i ON i.id = s.iglesia_id
+        ORDER BY s.creado_at DESC LIMIT 50`
+    ).catch(() => []),
   ])
 
   const paidChurchIds = new Set(payments.map(p => Number(p.iglesiaid || p.iglesiaId)).filter(Boolean))
@@ -189,7 +196,7 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
       paidChurches: billing.filter(b => b.pagoRegistrado).length,
       unpaidChurches: billing.filter(b => !b.pagoRegistrado).length,
     },
-    plans, billing, recentPayments: payments, oauthAccounts: oauth, mailConfigs: mailCfg,
+    plans, billing, recentPayments: payments, suscripciones: suscripcionesRecientes, oauthAccounts: oauth, mailConfigs: mailCfg,
     services,
     contactMail,
     mailboxHint: {
@@ -306,6 +313,69 @@ router.get('/soporte-tickets', ...gdProtect, async (_req, res) => {
        FROM soporte_tickets t
        LEFT JOIN "Iglesia" i ON i.id = t."iglesiaId"
       ORDER BY t.id DESC LIMIT 50`
+  ).catch(() => [])
+  return res.json({ ok: true, items: rows })
+})
+
+// ── GET /godmode/usuarios — cuentas de todas las iglesias (con filtros) ──────
+router.get('/usuarios', ...gdProtect, async (req, res) => {
+  const buscar = String(req.query.buscar || '').trim()
+  const iglesiaId = Number.parseInt(req.query.iglesiaId, 10)
+  const where = ['u."deletedAt" IS NULL']
+  const params = []
+  if (buscar) {
+    params.push(`%${buscar}%`)
+    where.push(`(u.nombre ILIKE $${params.length} OR u.email ILIKE $${params.length})`)
+  }
+  if (Number.isInteger(iglesiaId) && iglesiaId > 0) {
+    params.push(iglesiaId)
+    where.push(`u."iglesiaId"=$${params.length}`)
+  }
+  params.push(200)
+  const rows = await pgMany(
+    `SELECT u.id, u.nombre, u.email, u.rol, u.plan, u.activo, u.es_superadmin, u.oauth_provider,
+            u."iglesiaId", i."nombre" AS iglesia, u."createdAt"
+       FROM "User" u
+       LEFT JOIN "Iglesia" i ON i.id = u."iglesiaId"
+      WHERE ${where.join(' AND ')}
+      ORDER BY u.id DESC LIMIT $${params.length}`,
+    params
+  ).catch(() => [])
+  return res.json({ ok: true, items: rows })
+})
+
+// ── POST /godmode/usuarios/activo — activar/desactivar una cuenta ────────────
+router.post('/usuarios/activo', ...gdProtect, async (req, res) => {
+  const { userId, activo } = req.body || {}
+  if (!userId || typeof activo !== 'boolean') return res.status(400).json({ error: 'userId y activo (boolean) requeridos' })
+  const row = await pgOne(`SELECT id, es_superadmin FROM "User" WHERE id=$1 AND "deletedAt" IS NULL LIMIT 1`, [Number(userId)])
+  if (!row) return res.status(404).json({ error: 'Usuario no encontrado' })
+  if (esSuper(row)) return res.status(400).json({ error: 'No se puede desactivar una cuenta superadmin' })
+  await pgExec(`UPDATE "User" SET activo=$2, "updatedAt"=CURRENT_TIMESTAMP WHERE id=$1`, [Number(userId), activo])
+  await auditLog(req.user.id, activo ? 'USUARIO_ACTIVADO' : 'USUARIO_DESACTIVADO', { userId: Number(userId) }, req.ip)
+  return res.json({ ok: true, userId: Number(userId), activo })
+})
+
+// ── POST /godmode/usuarios/revocar-sesiones — cerrar todas las sesiones ──────
+router.post('/usuarios/revocar-sesiones', ...gdProtect, async (req, res) => {
+  const { userId } = req.body || {}
+  if (!userId) return res.status(400).json({ error: 'userId requerido' })
+  const row = await pgOne(`SELECT id FROM "User" WHERE id=$1 AND "deletedAt" IS NULL LIMIT 1`, [Number(userId)])
+  if (!row) return res.status(404).json({ error: 'Usuario no encontrado' })
+  await revocarTodas(Number(userId))
+  await auditLog(req.user.id, 'REVOCAR_SESIONES', { userId: Number(userId) }, req.ip)
+  return res.json({ ok: true, userId: Number(userId) })
+})
+
+// ── GET /godmode/actividad — AuditLog global de todas las iglesias ───────────
+router.get('/actividad', ...gdProtect, async (_req, res) => {
+  const rows = await pgMany(
+    `SELECT a.id, a.action, a.entity, a."entityId", a.detail, a."createdAt",
+            a."iglesiaId", i."nombre" AS iglesia, u.email AS usuario
+       FROM "AuditLog" a
+       LEFT JOIN "Iglesia" i ON i.id = a."iglesiaId"
+       LEFT JOIN "User" u ON u.id = a."userId"
+      ORDER BY a.id DESC LIMIT 50`
   ).catch(() => [])
   return res.json({ ok: true, items: rows })
 })

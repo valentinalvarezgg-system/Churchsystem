@@ -219,3 +219,47 @@ test('operaciones de iglesias: cambiar plan, extender, suspender/reactivar y ban
   const ticketsForbidden = await fetch(`${baseUrl}/godmode/soporte-tickets`, { headers: { Authorization: `Bearer ${normalLogin.body.token}` } })
   assert.equal(ticketsForbidden.status, 403)
 })
+
+test('control de cuentas: usuarios con filtros, activar/desactivar, revocar sesiones, pagos y actividad global', { skip: !hasDb }, async () => {
+  const login = await postJson('/godmode/login', { email: owner.email, password: PASS })
+  assert.equal(login.status, 200)
+  const H = { Authorization: `Bearer ${login.body.token}` }
+
+  const todos = await (await fetch(`${baseUrl}/godmode/usuarios`, { headers: H })).json()
+  assert.ok(Array.isArray(todos.items))
+  assert.ok(todos.items.some(u => u.id === normal.id))
+  assert.ok(todos.items.some(u => u.id === owner.id))
+
+  const buscados = await (await fetch(`${baseUrl}/godmode/usuarios?buscar=${encodeURIComponent(normal.email)}`, { headers: H })).json()
+  assert.ok(buscados.items.some(u => u.id === normal.id))
+
+  const porIglesia = await (await fetch(`${baseUrl}/godmode/usuarios?iglesiaId=${tenantId}`, { headers: H })).json()
+  assert.ok(porIglesia.items.some(u => u.id === normal.id))
+  assert.ok(!porIglesia.items.some(u => u.id === owner.id))
+
+  const off = await postJson('/godmode/usuarios/activo', { userId: normal.id, activo: false }, H)
+  assert.equal(off.status, 200)
+  assert.equal((await pg.pgOne(`SELECT activo FROM "User" WHERE id=$1`, [normal.id])).activo, false)
+  const on = await postJson('/godmode/usuarios/activo', { userId: normal.id, activo: true }, H)
+  assert.equal(on.status, 200)
+  assert.equal((await pg.pgOne(`SELECT activo FROM "User" WHERE id=$1`, [normal.id])).activo, true)
+
+  const noSuper = await postJson('/godmode/usuarios/activo', { userId: owner.id, activo: false }, H)
+  assert.equal(noSuper.status, 400)
+
+  const revocar = await postJson('/godmode/usuarios/revocar-sesiones', { userId: normal.id }, H)
+  assert.equal(revocar.status, 200)
+
+  await pg.pgExec(`INSERT INTO "Configuracion" ("iglesiaId", clave, valor, "updatedAt") VALUES ($1,'ultimo_pago','2026-12-01',NOW()) ON CONFLICT DO NOTHING`, [tenantId]).catch(() => {})
+  const overview = await (await fetch(`${baseUrl}/godmode/overview`, { headers: H })).json()
+  assert.ok(Array.isArray(overview.suscripciones))
+  assert.ok((overview.recentPayments || []).some(p => Number(p.iglesiaId ?? p.iglesiaid) === tenantId))
+
+  const actividad = await (await fetch(`${baseUrl}/godmode/actividad`, { headers: H })).json()
+  assert.ok(Array.isArray(actividad.items))
+  assert.ok(actividad.items.some(a => a.action === 'LOGIN'))
+
+  const normalLogin = await postJson('/auth/login', { email: normal.email, password: PASS })
+  const forbidden = await fetch(`${baseUrl}/godmode/usuarios`, { headers: { Authorization: `Bearer ${normalLogin.body.token}` } })
+  assert.equal(forbidden.status, 403)
+})

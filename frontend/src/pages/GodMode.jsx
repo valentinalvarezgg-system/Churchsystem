@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
@@ -15,6 +16,7 @@ function Kpi({ label, value }) {
 }
 
 export default function GodMode() {
+  const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
   const [mailMsg, setMailMsg] = useState('')
@@ -22,10 +24,30 @@ export default function GodMode() {
   const [mode, setMode] = useState('outbound')
   const [pendientes, setPendientes] = useState([])
   const [audit, setAudit] = useState([])
+  const [actividad, setActividad] = useState([])
   const [tickets, setTickets] = useState([])
+  const [usuarios, setUsuarios] = useState([])
+  const [uq, setUq] = useState('')
+  const [uIglesia, setUIglesia] = useState('')
   const [q, setQ] = useState('')
   const [planSel, setPlanSel] = useState({})
   const [busy, setBusy] = useState('')
+
+  const fetchUsuarios = useCallback(async () => {
+    try {
+      const params = new URLSearchParams()
+      if (uq.trim()) params.set('buscar', uq.trim())
+      if (uIglesia) params.set('iglesiaId', uIglesia)
+      const qs = params.toString()
+      const r = await apiFetch(`/godmode/usuarios${qs ? `?${qs}` : ''}`)
+      setUsuarios(r?.items || [])
+    } catch { setUsuarios([]) }
+  }, [uq, uIglesia])
+
+  useEffect(() => {
+    const t = setTimeout(fetchUsuarios, 400)
+    return () => clearTimeout(t)
+  }, [fetchUsuarios])
 
   const loadAll = useCallback(async () => {
     try {
@@ -45,9 +67,11 @@ export default function GodMode() {
     await Promise.all([
       safe('/godmode/transferencias', setPendientes),
       safe('/godmode/audit-log', setAudit),
+      safe('/godmode/actividad', setActividad),
       safe('/godmode/soporte-tickets', setTickets),
+      fetchUsuarios(),
     ])
-  }, [])
+  }, [fetchUsuarios])
 
   useEffect(() => { loadAll() }, [loadAll])
 
@@ -82,7 +106,11 @@ export default function GodMode() {
   const iglesias = (data?.billing || []).filter(b =>
     !q.trim() || String(b.iglesia || '').toLowerCase().includes(q.trim().toLowerCase())
   )
+  const planesIglesia = PLANES
+    .map(p => ({ p, n: (data?.billing || []).filter(b => (b.plan || '') === p).length }))
+    .filter(x => x.n > 0)
   const services = data?.services || {}
+  const fecha = (v) => v ? String(v).slice(0, 10) : '—'
 
   return (
     <div className="layout"><Menu />
@@ -90,9 +118,12 @@ export default function GodMode() {
         <div className="page-header">
           <div>
             <h1 className="page-title">GodMode</h1>
-            <p className="page-subtitle">Control global de iglesias, cobros, correo y estado del sistema.</p>
+            <p className="page-subtitle">Control global de iglesias, usuarios, cobros, correo y actividad de todo el sistema.</p>
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={loadAll} disabled={busy}>Actualizar</button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate('/promo-codes')}>Códigos promo</button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={loadAll} disabled={busy}>Actualizar</button>
+          </div>
         </div>
 
         {err && <div className="alert alert-error">{err}</div>}
@@ -159,17 +190,25 @@ export default function GodMode() {
 
             <div className="card">
               <h3 style={{ marginBottom: 10 }}>Iglesias</h3>
+              {planesIglesia.length > 0 && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                  {planesIglesia.map(({ p, n }) => (
+                    <span key={p} style={{ fontSize: 12, padding: '4px 10px', borderRadius: 999, border: '1px solid var(--border)', background: 'var(--surface)' }}>{p}: <b>{n}</b></span>
+                  ))}
+                </div>
+              )}
               <input className="form-input" style={{ maxWidth: 320, marginBottom: 12 }} placeholder="Buscar iglesia…"
                 value={q} onChange={e => setQ(e.target.value)} />
               {iglesias.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin iglesias para mostrar.</p>
               ) : (
                 <div className="table-wrap"><table><thead><tr>
-                  <th>Iglesia</th><th>Plan</th><th>Pago</th><th>Vence</th><th>Activa</th><th>Acciones</th>
+                  <th>Iglesia</th><th>Alta</th><th>Plan</th><th>Pago</th><th>Vence</th><th>Activa</th><th>Acciones</th>
                 </tr></thead><tbody>
                   {iglesias.map(ig => (
                     <tr key={ig.iglesiaId}>
                       <td>{ig.iglesia || `#${ig.iglesiaId}`}</td>
+                      <td>{fecha(ig.createdAt)}</td>
                       <td>
                         <select className="form-input" style={{ minWidth: 130 }} value={planDe(ig.iglesiaId, ig.plan)}
                           onChange={e => setPlanSel(prev => ({ ...prev, [ig.iglesiaId]: e.target.value }))}>
@@ -208,6 +247,87 @@ export default function GodMode() {
             </div>
 
             <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Usuarios y cuentas</h3>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                <input className="form-input" style={{ maxWidth: 280 }} placeholder="Buscar por nombre o email…"
+                  value={uq} onChange={e => setUq(e.target.value)} />
+                <select className="form-input" style={{ minWidth: 180 }} value={uIglesia} onChange={e => setUIglesia(e.target.value)}>
+                  <option value="">Todas las iglesias</option>
+                  {(data.billing || []).map(b => (
+                    <option key={b.iglesiaId} value={b.iglesiaId}>{b.iglesia || `#${b.iglesiaId}`}</option>
+                  ))}
+                </select>
+              </div>
+              {usuarios.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin usuarios para mostrar con ese filtro.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Usuario</th><th>Iglesia</th><th>Rol</th><th>Plan</th><th>Alta</th><th>Estado</th><th>Acciones</th>
+                </tr></thead><tbody>
+                  {usuarios.map(u => (
+                    <tr key={u.id}>
+                      <td>{u.nombre || '—'}<br /><span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{u.email}</span></td>
+                      <td>{u.iglesia || '—'}</td>
+                      <td>{u.rol}</td>
+                      <td>{u.plan || '—'}</td>
+                      <td>{fecha(u.createdAt)}</td>
+                      <td>{u.es_superadmin ? 'Superadmin' : u.activo ? 'Activo' : 'Desactivado'}</td>
+                      <td>
+                        {!u.es_superadmin && (
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <button type="button" className="btn btn-secondary btn-sm" disabled={busy === `uact-${u.id}`}
+                              onClick={() => act(`uact-${u.id}`, () => apiFetch('/godmode/usuarios/activo', {
+                                method: 'POST', body: JSON.stringify({ userId: u.id, activo: !u.activo }),
+                              }), u.activo ? 'Usuario desactivado' : 'Usuario activado')}>
+                              {u.activo ? 'Desactivar' : 'Activar'}
+                            </button>
+                            <button type="button" className="btn btn-secondary btn-sm" disabled={busy === `urev-${u.id}`}
+                              onClick={() => act(`urev-${u.id}`, () => apiFetch('/godmode/usuarios/revocar-sesiones', {
+                                method: 'POST', body: JSON.stringify({ userId: u.id }),
+                              }), 'Sesiones revocadas')}>
+                              Revocar sesiones
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Pagos recientes</h3>
+              {(data.recentPayments || []).length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>Sin pagos registrados todavía.</p>
+              ) : (
+                <div className="table-wrap" style={{ marginBottom: 14 }}><table><thead><tr>
+                  <th>Iglesia</th><th>Último pago</th>
+                </tr></thead><tbody>
+                  {(data.recentPayments || []).map((p, i) => (
+                    <tr key={i}><td>{p.iglesia || `#${p.iglesiaId ?? p.iglesiaid}`}</td><td>{p.ultimoPago || '—'}</td></tr>
+                  ))}
+                </tbody></table></div>
+              )}
+              <h4 style={{ marginBottom: 8 }}>Suscripciones Mercado Pago</h4>
+              {(data.suscripciones || []).length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin suscripciones MP todavía (modo test).</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Iglesia</th><th>Plan</th><th>Estado</th><th>Monto</th><th>Próximo cobro</th>
+                </tr></thead><tbody>
+                  {(data.suscripciones || []).map(s => (
+                    <tr key={s.id}>
+                      <td>{s.iglesia || `#${s.iglesia_id}`}</td><td>{s.plan}</td><td>{s.estado}</td>
+                      <td>{s.monto_ars ? `$${s.monto_ars}` : s.monto_usd ? `US$${s.monto_usd}` : '—'}</td>
+                      <td>{fecha(s.proximo_cobro_at)}</td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
+            </div>
+
+            <div className="card">
               <h3 style={{ marginBottom: 10 }}>Tickets de soporte recientes</h3>
               {tickets.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets cargados.</p>
@@ -218,7 +338,7 @@ export default function GodMode() {
                   {tickets.map(t => (
                     <tr key={t.id}>
                       <td>{t.id}</td><td>{t.iglesia || `#${t.iglesiaId}`}</td><td>{t.categoria}</td><td>{t.urgencia}</td>
-                      <td>{String(t.detalle || '').slice(0, 90)}</td><td>{t.estado}</td><td>{t.createdAt ? String(t.createdAt).slice(0, 10) : '—'}</td>
+                      <td>{String(t.detalle || '').slice(0, 90)}</td><td>{t.estado}</td><td>{fecha(t.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody></table></div>
@@ -286,6 +406,27 @@ export default function GodMode() {
                       <td>{a.email || `#${a.usuario_id}`}</td>
                       <td>{a.accion}</td>
                       <td>{JSON.stringify(a.detalle || {}).slice(0, 120)}</td>
+                    </tr>
+                  ))}
+                </tbody></table></div>
+              )}
+            </div>
+
+            <div className="card">
+              <h3 style={{ marginBottom: 10 }}>Actividad reciente (todas las iglesias)</h3>
+              {actividad.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin actividad registrada todavía.</p>
+              ) : (
+                <div className="table-wrap"><table><thead><tr>
+                  <th>Fecha</th><th>Iglesia</th><th>Usuario</th><th>Acción</th><th>Entidad</th>
+                </tr></thead><tbody>
+                  {actividad.map(a => (
+                    <tr key={a.id}>
+                      <td>{a.createdAt ? String(a.createdAt).slice(0, 16).replace('T', ' ') : '—'}</td>
+                      <td>{a.iglesia || '—'}</td>
+                      <td>{a.usuario || '—'}</td>
+                      <td>{a.action}</td>
+                      <td>{a.entity || '—'}</td>
                     </tr>
                   ))}
                 </tbody></table></div>

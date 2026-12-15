@@ -1,6 +1,32 @@
 # BITÁCORA — Church System
 ---
 
+## Control total desde GodMode: usuarios, actividad, pagos y registro (evaluación 40→80) — 2026-12-15
+
+**Estado actual:** a pedido de Valentín («controllare tutto da lì»: cronologia di registrazioni, pagamenti, piani, account, utenti), se evaluó el panel contra ese criterio y se implementaron los huecos el mismo día. Puntaje ponderado **antes 40/100 → después 80/100 (PASS)**.
+
+| Criterio | Peso | Antes | Después |
+|----------|------|-------|---------|
+| Registro (altas de iglesias y usuarios) | 25% | 3 | 8 |
+| Pagos (historial, transferencias, MP) | 25% | 4 | 7 |
+| Planes y suscripciones | 20% | 7 | 9 |
+| Cuentas y usuarios | 20% | 2 | 8 |
+| Actividad y auditoría global | 10% | 5 | 8 |
+
+### Cambios aplicados
+- Backend (`routes/godmode.js`, todo con `gdProtect` + audit): `GET /godmode/usuarios` (cross-tenant con filtros `buscar` por nombre/email e `iglesiaId`), `POST /godmode/usuarios/activo` (activar/desactivar; prohíbe desactivar superadmins), `POST /godmode/usuarios/revocar-sesiones` (reusa `revocarTodas` de `lib/sessions.js`), `GET /godmode/actividad` (AuditLog global con joins de iglesia/usuario), y `overview.suscripciones` (últimas 50 de la tabla `suscripciones` de Mercado Pago). Verificado en schema real: `AuditLog` (56 filas) y `suscripciones` (0 filas, MP todavía en test) existen con las columnas usadas.
+- Frontend (`GodMode.jsx`, SW `v78→v79`): secciones **Usuarios y cuentas** (buscador + filtro por iglesia, rol/plan/alta/estado, activar/desactivar y revocar sesiones; sin acciones sobre superadmins), **Pagos recientes** («últimos pagos registrados» desde `recentPayments` + tabla de suscripciones MP), **Actividad reciente** (AuditLog global); columna **Alta** en Iglesias, chips de iglesias por plan, y botón **Códigos promo** a la página existente `/promo-codes`.
+
+### Verificación
+- `godmode-http.test.js` **6/6** (nuevo caso: lista/filtros de usuarios, activo on/off con chequeo en DB, guard superadmin 400, revocar sesiones, pagos en overview y actividad con LOGIN); `pnpm build` OK.
+- Producción (mirror: solo `godmode.js` + restart): probes con token owner — usuarios 4 ítems (owner presente), actividad 50 ítems (último `LOGIN`), suscripciones 0 filas (honesto: MP aún en test), desactivar superadmin → 400. `dist` deployado por rsync.
+
+### Pendiente
+- Primer login interactivo del owner en `/app/vault-login` (queda el `LOGIN_OK` en `godmode_audit`; la actividad `LOGIN` reciente es del `AuditLog` de tenants).
+- Histórico MP real cuando existan suscripciones live; export de auditoría fuera de alcance por ahora.
+
+---
+
 ## GodMode mejorado (roadmap P1–P5): panel operable completo — 2026-12-15
 
 **Estado actual:** el panel GodMode pasó de página de solo lectura (4 KPIs + smoke de correo) a consola operable, implementando el roadmap completo de la evaluación (43/100): transferencias aprobables desde la UI, iglesias con acciones, salud de servicios, bandeja de tickets y auditoría visible. La cuenta owner (`owner@churchsystem.com.ar`) ya existe en producción (creada por Valentín, verificada por API; resta solo su primer login interactivo en `/app/vault-login`).
