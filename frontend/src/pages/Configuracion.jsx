@@ -740,7 +740,9 @@ function getCategorias(t) {
       { key:'cultos',     icon:Icons.Calendar, label:t('secCultos'),     desc:t('descCultos') },
       { key:'apariencia', icon:Icons.Settings, label:t('secApariencia'), desc:t('descApariencia') },
     ]},
-    { key:'suscripcion', label:t('catSuscripcion'), icon:Icons.Premium, secciones:[] },
+    { key:'suscripcion', label:t('catSuscripcion'), icon:Icons.Premium, secciones:[
+      { key:'suscripcion', icon:Icons.Premium, label:t('catSuscripcion'), desc:t('estadoSuscripcion') },
+    ]},
     { key:'integraciones', label:t('catIntegraciones'), icon:'', secciones:[
       { key:'whatsapp', icon:Icons.Messages, label:t('secWhatsapp'), desc:t('descWhatsapp') },
       { key:'drive',    icon:Icons.FileText, label:t('secDrive'),    desc:t('descDrive') },
@@ -931,7 +933,7 @@ function SuscripcionTab() {
         <h3 style={{ fontSize:14, fontWeight:700, marginBottom:14 }}>{t('medioPago')}</h3>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:8 }}>
           {metodosPago.map(m => (
-            <button key={m.key} onClick={() => setMetodo(m.key)} style={{
+            <button key={m.key} type="button" onClick={() => setMetodo(m.key)} style={{
               padding:'12px 14px',
               borderRadius:'var(--r-lg)',
               border: metodo === m.key ? '2px solid var(--primary)' : '1px solid var(--border)',
@@ -1024,7 +1026,7 @@ function SuscripcionTab() {
               <div style={{ fontSize:12, color:'var(--text-muted)', marginBottom:12 }}>
                 {p.personas === 99999 ? t('ilimitadas') : `${t('hastaPersonas').replace('{n}', p.personas)}`}
               </div>
-              <button className="btn btn-primary btn-sm" style={{ width:'100%' }}
+              <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%' }}
                 onClick={() => pagar(p.id)} disabled={loading}>
                 {loading ? '…' : metodo === 'transferencia' ? t('solicitar') : t('suscribirse')}
               </button>
@@ -1361,6 +1363,9 @@ export default function Configuracion() {
                   </div>
                 </div>
               </>}
+
+              {/* SUSCRIPCIÓN */}
+              {sec==='suscripcion' && <SuscripcionTab />}
 
               {/* WHATSAPP */}
               {sec==='whatsapp' && <>

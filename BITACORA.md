@@ -1,6 +1,19 @@
 # BITÁCORA — Church System
 ---
 
+## Fix sección Suscripción vacía en Configuración (tab nunca renderizada) — 2026-12-15
+
+**Estado actual:** la sección **Suscripción** de Configuración ahora renderiza completa. Causa raíz del panel vacío que reportó Valentín: la categoría `suscripcion` tenía `secciones: []` y el componente `SuscripcionTab` existía pero **nunca se renderizaba** en el switch principal — `secActiva` quedaba undefined (título vacío) y el contenido no aparecía, aunque la lógica interna (estado, historial, métodos, planes) estaba construida desde sesiones anteriores.
+
+### Cambios aplicados
+- `frontend/src/pages/Configuracion.jsx`: la categoría suscripcion declara su sección real (`{key:'suscripcion', icon:Premium, label, desc}`) — el ítem aparece clickeable en el submenú y el header del panel resuelve icono/título; bloque `{sec==='suscripcion' && <SuscripcionTab />}` insertado en el switch del panel (tras Apariencia); `type="button"` en los botones de método de pago y de suscribirse del tab (al vivir dentro del `<form>` de Configuración, sin esto disparaban el submit de guardar).
+- SW caché `v88→v89`.
+
+### Verificación
+- `pnpm build` OK y `dist` deployado por rsync. Verificación **visual en el propio Chrome de Valentín**: `/app/configuracion?sec=suscripcion` muestra ítem Suscripción activo, Estado (OK · Suscripción activa · Renovación 2027-01-15, Plan Church 1000+ con último pago 2026-12-15 · paypal), Historial de compras (fila PayPal USD 299 completed + botón Ver comprobante) y selector de medio de pago.
+
+---
+
 ## Opción de cambiar plan desde Mi perfil — 2026-12-15
 
 **Estado actual:** la página **Mi perfil** ahora muestra una card **Suscripción** (solo `PASTOR_GENERAL`, igual que la card Backup) con el plan actual de la iglesia, su estado (activa/vence, trial o gracia) y el último pago, más los botones **Cambiar plan** y **Ver comprobante**. Antes había que descubrir sola la sección Suscripción dentro de Configuración.
