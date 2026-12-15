@@ -74,6 +74,23 @@
 
 ---
 
+## Rebranding Bosco: del violeta al verde bosque + lima en toda la superficie — 2026-12-15
+
+**Estado actual:** aplicada la Propuesta A (“Bosco”, elegida por Valentín sobre su reference `#0F1F17/#1E3A2E/#3E5A3F/#6B7F67/#C7CBB8`): verdes como neutros y acento lima, con el éxito movido al teal para no confundirlo con el primario. Logo, favicon, PWA, landing, login/registro/check-in bespoke y tokens app ya hablan verde; SW v103.
+
+### Cambios aplicados
+- Tokens `frontend/src/index.css` (light): primario muschio `#3E5A3F`, soft `#E4EAD3`, fondo hueso `#F2F3EA`, texto pino `#1E3A2E`, info salvia, éxito teal `#1F7A5C`, nav activa lima suave. Dark: fondo `#0F1F17`, surface `#1E3A2E`, elevadas `#24382D`, bordes `rgba(199,203,184,.14)`, texto `#E9EDDC`, primario lima `#B5CC7A`, `primary-fill` muschio (el tile del logo sigue blanco sobre muschio en ambos temas), éxito `#3ECF9E`.
+- Hardcodeados bespoke riallineati: `Login.jsx`, `Registro.jsx` y `CheckIn.jsx` (sus propias paletas oscuras fijas pasaron a pino/lima), glow radial de `index.css`, nav móvil activa (antes azul), fallbacks de Toast (info salvia), avatar de `Perfil.jsx`, colores de visit/creyente en `Grupos.jsx` y print de `CheckIn.jsx`.
+- Landing (7 páginas): variables `:root` a Bosco (fondo/superficies/textos/primario lima/gradiente muschio), logos inline Nodo-C ricalorati a `#3E5A3F`, favicon con `?v=bosco` para bypassar la caché del rebrand anterior.
+- Iconos: `favicon.svg`/`icon.svg`/`church-system-icon.svg`/`logo-*.svg` con fill muschio; `icon-192/512.png` ricalorati por píxel preservando alfa y el nodo blanco; `manifest.theme_color` → `#1E3A2E`.
+
+### Verificación
+- Build pnpm OK; cero hex violetas restantes en `frontend/src`, `frontend/public` y `landing/` (los azules categóricos de Documentos/Ministerios se conservan como colores de categoría, no de marca).
+- Preview real en producción (screenshot): login en verde pino con logo muschio, botón y link lima; landing home con headline y botones Bosco. Tokens computados en vivo: light `--bg #F2F3EA / --primary #3E5A3F`, dark `--bg #0F1F17 / --primary #B5CC7A`.
+- Deploy: `dist` + landing al mirror sin `--delete`, favicon `?v=bosco` público sirve el muschio nuevo. CI verde en run `49660478992`.
+
+---
+
 ## Organización: código de iglesia visible para generar y vincular cuentas — 2026-12-15
 
 **Estado actual:** la evaluación contra el criterio “en Organización debe aparecer el código/token para vincular cuentas” dio FAIL 54/100 (el token vivía solo en Usuarios, el link de invitación no sobrevivía al reload y quien entraba con código nacía `PASTOR_GENERAL`). Corregido y verificado en vivo: ahora la tab Miembros tiene ambas opciones y los dos caminos de unión dejan al usuario en la misma `iglesiaId` con rol limitado.
@@ -184,7 +201,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49652648543` y `49656290223` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49656290223` y `49660478992` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
