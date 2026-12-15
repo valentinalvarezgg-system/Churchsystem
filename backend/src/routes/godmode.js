@@ -231,13 +231,25 @@ router.get('/transferencias', ...gdProtect, async (_req, res) => {
 
 // ── Helpers de configuración comercial (aprobar / cambiar plan comparten) ───
 async function setConfig(iglesiaId, clave, valor) {
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [Number(iglesiaId), clave, String(valor ?? '')]
+  // UPDATE primero: no depender de que exista UNIQUE(iglesiaId,clave)
+  // (en DBs frescas/CI esa constraint puede no estar y ON CONFLICT explota,
+  // dejando la request colgada en Express 4).
+  const valorStr = String(valor ?? '')
+  const upd = await pgExec(
+    `UPDATE "Configuracion" SET "valor"=$3, "updatedAt"=CURRENT_TIMESTAMP
+      WHERE "iglesiaId"=$1 AND "clave"=$2`,
+    [Number(iglesiaId), clave, valorStr]
   )
+  if (!upd.rowCount) {
+    await pgExec(
+      `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+       VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+      [Number(iglesiaId), clave, valorStr]
+    )
+  }
 }
+
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
 
 async function applyPlanConfig(iglesiaId, planKey, metodo) {
   const planInfo = PLANES[planKey]
@@ -257,7 +269,7 @@ async function applyPlanConfig(iglesiaId, planKey, metodo) {
 }
 
 // ── POST /godmode/transferencias/aprobar ─────────────────────────────────────
-router.post('/transferencias/aprobar', ...gdProtect, async (req, res) => {
+router.post('/transferencias/aprobar', ...gdProtect, wrap(async (req, res) => {
   const { iglesiaId, plan } = req.body || {}
   if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
 
@@ -266,10 +278,10 @@ router.post('/transferencias/aprobar', ...gdProtect, async (req, res) => {
 
   await auditLog(req.user.id, 'APROBAR_TRANSFERENCIA', { iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) }, req.ip)
   return res.json({ ok: true, iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) })
-})
+}))
 
 // ── POST /godmode/iglesias/plan — cambiar plan manual de una iglesia ─────────
-router.post('/iglesias/plan', ...gdProtect, async (req, res) => {
+router.post('/iglesias/plan', ...gdProtect, wrap(async (req, res) => {
   const { iglesiaId, plan } = req.body || {}
   if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
   const planKey = String(plan || '').trim().toUpperCase()
@@ -278,10 +290,10 @@ router.post('/iglesias/plan', ...gdProtect, async (req, res) => {
   const vence = await applyPlanConfig(iglesiaId, planKey, 'godmode')
   await auditLog(req.user.id, 'CAMBIAR_PLAN', { iglesiaId, plan: planKey }, req.ip)
   return res.json({ ok: true, iglesiaId, plan: planKey, vence: vence.toISOString().slice(0, 10) })
-})
+}))
 
 // ── POST /godmode/iglesias/extender — sumar días a la suscripción ────────────
-router.post('/iglesias/extender', ...gdProtect, async (req, res) => {
+router.post('/iglesias/extender', ...gdProtect, wrap(async (req, res) => {
   const { iglesiaId } = req.body || {}
   if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
   const dias = Number.parseInt(req.body?.dias ?? 30, 10)
@@ -296,10 +308,10 @@ router.post('/iglesias/extender', ...gdProtect, async (req, res) => {
 
   await auditLog(req.user.id, 'EXTENDER_SUSCRIPCION', { iglesiaId, dias, vence: base.toISOString().slice(0, 10) }, req.ip)
   return res.json({ ok: true, iglesiaId, dias, vence: base.toISOString().slice(0, 10) })
-})
+}))
 
 // ── POST /godmode/iglesias/suspender — suspender/reactivar una iglesia ───────
-router.post('/iglesias/suspender', ...gdProtect, async (req, res) => {
+router.post('/iglesias/suspender', ...gdProtect, wrap(async (req, res) => {
   const { iglesiaId, suspender } = req.body || {}
   if (!iglesiaId) return res.status(400).json({ error: 'iglesiaId requerido' })
   if (typeof suspender !== 'boolean') return res.status(400).json({ error: 'suspender debe ser true o false' })
@@ -307,7 +319,7 @@ router.post('/iglesias/suspender', ...gdProtect, async (req, res) => {
   await setConfig(iglesiaId, 'suscripcion_activa', suspender ? '0' : '1')
   await auditLog(req.user.id, suspender ? 'SUSPENDER_IGLESIA' : 'REACTIVAR_IGLESIA', { iglesiaId }, req.ip)
   return res.json({ ok: true, iglesiaId, suscripcionActiva: !suspender })
-})
+}))
 
 // ── GET /godmode/soporte-tickets — bandeja cross-iglesia (solo lectura) ──────
 router.get('/soporte-tickets', ...gdProtect, async (_req, res) => {

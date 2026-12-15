@@ -1,6 +1,20 @@
 # BITÁCORA — Church System
 ---
 
+## Fix CI: `ON CONFLICT` sin UNIQUE en DBs frescas dejaba requests colgadas — 2026-12-15
+
+**Estado actual:** corregida la causa de los runs rojos de `Church System CI` (y los avisos de Render encadenados): el test de operaciones de GodMode tardaba 300s y moría por `Headers Timeout` en Postgres efímero, mientras en producción pasaba. Causa raíz: `setConfig`/`upsertTenantConfig` usaban `INSERT ... ON CONFLICT ("iglesiaId","clave") DO UPDATE`, que exige una UNIQUE que **no existe** en DBs frescas (el fixture de CI crea `Configuracion` sin ella; en prod la constraint legacy sí está). El error en un handler `async` sin wrap en Express 4 nunca respondía: la request quedaba colgada hasta el timeout del cliente.
+
+### Cambios aplicados
+- `lib/tenant-config.js` (`upsertTenantConfig`, helper compartido) y `routes/godmode.js` (`setConfig`): patrón **UPDATE primero, INSERT si rowCount=0** — ya no depende de la constraint en ningún entorno.
+- `godmode.js`: los handlers de operaciones comerciales (`transferencias/aprobar`, `iglesias/plan|extender|suspender`) ahora van envueltos en `wrap(...).catch(next)` para que cualquier throw futuro devuelva 500 en vez de colgar la request.
+
+### Verificación
+- Sintaxis OK; `godmode-http.test.js` **7/7** en DB real compartida (la prueba definitiva es el CI en Postgres efímero tras el push).
+- Nota: quedan ~18 usos más del patrón `ON CONFLICT ("iglesiaId","clave")` en otros routers (stripe/paypal/mercadopago/registro/subscriptions/config/jobs…): en producción la UNIQUE existe y nunca fallaron; se migran al mismo patrón UPDATE-primero a medida que se toque cada archivo. El `before` hook del run viejo también reportaba un `unhandledRejection` derivado del mismo error.
+
+---
+
 ## Sección Suscripción en Configuración: plan actual, historial y cambio unificado — 2026-12-15
 
 **Estado actual:** la pestaña **Suscripción** de Configuración ahora muestra el plan vigente pagado (antes priorizaba el trial y ocultaba la suscripción activa), el **historial de compras** de la iglesia con botón al comprobante, y el cambio de plan por Mercado Pago usa el flujo unificado de suscripciones (el mismo de Checkout) en vez del endpoint legacy de preferencia única.

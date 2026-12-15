@@ -20,13 +20,21 @@ export async function upsertTenantConfig(iglesiaId, values = {}) {
   const changed = []
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined || value === null || value === '') continue
-    await pgExec(
-      `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-       VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-       ON CONFLICT ("iglesiaId","clave")
-       DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-      [iglesiaId, key, typeof value === 'string' ? value : JSON.stringify(value)],
+    // UPDATE primero: no depender de que exista UNIQUE(iglesiaId,clave)
+    // (en DBs frescas/CI esa constraint puede no estar y ON CONFLICT explota).
+    const valor = typeof value === 'string' ? value : JSON.stringify(value)
+    const upd = await pgExec(
+      `UPDATE "Configuracion" SET "valor"=$3, "updatedAt"=CURRENT_TIMESTAMP
+        WHERE "iglesiaId"=$1 AND "clave"=$2`,
+      [iglesiaId, key, valor],
     )
+    if (!upd.rowCount) {
+      await pgExec(
+        `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+         VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+        [iglesiaId, key, valor],
+      )
+    }
     changed.push(key)
   }
   return changed
