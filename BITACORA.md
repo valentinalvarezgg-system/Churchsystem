@@ -18,7 +18,7 @@
 ### Verificación
 - `node --check` en ambos archivos; suites `godmode-http` + `auth-http` **8/8** en verde tras los fixes (misma corrida local).
 - Producción: restart por launchd, `/health` OK; probe `POST /godmode/login` con email inexistente → 401 genérico.
-- Ajuste post-revisión (activación): `make-superadmin.mjs` fallaba con «The server does not support SSL connections» contra el Postgres local porque forzaba SSL siempre; ahora usa `ssl:false` en localhost (mismo criterio que `lib/pg.js`), verificado conectando con un email inexistente (error esperado, sin crear nada). La activación del owner sigue pendiente de Valentín (password al prompt).
+- Ajuste post-revisión (activación): `make-superadmin.mjs` fallaba con «The server does not support SSL connections» contra el Postgres local porque forzaba SSL siempre; ahora usa `ssl:false` en localhost (mismo criterio que `lib/pg.js`), verificado conectando con un email inexistente (error esperado, sin crear nada). La cuenta owner `owner@churchsystem.com.ar` (id 69, rol/plan GODMODE, iglesia GODMODE-ROOT) fue creada por Valentín el 2026-12-15; verificado por API: overview 200 con token firmado server-side (sin conocer la password), KPIs reales. Falta solo el primer login interactivo en `/app/vault-login` (el basename web es `/app`: sin prefijo la ruta no matchea y la página queda en blanco, comportamiento preexistente).
 
 ### Pendiente (sin cambios)
 - Activación del owner por Valentín (password offline) y roadmap P1–P5 de GodMode, como quedaron en la entrada anterior. El guard OAuth no tiene test HTTP propio (mockear el intercambio con Google/Apple excede el alcance; quedó cubierto por inspección + el invariante compartido).
@@ -88,7 +88,7 @@
 - Al probar `make-superadmin.mjs` se invocó `scripts/seed-test-users.mjs --help`, que **ignora `--help` y ejecuta el seed**: sembró 24 cuentas QA (incluidas 2 superadmin) + 8 iglesias QA en la DB compartida alpha=prod (verificado por host/db). Se eliminaron todas (users 37–60, iglesias 34–41) y los superadmins volvieron a 0. Lección: no invocar scripts operativos sin leerlos antes.
 
 ### Pendiente
-- **Activación (Valentín, offline):** `node scripts/make-superadmin.mjs owner@churchsystem.com.ar --create` y tipear la password al prompt oculto; guardar copia offline segura (por diseño no hay recupero web). Post-activación: login en `/vault-login`, verificar overview 200 y que `/auth/login` rechaza al owner.
+- **Activación (Valentín, offline):** cuenta creada con `node scripts/make-superadmin.mjs owner@churchsystem.com.ar --create` (password al prompt oculto, copia offline segura — por diseño no hay recupero web). Verificado por API el 2026-12-15 (usuario id 69, overview 200). Resta el primer login interactivo en `/app/vault-login` y confirmar en `godmode_audit` el `LOGIN_OK`.
 - Las copias de `GodModeLogin.jsx`/`App.jsx`/`sw.js` en el árbol principal quedaron pre-P0 (el commit entró por worktree): no commitearlas sin pull/rebase previo.
 - Sigue el roadmap: P1 transferencias en UI, P2 iglesias operables, P3 audit visible, P4 salud de servicios, P5 tickets cross-iglesia.
 
