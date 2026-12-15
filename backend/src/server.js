@@ -288,6 +288,9 @@ app.use('/export', exportRouter)
 app.use('/perfil', perfilRouter)
 app.use('/ia', iaRouter)
 app.use('/config', configRouter)
+// NOTA: landing/finanzas.html existe en el repo pero NO se publica: el módulo
+// Finanzas está oculto por LEGAL_HIDE_FINANZAS_ORACION en producción. Cuando
+// se levante el bloqueo, registrar GET /finanzas ANTES de este mount.
 app.use('/finanzas', blockLegalModule, finanzasRouter)
 app.use('/eventos', eventosRouter)
 app.use('/reportes', reportesRouter)
@@ -337,6 +340,9 @@ const registroFile = path.join(landingDir, 'registro.html')
 const sitemapFile = path.join(landingDir, 'sitemap.xml')
 const descargarFile = path.join(landingDir, 'descargar.html')
 const asistenciaFile = path.join(landingDir, 'asistencia.html')
+const miembrosFile = path.join(landingDir, 'miembros.html')
+const whatsappFile = path.join(landingDir, 'whatsapp.html')
+const plantillaMiembrosFile = path.join(landingDir, 'plantilla-miembros.csv')
 
 // Cache-Control helpers
 function noCache(res) {
@@ -428,9 +434,23 @@ if (fs.existsSync(sitemapFile)) {
 if (fs.existsSync(descargarFile)) {
   app.get('/descargar', (_req, res) => { noCache(res); return res.sendFile(descargarFile) })
 }
-// Página SEO de intención: asistencia con QR.
+// Páginas SEO de intención: asistencia con QR, miembros y WhatsApp.
 if (fs.existsSync(asistenciaFile)) {
   app.get('/asistencia', (_req, res) => { noCache(res); return res.sendFile(asistenciaFile) })
+}
+if (fs.existsSync(miembrosFile)) {
+  app.get('/miembros', (_req, res) => { noCache(res); return res.sendFile(miembrosFile) })
+}
+if (fs.existsSync(whatsappFile)) {
+  app.get('/whatsapp', (_req, res) => { noCache(res); return res.sendFile(whatsappFile) })
+}
+// /finanzas: ver nota junto al mount API (módulo legalmente oculto).
+if (fs.existsSync(plantillaMiembrosFile)) {
+  app.get('/plantilla-miembros.csv', (_req, res) => {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    res.setHeader('Content-Disposition', 'attachment; filename="plantilla-miembros.csv"')
+    return res.sendFile(plantillaMiembrosFile)
+  })
 }
 const landingImgDir = path.join(landingDir, 'img')
 if (fs.existsSync(landingImgDir)) app.use('/img', express.static(landingImgDir, staticOpts()))
