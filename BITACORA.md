@@ -1,6 +1,22 @@
 # BITÁCORA — Church System
 ---
 
+## PayPal sandbox configurado y verificado (OAuth + orden de prueba) — 2026-12-15
+
+**Estado actual:** PayPal quedó conectado en **sandbox**. El checkout ya lo ve configurado en modo test; primera traba resuelta: las credenciales cargadas eran el par **Live** (válidas contra `api-m.paypal.com`, 401 en sandbox) y las líneas del `.env` seguían comentadas con `#`. Tras descomentar y cambiar al par Sandbox, la cadena funciona completa hasta crear la orden.
+
+### Verificación (sin exponer secretos)
+- `.env` de producción: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV=sandbox` presentes y descomentados (conteos verificados; backup previo en `~/.local/church-system/backend/.env.bak-pre-paypal`).
+- `GET /subscriptions/metodos` → `paypal: {configured:true, testMode:true}`.
+- OAuth real contra `api-m.sandbox.paypal.com` → **200** con access_token (la misma prueba contra Live dio 401, confirmando que antes eran credenciales live).
+- `POST /paypal/crear-orden` como pastor de GODHOUSE → **200** con orderId y approveUrl reales, `finalPrice USD 24` (PRO); la orden quedó sin aprobar (vence sola) y las claves de checkout en Configuracion se restauraron a su valor previo.
+
+### Pendiente (paso de Valentín)
+- Prueba de pago completa con la cuenta compradora sandbox (Testing tools → Sandbox accounts): Billing → PayPal → aprobar → la captura activa el plan. Verificar luego `ultimo_pago` en GodMode → Pagos.
+- Pasar a **live** cuando la prueba ande: copiar el par Live del dashboard (ya probado válido) y `PAYPAL_ENV=live` en el mismo `.env`, reiniciar backend. Precios PayPal siempre en USD.
+
+---
+
 ## Botones a Stripe/PayPal/Mercado Pago en la sección Pagos — 2026-12-15
 
 **Estado actual:** la card **Pagos recientes** de GodMode abre con tres botones de acceso directo a los paneles de los proveedores de pago, con sus logos de marca: Stripe (`dashboard.stripe.com`), PayPal (`paypal.com`) y Mercado Pago (`mercadopago.com.ar`), en pestaña nueva.
