@@ -4,6 +4,16 @@
 
 ---
 
+## Organización de carpetas del workspace: categorías por color Finder + tag, catálogo completo — 2026-12-15
+
+**Estado actual:** el workspace `Church Sistem/` quedó organizado por categoría **sin mover rutas activas** (el canónico y la copia de producción conservan sus rutas: scripts, launchd y sesiones paralelas dependen de ellas). Cada carpeta/archivo restante tiene color Finder (label index) + tag `com.apple.metadata:_kMDItemUserTags`: 🔴 `01-Proyecto` (rojo: `church-system-alpha/` y `~/.local/church-system/`), 🟠 `02-BuildLocal` (naranja: `local-edition/` y sus subcarpetas template/payload/pacchetti-test/desktop/android-signing/prototype/test-dmg-data* + captura suelta), 🟣 `03-Archivo` (violeta: `Archivio/` completo y `_archivo-docs/` dentro de la copia de prod), 🟢 `04-Docs` (verde: `Documentazione/` y subcarpetas, `Marketing/`, `README-organizzazione.md`). Verificado por lectura de vuelta del xattr (tags legibles por carpeta) y `/health` 200 en la copia de producción (solo metadata, cero movimientos de runtime).
+
+**Catálogo:** el detalle carpeta por carpeta (para qué sirve, qué no tocar y por qué) vive en `README-organizzazione.md` del workspace (raíz, fuera del repo), reescrito el 2026-12-15 con la estructura por categorías. Incluye los restos de la limpieza previa: eliminados `local-edition-outputs` (6,6 GB), worktree `church-system-render-release` (commit ya en ambos remotes + prune), `Worktrees/` huérfanos, copia muerta `church-system-alpha 2` y `files.zip` (−7,2 GB total); conservados a propósito `Copie-precedenti/church-system-global` (lineage v4.0.0 única, con `.env` reales) y el vault Obsidian (44 notas).
+
+**Pendiente consciente:** `local-edition/android-signing/` contiene claves de firma Android — sensibles, no compartir ni respaldar en claro fuera de la Mac.
+
+---
+
 ## Sección Suscripción: corregidos los elementos fuera de branding — 2026-12-15
 
 **Estado actual:** la pantalla de Configuración → Suscripción se veía "de debug" en producción (captura de Valentín): un `OK` gigante de placeholder, tarjeta de plan azul saturada, botón blanco ajeno y un historial con estados en inglés y los intentos de pago de nuestras pruebas. Corregido y desplegado (SW v94).
