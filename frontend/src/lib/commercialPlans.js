@@ -58,9 +58,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Operational base for leaders and pastoral teams.',
     },
     features: {
-      es: ['Dashboard', 'Personas y perfiles', 'Grupos', 'Check-in QR', '150 WhatsApp incluidos'],
-      pt: ['Dashboard', 'Pessoas e perfis', 'Grupos', 'Check-in QR', '150 WhatsApp incluídos'],
-      en: ['Dashboard', 'People profiles', 'Groups', 'QR check-in', '150 WhatsApp included'],
+      es: ['Dashboard', 'Personas y perfiles', 'Grupos', 'Check-in QR', '100 WhatsApp incluidos'],
+      pt: ['Dashboard', 'Pessoas e perfis', 'Grupos', 'Check-in QR', '100 WhatsApp incluídos'],
+      en: ['Dashboard', 'People profiles', 'Groups', 'QR check-in', '100 WhatsApp included'],
     },
   },
   PRO: {
@@ -73,9 +73,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Complete weekly operations for active leadership.',
     },
     features: {
-      es: ['Todo Starter', 'Asistencia y cultos', 'Mensajes y alertas', 'Reportes', '500 WhatsApp incluidos'],
-      pt: ['Tudo do Starter', 'Presença e cultos', 'Mensagens e alertas', 'Relatórios', '500 WhatsApp incluídos'],
-      en: ['Everything in Starter', 'Attendance and services', 'Messaging and alerts', 'Reports', '500 WhatsApp included'],
+      es: ['Todo Starter', 'Asistencia y cultos', 'Mensajes y alertas', 'Reportes', '400 WhatsApp incluidos'],
+      pt: ['Tudo do Starter', 'Presença e cultos', 'Mensagens e alertas', 'Relatórios', '400 WhatsApp incluídos'],
+      en: ['Everything in Starter', 'Attendance and services', 'Messaging and alerts', 'Reports', '400 WhatsApp included'],
     },
   },
   MAX: {
@@ -87,9 +87,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Advanced scale for leadership with automation.',
     },
     features: {
-      es: ['Todo Pro', 'Permisos avanzados', 'Excel + IA', 'Asistente IA', '1.500 WhatsApp incluidos'],
-      pt: ['Tudo do Pro', 'Permissões avançadas', 'Excel + IA', 'Assistente IA', '1.500 WhatsApp incluídos'],
-      en: ['Everything in Pro', 'Advanced permissions', 'Excel + AI', 'AI assistant', '1,500 WhatsApp included'],
+      es: ['Todo Pro', 'Permisos avanzados', 'Excel + IA', 'Asistente IA', '800 WhatsApp incluidos'],
+      pt: ['Tudo do Pro', 'Permissões avançadas', 'Excel + IA', 'Assistente IA', '800 WhatsApp incluídos'],
+      en: ['Everything in Pro', 'Advanced permissions', 'Excel + AI', 'AI assistant', '800 WhatsApp included'],
     },
   },
   CHURCH_100: {
@@ -101,9 +101,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Small churches with active operations and communication.',
     },
     features: {
-      es: ['Hasta 100 personas', 'Todo Pro', '2.000 WhatsApp', '100 SMS fallback'],
-      pt: ['Até 100 pessoas', 'Tudo do Pro', '2.000 WhatsApp', '100 SMS fallback'],
-      en: ['Up to 100 people', 'Everything in Pro', '2,000 WhatsApp', '100 SMS fallback'],
+      es: ['Hasta 100 personas', 'Todo Pro', '1.200 WhatsApp', '100 SMS fallback'],
+      pt: ['Até 100 pessoas', 'Tudo do Pro', '1.200 WhatsApp', '100 SMS fallback'],
+      en: ['Up to 100 people', 'Everything in Pro', '1,200 WhatsApp', '100 SMS fallback'],
     },
   },
   CHURCH_500: {
@@ -116,9 +116,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Medium churches with follow-up, reporting, and strong communication.',
     },
     features: {
-      es: ['Hasta 500 personas', 'Todo Max', '8.000 WhatsApp', '300 SMS fallback'],
-      pt: ['Até 500 pessoas', 'Tudo do Max', '8.000 WhatsApp', '300 SMS fallback'],
-      en: ['Up to 500 people', 'Everything in Max', '8,000 WhatsApp', '300 SMS fallback'],
+      es: ['Hasta 500 personas', 'Todo Max', '4.000 WhatsApp', '300 SMS fallback'],
+      pt: ['Até 500 pessoas', 'Tudo do Max', '4.000 WhatsApp', '300 SMS fallback'],
+      en: ['Up to 500 people', 'Everything in Max', '4,000 WhatsApp', '300 SMS fallback'],
     },
   },
   CHURCH_1000: {
@@ -130,9 +130,9 @@ export const COMMERCIAL_PLAN_UI = {
       en: 'Large or multi-campus churches with full operations.',
     },
     features: {
-      es: ['Hasta 1.000+ personas', 'Todo Max', '20.000 WhatsApp', '800 SMS fallback'],
-      pt: ['Até 1.000+ pessoas', 'Tudo do Max', '20.000 WhatsApp', '800 SMS fallback'],
-      en: ['Up to 1,000+ people', 'Everything in Max', '20,000 WhatsApp', '800 SMS fallback'],
+      es: ['Hasta 1.000+ personas', 'Todo Max', '8.000 WhatsApp', '800 SMS fallback'],
+      pt: ['Até 1.000+ pessoas', 'Tudo do Max', '8.000 WhatsApp', '800 SMS fallback'],
+      en: ['Up to 1,000+ people', 'Everything in Max', '8,000 WhatsApp', '800 SMS fallback'],
     },
   },
 }

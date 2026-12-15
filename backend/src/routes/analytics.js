@@ -10,7 +10,7 @@
 import { Router } from 'express'
 import { pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
-import { resolvePlan } from '../middlewares/plan.js'
+import { resolvePlan, requirePlan } from '../middlewares/plan.js'
 import logger from '../lib/logger.js'
 import { variation } from '../lib/variation.js'
 
@@ -30,7 +30,7 @@ function weekLabels(n) {
 }
 
 // ── GET /analytics/resumen ──────────────────────────────────────────
-router.get('/resumen', requireAuth, async (req, res) => {
+router.get('/resumen', requireAuth, requirePlan('analytics'), async (req, res) => {
  try {
   const iglesiaId = Number(req.user.iglesiaId)
   const plan = resolvePlan(req.user?.plan || 'STARTER')

@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../middlewares/auth.js'
+import { requirePlan } from '../middlewares/plan.js'
 import { pgMany, pgOne } from '../lib/pg.js'
 import { ensureOperationalTenantDataSynced } from '../lib/core-sync.js'
 import { getBillingEstadoSummary, getOnboardingProgress } from './subscriptions.js'
@@ -472,7 +473,7 @@ router.get('/overview', requireAuth, async (req, res) => {
   })
 })
 
-router.get('/premium', requireAuth, async (req, res) => {
+router.get('/premium', requireAuth, requirePlan('analytics'), async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   res.json(await premiumDashboardStats(iglesiaId))

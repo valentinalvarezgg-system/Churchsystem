@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Precios redefinidos 10/10: escalera completa sin dominancia + gate API de Analytics — 2026-12-15
+
+**Estado actual:** por pedido expreso del usuario (“definilos a todos para que queden 10/10”, métricas ajustables al vender), se redefinieron precios y cupos completos sin dominancia entre planes y con gate real de Analytics también en la API. Reemplaza la escalera anterior (0/12/19/25/129/249/499) por **0/12/24/39 · 59/149/299**.
+
+### Cambios aplicados
+- `backend/src/lib/billing.js`: Pro US$24 (antes 19), Max US$39 (antes 25), Church 100 US$59 (antes 129), Church 500 US$149 (antes 249), Church 1000 US$299 (antes 499); WhatsApp incluido sostenible: Starter 100, Pro 400, Max 800, Church 1200/4000/8000 (SMS y personas/asientos sin cambio). Las demás monedas se derivaron por la razón FX de Starter del propio billing, redondeadas. Ningún plan queda dominado: en Individual todo es monótono (precio/personas/asientos/WA) y en Congregacional manda asientos ilimitados + backup + volumen WA/SMS frente a Max.
+- Gate API de Analytics: `requirePlan('analytics')` en `GET /stats/premium` (`routes/stats.js`) y `GET /analytics/resumen` (`routes/analytics.js`) — el gate ya no es solo de UI (el trial PRO sigue entrando por `effectivePlan`).
+- Displays alineados por script con conteo assertado: `landing/index.html` (PRICES 7 planes × 8 monedas + textos WA es/pt/en + JSON-LD `highPrice` 299), `landing/registro.html` (data-price + nodos + features WA), `landing/descargar.html` (encabezados US$ y filas WA) y `commercialPlans.js` (features WA es/pt/en). Corregido un typo de comilla introducido en el JSON de precios del registro y detectado por la verificación.
+- Sincronizados billing/stats/analytics + dist a template y payloads; landing a template/payloads/producción.
+
+### Verificación
+- Script contra `COMMERCIAL_PLANS`: escalera monótona en las 8 monedas, landing == billing en todo, registro == billing en todo, encabezados de `/descargar` presentes con los 5 precios nuevos. Sin restos de los valores viejos (US$19/US$25 de Pro/Max, US$129/249/499 Church) en los displays.
+- Suite backend completa en PG efímero: **36/36 verde**; `pnpm build` frontend OK.
+- **Producción**: `billing.js`, `stats.js` y `analytics.js` copiados a `~/.local/church-system` (dist con backup `dist.pre-1010.bak`), restart launchd, health OK; en público: `/descargar` con US$24/39/59/149/299 y home con `PRO:{USD:24}`/`MAX:{USD:39}`. PG efímero detenido y borrado.
+
+### Pendiente / notas
+- Ajuste fino de precios/volúmenes WA cuando haya ventas reales (costo WA por país/categoría y uso real); hoy el incluido está dimensionado para no perder al 100% de utilización con costo referencial ~US$0,02/msg.
+- `commercialPlans`/landing conservan nombres y features; si cambia un precio en billing, hay que replicarlo en los tres displays (sigue siendo la deuda de las tres fuentes — verificado por script, no por tipo).
+
+---
+
 ## Definición de planes 10/10: asientos reales, tiers corregidos y tabla honesta — 2026-12-15
 
 **Estado actual:** implementada la definición que pide la evaluación anterior (58/100), sin cambiar los precios decididos (0/12/19/25/129/249/499). Diferenciación real y exigible: asientos por plan con enforcement backend, analytics y backup desde Pro, permisos finos solo Max, y la tabla de `/descargar` corregida (seguimiento es STARTER). Sin campos inventados: NO se agregaron sedes ni soportes que el producto no tiene.
@@ -16,6 +37,7 @@
 - Nuevo `backend/tests/plan-seats.test.js` (patrón terminos-http + parche async del server replicado en el harness: sin él, un throw dejaba la respuesta abierta y el test colgaba): Starter en el límite (3) → 403 `SEATS_LIMIT`; Max (1/25) → 201. Encontrado y corregido en el proceso: el DDL mínimo del test sin `apellido`/`cultoDia` y el orden de creación de la tabla `User` en la suite compartida (`ALTER … ADD COLUMN IF NOT EXISTS`).
 - Suite backend completa en PG efímero (binarios del template): **36/36 verde** (`--test-concurrency=1`, timeout por test). `pnpm build` frontend OK.
 - **Producción**: mirror completo de `backend/src/` + dist a `~/.local/church-system` (backups `*.pre-seats.bak`), restart launchd, health OK; en público: fila de asientos/seguimiento/backup en `/descargar`, “Permisos avanzados” en home, `/users` sin token 401. PG efímero detenido y borrado.
+- **Re-evaluación (2026-12-15)**: 78,5/100 PASS (era 58,5 FAIL) — C1 diferenciación 8/10, C2 coherencia 8/10, C3 comunicación 8/10, C4 honestidad/sostenibilidad 7/10. Verificado por script: ambos sectores monótonos en precio/personas/WA/SMS y asientos 1/3/10/25 + ilimitados Church. Residual: Church 100 sigue siendo el plan más débil frente a Max (se justifica solo con >25 usuarios o >1.500 WA/mes) y el gate de analytics es de UI (la API de stats no exige el módulo).
 
 ### Pendiente / notas
 - Sedes/multi-iglesia como límite vendible sigue **sin** implementarse (no hay entidad sede): si se quiere cobrar por sede, hace falta el campo + enforcement primero; hoy Congregacional se diferencia por asientos ilimitados, backup y volumen WhatsApp/SMS.
