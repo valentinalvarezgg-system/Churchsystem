@@ -17,7 +17,7 @@
 - Producción: mirror actualizado con los 10 archivos backend + `landing/descargar.html`, restart por launchd `/health` OK; la landing pública ya muestra el link `3.2.1-beta-arm64`.
 
 ### Pendiente
-- Confirmar CI verde post-push (`Church System CI` + deploy) como prueba en Postgres efímero. Primer intento: 51 pass / 2 fail — los tests ya no cuelgan (wrap → 500 rápido) pero el `ALTER … ADD COLUMN` quedó **después** de crear el índice sobre `estado` y explotaba antes de correr; reordenado antes de los índices.
+- CI verde confirmado en Postgres efímero: run `49590456561` **success** para `baf30e5` (tras reordenar el `ALTER … ADD COLUMN` antes de los índices; el intento previo fue 51 pass / 2 fail sin cuelgues gracias al wrap).
 - Opcional/follow-up: crear la UNIQUE real `(iglesiaId,clave)` en DBs frescas (hoy el patrón update-first la vuelve innecesaria; en prod existe de la migración legacy), y el `ON CONFLICT` de `backend/scripts/seed-demo.mjs` (script, fuera del runtime).
 
 ---
