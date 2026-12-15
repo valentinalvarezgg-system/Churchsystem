@@ -1,6 +1,23 @@
 # BITÁCORA — Church System
 ---
 
+## Página de comprobante de pago con branding (descargable) — 2026-12-15
+
+**Estado actual:** nueva página **`/comprobante`** (ruta `ADMIN_ROLES`, mismo guard que Billing) que muestra el recibo del último pago con branding Church System (logo Nodo-C, tokens Tahoe claro/oscuro), monto destacado, estado Pagado, método, referencia y vencimiento; con botones **Descargar / Imprimir** (salida limpia solo-recibo vía CSS de impresión acotada a `body.comprobante-page`) y **Volver al Dashboard**. La captura de PayPal ahora redirige ahí (`/app/comprobante`) en vez de a Configuración. SW `v83→v84`.
+
+### Cambios aplicados
+- Backend: nuevo `GET /subscriptions/ultimo-comprobante` (PASTOR_GENERAL/GODMODE) en `routes/subscriptions.js` — reusar `getBillingEstadoSummary` + claves de pago en `Configuracion` (`ultimo_pago`, `metodo_pago`, `paypal_order_id`, promo_*); monto desde la suscripción guardada o precio de lista USD menos promo vigente (`applyDiscount`); 404 honesto si la iglesia no tiene pagos. `paypal.js`: redirect post-captura a `/app/comprobante`.
+- Frontend: `pages/Comprobante.jsx` (Layout de la app, card recibo con filas punteadas, total en grande con precio tachado si hubo promo, pie de emisión) + ruta lazy en `App.jsx` + reglas `@media print` en `index.css` que ocultan sidebar/header/botones al imprimir.
+
+### Verificación
+- Nuevo `backend/tests/comprobante-http.test.js`: **1/1** (recibo completo con monto de lista USD, 404 sin pagos, 401 sin token) en DB real.
+- Producción: mirror solo con `subscriptions.js`+`paypal.js` + restart; probe con token del pastor de GODHOUSE → comprobante 200 real: CHURCH_1000, Pagado, USD 299, PayPal, referencia `2BH55162G4381303H`, vence 2027-01-15. `pnpm build` OK (chunk con «Descargar / Imprimir» y «Volver al Dashboard») y `dist` deployado por rsync.
+
+### Pendiente
+- La pantalla en blanco post-pago del navegador de Valentín era caché vieja (SW anterior a los deploys de hoy): se resuelve con hard reload (Cmd+Shift+R); el nuevo SW v84 ya hace `skipWaiting`+`claim` (el mecanismo ya existía, verificado en `sw.js`).
+
+---
+
 ## PayPal sandbox configurado y verificado (OAuth + orden de prueba) — 2026-12-15
 
 **Estado actual:** PayPal quedó conectado en **sandbox**. El checkout ya lo ve configurado en modo test; primera traba resuelta: las credenciales cargadas eran el par **Live** (válidas contra `api-m.paypal.com`, 401 en sandbox) y las líneas del `.env` seguían comentadas con `#`. Tras descomentar y cambiar al par Sandbox, la cadena funciona completa hasta crear la orden.

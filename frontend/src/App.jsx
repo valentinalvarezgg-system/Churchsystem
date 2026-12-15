@@ -45,6 +45,7 @@ const GodModeLogin     = lazy(() => import('./pages/GodModeLogin.jsx'))
 const Documentos       = lazy(() => import('./pages/Documentos.jsx'))
 const PortalMiembro    = lazy(() => import('./pages/PortalMiembro.jsx'))
 const Billing           = lazy(() => import('./pages/Billing.jsx'))
+const Comprobante       = lazy(() => import('./pages/Comprobante.jsx'))
 const Checkout          = lazy(() => import('./pages/Checkout.jsx'))
 const RecuperarPassword = lazy(() => import('./pages/RecuperarPassword.jsx'))
 const Ministerios       = lazy(() => import('./pages/Ministerios.jsx'))
@@ -216,6 +217,7 @@ export default function App() {
           <Route path="/portal/*"      element={<PortalMiembro />} />
           <Route path="/analytics"    element={<ProtectedRoute roles={APP_ROLES}   element={<Dashboard initialTab="analytics" />} />} />
           <Route path="/billing"      element={<ProtectedRoute roles={ADMIN_ROLES} element={<Billing />} />} />
+          <Route path="/comprobante" element={<ProtectedRoute roles={ADMIN_ROLES} element={<Comprobante />} />} />
           <Route path="/checkout"     element={<ProtectedRoute roles={ADMIN_ROLES} element={<Checkout />} />} />
           <Route path="/app/checkout" element={<Navigate to="/checkout" replace />} />
           <Route path="/app/billing"  element={<Navigate to="/billing" replace />} />

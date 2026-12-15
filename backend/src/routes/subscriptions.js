@@ -4,7 +4,7 @@ import crypto from 'crypto'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
-import { COMMERCIAL_PLANS, applyDiscount, getCommercialPlan, normalizePlan, mpAmountMatches } from '../lib/billing.js'
+import { COMMERCIAL_PLANS, PLANES, applyDiscount, getCommercialPlan, getPlanPrice, normalizePlan, mpAmountMatches } from '../lib/billing.js'
 import { getPromoDisponible } from './promo-codes.js'
 import { montoARS, getCotizacion } from '../lib/pricing.js'
 import { sendNotificationEmail, buildSystemEmail, sendSystemEmail } from '../lib/email.js'
@@ -966,6 +966,54 @@ router.post('/subscriptions/crear', requireAuth, requireRol('PASTOR_GENERAL'), a
 router.get('/subscriptions/billing-estado', requireAuth, async (req, res) => {
   const iglesiaId = req.user.iglesiaId
   res.json(await getBillingEstadoSummary(iglesiaId))
+})
+
+// ── GET /subscriptions/ultimo-comprobante — recibo del último pago ──────────
+router.get('/subscriptions/ultimo-comprobante', requireAuth, requireRol('PASTOR_GENERAL', 'GODMODE'), async (req, res) => {
+  const iglesiaId = req.user.iglesiaId
+  const resumen = await getBillingEstadoSummary(iglesiaId)
+  const rows = await pgMany(
+    `SELECT "clave","valor" FROM "Configuracion" WHERE "iglesiaId"=$1
+       AND "clave" IN ('ultimo_pago','metodo_pago','paypal_order_id','checkout_reference','promo_codigo','promo_descuento','promo_meses','promo_hasta','plan')`,
+    [iglesiaId]
+  ).catch(() => [])
+  const cfg = Object.fromEntries(rows.map(r => [r.clave, r.valor]))
+  if (!cfg.ultimo_pago) return res.status(404).json({ error: 'Sin pagos registrados todavía' })
+
+  const iglesia = await pgOne(`SELECT "nombre" FROM "Iglesia" WHERE id=$1 LIMIT 1`, [iglesiaId]).catch(() => null)
+  const planKey = normalizePlan(cfg.plan || resumen.planPago || 'FREE')
+  const planInfo = PLANES[planKey]
+  const susRow = await pgOne(
+    `SELECT monto_usd, monto_ars, preapproval_id, proveedor FROM suscripciones WHERE iglesia_id=$1 ORDER BY actualizado_at DESC LIMIT 1`,
+    [iglesiaId]
+  ).catch(() => null)
+
+  const precio = getPlanPrice(planKey, 'USD')
+  const descuento = Number(cfg.promo_descuento || 0)
+  const disc = applyDiscount(precio.amount, descuento)
+  const montoFinal = susRow?.monto_usd ? Number(susRow.monto_usd) : disc.amount
+
+  return res.json({
+    ok: true,
+    comprobante: {
+      iglesia: iglesia?.nombre || null,
+      plan: planKey,
+      planLabel: planInfo?.label?.es || planKey,
+      estado: resumen.suscActiva ? 'Pagado' : 'Registrado',
+      fechaPago: cfg.ultimo_pago,
+      vence: resumen.suscVence || null,
+      metodoPago: cfg.metodo_pago || susRow?.proveedor || null,
+      referencia: cfg.paypal_order_id || susRow?.preapproval_id || cfg.checkout_reference || null,
+      monto: { original: precio.amount, descuento, final: montoFinal, moneda: 'USD' },
+      promo: cfg.promo_codigo ? {
+        codigo: cfg.promo_codigo,
+        descuento,
+        meses: Number(cfg.promo_meses || 0),
+        hasta: cfg.promo_hasta || null,
+      } : null,
+      emitidoEn: new Date().toISOString(),
+    },
+  })
 })
 
 // ── GET /subscriptions/metodos — métodos de pago configurados (sin secretos) ──

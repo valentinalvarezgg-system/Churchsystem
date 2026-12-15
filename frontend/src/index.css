@@ -2486,3 +2486,13 @@ button, a, img { -webkit-touch-callout: none; }
 .gm-compact .table-wrap td,
 .gm-compact .table-wrap th { padding: 5px 8px; font-size: 12px; }
 .gm-compact .card { padding: 14px 16px; }
+
+/* Comprobante de pago: al imprimir/descargar solo sale el recibo */
+@media print {
+  body.comprobante-page .sidebar,
+  body.comprobante-page .mobile-header,
+  body.comprobante-page .bottom-nav,
+  body.comprobante-page .page-header,
+  body.comprobante-page .no-print { display: none !important; }
+  body.comprobante-page .main { margin-left: 0 !important; max-width: none !important; padding: 0 !important; }
+}

@@ -235,7 +235,7 @@ router.get('/capturar', async (req, res) => {
       }
 
       logger.info({ plan: planKey, churchId, orderId }, 'PayPal pago capturado')
-      return res.redirect(`${base}/app/configuracion?pago=ok&metodo=paypal`)
+      return res.redirect(`${base}/app/comprobante`)
     }
 
     logger.warn({ status: capture.status, orderId }, 'PayPal capture not completed')
