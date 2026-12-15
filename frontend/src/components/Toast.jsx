@@ -29,7 +29,7 @@ const STYLES = {
   success: { bg: 'var(--c-success-bg, #EAFBF1)', border: 'var(--c-success-brd, rgba(34,197,94,.25))', icon: 'var(--c-success, #15803D)', bar: '#22C55E' },
   error:   { bg: 'var(--c-danger-bg, #FEECEC)', border: 'var(--c-danger-brd, rgba(239,68,68,.25))', icon: 'var(--c-danger, #DC2626)', bar: '#EF4444' },
   warning: { bg: 'var(--c-warning-bg, #FFFBEB)', border: 'var(--c-warning-brd, rgba(245,158,11,.25))', icon: 'var(--c-warning, #92400E)', bar: '#F59E0B' },
-  info:    { bg: 'var(--c-info-bg, #EFF6FF)', border: 'var(--c-info-brd, rgba(59,130,246,.25))', icon: 'var(--c-info, #1D4ED8)', bar: '#3B82F6' },
+  info:    { bg: 'var(--c-info-bg, #E9EDE0)', border: 'var(--c-info-brd, rgba(107,127,103,.35))', icon: 'var(--c-info, #55684F)', bar: '#6B7F67' },
 }
 
 const DURATION = 4000

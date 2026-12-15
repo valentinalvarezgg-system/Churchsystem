@@ -136,10 +136,10 @@ function TabInscripciones({ grupoId, cupo }) {
 }
 
 const ETAPA_COLOR = {
-  NUEVO_CREYENTE:'#6D4AFF', CONSOLIDADO:'#F59E0B', DISCIPULO:'#22C55E',
+  NUEVO_CREYENTE:'#527A4D', CONSOLIDADO:'#F59E0B', DISCIPULO:'#22C55E',
   LIDER:'#A78BFA', MINISTRO:'#F43F5E', null:'#94A3B8', undefined:'#94A3B8'
 }
-const ESTADO_COLOR = { ACTIVO:'#22C55E', VISITANTE:'#6D4AFF', INACTIVO:'#94A3B8' }
+const ESTADO_COLOR = { ACTIVO:'#22C55E', VISITANTE:'#527A4D', INACTIVO:'#94A3B8' }
 
 function StatsPanel({ grupoId }) {
   const [data, setData] = useState(null)
@@ -177,7 +177,7 @@ function StatsPanel({ grupoId }) {
     // los var(--...) se resuelven a su valor computado acá).
     const cs = getComputedStyle(document.documentElement)
     const tickColor = cs.getPropertyValue('--text-2').trim() || '#A6AFBF'
-    const primaryColor = cs.getPropertyValue('--primary').trim() || '#6D4AFF'
+    const primaryColor = cs.getPropertyValue('--primary').trim() || '#3E5A3F'
     const gridColor = 'rgba(128,128,128,0.15)'
 
     // 1. Barras — crecimiento mensual

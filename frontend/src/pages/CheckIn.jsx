@@ -167,9 +167,9 @@ export function CheckInPublico() {
   // claros explícitos son los del piloto para pantallas siempre oscuras
   // (BRANDING-RULES §5/§8). Tamaños grandes: se usa de pie, a ~1,5 m.
   const s = {
-    page: { minHeight:'100vh', background:'radial-gradient(circle at 50% -20%, rgba(139,124,255,.24), transparent 36%), radial-gradient(circle at 12% 82%, rgba(109,74,255,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)', display:'flex', alignItems:'center', justifyContent:'center', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden', fontFamily:'var(--font)', isolation:'isolate' },
-    orb1: { position:'fixed', width:560, height:560, borderRadius:'50%', background:'radial-gradient(circle, rgba(139,124,255,.22), rgba(109,93,251,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78, top:-260, right:-150, pointerEvents:'none' },
-    orb2: { position:'fixed', width:420, height:420, borderRadius:'50%', background:'radial-gradient(circle, rgba(139,124,255,.12), rgba(139,124,255,.02) 58%, transparent 70%)', filter:'blur(20px)', opacity:.7, bottom:-220, left:-180, pointerEvents:'none' },
+    page: { minHeight:'100vh', background:'radial-gradient(circle at 50% -20%, rgba(181,204,122,.24), transparent 36%), radial-gradient(circle at 12% 82%, rgba(82,122,77,.10), transparent 28%), linear-gradient(145deg, #0F1F17 0%, #1E3A2E 58%, #0F1F17 100%)', display:'flex', alignItems:'center', justifyContent:'center', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden', fontFamily:'var(--font)', isolation:'isolate' },
+    orb1: { position:'fixed', width:560, height:560, borderRadius:'50%', background:'radial-gradient(circle, rgba(181,204,122,.22), rgba(181,204,122,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78, top:-260, right:-150, pointerEvents:'none' },
+    orb2: { position:'fixed', width:420, height:420, borderRadius:'50%', background:'radial-gradient(circle, rgba(181,204,122,.12), rgba(181,204,122,.02) 58%, transparent 70%)', filter:'blur(20px)', opacity:.7, bottom:-220, left:-180, pointerEvents:'none' },
     card: { position:'relative', background:'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))', backdropFilter:'blur(32px) saturate(145%)', WebkitBackdropFilter:'blur(32px) saturate(145%)', border:'1px solid rgba(255,255,255,.12)', borderRadius:'var(--r-2xl)', padding:'40px 36px', width:'100%', maxWidth:460, boxShadow:'0 28px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07)' },
     label: { fontSize:13, fontWeight:700, textTransform:'uppercase', letterSpacing:.6, color:'#C5CAD7', display:'block', marginBottom:6 },
     input: { width:'100%', padding:'16px 16px', minHeight:56, background:'rgba(8,11,20,.56)', border:'1px solid rgba(255,255,255,.105)', borderRadius:'var(--r-input)', color:'#F7F8FC', fontSize:18, outline:'none', boxSizing:'border-box', fontFamily:'inherit', boxShadow:'inset 0 1px 2px rgba(0,0,0,.16)' },
@@ -258,7 +258,7 @@ export function CheckInPublico() {
                   style={{
                     padding:'15px 10px',
                     borderRadius:8,
-                    border: mode === 'nuevo' ? '1px solid rgba(139,124,255,0.65)' : '1px solid rgba(255,255,255,0.12)',
+                    border: mode === 'nuevo' ? '1px solid rgba(181,204,122,0.65)' : '1px solid rgba(255,255,255,0.12)',
                     background: mode === 'nuevo' ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.06)',
                     color:'#F7F8FC',
                     fontWeight:700, fontSize:15, cursor:'pointer'
@@ -269,7 +269,7 @@ export function CheckInPublico() {
                   style={{
                     padding:'13px 6px',
                     borderRadius:8,
-                    border: mode === 'visitante' ? '1px solid rgba(139,124,255,0.65)' : '1px solid rgba(255,255,255,0.12)',
+                    border: mode === 'visitante' ? '1px solid rgba(181,204,122,0.65)' : '1px solid rgba(255,255,255,0.12)',
                     background: mode === 'visitante' ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.06)',
                     color:'#F7F8FC',
                     fontWeight:700, fontSize:13, cursor:'pointer'
@@ -280,7 +280,7 @@ export function CheckInPublico() {
                   style={{
                     padding:'15px 10px',
                     borderRadius:8,
-                    border: mode === 'existente' ? '1px solid rgba(139,124,255,0.65)' : '1px solid rgba(255,255,255,0.12)',
+                    border: mode === 'existente' ? '1px solid rgba(181,204,122,0.65)' : '1px solid rgba(255,255,255,0.12)',
                     background: mode === 'existente' ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.06)',
                     color:'#F7F8FC',
                     fontWeight:700, fontSize:15, cursor:'pointer'
@@ -324,7 +324,7 @@ export function CheckInPublico() {
                       return (
                         <button key={p.id} type="button" disabled={p.presente}
                           onClick={() => toggleSeleccion(p)}
-                          style={{display:'flex', alignItems:'center', gap:10, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background: sel ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.055)', border:`1px solid ${sel ? 'rgba(139,124,255,0.6)' : 'rgba(255,255,255,0.105)'}`, color:'#F7F8FC', cursor: p.presente ? 'default' : 'pointer', fontSize:17, minHeight:54, opacity: p.presente ? .55 : 1}}>
+                          style={{display:'flex', alignItems:'center', gap:10, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background: sel ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.055)', border:`1px solid ${sel ? 'rgba(181,204,122,0.6)' : 'rgba(255,255,255,0.105)'}`, color:'#F7F8FC', cursor: p.presente ? 'default' : 'pointer', fontSize:17, minHeight:54, opacity: p.presente ? .55 : 1}}>
                           <span style={{width:27, height:27, borderRadius:8, flexShrink:0, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,0.4)', background: sel ? 'var(--primary-fill)' : 'transparent', color:'#fff', fontWeight:800, fontSize:15}}>{sel ? '✓' : ''}</span>
                           <span style={{flex:1, fontWeight:600}}>{p.nombre} {p.apellido}</span>
                           {p.presente
@@ -422,10 +422,10 @@ export default function CheckInAdmin() {
     </style></head><body>
     <h1>${qrData.culto?.nombre}</h1>
     <p>${fechaFmt}</p>
-    <p style="font-size:15px;color:#6D4AFF;font-weight:700">Escaneá para registrar tu asistencia</p>
+    <p style="font-size:15px;color:#3E5A3F;font-weight:700">Escaneá para registrar tu asistencia</p>
     <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrData.url)}" alt="Código QR de check-in" width="300" height="300"/>
     <p class="url">${qrData.url}</p>
-    <button onclick="window.print()" style="margin-top:20px;padding:12px 28px;background:#6D4AFF;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Imprimir</button>
+    <button onclick="window.print()" style="margin-top:20px;padding:12px 28px;background:#3E5A3F;color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Imprimir</button>
     </body></html>`)
     w.document.close()
     setTimeout(() => w.print(), 400)

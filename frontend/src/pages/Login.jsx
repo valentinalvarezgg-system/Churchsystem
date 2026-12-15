@@ -9,34 +9,34 @@ import { isNativeApp } from '../lib/native.js'
 
 const S = {
   bg: { minHeight:'100dvh', display:'flex', alignItems:'center', justifyContent:'center',
-    background:'radial-gradient(circle at 50% -20%, rgba(139,124,255,.24), transparent 36%), radial-gradient(circle at 12% 82%, rgba(59,130,246,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden',
+    background:'radial-gradient(circle at 50% -20%, rgba(181,204,122,.20), transparent 36%), radial-gradient(circle at 12% 82%, rgba(82,122,77,.16), transparent 28%), linear-gradient(145deg, #0F1F17 0%, #1E3A2E 58%, #0F1F17 100%)', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden',
     fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist', sans-serif", isolation:'isolate' },
   orb1: { position:'fixed', width:560, height:560, borderRadius:'50%',
-    background:'radial-gradient(circle, rgba(139,124,255,.22), rgba(109,93,251,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78,
+    background:'radial-gradient(circle, rgba(181,204,122,.18), rgba(181,204,122,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78,
     top:-260, right:-150, pointerEvents:'none' },
   orb2: { position:'fixed', width:420, height:420, borderRadius:'50%',
-    background:'radial-gradient(circle, rgba(96,165,250,.12), rgba(96,165,250,.02) 58%, transparent 70%)', filter:'blur(20px)', opacity:.7,
+    background:'radial-gradient(circle, rgba(82,122,77,.22), rgba(82,122,77,.04) 58%, transparent 70%)', filter:'blur(20px)', opacity:.7,
     bottom:-220, left:-180, pointerEvents:'none' },
   card: { position:'relative', width:'100%', maxWidth:430,
-    background:'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))', backdropFilter:'blur(32px) saturate(145%)', WebkitBackdropFilter:'blur(32px) saturate(145%)',
+    background:'linear-gradient(145deg, rgba(30,58,46,.85), rgba(15,31,23,.88))', backdropFilter:'blur(32px) saturate(145%)', WebkitBackdropFilter:'blur(32px) saturate(145%)',
     borderRadius:28, padding:'36px',
     border:'1px solid rgba(255,255,255,.12)',
     boxShadow:'0 28px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07)' },
   logoWrap: { textAlign:'center', marginBottom:32 },
-  h1: { fontSize:25, fontWeight:700, color:'#F7F8FC', margin:'0 0 5px',
+  h1: { fontSize:25, fontWeight:700, color:'#E9EDDC', margin:'0 0 5px',
     fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif", letterSpacing:'-.55px' },
-  sub: { fontSize:13, color:'#A8AFBF', lineHeight:1.45 },
-  label: { display:'block', fontSize:12, fontWeight:600, color:'#C5CAD7',
+  sub: { fontSize:13, color:'#A9B8A4', lineHeight:1.45 },
+  label: { display:'block', fontSize:12, fontWeight:600, color:'#C9D2BC',
     marginBottom:7, letterSpacing:'-.05px' },
   input: { width:'100%', minHeight:48, padding:'12px 14px', fontSize:16,
-    background:'rgba(8,11,20,.56)', border:'1px solid rgba(255,255,255,.105)',
-    borderRadius:14, color:'#F7F8FC', outline:'none', transition:'border-color .18s, background .18s, box-shadow .18s',
+    background:'rgba(12,26,19,.60)', border:'1px solid rgba(255,255,255,.105)',
+    borderRadius:14, color:'#E9EDDC', outline:'none', transition:'border-color .18s, background .18s, box-shadow .18s',
     boxSizing:'border-box', fontFamily:'inherit', boxShadow:'inset 0 1px 2px rgba(0,0,0,.16)' },
   btnPrimary: { width:'100%', minHeight:48, padding:'13px', fontSize:15, fontWeight:700,
     background:'var(--gradient)',
     color:'white', border:'1px solid rgba(255,255,255,.16)', borderRadius:14,
     cursor:'pointer', transition:'transform .16s, filter .16s, box-shadow .16s', letterSpacing:'-.1px',
-    boxShadow:'0 10px 24px rgba(91,75,220,.28), inset 0 1px 0 rgba(255,255,255,.18)' },
+    boxShadow:'0 10px 24px rgba(62,90,63,.35), inset 0 1px 0 rgba(255,255,255,.18)' },
   btnContent: { display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8 },
   btnSpinner: {
     width: 14, height: 14, borderRadius: '50%',
@@ -45,24 +45,24 @@ const S = {
   },
   divider: { display:'flex', alignItems:'center', gap:12, margin:'20px 0' },
   divLine: { flex:1, height:1, background:'rgba(255,255,255,0.07)' },
-  divText: { fontSize:12, color:'#A6AFBF', fontWeight:500 },
+  divText: { fontSize:12, color:'#A9B8A4', fontWeight:500 },
   oauthGrid: { display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:28 },
   oauthBtn: { minHeight:46, padding:'11px 10px',
     background:'rgba(255,255,255,.055)', border:'1px solid rgba(255,255,255,.105)',
-    borderRadius:14, color:'#F7F8FC', fontSize:14, fontWeight:600,
+    borderRadius:14, color:'#E9EDDC', fontSize:14, fontWeight:600,
     cursor:'pointer', transition:'all .2s', display:'flex',
     alignItems:'center', justifyContent:'center', gap:8, fontFamily:'inherit' },
-  link: { color:'#8B7CFF', fontWeight:600, textDecoration:'none' },
+  link: { color:'#B5CC7A', fontWeight:600, textDecoration:'none' },
   footerLinks: { display:'flex', justifyContent:'center', gap:16,
     paddingTop:16, borderTop:'1px solid rgba(255,255,255,0.05)' },
-  footerLink: { fontSize:12, color:'#A6AFBF', textDecoration:'none' },
+  footerLink: { fontSize:12, color:'#A9B8A4', textDecoration:'none' },
   helpCard: {
     marginTop:14, padding:'12px 14px', borderRadius:12,
-    background:'rgba(107,92,255,.08)', border:'1px solid rgba(107,92,255,.18)',
+    background:'rgba(181,204,122,.08)', border:'1px solid rgba(181,204,122,.22)',
   },
-  helpTitle: { fontSize:13, fontWeight:700, color:'#E2E8F0', margin:'0 0 4px' },
-  helpText: { fontSize:12, color:'#94A3B8', margin:0, lineHeight:1.5 },
-  helpLink: { fontSize:12, color:'#A78BFA', fontWeight:700, textDecoration:'none' },
+  helpTitle: { fontSize:13, fontWeight:700, color:'#E9EDDC', margin:'0 0 4px' },
+  helpText: { fontSize:12, color:'#A9B8A4', margin:0, lineHeight:1.5 },
+  helpLink: { fontSize:12, color:'#C9DE9B', fontWeight:700, textDecoration:'none' },
 }
 
 const API_BASE = getApiUrl()
@@ -307,7 +307,7 @@ export default function Login() {
               type="email" required disabled={loading} value={email}
               onChange={e=>setEmail(e.target.value)} placeholder="vos@iglesia.com"
               style={S.input}
-              onFocus={e=>e.target.style.borderColor='#8B7CFF'}
+              onFocus={e=>e.target.style.borderColor='#B5CC7A'}
               onBlur={e=>e.target.style.borderColor='rgba(255,255,255,0.08)'}/>
           </div>
           <div style={{marginBottom:22, position:'relative'}}>
@@ -322,7 +322,7 @@ export default function Login() {
                 type={showPass?'text':'password'} required disabled={loading} value={password}
                 onChange={e=>setPassword(e.target.value)} placeholder="••••••••"
                 style={{...S.input, paddingRight:44}}
-                onFocus={e=>e.target.style.borderColor='#8B7CFF'}
+                onFocus={e=>e.target.style.borderColor='#B5CC7A'}
                 onBlur={e=>e.target.style.borderColor='rgba(255,255,255,0.08)'}/>
               <button type="button" onClick={()=>setShowPass(!showPass)}
                 style={{position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',
@@ -334,10 +334,10 @@ export default function Login() {
               </button>
             </div>
           </div>
-          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A8AFBF',cursor:'pointer'}}>
+          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A9B8A4',cursor:'pointer'}}>
             <input type="checkbox" checked={rememberMe} disabled={loading}
               onChange={e=>setRememberMe(e.target.checked)}
-              style={{width:17,height:17,accentColor:'#8B7CFF',cursor:'pointer'}} />
+              style={{width:17,height:17,accentColor:'#B5CC7A',cursor:'pointer'}} />
             <span>{t('rememberMe')}</span>
           </label>
           <button type="submit" disabled={loading}
