@@ -248,7 +248,7 @@ export default function Reportes() {
               {[['semanal','week'],['mensual','monthly'],['general','general']].map(([k,l]) => (
                 <button key={k} onClick={() => setTipo(k)}
                   style={{flexShrink:0,padding:'7px 14px',borderRadius:20,border:'none',cursor:'pointer',fontSize:13,fontWeight:tipo===k?700:500,
-                    background:tipo===k?'var(--primary)':'var(--bg-2)',color:tipo===k?'#fff':'var(--text)'}}>
+                    background:tipo===k?'var(--primary-fill)':'var(--bg-2)',color:tipo===k?'#fff':'var(--text)'}}>
                   {t(l)}
                 </button>
               ))}

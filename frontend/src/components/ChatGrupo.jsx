@@ -139,7 +139,7 @@ export default function ChatGrupo({ grupoId, grupoNombre }) {
                   )}
                   <div style={{
                     padding:'8px 12px', borderRadius: esPropio ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                    background: esPropio ? 'var(--primary)' : 'var(--bg-2)',
+                    background: esPropio ? 'var(--primary-fill)' : 'var(--bg-2)',
                     color: esPropio ? '#fff' : 'var(--text)',
                     fontSize:13, lineHeight:1.5, wordBreak:'break-word'
                   }}>
@@ -167,7 +167,7 @@ export default function ChatGrupo({ grupoId, grupoNombre }) {
           maxLength={1000}
         />
         <button type="submit" disabled={!texto.trim() || enviando}
-          style={{ padding:'8px 16px', borderRadius:20, border:'none', background:'var(--primary)', color:'#fff', fontSize:13, cursor:'pointer', fontWeight:600, opacity: texto.trim() ? 1 : 0.5 }}>
+          style={{ padding:'8px 16px', borderRadius:20, border:'none', background:'var(--primary-fill)', color:'#fff', fontSize:13, cursor:'pointer', fontWeight:600, opacity: texto.trim() ? 1 : 0.5 }}>
           ↑
         </button>
       </form>

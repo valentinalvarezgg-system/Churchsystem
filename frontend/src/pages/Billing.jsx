@@ -46,7 +46,7 @@ function PlanCard({ plan, current, pending, trialEffective, loading, onSuscribir
           top: -12,
           left: '50%',
           transform: 'translateX(-50%)',
-          background: current ? 'var(--c-success)' : pending ? 'var(--c-warning)' : 'var(--primary)',
+          background: current ? 'var(--c-success)' : pending ? 'var(--c-warning)' : 'var(--primary-fill)',
           color: '#fff',
           fontSize: 11,
           fontWeight: 700,

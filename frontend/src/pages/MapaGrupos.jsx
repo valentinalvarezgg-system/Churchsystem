@@ -592,7 +592,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 22, borderTop: '2px solid var(--primary)', display: 'inline-block' }} />Discipulado</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 22, borderTop: '2px dashed var(--border-strong)', display: 'inline-block' }} />Miembro de un grupo</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 22, borderTop: '2px solid var(--c-warning)', display: 'inline-block' }} />Lidera el grupo</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--primary)', display: 'inline-block' }} />Grupo (n.º de miembros)</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--primary-fill)', display: 'inline-block' }} />Grupo (n.º de miembros)</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(1.25)} aria-label="Alejar">−</button>
@@ -740,7 +740,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
             {redSelNode?.type === 'grupo' && (
               <aside className="card" style={{ width: isPhone ? '100%' : 300, flexShrink: 0, padding: 18, position: isPhone ? 'static' : 'sticky', top: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
-                  <span style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--primary)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <span style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--primary-fill)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Icons.Groups size={24} />
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>

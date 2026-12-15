@@ -15,7 +15,7 @@ export function BrandMark({ size = 40, className = '', style = {} }) {
       style={{ display: 'block', flexShrink: 0, ...style }}
       aria-hidden="true"
     >
-      <rect x="4" y="4" width="40" height="40" rx="14" style={{ fill: 'var(--primary)' }} />
+      <rect x="4" y="4" width="40" height="40" rx="14" style={{ fill: 'var(--primary-fill)' }} />
       <circle
         cx="24"
         cy="24"

@@ -206,7 +206,7 @@ export default function BugReporter() {
         <input type="text" name="web" value={web} onChange={e => setWeb(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 1, width: 1 }} />
         <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '12px 0 0' }}>{t('note')}</p>
       </Modal>
-      <style>{`.bug-reporter-btn{position:fixed;bottom:14px;right:14px;width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;border:2px solid var(--surface);font-size:18px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-lg);transition:var(--t);z-index:500;display:flex;align-items:center;justify-content:center}.bug-reporter-btn:hover{transform:scale(1.06);box-shadow:0 10px 26px rgba(109,93,251,.3)}.bug-reporter-btn:active{transform:scale(.98)}@media(max-width:640px){.bug-reporter-btn{bottom:78px;right:12px;width:40px;height:40px}}`}</style>
+      <style>{`.bug-reporter-btn{position:fixed;bottom:14px;right:14px;width:40px;height:40px;border-radius:50%;background:var(--primary-fill);color:#fff;border:2px solid var(--surface);font-size:18px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-lg);transition:var(--t);z-index:500;display:flex;align-items:center;justify-content:center}.bug-reporter-btn:hover{transform:scale(1.06);box-shadow:0 10px 26px rgba(109,93,251,.3)}.bug-reporter-btn:active{transform:scale(.98)}@media(max-width:640px){.bug-reporter-btn{bottom:78px;right:12px;width:40px;height:40px}}`}</style>
     </>
   )
 }

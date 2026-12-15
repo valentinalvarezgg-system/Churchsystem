@@ -1294,7 +1294,7 @@ export default function Configuracion() {
               return (
                 <button key={s.key} onClick={() => { setSec(s.key); setMsg(null) }}
                   style={{flexShrink:0,padding:'8px 14px',border:'none',borderRadius:20,cursor:'pointer',fontSize:13,fontWeight:active?700:500,
-                    background:active?'var(--primary)':'var(--bg-2)',color:active?'#fff':'var(--text)',whiteSpace:'nowrap',
+                    background:active?'var(--primary-fill)':'var(--bg-2)',color:active?'#fff':'var(--text)',whiteSpace:'nowrap',
                     position:'relative',transition:'background .15s'}}>
                   {s.label}
                   {b && <span style={{position:'absolute',top:4,right:6,width:6,height:6,borderRadius:'50%',background:b==='ok'?'#16A34A':'#F59E0B'}}/>}
@@ -1324,7 +1324,7 @@ export default function Configuracion() {
                       const active = sec === s.key
                       return (
                         <button key={s.key} onClick={() => { setSec(s.key); setMsg(null) }}
-                          style={{width:'100%',padding:'8px 10px 8px 28px',border:'none',borderRadius:'var(--r)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:9,marginBottom:1,background:active?'var(--primary)':'transparent',color:active?'#fff':'var(--text)'}}>
+                          style={{width:'100%',padding:'8px 10px 8px 28px',border:'none',borderRadius:'var(--r)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:9,marginBottom:1,background:active?'var(--primary-fill)':'transparent',color:active?'#fff':'var(--text)'}}>
                           <span style={{fontSize:13,flexShrink:0,display:'flex',alignItems:'center'}}>{typeof s.icon === 'function' ? <s.icon size={14} /> : s.icon}</span>
                           <div style={{flex:1,minWidth:0}}>
                             <div style={{fontSize:13,fontWeight:active?600:450,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.label}</div>

@@ -74,7 +74,7 @@ export default function BtnNotificaciones() {
           display: 'flex', alignItems: 'center', gap: 8,
           fontSize: 12, color: 'var(--text-2)', marginBottom: 5,
         }}>
-          <div style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--primary)', flexShrink: 0 }} />
+          <div style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--primary-fill)', flexShrink: 0 }} />
           {item}
         </div>
       ))}

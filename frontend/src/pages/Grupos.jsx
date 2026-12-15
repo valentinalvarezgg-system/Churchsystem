@@ -379,7 +379,7 @@ export default function Grupos({ initialTab }) {
   const f = (k,v) => setForm(prev=>({...prev,[k]:v}))
   const TAB = (active) => ({
     padding:'6px 16px', borderRadius:8, border:'none', cursor:'pointer', fontSize:12, fontWeight:600,
-    background: active ? 'var(--primary)' : 'transparent',
+    background: active ? 'var(--primary-fill)' : 'transparent',
     color: active ? '#fff' : 'var(--text-muted)', transition:'all .15s'
   })
 

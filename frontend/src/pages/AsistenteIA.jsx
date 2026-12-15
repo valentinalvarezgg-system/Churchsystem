@@ -71,8 +71,8 @@ export default function AsistenteIA() {
             <div>
               {mensajes.map((m,i)=>(
                 <div key={i} style={{display:'flex',gap:10,alignItems:'flex-start',flexDirection:m.role==='assistant'?'row':'row-reverse',marginBottom:16}}>
-                  <div style={{width:32,height:32,borderRadius:'50%',flexShrink:0,background:m.role==='assistant'?'var(--sidebar-bg)':'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>{m.role==='assistant'?'IA':<Icons.User size={16} color="#fff" />}</div>
-                  <div style={{maxWidth:'75%',padding:'12px 16px',borderRadius:m.role==='assistant'?'4px 14px 14px 14px':'14px 4px 14px 14px',background:m.role==='assistant'?'var(--surface)':'var(--primary)',color:m.role==='assistant'?'var(--text)':'#fff',border:m.role==='assistant'?'1px solid var(--border)':'none',fontSize:14,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{m.content}</div>
+                  <div style={{width:32,height:32,borderRadius:'50%',flexShrink:0,background:m.role==='assistant'?'var(--sidebar-bg)':'var(--primary-fill)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>{m.role==='assistant'?'IA':<Icons.User size={16} color="#fff" />}</div>
+                  <div style={{maxWidth:'75%',padding:'12px 16px',borderRadius:m.role==='assistant'?'4px 14px 14px 14px':'14px 4px 14px 14px',background:m.role==='assistant'?'var(--surface)':'var(--primary-fill)',color:m.role==='assistant'?'var(--text)':'#fff',border:m.role==='assistant'?'1px solid var(--border)':'none',fontSize:14,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{m.content}</div>
                 </div>
               ))}
               {loading&&(
@@ -92,7 +92,7 @@ export default function AsistenteIA() {
             <textarea name="t" ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar()}}} placeholder={sinKey ? 'Configurá un proveedor de IA en Configuración para usar el asistente' : 'Preguntá... (Enter para enviar)'} disabled={loading||!!sinKey}
               style={{flex:1,padding:'12px 14px',border:'1px solid var(--border)',borderRadius:10,fontSize:14,resize:'none',minHeight:46,maxHeight:120,outline:'none',fontFamily:'inherit',color:'var(--text)',background:'var(--surface)'}} rows={1}/>
             <button onClick={()=>enviar()} disabled={!input.trim()||loading||!!sinKey}
-              style={{display:'inline-flex',alignItems:'center',justifyContent:'center',padding:'12px 20px',background:input.trim()&&!loading&&!sinKey?'var(--primary)':'var(--bg-2)',color:input.trim()&&!loading&&!sinKey?'#fff':'var(--text-muted)',border:'none',borderRadius:10,cursor:input.trim()&&!loading&&!sinKey?'pointer':'not-allowed',fontSize:14,fontWeight:600,height:46,flexShrink:0}}>
+              style={{display:'inline-flex',alignItems:'center',justifyContent:'center',padding:'12px 20px',background:input.trim()&&!loading&&!sinKey?'var(--primary-fill)':'var(--bg-2)',color:input.trim()&&!loading&&!sinKey?'#fff':'var(--text-muted)',border:'none',borderRadius:10,cursor:input.trim()&&!loading&&!sinKey?'pointer':'not-allowed',fontSize:14,fontWeight:600,height:46,flexShrink:0}}>
               <Icons.ArrowUp size={18} />
             </button>
           </div>

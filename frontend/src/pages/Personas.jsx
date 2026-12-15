@@ -507,7 +507,7 @@ export default function Personas() {
             <div style={{display:'flex',gap:8,alignItems:'center'}}>
               {['Subir','Mapear','Confirmar'].map((s,i)=>(
                 <div key={s} style={{display:'flex',alignItems:'center',gap:6,flex:i<2?1:0}}>
-                  <div style={{width:28,height:28,borderRadius:'50%',background:pasoImport>i?'var(--c-success)':pasoImport===i?'var(--primary)':'var(--bg-2)',color:pasoImport>=i?'#fff':'var(--text-muted)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700}}>{pasoImport>i?'OK':i+1}</div>
+                  <div style={{width:28,height:28,borderRadius:'50%',background:pasoImport>i?'var(--c-success)':pasoImport===i?'var(--primary-fill)':'var(--bg-2)',color:pasoImport>=i?'#fff':'var(--text-muted)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700}}>{pasoImport>i?'OK':i+1}</div>
                   <span style={{fontSize:13,fontWeight:pasoImport===i?600:400}}>{s}</span>
                   {i<2&&<div style={{flex:1,height:2,background:pasoImport>i?'var(--c-success)':'var(--border)',borderRadius:2}}/>}
                 </div>

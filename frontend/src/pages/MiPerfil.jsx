@@ -138,7 +138,7 @@ export default function MiPerfil() {
           <div className="card">
             <div style={{display:'flex',gap:4,marginBottom:20}}>
               {[['datos','Mis datos'],['password','Contraseña']].map(([k,l])=>(
-                <button key={k} onClick={()=>{setTab(k);setMsg(null)}} style={{padding:'8px 16px',borderRadius:8,border:'none',cursor:'pointer',fontSize:13,fontWeight:tab===k?600:400,background:tab===k?'var(--primary)':'transparent',color:tab===k?'#fff':'var(--text-muted)'}}>{l}</button>
+                <button key={k} onClick={()=>{setTab(k);setMsg(null)}} style={{padding:'8px 16px',borderRadius:8,border:'none',cursor:'pointer',fontSize:13,fontWeight:tab===k?600:400,background:tab===k?'var(--primary-fill)':'transparent',color:tab===k?'#fff':'var(--text-muted)'}}>{l}</button>
               ))}
             </div>
             {msg&&<div className={`alert alert-${msg.type}`} style={{marginBottom:16}}>{msg.text}</div>}

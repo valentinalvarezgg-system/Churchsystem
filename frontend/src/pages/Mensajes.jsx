@@ -160,7 +160,7 @@ function SegmentadorAvanzado({ grupos }) {
   const ChipBtn = ({ label, active, onClick }) => (
     <button type="button" onClick={onClick}
       style={{ padding:'4px 12px', borderRadius:20, fontSize:12, cursor:'pointer', fontWeight:active?700:400,
-        background: active ? 'var(--primary)' : 'var(--bg-2)',
+        background: active ? 'var(--primary-fill)' : 'var(--bg-2)',
         color: active ? '#fff' : 'var(--text)', border: active ? 'none' : '1px solid var(--border)' }}>
       {label}
     </button>
@@ -178,7 +178,7 @@ function SegmentadorAvanzado({ grupos }) {
             return (
               <button key={i} type="button" onClick={() => setFiltros(f=>({...f,[campo]:boolVal}))}
                 style={{ padding:'3px 10px', borderRadius:20, fontSize:11, cursor:'pointer', fontWeight:active?700:400,
-                  background: active ? (boolVal===true?'var(--c-success)':boolVal===false?'var(--c-danger)':'var(--primary)') : 'var(--bg-2)',
+                  background: active ? (boolVal===true?'var(--c-success)':boolVal===false?'var(--c-danger)':'var(--primary-fill)') : 'var(--bg-2)',
                   color: active ? '#fff' : 'var(--text)', border: active ? 'none' : '1px solid var(--border)' }}>
                 {v ?? 'Indiferente'}
               </button>
@@ -319,7 +319,7 @@ function SegmentadorAvanzado({ grupos }) {
             <div style={{ display:'flex', gap:8, marginBottom:10 }}>
               {['WHATSAPP','EMAIL'].map(c => (
                 <button key={c} type="button" onClick={() => setTipo(c)}
-                  style={{ flex:1, padding:'8px', borderRadius:8, border:'1px solid var(--border)', cursor:'pointer', fontWeight:tipo===c?700:400, background: tipo===c?'var(--primary)':'var(--bg-2)', color: tipo===c?'#fff':'var(--text)' }}>
+                  style={{ flex:1, padding:'8px', borderRadius:8, border:'1px solid var(--border)', cursor:'pointer', fontWeight:tipo===c?700:400, background: tipo===c?'var(--primary-fill)':'var(--bg-2)', color: tipo===c?'#fff':'var(--text)' }}>
                   {c}
                 </button>
               ))}

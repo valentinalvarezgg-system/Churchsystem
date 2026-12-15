@@ -10,7 +10,7 @@
 .inventory-workspace { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
 .inventory-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
 .inventory-tabs button { border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); border-radius: 999px; min-height: 40px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; white-space: nowrap; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.inventory-tabs button.active { background: var(--primary); border-color: var(--primary); color: white; }
+.inventory-tabs button.active { background: var(--primary-fill); border-color: var(--primary); color: white; }
 .inventory-tabs button span { background: rgba(127,127,127,.16); border-radius: 999px; padding: 1px 6px; font-size: 11px; }
 .inventory-toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px; }
 .inventory-search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 560px; border: 1px solid var(--border); background: var(--bg); border-radius: var(--r); padding: 0 12px; }

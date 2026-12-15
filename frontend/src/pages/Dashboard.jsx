@@ -168,7 +168,7 @@ function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
       {!collapsed && (
         <>
           <div style={{ height: 6, background: 'var(--border)', borderRadius: 3, marginBottom: 14, overflow: 'hidden' }}>
-            <div style={{ width: `${(done / steps.length) * 100}%`, height: '100%', background: 'var(--primary)', borderRadius: 2, transition: 'width .4s ease' }} />
+            <div style={{ width: `${(done / steps.length) * 100}%`, height: '100%', background: 'var(--primary-fill)', borderRadius: 2, transition: 'width .4s ease' }} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {steps.map(s => (
@@ -491,7 +491,7 @@ export default function Dashboard({ initialTab }) {
                             )}
                             <div style={{
                               width:'100%', height:`${h}%`, minHeight:4,
-                              background: esUltimo ? 'var(--gradient)' : 'var(--primary)',
+                              background: esUltimo ? 'var(--gradient)' : 'var(--primary-fill)',
                               opacity: esUltimo ? 1 : 0.4,
                               borderRadius:'4px 4px 0 0',
                               transition:'height .4s ease',

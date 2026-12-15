@@ -704,7 +704,7 @@ function TabChecklists({ ministerioId }) {
                     style={{
                       ...S.progressFill,
                       width: `${progress}%`,
-                      background: progress === 100 ? 'var(--c-success)' : 'var(--primary)',
+                      background: progress === 100 ? 'var(--c-success)' : 'var(--primary-fill)',
                     }}
                   />
                 </div>
@@ -1489,7 +1489,7 @@ function TabOnboarding({ ministerioId }) {
   const ChipBtn = ({ label, active, onClick }) => (
     <button type="button" onClick={onClick}
       style={{ padding:'3px 10px', borderRadius:20, fontSize:11, cursor:'pointer', fontWeight:active?700:400,
-        background: active?'var(--primary)':'var(--bg-2)', color: active?'#fff':'var(--text)',
+        background: active?'var(--primary-fill)':'var(--bg-2)', color: active?'#fff':'var(--text)',
         border: active?'none':'1px solid var(--border)' }}>
       {label}
     </button>
@@ -1885,7 +1885,7 @@ const S = {
     display:'inline-flex',
     alignItems:'center',
     padding:'9px 16px',
-    background:'var(--primary)',
+    background:'var(--primary-fill)',
     color:'#fff',
     border:'none',
     borderRadius:9,

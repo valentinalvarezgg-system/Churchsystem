@@ -380,7 +380,7 @@ export default function Calendario() {
                 <button key={k} onClick={() => setView(k)}
                   style={{
                     padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
-                    background: view===k ? 'var(--primary)' : 'transparent',
+                    background: view===k ? 'var(--primary-fill)' : 'transparent',
                     color: view===k ? '#fff' : 'var(--text-muted)',
                     transition:'all .15s',
                   }}>

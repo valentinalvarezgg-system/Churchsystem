@@ -14,6 +14,7 @@ button, [role="button"] { cursor: pointer; }
   --primary-hover:  #5A3AEF;
   --primary-soft:   #E3DFFF;
   --primary-dark:   #8B5CFF;
+  --primary-fill:   #6D4AFF;
   --primary-glow:   rgba(109,74,255,0.2);
   --gradient:       linear-gradient(135deg, #6D4AFF 0%, #8B5CFF 100%);
 
@@ -63,13 +64,13 @@ button, [role="button"] { cursor: pointer; }
   --font-title: 'Sora', 'Inter', sans-serif;
 
   /* ── Semánticos light ──────────────────────────────────── */
-  --c-success:     #15803D;
+  --c-success:     #166534;
   --c-success-bg:  #DFF5E7;
   --c-success-brd: rgba(34,197,94,0.25);
-  --c-warning:     #B45309;
+  --c-warning:     #92400E;
   --c-warning-bg:  #FCEFD3;
   --c-warning-brd: rgba(245,158,11,0.25);
-  --c-danger:      #DC2626;
+  --c-danger:      #B91C1C;
   --c-danger-bg:   #FBD9D9;
   --c-danger-brd:  rgba(239,68,68,0.25);
   --c-info:        #1D4ED8;
@@ -82,7 +83,7 @@ button, [role="button"] { cursor: pointer; }
 
   /* ── Nav active (light) ────────────────────────────────── */
   --nav-active-bg:   #E1DCFF;
-  --nav-active-text: #6D4AFF;
+  --nav-active-text: #5A3AEF;
   --nav-active-icon: #6D4AFF;
   --nav-hover-bg:    #E3E4EB;
 }
@@ -94,7 +95,9 @@ button, [role="button"] { cursor: pointer; }
   --primary-hover:  #A195FF;
   --primary-soft:   #241D45;
   --primary-dark:   #6D5DFB;
+  --primary-fill:   #6D4AFF;
   --primary-glow:   rgba(139,124,255,0.25);
+  --gradient:       linear-gradient(135deg, #6D4AFF 0%, #5A3AEF 100%);
 
   /* ── Sidebar dark ──────────────────────────────────────── */
   --sidebar-bg:     #0B0D12;
@@ -132,10 +135,10 @@ button, [role="button"] { cursor: pointer; }
   --c-warning:     #F59E0B;
   --c-warning-bg:  #3A2910;
   --c-warning-brd: rgba(245,158,11,0.2);
-  --c-danger:      #EF4444;
+  --c-danger:      #F87171;
   --c-danger-bg:   #3A1518;
   --c-danger-brd:  rgba(239,68,68,0.2);
-  --c-info:        #3B82F6;
+  --c-info:        #60A5FA;
   --c-info-bg:     #12233F;
   --c-info-brd:    rgba(59,130,246,0.2);
   --c-purple:      #A78BFA;
@@ -791,8 +794,8 @@ tbody tr:last-child td { border-bottom: none; }
   display: flex; align-items: center; justify-content: center;
   color: var(--text-muted); font-family: var(--font);
 }
-.pag-btn:hover:not(:disabled) { background: var(--primary); color: white; border-color: var(--primary); }
-.pag-btn.active { background: var(--primary); color: white; border-color: var(--primary); font-weight: 700; }
+.pag-btn:hover:not(:disabled) { background: var(--primary-fill); color: white; border-color: var(--primary); }
+.pag-btn.active { background: var(--primary-fill); color: white; border-color: var(--primary); font-weight: 700; }
 .pag-btn:disabled { opacity: .3; cursor: not-allowed; }
 .pag-info { font-size: 12px; color: var(--text-muted); margin-right: 10px; }
 

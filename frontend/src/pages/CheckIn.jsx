@@ -325,7 +325,7 @@ export function CheckInPublico() {
                         <button key={p.id} type="button" disabled={p.presente}
                           onClick={() => toggleSeleccion(p)}
                           style={{display:'flex', alignItems:'center', gap:10, width:'100%', textAlign:'left', padding:'14px 14px', borderRadius:10, background: sel ? 'rgba(107,92,255,0.18)' : 'rgba(255,255,255,0.055)', border:`1px solid ${sel ? 'rgba(139,124,255,0.6)' : 'rgba(255,255,255,0.105)'}`, color:'#F7F8FC', cursor: p.presente ? 'default' : 'pointer', fontSize:17, minHeight:54, opacity: p.presente ? .55 : 1}}>
-                          <span style={{width:27, height:27, borderRadius:8, flexShrink:0, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,0.4)', background: sel ? 'var(--primary)' : 'transparent', color:'#fff', fontWeight:800, fontSize:15}}>{sel ? '✓' : ''}</span>
+                          <span style={{width:27, height:27, borderRadius:8, flexShrink:0, display:'inline-flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,0.4)', background: sel ? 'var(--primary-fill)' : 'transparent', color:'#fff', fontWeight:800, fontSize:15}}>{sel ? '✓' : ''}</span>
                           <span style={{flex:1, fontWeight:600}}>{p.nombre} {p.apellido}</span>
                           {p.presente
                             ? <span style={{fontSize:13, color:'#86EFAC', fontWeight:700}}>Ya registrado</span>
