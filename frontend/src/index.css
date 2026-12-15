@@ -2468,3 +2468,15 @@ html, body { overscroll-behavior: none; }
 button, a, img { -webkit-touch-callout: none; }
 [data-native="true"] *::-webkit-scrollbar { display: none; }
 [data-native="true"] * { scrollbar-width: none; }
+
+/* Botón de menú móvil exclusivo de GodMode (su sidebar propia necesita
+   toggle porque no monta el Menu de la app) */
+.gm-menu-btn { display: none; }
+@media (max-width: 767px) {
+  .gm-menu-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: 1px solid var(--border); border-radius: var(--r);
+    background: var(--surface); color: var(--text); cursor: pointer;
+  }
+}

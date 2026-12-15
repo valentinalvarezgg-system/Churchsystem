@@ -1,10 +1,62 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Menu from '../components/Menu.jsx'
-import { apiFetch } from '../services/api.js'
+import { LayoutDashboard, ArrowLeftRight, Building2, Users, CreditCard, Server, LifeBuoy, Mail, AtSign, ScrollText, ShieldCheck, KeyRound, LogOut, ArrowLeft, Tag, Layers, Menu as MenuIcon } from 'lucide-react'
+import BrandLogo from '../components/BrandLogo.jsx'
+import { apiFetch, clearAuthToken, getRefreshToken } from '../services/api.js'
+import { syncNativeChrome } from '../lib/native.js'
 import { toast } from '../components/Toast.jsx'
 
 const PLANES = ['FREE', 'STARTER', 'PRO', 'MAX', 'CHURCH_100', 'CHURCH_500', 'CHURCH_1000']
+
+const SECCIONES = [
+  { titulo: 'Operación' },
+  { id: 'resumen', label: 'Resumen', Icon: LayoutDashboard },
+  { id: 'transferencias', label: 'Transferencias', Icon: ArrowLeftRight },
+  { id: 'iglesias', label: 'Iglesias', Icon: Building2 },
+  { id: 'usuarios', label: 'Usuarios', Icon: Users },
+  { id: 'pagos', label: 'Pagos', Icon: CreditCard },
+  { titulo: 'Sistema' },
+  { id: 'servicios', label: 'Servicios', Icon: Server },
+  { id: 'tickets', label: 'Tickets de soporte', Icon: LifeBuoy },
+  { id: 'correo', label: 'Correo', Icon: Mail },
+  { id: 'contacto', label: 'Contacto', Icon: AtSign },
+  { id: 'planes', label: 'Planes en uso', Icon: Layers },
+  { id: 'actividad', label: 'Actividad', Icon: ScrollText },
+  { id: 'auditoria', label: 'Auditoría GodMode', Icon: ShieldCheck },
+  { id: 'oauth', label: 'OAuth', Icon: KeyRound },
+]
+
+function GodModeSidebar({ open, active, onGo, onPromo, onApp, onLogout }) {
+  const [dark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark')
+  const item = (id, label, Icon, handler) => (
+    <a key={id} href={`#${id}`} className={'nav-item' + (!handler && active === id ? ' active' : '')}
+      onClick={(e) => { e.preventDefault(); handler ? handler() : onGo(id) }}>
+      <span style={{ lineHeight: 1, flexShrink: 0, width: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={16} /></span>
+      <span style={{ flex: 1 }}>{label}</span>
+    </a>
+  )
+  return (
+    <aside className={`sidebar${open ? ' open' : ''}`}>
+      <div className="sidebar-logo">
+        <BrandLogo variant={dark ? 'dark' : 'light'} size={40} wordmark={false} />
+        <div className="sidebar-logo-text">
+          GodMode
+          <span>Church System · Owner</span>
+        </div>
+      </div>
+      <nav className="sidebar-nav">
+        {SECCIONES.map(s => s.titulo ? (
+          <div key={s.titulo} className="nav-section">{s.titulo}</div>
+        ) : item(s.id, s.label, s.Icon, null))}
+      </nav>
+      <div className="sidebar-footer">
+        {item('promo', 'Códigos promo', Tag, onPromo)}
+        {item('app', 'Volver a la app', ArrowLeft, onApp)}
+        {item('logout', 'Cerrar sesión', LogOut, onLogout)}
+      </div>
+    </aside>
+  )
+}
 
 function Kpi({ label, value }) {
   return (
@@ -32,6 +84,22 @@ export default function GodMode() {
   const [q, setQ] = useState('')
   const [planSel, setPlanSel] = useState({})
   const [busy, setBusy] = useState('')
+  const [sbOpen, setSbOpen] = useState(false)
+  const [active, setActive] = useState('resumen')
+
+  function goTo(id) {
+    setActive(id)
+    setSbOpen(false)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  async function logout() {
+    try { await apiFetch('/auth/logout', { method: 'POST', skipAuthRedirect: true, body: JSON.stringify({ refreshToken: getRefreshToken() || undefined }) }) } catch {}
+    clearAuthToken()
+    localStorage.removeItem('user')
+    syncNativeChrome(true)
+    navigate('/login')
+  }
 
   const fetchUsuarios = useCallback(async () => {
     try {
@@ -113,15 +181,26 @@ export default function GodMode() {
   const fecha = (v) => v ? String(v).slice(0, 10) : '—'
 
   return (
-    <div className="layout"><Menu />
+    <div className="layout">
+      <GodModeSidebar
+        open={sbOpen}
+        active={active}
+        onGo={goTo}
+        onPromo={() => { setSbOpen(false); navigate('/promo-codes') }}
+        onApp={() => { setSbOpen(false); navigate('/dashboard') }}
+        onLogout={logout}
+      />
+      <div className={`sidebar-overlay${sbOpen ? ' open' : ''}`} onClick={() => setSbOpen(false)} />
       <main className="main">
         <div className="page-header">
+          <button type="button" className="gm-menu-btn" onClick={() => setSbOpen(true)} aria-label="Abrir menú GodMode">
+            <MenuIcon size={18} />
+          </button>
           <div>
             <h1 className="page-title">GodMode</h1>
             <p className="page-subtitle">Control global de iglesias, usuarios, cobros, correo y actividad de todo el sistema.</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate('/promo-codes')}>Códigos promo</button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={loadAll} disabled={busy}>Actualizar</button>
           </div>
         </div>
@@ -131,14 +210,14 @@ export default function GodMode() {
 
         {data && (
           <div className="page-shell">
-            <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 12 }}>
+            <div id="resumen" className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 12, scrollMarginTop: 16 }}>
               <Kpi label="Usuarios" value={data.kpis.totalUsers} />
               <Kpi label="Iglesias" value={data.kpis.totalChurches} />
               <Kpi label="Con pago" value={data.kpis.paidChurches} />
               <Kpi label="Sin pago" value={data.kpis.unpaidChurches} />
             </div>
 
-            <div className="card">
+            <div className="card" id="servicios" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Servicios</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10 }}>
                 {[
@@ -155,7 +234,7 @@ export default function GodMode() {
               </div>
             </div>
 
-            <div className="card">
+            <div className="card" id="transferencias" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Transferencias pendientes</h3>
               {pendientes.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin transferencias pendientes de aprobación.</p>
@@ -188,7 +267,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="iglesias" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Iglesias</h3>
               {planesIglesia.length > 0 && (
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -246,7 +325,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="usuarios" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Usuarios y cuentas</h3>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
                 <input className="form-input" style={{ maxWidth: 280 }} placeholder="Buscar por nombre o email…"
@@ -296,7 +375,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="pagos" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Pagos recientes</h3>
               {(data.recentPayments || []).length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>Sin pagos registrados todavía.</p>
@@ -327,7 +406,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="tickets" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Tickets de soporte recientes</h3>
               {tickets.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets cargados.</p>
@@ -345,7 +424,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="correo" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Inbox central</h3>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>
                 {data.mailboxHint?.ownerInboxConfigured
@@ -367,7 +446,7 @@ export default function GodMode() {
               {!!mailMsg && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-2)' }}>{mailMsg}</div>}
             </div>
 
-            <div className="card">
+            <div className="card" id="contacto" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Estado de contacto</h3>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
                 Fallback actual: {data.contactMail?.adminFallbackEmail || 'admin@churchsystem.com.ar'}
@@ -387,12 +466,12 @@ export default function GodMode() {
               </div>
             </div>
 
-            <div className="card">
+            <div className="card" id="planes" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Planes en uso</h3>
               {(data.plans || []).map(p => <div key={p.plan} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}><span>{p.plan}</span><b>{p.total}</b></div>)}
             </div>
 
-            <div className="card">
+            <div className="card" id="auditoria" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Auditoría GodMode</h3>
               {audit.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin movimientos de auditoría todavía.</p>
@@ -412,7 +491,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="actividad" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Actividad reciente (todas las iglesias)</h3>
               {actividad.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin actividad registrada todavía.</p>
@@ -433,7 +512,7 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card">
+            <div className="card" id="oauth" style={{ scrollMarginTop: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Cuentas OAuth vinculadas</h3>
               <div className="table-wrap"><table><thead><tr><th>Email</th><th>Iglesia</th><th>Proveedor</th></tr></thead><tbody>
                 {(data.oauthAccounts || []).slice(0, 20).map(r => <tr key={r.id}><td>{r.email}</td><td>{r.iglesia || '—'}</td><td>{r.oauth_provider}</td></tr>)}

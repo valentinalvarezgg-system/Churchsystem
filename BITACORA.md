@@ -1,6 +1,23 @@
 # BITÁCORA — Church System
 ---
 
+## GodMode con sidebar dedicada (fuera el menú de la app) y estética Tahoe — 2026-12-15
+
+**Estado actual:** el panel GodMode ya **no** monta el `Menu` de la app (Dashboard, Personas, etc.): tiene sidebar propia reutilizando las clases globales `.sidebar` / `.sidebar-nav` / `.nav-item` / `.sidebar-footer` (mismo ancho de 240px que espera `.main`, mismos tokens de claro/oscuro), logo Nodo-C vía `BrandLogo`, y navegación por secciones con scroll suave e ítem activo.
+
+### Cambios aplicados
+- `frontend/src/pages/GodMode.jsx`: se eliminan `Menu` y su `mobile-header`; nuevo componente interno `GodModeSidebar` con grupos **Operación** (Resumen, Transferencias, Iglesias, Usuarios, Pagos) y **Sistema** (Servicios, Tickets, Correo, Contacto, Planes, Actividad, Auditoría, OAuth) con iconos Lucide, anclas `id` + `scrollMarginTop` en cada card, toggle móvil con overlay (mismo patrón que el menú de la app) y footer con **Códigos promo**, **Volver a la app** y **Cerrar sesión** (logout server-side con revocación + limpieza de token, mismo patrón que `Menu.jsx`). La estética queda 100% en tokens (`--sidebar-bg`, `--text`, `--font-title`, BrandLogo claro/oscuro según `data-theme`); sin colores hardcodeados nuevos.
+- `frontend/src/index.css`: append de `.gm-menu-btn` (solo visible ≤767px, donde la sidebar global se oculta off-canvas). SW caché `v79→v80`.
+
+### Verificación
+- `pnpm build` OK; el chunk `GodMode-*.js` compilado contiene la sidebar nueva («Volver a la app», secciones) y ya no importa el `Menu` de la app (grep sin resultados).
+- `dist` deployado por rsync al mirror de producción (verificado el chunk público). El panel requiere sesión owner: la verificación visual final es el primer login interactivo de Valentín en `/app/vault-login`.
+
+### Pendiente
+- Primer login interactivo del owner (deja el `LOGIN_OK` en `godmode_audit`).
+
+---
+
 ## Control total desde GodMode: usuarios, actividad, pagos y registro (evaluación 40→80) — 2026-12-15
 
 **Estado actual:** a pedido de Valentín («controllare tutto da lì»: cronologia di registrazioni, pagamenti, piani, account, utenti), se evaluó el panel contra ese criterio y se implementaron los huecos el mismo día. Puntaje ponderado **antes 40/100 → después 80/100 (PASS)**.
