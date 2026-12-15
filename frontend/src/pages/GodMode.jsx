@@ -86,6 +86,36 @@ export default function GodMode() {
   const [busy, setBusy] = useState('')
   const [sbOpen, setSbOpen] = useState(false)
   const [active, setActive] = useState('resumen')
+  const [collapsed, setCollapsed] = useState(() => new Set())
+  const [compact, setCompact] = useState(false)
+  const [recap, setRecap] = useState(null)
+  const [recapHidden, setRecapHidden] = useState(false)
+  const [actQ, setActQ] = useState('')
+  const [actAccion, setActAccion] = useState('')
+  const [actIglesia, setActIglesia] = useState('')
+  const [actRango, setActRango] = useState('todo')
+  const [tkUrgencia, setTkUrgencia] = useState('ALL')
+  const [tkQ, setTkQ] = useState('')
+
+  function toggleSec(id) {
+    setCollapsed(prev => {
+      const n = new Set(prev)
+      if (n.has(id)) n.delete(id); else n.add(id)
+      return n
+    })
+  }
+  const contraerTodo = () => setCollapsed(new Set(SECCIONES.filter(s => s.id).map(s => s.id)))
+  const expandirTodo = () => setCollapsed(new Set())
+  const limpiarAct = () => { setActQ(''); setActAccion(''); setActIglesia(''); setActRango('todo') }
+
+  const cardHead = (id, title) => (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+      <h3 style={{ margin: 0 }}>{title}</h3>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => toggleSec(id)}>
+        {collapsed.has(id) ? 'Expandir' : 'Contraer'}
+      </button>
+    </div>
+  )
 
   function goTo(id) {
     setActive(id)
@@ -139,6 +169,10 @@ export default function GodMode() {
       safe('/godmode/soporte-tickets', setTickets),
       fetchUsuarios(),
     ])
+    try {
+      const r = await apiFetch('/godmode/recap')
+      if (r?.ok) setRecap(r)
+    } catch { /* el recap es decorativo: el panel funciona sin él */ }
   }, [fetchUsuarios])
 
   useEffect(() => { loadAll() }, [loadAll])
@@ -180,6 +214,30 @@ export default function GodMode() {
   const services = data?.services || {}
   const fecha = (v) => v ? String(v).slice(0, 10) : '—'
 
+  const actAcciones = [...new Set(actividad.map(a => a.action).filter(Boolean))]
+  const actividadFiltrada = actividad.filter(a => {
+    if (actAccion && a.action !== actAccion) return false
+    if (actIglesia && String(a.iglesiaId) !== String(actIglesia)) return false
+    if (actQ) {
+      const hay = `${a.usuario || ''} ${a.iglesia || ''} ${a.action || ''} ${a.entity || ''}`.toLowerCase()
+      if (!hay.includes(actQ.trim().toLowerCase())) return false
+    }
+    if (actRango !== 'todo') {
+      const ms = actRango === 'hoy' ? 864e5 : actRango === '7d' ? 7 * 864e5 : 30 * 864e5
+      if (!a.createdAt || Date.now() - new Date(a.createdAt).getTime() > ms) return false
+    }
+    return true
+  })
+
+  const ticketsFiltrados = tickets.filter(t => {
+    if (tkUrgencia !== 'ALL' && t.urgencia !== tkUrgencia) return false
+    if (tkQ) {
+      const hay = `${t.iglesia || ''} ${t.categoria || ''} ${t.detalle || ''} ${t.estado || ''}`.toLowerCase()
+      if (!hay.includes(tkQ.trim().toLowerCase())) return false
+    }
+    return true
+  })
+
   return (
     <div className="layout">
       <GodModeSidebar
@@ -209,7 +267,66 @@ export default function GodMode() {
         {!data && !err && <div className="empty"><p>Cargando panel global...</p></div>}
 
         {data && (
-          <div className="page-shell">
+          <div className={`page-shell${compact ? ' gm-compact' : ''}`}>
+            {recap && !recapHidden && (
+              <div className="card" style={{ borderColor: 'var(--primary)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+                  <h3 style={{ margin: 0 }}>Resumen de acceso</h3>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setRecapHidden(true)}>Cerrar</button>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                  {[
+                    ['Usuarios', `${recap.stats.totalUsers} (+${recap.stats.usuariosNuevos7d} esta semana)`],
+                    ['Iglesias', `${recap.stats.totalChurches} (+${recap.stats.iglesiasNuevas7d})`],
+                    ['Transferencias pend.', recap.stats.transferenciasPendientes],
+                    ['Tickets ALTA', recap.stats.ticketsAltas],
+                    ['Suscripciones vencidas', recap.stats.suscripcionesVencidas],
+                  ].map(([l, v]) => (
+                    <span key={l} style={{ fontSize: 12, padding: '5px 11px', borderRadius: 999, border: '1px solid var(--border)', background: 'var(--surface)' }}>{l}: <b>{v}</b></span>
+                  ))}
+                </div>
+                {(recap.alertas || []).length ? (
+                  <ul style={{ margin: '0 0 12px', paddingLeft: 18, display: 'grid', gap: 4 }}>
+                    {recap.alertas.map((a, i) => (
+                      <li key={i} style={{ fontSize: 13, color: 'var(--text)' }}><span style={{ color: a.tipo === 'error' ? '#DC2626' : '#D97706', fontWeight: 700 }}>●</span> {a.texto}</li>
+                    ))}
+                  </ul>
+                ) : <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>Sin alertas importantes.</p>}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
+                  <div>
+                    <h4 style={{ marginBottom: 6 }}>Tickets graves</h4>
+                    {(recap.ticketsGraves || []).length === 0
+                      ? <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets ALTA abiertos.</p>
+                      : recap.ticketsGraves.map(t => (
+                        <div key={t.id} style={{ fontSize: 13, padding: '4px 0' }}><b>#{t.id}</b> {t.iglesia || ''} — {String(t.detalle || '').slice(0, 80)}</div>
+                      ))}
+                  </div>
+                  <div>
+                    <h4 style={{ marginBottom: 6 }}>Últimos ingresos</h4>
+                    {(recap.ingresos || []).length === 0
+                      ? <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin ingresos registrados.</p>
+                      : recap.ingresos.map((g, i) => (
+                        <div key={i} style={{ fontSize: 13, padding: '4px 0' }}>{g.usuario || '—'} · {g.iglesia || '—'} · {g.createdAt ? String(g.createdAt).slice(0, 16).replace('T', ' ') : ''}</div>
+                      ))}
+                    {(recap.altas || []).length > 0 && (
+                      <>
+                        <h4 style={{ margin: '10px 0 6px' }}>Altas esta semana</h4>
+                        {recap.altas.map((a, i) => (
+                          <div key={i} style={{ fontSize: 13, padding: '4px 0' }}>{a.nombre || a.email} · {a.iglesia || '—'} · {fecha(a.createdAt)}</div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={contraerTodo}>Contraer todo</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={expandirTodo}>Expandir todo</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCompact(c => !c)} aria-pressed={compact}>{compact ? 'Vista confortable' : 'Vista compacta'}</button>
+            </div>
+
             <div id="resumen" className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 12, scrollMarginTop: 16 }}>
               <Kpi label="Usuarios" value={data.kpis.totalUsers} />
               <Kpi label="Iglesias" value={data.kpis.totalChurches} />
@@ -217,8 +334,8 @@ export default function GodMode() {
               <Kpi label="Sin pago" value={data.kpis.unpaidChurches} />
             </div>
 
-            <div className="card" id="servicios" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Servicios</h3>
+            <div className={`card${collapsed.has('servicios') ? ' gm-collapsed' : ''}`} id="servicios" style={{ scrollMarginTop: 16 }}>
+              {cardHead('servicios', 'Servicios')}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 10 }}>
                 {[
                   ['Email (Resend)', services.resend ? 'Configurado' : 'Sin configurar'],
@@ -234,8 +351,8 @@ export default function GodMode() {
               </div>
             </div>
 
-            <div className="card" id="transferencias" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Transferencias pendientes</h3>
+            <div className={`card${collapsed.has('transferencias') ? ' gm-collapsed' : ''}`} id="transferencias" style={{ scrollMarginTop: 16 }}>
+              {cardHead('transferencias', 'Transferencias pendientes')}
               {pendientes.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin transferencias pendientes de aprobación.</p>
               ) : (
@@ -267,8 +384,8 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="iglesias" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Iglesias</h3>
+            <div className={`card${collapsed.has('iglesias') ? ' gm-collapsed' : ''}`} id="iglesias" style={{ scrollMarginTop: 16 }}>
+              {cardHead('iglesias', 'Iglesias')}
               {planesIglesia.length > 0 && (
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
                   {planesIglesia.map(({ p, n }) => (
@@ -325,8 +442,8 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="usuarios" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Usuarios y cuentas</h3>
+            <div className={`card${collapsed.has('usuarios') ? ' gm-collapsed' : ''}`} id="usuarios" style={{ scrollMarginTop: 16 }}>
+              {cardHead('usuarios', 'Usuarios y cuentas')}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
                 <input className="form-input" style={{ maxWidth: 280 }} placeholder="Buscar por nombre o email…"
                   value={uq} onChange={e => setUq(e.target.value)} />
@@ -375,8 +492,8 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="pagos" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Pagos recientes</h3>
+            <div className={`card${collapsed.has('pagos') ? ' gm-collapsed' : ''}`} id="pagos" style={{ scrollMarginTop: 16 }}>
+              {cardHead('pagos', 'Pagos recientes')}
               {(data.recentPayments || []).length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>Sin pagos registrados todavía.</p>
               ) : (
@@ -406,15 +523,29 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="tickets" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Tickets de soporte recientes</h3>
-              {tickets.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets cargados.</p>
+            <div className={`card${collapsed.has('tickets') ? ' gm-collapsed' : ''}`} id="tickets" style={{ scrollMarginTop: 16 }}>
+              {cardHead('tickets', 'Tickets de soporte recientes')}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                <input className="form-input" style={{ maxWidth: 260 }} placeholder="Buscar en tickets…"
+                  value={tkQ} onChange={e => setTkQ(e.target.value)} />
+                <select className="form-input" style={{ minWidth: 150 }} value={tkUrgencia} onChange={e => setTkUrgencia(e.target.value)}>
+                  <option value="ALL">Todas las urgencias</option>
+                  <option value="ALTA">ALTA</option>
+                  <option value="NORMAL">NORMAL</option>
+                  <option value="BAJA">BAJA</option>
+                </select>
+                {(tkQ || tkUrgencia !== 'ALL') && (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setTkQ(''); setTkUrgencia('ALL') }}>Limpiar filtros</button>
+                )}
+              </div>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Mostrando {ticketsFiltrados.length} de {tickets.length}</p>
+              {ticketsFiltrados.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets para ese filtro.</p>
               ) : (
                 <div className="table-wrap"><table><thead><tr>
                   <th>#</th><th>Iglesia</th><th>Categoría</th><th>Urgencia</th><th>Detalle</th><th>Estado</th><th>Fecha</th>
                 </tr></thead><tbody>
-                  {tickets.map(t => (
+                  {ticketsFiltrados.map(t => (
                     <tr key={t.id}>
                       <td>{t.id}</td><td>{t.iglesia || `#${t.iglesiaId}`}</td><td>{t.categoria}</td><td>{t.urgencia}</td>
                       <td>{String(t.detalle || '').slice(0, 90)}</td><td>{t.estado}</td><td>{fecha(t.createdAt)}</td>
@@ -424,8 +555,8 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="correo" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Inbox central</h3>
+            <div className={`card${collapsed.has('correo') ? ' gm-collapsed' : ''}`} id="correo" style={{ scrollMarginTop: 16 }}>
+              {cardHead('correo', 'Inbox central')}
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>
                 {data.mailboxHint?.ownerInboxConfigured
                   ? `Owner inbox: ${data.mailboxHint.ownerInbox}`
@@ -446,8 +577,8 @@ export default function GodMode() {
               {!!mailMsg && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-2)' }}>{mailMsg}</div>}
             </div>
 
-            <div className="card" id="contacto" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Estado de contacto</h3>
+            <div className={`card${collapsed.has('contacto') ? ' gm-collapsed' : ''}`} id="contacto" style={{ scrollMarginTop: 16 }}>
+              {cardHead('contacto', 'Estado de contacto')}
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
                 Fallback actual: {data.contactMail?.adminFallbackEmail || 'admin@churchsystem.com.ar'}
               </div>
@@ -466,13 +597,13 @@ export default function GodMode() {
               </div>
             </div>
 
-            <div className="card" id="planes" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Planes en uso</h3>
+            <div className={`card${collapsed.has('planes') ? ' gm-collapsed' : ''}`} id="planes" style={{ scrollMarginTop: 16 }}>
+              {cardHead('planes', 'Planes en uso')}
               {(data.plans || []).map(p => <div key={p.plan} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}><span>{p.plan}</span><b>{p.total}</b></div>)}
             </div>
 
-            <div className="card" id="auditoria" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Auditoría GodMode</h3>
+            <div className={`card${collapsed.has('auditoria') ? ' gm-collapsed' : ''}`} id="auditoria" style={{ scrollMarginTop: 16 }}>
+              {cardHead('auditoria', 'Auditoría GodMode')}
               {audit.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin movimientos de auditoría todavía.</p>
               ) : (
@@ -491,15 +622,39 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="actividad" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Actividad reciente (todas las iglesias)</h3>
-              {actividad.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin actividad registrada todavía.</p>
+            <div className={`card${collapsed.has('actividad') ? ' gm-collapsed' : ''}`} id="actividad" style={{ scrollMarginTop: 16 }}>
+              {cardHead('actividad', 'Actividad reciente (todas las iglesias)')}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                <input className="form-input" style={{ maxWidth: 240 }} placeholder="Buscar usuario, iglesia, acción…"
+                  value={actQ} onChange={e => setActQ(e.target.value)} />
+                <select className="form-input" style={{ minWidth: 160 }} value={actAccion} onChange={e => setActAccion(e.target.value)}>
+                  <option value="">Todas las acciones</option>
+                  {actAcciones.map(a => <option key={a} value={a}>{a}</option>)}
+                </select>
+                <select className="form-input" style={{ minWidth: 180 }} value={actIglesia} onChange={e => setActIglesia(e.target.value)}>
+                  <option value="">Todas las iglesias</option>
+                  {(data.billing || []).map(b => (
+                    <option key={b.iglesiaId} value={b.iglesiaId}>{b.iglesia || `#${b.iglesiaId}`}</option>
+                  ))}
+                </select>
+                <select className="form-input" style={{ minWidth: 150 }} value={actRango} onChange={e => setActRango(e.target.value)}>
+                  <option value="todo">Todo el tiempo</option>
+                  <option value="hoy">Hoy</option>
+                  <option value="7d">Últimos 7 días</option>
+                  <option value="30d">Últimos 30 días</option>
+                </select>
+                {(actQ || actAccion || actIglesia || actRango !== 'todo') && (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={limpiarAct}>Limpiar filtros</button>
+                )}
+              </div>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Mostrando {actividadFiltrada.length} de {actividad.length}</p>
+              {actividadFiltrada.length === 0 ? (
+                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin actividad para ese filtro.</p>
               ) : (
                 <div className="table-wrap"><table><thead><tr>
                   <th>Fecha</th><th>Iglesia</th><th>Usuario</th><th>Acción</th><th>Entidad</th>
                 </tr></thead><tbody>
-                  {actividad.map(a => (
+                  {actividadFiltrada.map(a => (
                     <tr key={a.id}>
                       <td>{a.createdAt ? String(a.createdAt).slice(0, 16).replace('T', ' ') : '—'}</td>
                       <td>{a.iglesia || '—'}</td>
@@ -512,8 +667,8 @@ export default function GodMode() {
               )}
             </div>
 
-            <div className="card" id="oauth" style={{ scrollMarginTop: 16 }}>
-              <h3 style={{ marginBottom: 10 }}>Cuentas OAuth vinculadas</h3>
+            <div className={`card${collapsed.has('oauth') ? ' gm-collapsed' : ''}`} id="oauth" style={{ scrollMarginTop: 16 }}>
+              {cardHead('oauth', 'Cuentas OAuth vinculadas')}
               <div className="table-wrap"><table><thead><tr><th>Email</th><th>Iglesia</th><th>Proveedor</th></tr></thead><tbody>
                 {(data.oauthAccounts || []).slice(0, 20).map(r => <tr key={r.id}><td>{r.email}</td><td>{r.iglesia || '—'}</td><td>{r.oauth_provider}</td></tr>)}
               </tbody></table></div>

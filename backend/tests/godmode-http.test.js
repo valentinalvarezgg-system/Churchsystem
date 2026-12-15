@@ -263,3 +263,30 @@ test('control de cuentas: usuarios con filtros, activar/desactivar, revocar sesi
   const forbidden = await fetch(`${baseUrl}/godmode/usuarios`, { headers: { Authorization: `Bearer ${normalLogin.body.token}` } })
   assert.equal(forbidden.status, 403)
 })
+
+test('recap de acceso: stats, alertas, tickets graves e ingresos recientes', { skip: !hasDb }, async () => {
+  // Token firmado directo: no gasta el rate-limit de POST /godmode/login.
+  const jwt = (await import('jsonwebtoken')).default
+  const row = await pg.pgOne(`SELECT id, email, rol, plan, "iglesiaId" FROM "User" WHERE id=$1`, [owner.id])
+  const token = jwt.sign({ id: row.id, email: row.email, rol: row.rol, nombre: 'Recap Test', plan: row.plan, iglesiaId: row.iglesiaId }, process.env.JWT_SECRET, { expiresIn: '10m' })
+  const H = { Authorization: `Bearer ${token}` }
+
+  await pg.pgExec(
+    `INSERT INTO soporte_tickets ("iglesiaId","userId",categoria,detalle,urgencia,estado) VALUES ($1,$2,'BUG','Ticket grave de prueba para el recap de acceso del owner','ALTA','abierto')`,
+    [tenantId, normal.id]
+  )
+
+  const r = await fetch(`${baseUrl}/godmode/recap`, { headers: H })
+  assert.equal(r.status, 200)
+  const recap = await r.json()
+  assert.equal(typeof recap.stats.totalUsers, 'number')
+  assert.ok(recap.stats.totalUsers >= 2)
+  assert.ok(Array.isArray(recap.alertas))
+  assert.ok(recap.ticketsGraves.some(t => t.categoria === 'BUG'))
+  assert.ok(recap.alertas.some(a => /ALTA/.test(a.texto)))
+  // Los logins de los casos anteriores (registrar → AuditLog) ya existen.
+  assert.ok(Array.isArray(recap.ingresos))
+
+  const sinToken = await fetch(`${baseUrl}/godmode/recap`)
+  assert.equal(sinToken.status, 401)
+})

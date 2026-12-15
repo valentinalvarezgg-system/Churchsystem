@@ -1,6 +1,24 @@
 # BITÁCORA — Church System
 ---
 
+## GodMode ágil: filtros, colapso/densidad y recap de acceso al entrar — 2026-12-15
+
+**Estado actual:** el panel ahora se puede escanear en segundos: al entrar, una card **Resumen de acceso** muestra lo importante (stats clave, alertas, tickets graves, últimos ingresos y altas de la semana) y se cierra con un botón; todas las secciones son colapsables (individual o todas) con vista compacta opcional, y Actividad/Tickets suman filtros instantáneos con conteo «mostrando X de Y».
+
+### Cambios aplicados
+- Backend: nuevo `GET /godmode/recap` (con `gdProtect`) que agrega en una sola llamada: stats (totales, altas de usuarios/iglesias 7d, transferencias pendientes, suscripciones vencidas, tickets ALTA), `alertas` accionables (Mercado Pago test/none, Resend/FCM/R2 sin configurar, transferencias pendientes, suscripciones vencidas con nombres, tickets ALTA abiertos), últimos 5 `ticketsGraves` (ALTA abiertos), últimos 5 `ingresos` (AuditLog LOGIN) y `altas` recientes. El cálculo de servicios se extrajo a `servicesStatus()` compartido con el overview.
+- Frontend (`GodMode.jsx`, SW `v80→v81`): card de recap arriba de todo (cerrable en la vista); barra **Contraer todo / Expandir todo / Vista compacta|confortable**; cada sección con botón Contraer↔Expandir (clase `gm-collapsed` en CSS: oculta todo menos el encabezado); filtros en **Actividad** (texto libre, acción, iglesia, rango hoy/7d/30d, limpiar) y en **Tickets** (texto + urgencia), ambos client-side sobre los datos ya cargados con contador «Mostrando X de Y». CSS nuevo en `index.css`: `.gm-collapsed` y `.gm-compact` (tablas y cards más densas).
+
+### Verificación
+- `godmode-http.test.js` **7/7** (nuevo caso recap: stats, alerta por ticket ALTA sembrado, ingresos presentes, 401 sin token; token firmado directo para no gastar el rate-limit de login).
+- Producción: mirror solo con `godmode.js` + restart, `/health` OK; probe recap con token owner → 200 con stats reales (4 usuarios/10 iglesias), única alerta `[warn] Mercado Pago está en modo TEST`, ingresos 5 y altas 4. `pnpm build` OK (chunk con «Resumen de acceso», «Contraer todo», «Vista compacta») y `dist` deployado por rsync.
+
+### Pendiente
+- Primer login interactivo del owner en `/app/vault-login` para ver el recap en pantalla (el `LOGIN_OK` en `godmode_audit` queda como confirmación).
+- Los filtros de Actividad/Tickets operan sobre las últimas 50 filas cargadas (límite actual de los endpoints).
+
+---
+
 ## GodMode con sidebar dedicada (fuera el menú de la app) y estética Tahoe — 2026-12-15
 
 **Estado actual:** el panel GodMode ya **no** monta el `Menu` de la app (Dashboard, Personas, etc.): tiene sidebar propia reutilizando las clases globales `.sidebar` / `.sidebar-nav` / `.nav-item` / `.sidebar-footer` (mismo ancho de 240px que espera `.main`, mismos tokens de claro/oscuro), logo Nodo-C vía `BrandLogo`, y navegación por secciones con scroll suave e ítem activo.

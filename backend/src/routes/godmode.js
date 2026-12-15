@@ -115,6 +115,18 @@ router.post('/login', godmodeLoginLimiter, async (req, res) => {
   }
 })
 
+// Salud de servicios sin secretos: solo booleanos/modo, jamás valores.
+function servicesStatus() {
+  const mpToken = String(process.env.MP_ACCESS_TOKEN || '')
+  return {
+    resend: Boolean(process.env.RESEND_API_KEY),
+    fcm: Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS)
+      || existsSync(path.join(process.env.HOME || '', '.config/church-system/firebase-service-account.json')),
+    mercadoPago: !mpToken ? 'none' : mpToken.startsWith('TEST-') ? 'test' : 'live',
+    backupR2: existsSync(path.join(process.env.HOME || '', '.config/church-system/backup-r2.env')),
+  }
+}
+
 // ── GET /godmode/overview ─────────────────────────────────────────────────────
 router.get('/overview', ...gdProtect, async (_req, res) => {
   const [users, churches, plans, payments, oauth, mailCfg, suscripcionesRecientes] = await Promise.all([
@@ -177,15 +189,7 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
   })
 
   const contactMail = getContactMailStatus()
-  // Salud de servicios sin secretos: solo booleanos/modo, jamás valores.
-  const mpToken = String(process.env.MP_ACCESS_TOKEN || '')
-  const services = {
-    resend: Boolean(process.env.RESEND_API_KEY),
-    fcm: Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS)
-      || existsSync(path.join(process.env.HOME || '', '.config/church-system/firebase-service-account.json')),
-    mercadoPago: !mpToken ? 'none' : mpToken.startsWith('TEST-') ? 'test' : 'live',
-    backupR2: existsSync(path.join(process.env.HOME || '', '.config/church-system/backup-r2.env')),
-  }
+  const services = servicesStatus()
   const ownerInbox  = String(process.env.OWNER_REPORTS_EMAIL || '').trim().toLowerCase()
   const supportInbox = contactMail.aliases.find(a => a.key === 'soporte')?.targetEmail || contactMail.adminFallbackEmail
 
@@ -378,6 +382,79 @@ router.get('/actividad', ...gdProtect, async (_req, res) => {
       ORDER BY a.id DESC LIMIT 50`
   ).catch(() => [])
   return res.json({ ok: true, items: rows })
+})
+
+// ── GET /godmode/recap — resumen rápido al entrar al panel ───────────────────
+router.get('/recap', ...gdProtect, async (_req, res) => {
+  const [totU, totI, nuevosU, nuevosI, pendTransf, vencidas, ticketsGraves, ingresos, altas] = await Promise.all([
+    pgOne(`SELECT COUNT(*)::int AS c FROM "User" WHERE "deletedAt" IS NULL`),
+    pgOne(`SELECT COUNT(*)::int AS c FROM "Iglesia" WHERE "deletedAt" IS NULL`),
+    pgOne(`SELECT COUNT(*)::int AS c FROM "User" WHERE "deletedAt" IS NULL AND "createdAt" >= NOW() - INTERVAL '7 days'`),
+    pgOne(`SELECT COUNT(*)::int AS c FROM "Iglesia" WHERE "deletedAt" IS NULL AND "createdAt" >= NOW() - INTERVAL '7 days'`),
+    pgMany(
+      `SELECT c."iglesiaId", i."nombre" AS iglesia FROM "Configuracion" c
+        LEFT JOIN "Iglesia" i ON i.id = c."iglesiaId"
+       WHERE c.clave='transferencia_solicitada' AND c.valor='1' LIMIT 10`
+    ).catch(() => []),
+    pgMany(
+      `SELECT c."iglesiaId", i."nombre" AS iglesia, c."valor" AS vence
+         FROM "Configuracion" c
+         LEFT JOIN "Iglesia" i ON i.id = c."iglesiaId"
+        WHERE c.clave='suscripcion_vence' AND c.valor < TO_CHAR(CURRENT_DATE,'YYYY-MM-DD')
+          AND EXISTS (SELECT 1 FROM "Configuracion" a WHERE a."iglesiaId"=c."iglesiaId" AND a.clave='suscripcion_activa' AND a.valor='1')
+        LIMIT 5`
+    ).catch(() => []),
+    pgMany(
+      `SELECT t.id, t.categoria, t.detalle, t."createdAt", t."iglesiaId", i."nombre" AS iglesia
+         FROM soporte_tickets t LEFT JOIN "Iglesia" i ON i.id = t."iglesiaId"
+        WHERE t.urgencia='ALTA' AND t.estado='abierto'
+        ORDER BY t.id DESC LIMIT 5`
+    ).catch(() => []),
+    pgMany(
+      `SELECT a."createdAt", u.email AS usuario, i."nombre" AS iglesia
+         FROM "AuditLog" a
+         LEFT JOIN "User" u ON u.id = a."userId"
+         LEFT JOIN "Iglesia" i ON i.id = a."iglesiaId"
+        WHERE a.action='LOGIN'
+        ORDER BY a.id DESC LIMIT 5`
+    ).catch(() => []),
+    pgMany(
+      `SELECT u.nombre, u.email, u."createdAt", i."nombre" AS iglesia
+         FROM "User" u LEFT JOIN "Iglesia" i ON i.id = u."iglesiaId"
+        WHERE u."deletedAt" IS NULL AND u."createdAt" >= NOW() - INTERVAL '7 days'
+        ORDER BY u.id DESC LIMIT 5`
+    ).catch(() => []),
+  ])
+
+  const services = servicesStatus()
+  const alertas = []
+  if (services.mercadoPago === 'test') alertas.push({ tipo: 'warn', texto: 'Mercado Pago está en modo TEST: todavía no hay cobros reales.' })
+  if (services.mercadoPago === 'none') alertas.push({ tipo: 'error', texto: 'Mercado Pago sin configurar: los pagos online no funcionan.' })
+  if (!services.resend) alertas.push({ tipo: 'error', texto: 'Resend sin configurar: no salen emails del sistema.' })
+  if (!services.fcm) alertas.push({ tipo: 'warn', texto: 'FCM sin configurar: sin push en Android.' })
+  if (!services.backupR2) alertas.push({ tipo: 'warn', texto: 'Backup R2 sin configurar.' })
+  if (pendTransf.length) alertas.push({ tipo: 'warn', texto: `${pendTransf.length} transferencia(s) pendiente(s) de aprobación.` })
+  if (vencidas.length) alertas.push({ tipo: 'error', texto: `Suscripciones vencidas: ${vencidas.map(v => v.iglesia).filter(Boolean).join(', ')}` })
+  if (ticketsGraves.length) alertas.push({ tipo: 'error', texto: `${ticketsGraves.length} ticket(s) con urgencia ALTA abiertos.` })
+
+  return res.json({
+    ok: true,
+    generadoEn: new Date().toISOString(),
+    services,
+    alertas,
+    ticketsGraves,
+    ingresos,
+    altas,
+    stats: {
+      totalUsers: Number(totU?.c || 0),
+      totalChurches: Number(totI?.c || 0),
+      usuariosNuevos7d: Number(nuevosU?.c || 0),
+      iglesiasNuevas7d: Number(nuevosI?.c || 0),
+      transferenciasPendientes: pendTransf.length,
+      suscripcionesVencidas: vencidas.length,
+      ticketsAltas: ticketsGraves.length,
+    },
+  })
 })
 
 // ── POST /godmode/mail-test ───────────────────────────────────────────────────

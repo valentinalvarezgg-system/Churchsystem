@@ -2480,3 +2480,9 @@ button, a, img { -webkit-touch-callout: none; }
     background: var(--surface); color: var(--text); cursor: pointer;
   }
 }
+
+/* GodMode: secciones colapsables + densidad compacta (toggle desde el panel) */
+.gm-collapsed > *:not(:first-child) { display: none; }
+.gm-compact .table-wrap td,
+.gm-compact .table-wrap th { padding: 5px 8px; font-size: 12px; }
+.gm-compact .card { padding: 14px 16px; }
