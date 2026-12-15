@@ -46,6 +46,22 @@
 
 ---
 
+## Testers QA Iván/Karina: planes extendidos como CHURCH_1000 plenos — 2026-12-15
+
+**Estado actual:** aclaración de Valentín — Iván (CASA DE DIOS MVI SARANDÍ, iglesia 65) y Karina (iglesia 71) **no son prospectos de pago: son testers** que ayudan a encontrar errores. Quedaron configurados como testers con plan completo sin vencimiento cercano ni límite de trial.
+
+### Cambios aplicados (datos, vía script puntual con auditoría)
+- `suscripcion_vence` +90 días en ambas (Iván 2027-02-14 → **2027-05-14**; Karina 2027-03-16 → **2027-06-13**), `suscripcion_activa=1` y plan `CHURCH_1000` intacto. Fila `EXTENDER_TESTER` en `godmode_audit` por iglesia.
+- `trial_fin`/`trial_hasta` al pasado (2026-12-14): con trial activo el plan efectivo quedaba topado en PRO (`getBillingEstadoSummary` prioriza trial), así que no podían probar features de su plan. Sin trial y con suscripción vigente, el efectivo es **CHURCH_1000 pleno**.
+
+### Verificación
+- `GET /subscriptions/billing-estado` con token de cada tester: `enTrial=false, suscActiva=true, planPago=CHURCH_1000, efectivo=CHURCH_1000`, vencimientos extendidos arriba. Sin impacto en otras iglesias (updates solo a ids 65/71).
+
+### Pendiente
+- Sus reportes de bugs alimentan QA; si alguno decide pagar, el plan ya está asignado y solo falta el cobro real (MP/PayPal live).
+
+---
+
 ## Audit wizard de registro: la sección «Facturación» de Ivan era caché vieja; 3 fixes en el flujo actual — 2026-12-15
 
 **Estado actual:** auditado el wizard de creación de cuenta a pedido de Valentín (video de Ivan Franco Gómez trabado en un paso «2 Facturación» que **ya no existe en el código actual**). El flujo vigente se probó end-to-end en producción y funciona (Plan → Cuenta → Verificar email con código enviado); Ivan estaba en una versión cacheada por el service worker. Se corrigieron 3 defectos reales del flujo actual.
