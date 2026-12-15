@@ -4,6 +4,24 @@
 
 ---
 
+## Job de reversión de promo MP vencida implementado — 2026-12-15
+
+**Estado actual:** el diseño de la lane billing quedó implementado y desplegado. Cuando vence `promo_hasta`, el tick diario restaura en Mercado Pago el precio de lista contratado al crear la suscripción (no el de catálogo de hoy) y limpia solo el marker; nunca toca una preapproval con monto inesperado.
+
+### Cambios aplicados
+- `procesarPromosVencidas()` en `backend/src/lib/jobs.js`, llamado en `tickDiario` después de la gracia: lock asesorio transaccional (`pg_try_advisory_xact_lock`), selección `promo_hasta < hoy` (el descuento cubre hasta ese día inclusive), por iglesia GET → validación → PUT con `auto_recurring` completo restaurado, y recién ahí UPDATE de `suscripciones.monto_ars` + limpieza de `promo_hasta` (los demás datos de la promo se conservan como histórico).
+- `undiscountAmount()` en `lib/billing.js`: inverso puro de `applyDiscount`, fail-closed (`null`) ante % o monto inválidos.
+- `mpRequest` exportado desde `routes/subscriptions.js` (seam para tests) con timeout de 15s.
+- Guardas: sin token MP de producción el job se omite; preapproval cancelada → solo limpia el marker; estado no procesable o monto actual distinto del guardado y del de lista → no se toca (queda para revisión manual); PUT fallido no muta nada y se reintenta al tick siguiente; corrida ya revertida es no-op idempotente.
+- Test nuevo `backend/tests/promo-revert.test.js` (MP stubeado vía parámetro inyectable, cero red): reversión completa 23040→28800 (20%), futura/pending/borde =hoy sin llamadas, ya revertida sin PUT, monto inesperado intacto, PUT 500 sin mutación y corrida siguiente OK. El seed detecta el tipo de `suscripciones.id` (UUID en producción, SERIAL en el fixture efímero de CI).
+
+### Verificación
+- Local (DB real): promo-revert 4/4 + fase1 (con `undiscountAmount`) — corridas 8/8 verdes. Primer run de CI (`49627575419`) rojo solo por el seed UUID contra el fixture SERIAL; corregido y CI verde en run `49628926831` (success).
+- Producción: 3 archivos backend al mirror + restart (`/health` OK). Se verificó antes que no hay ninguna `promo_hasta` cargada en producción, así que el primer tick es no-op; el job recién actuará sobre la primera promo real vencida.
+- Pendiente antes del primer promo real: verificar la forma del PUT contra el sandbox de MP (el diseño asume `auto_recurring` completo; si MP rechazara algún campo, el job loguea y reintenta sin mutar la DB).
+
+---
+
 ## Seguridad de pagos/auth: bypass Apple cerrado, webhooks reconciliados y fallback de plan sin regalos — 2026-12-15
 
 **Estado actual:** cerrados los hallazgos de la lane de seguridad de la orquestación (1 crítico, 2 altos, 4 medios y 3 bajos de la lista). El bypass de Apple era explotable hoy mismo: `POST /oauth/apple/callback` aceptaba un `id_token` armado por el cliente sin verificar firma alguna.
@@ -39,7 +57,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49590456561` y `49619522569` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones` y cerrar los hallazgos de seguridad de pagos/auth (ver entrada 2026-12-15 de Seguridad). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49619522569` y `49628926831` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
