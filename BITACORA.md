@@ -1,6 +1,20 @@
 # BITÁCORA — Church System
 ---
 
+## Sección Suscripción en Configuración: plan actual, historial y cambio unificado — 2026-12-15
+
+**Estado actual:** la pestaña **Suscripción** de Configuración ahora muestra el plan vigente pagado (antes priorizaba el trial y ocultaba la suscripción activa), el **historial de compras** de la iglesia con botón al comprobante, y el cambio de plan por Mercado Pago usa el flujo unificado de suscripciones (el mismo de Checkout) en vez del endpoint legacy de preferencia única.
+
+### Cambios aplicados
+- Backend: nuevo `GET /subscriptions/historial` (PASTOR_GENERAL/GODMODE) — une filas de `payments` + `suscripciones` y, si el último pago de config no tiene fila (capturas PayPal previas a este cambio), lo sintetiza desde `ultimo_pago/metodo_pago/plan` con el precio USD de lista. `POST /mp/estado` extendido con `ultimoPago`/`metodoPago`. La captura de PayPal ahora también inserta su fila en `payments` (best-effort vía `ensureSubscriptionSchema` exportado) para que el historial futuro sea directo.
+- Frontend (`Configuracion.jsx` → `SuscripcionTab`, i18n es/pt/en): estado prioriza suscripción activa sobre trial y muestra último pago + método bajo el plan; nueva card **Historial de compras** (fecha, plan, método, monto, estado) con acceso a `/comprobante`; el botón MP de los planes ahora llama `POST /subscriptions/create` (preapproval con promo), igual que Checkout. SW `v84→v85`.
+
+### Verificación
+- `comprobante-http.test.js` **2/2** (nuevo caso historial: sintético desde config, fila real de payments, iglesia sin pagos vacía) en DB real; `pnpm build` OK.
+- Producción: mirror solo con `subscriptions.js`+`mercadopago.js`+`paypal.js` + restart; probes con token del pastor: historial → 1 fila PayPal CHURCH_1000 USD 299 `completed` (2026-12-15); `/mp/estado` → plan CHURCH_1000, activa, `ultimoPago` y método presentes. `dist` deployado por rsync.
+
+---
+
 ## Página de comprobante de pago con branding (descargable) — 2026-12-15
 
 **Estado actual:** nueva página **`/comprobante`** (ruta `ADMIN_ROLES`, mismo guard que Billing) que muestra el recibo del último pago con branding Church System (logo Nodo-C, tokens Tahoe claro/oscuro), monto destacado, estado Pagado, método, referencia y vencimiento; con botones **Descargar / Imprimir** (salida limpia solo-recibo vía CSS de impresión acotada a `body.comprobante-page`) y **Volver al Dashboard**. La captura de PayPal ahora redirige ahí (`/app/comprobante`) en vez de a Configuración. SW `v83→v84`.

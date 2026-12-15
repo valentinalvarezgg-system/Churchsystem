@@ -133,3 +133,23 @@ test('ultimo-comprobante: recibo completo con pago; 404 sin pagos; 401 sin token
   const sinToken = await fetch(`${baseUrl}/subscriptions/ultimo-comprobante`)
   assert.equal(sinToken.status, 401)
 })
+
+test('historial: sintético desde config cuando no hay fila en payments, y filas reales si existen', { skip: !hasDb }, async () => {
+  const h1 = await fetch(`${baseUrl}/subscriptions/historial`, { headers: { Authorization: `Bearer ${tokenA}` } })
+  assert.equal(h1.status, 200)
+  const b1 = await h1.json()
+  assert.ok(Array.isArray(b1.historial))
+  // Sin filas en payments, el último pago de config aparece sintetizado.
+  assert.ok(b1.historial.some(p => p.metodo === 'paypal' && String(p.fecha).slice(0, 10) === '2026-12-15'))
+
+  await pg.pgExec(
+    `INSERT INTO payments (user_id, iglesia_id, platform, subscription_id, plan_name, amount, currency, status)
+     VALUES ($1,$2,'mercadopago','TESTSUB1','PRO',14400,'ARS','pending')`,
+    [pastorA.id, iglesiaA]
+  )
+  const h2 = await (await fetch(`${baseUrl}/subscriptions/historial`, { headers: { Authorization: `Bearer ${tokenA}` } })).json()
+  assert.ok(h2.historial.some(p => p.metodo === 'mercadopago' && p.plan === 'PRO'))
+
+  const vacio = await (await fetch(`${baseUrl}/subscriptions/historial`, { headers: { Authorization: `Bearer ${tokenB}` } })).json()
+  assert.equal(vacio.historial.length, 0)
+})

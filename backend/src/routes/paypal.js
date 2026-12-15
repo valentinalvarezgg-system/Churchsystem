@@ -12,6 +12,7 @@ import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { applyDiscount, getPlanPrice, normalizePlan, PLANES } from '../lib/billing.js'
 import { getPromoDisponible as getPromo } from './promo-codes.js'
+import { ensureSubscriptionSchema } from './subscriptions.js'
 
 const router = Router()
 
@@ -233,6 +234,17 @@ router.get('/capturar', async (req, res) => {
           [churchId, k, v]
         )
       }
+
+      // Historial de pagos: fila en `payments` (best-effort, no bloquea la captura).
+      try {
+        await ensureSubscriptionSchema()
+        const cap = capture.purchase_units?.[0]?.payments?.captures?.[0]
+        await pgExec(
+          `INSERT INTO payments (user_id, iglesia_id, platform, subscription_id, plan_name, amount, currency, status, metadata)
+           VALUES ($1,$2,'paypal',$3,$4,$5,'USD','completed',$6::jsonb)`,
+          [Number(refParts[0]) || null, churchId, orderId, planKey, Number(cap?.amount?.value || 0), JSON.stringify({ captureId: cap?.id || null })]
+        )
+      } catch {}
 
       logger.info({ plan: planKey, churchId, orderId }, 'PayPal pago capturado')
       return res.redirect(`${base}/app/comprobante`)

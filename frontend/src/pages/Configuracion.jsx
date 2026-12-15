@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Icons from '../components/Icons.jsx'
 import { useOrientation } from '../hooks/useOrientation.js'
 import { usePlan } from '../hooks/usePlan.js'
@@ -48,6 +49,11 @@ const I18N = {
     trialDias:'Trial — {dias} días restantes',
     suscripcionActiva:'Suscripción activa',
     sinSuscripcion:'Sin suscripción activa',
+    historial:'Historial de compras',
+    sinHistorial:'Todavía no hay compras registradas.',
+    verComprobante:'Ver comprobante',
+    ultimoPago:'Último pago',
+    fecha:'Fecha', plan:'Plan', metodo:'Método', montoCol:'Monto',
     vence:'Vence: {fecha}', renovacion:'Renovación: {fecha}',
     activaPlan:'Activá un plan para continuar',
     pagoPendiente:'Pago pendiente para plan {plan}. Se activa al aprobarse.',
@@ -285,6 +291,11 @@ const I18N = {
     trialDias:'Trial — {dias} dias restantes',
     suscripcionActiva:'Assinatura ativa',
     sinSuscripcion:'Sem assinatura ativa',
+    historial:'Histórico de compras',
+    sinHistorial:'Ainda não há compras registradas.',
+    verComprobante:'Ver comprovante',
+    ultimoPago:'Último pagamento',
+    fecha:'Data', plan:'Plano', metodo:'Método', montoCol:'Valor',
     vence:'Vence: {fecha}', renovacion:'Renovação: {fecha}',
     activaPlan:'Ative um plano para continuar',
     pagoPendiente:'Pagamento pendente para plano {plan}. Ativa ao ser aprovado.',
@@ -509,6 +520,11 @@ const I18N = {
     trialDias:'Trial — {dias} days left',
     suscripcionActive:'Active subscription',
     sinSuscripcion:'No active subscription',
+    historial:'Purchase history',
+    sinHistorial:'No purchases recorded yet.',
+    verComprobante:'View receipt',
+    ultimoPago:'Last payment',
+    fecha:'Date', plan:'Plan', metodo:'Method', montoCol:'Amount',
     vence:'Expires: {fecha}', renovacion:'Renewal: {fecha}',
     activaPlan:'Activate a plan to continue',
     pagoPendiente:'Pending payment for plan {plan}. Activates upon approval.',
@@ -763,6 +779,8 @@ function badge(sec, cfg) {
 
 function SuscripcionTab() {
   const t = makeI18n(I18N)
+  const navigate = useNavigate()
+  const [historial, setHistorial] = useState([])
   const [estado, setEstado]     = React.useState(null)
   const [planes, setPlanes]     = React.useState([])
   const [loading, setLoading]   = React.useState(false)
@@ -778,7 +796,9 @@ function SuscripcionTab() {
     Promise.all([
       apiFetch('/mp/estado').catch(() => null),
       apiFetch('/config').catch(() => ({})),
-    ]).then(([estadoRes, cfg]) => {
+      apiFetch('/subscriptions/historial').catch(() => null),
+    ]).then(([estadoRes, cfg, histRes]) => {
+      setHistorial(histRes?.historial || [])
       if (estadoRes) setEstado(estadoRes)
       const ctx = {
         country: cfg.pais || cfg.country || billingCtx.country || 'AR',
@@ -797,11 +817,12 @@ function SuscripcionTab() {
     setLoading(true); setMsg(null)
     try {
       if (metodo === 'mercadopago') {
-        const r = await apiFetch('/mp/crear-preferencia', {
+        const r = await apiFetch('/subscriptions/create', {
           method:'POST',
-          body: JSON.stringify({ plan: planId, country: billingCtx.country, currency: billingCtx.currency, promo: billingCtx.promo }),
+          body: JSON.stringify({ plan: planId, planName: planId, platform: 'mercadopago', frequency: 'mensual', promo: billingCtx.promo }),
         })
-        if (r.initPoint) window.open(r.initPoint, '_blank')
+        const mpUrl = r.checkoutUrl || r.checkout_url || r.init_point || r.initPoint
+        if (mpUrl) window.open(mpUrl, '_blank')
         else setMsg({ type:'error', text: r.error || t('errorLinkPago') })
 
       } else if (metodo === 'stripe') {
@@ -849,10 +870,10 @@ function SuscripcionTab() {
           <div style={{ flex:1, minWidth:160, padding:'14px 16px', borderRadius:'var(--r-lg)', background: estado.activo ? 'var(--c-success-bg)' : 'var(--c-warning-bg)', border: `1px solid ${estado.activo ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}` }}>
             <div style={{ fontSize:22, marginBottom:4 }}>{estado.activo ? t('ok') : t('advertencia')}</div>
             <div style={{ fontSize:14, fontWeight:700, color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>
-              {estado.enTrial ? t('trialDias').replace('{dias}', estado.diasTrial) : estado.suscActiva ? t('suscripcionActiva') : t('sinSuscripcion')}
+              {estado.suscActiva ? t('suscripcionActiva') : estado.enTrial ? t('trialDias').replace('{dias}', estado.diasTrial) : t('sinSuscripcion')}
             </div>
             <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
-              {estado.enTrial ? t('vence').replace('{fecha}', estado.trialFin) : estado.suscVence ? t('renovacion').replace('{fecha}', estado.suscVence) : t('activaPlan')}
+              {estado.suscVence ? t('renovacion').replace('{fecha}', estado.suscVence) : estado.enTrial ? t('vence').replace('{fecha}', estado.trialFin) : t('activaPlan')}
             </div>
             {!!estado.planPendiente && (
               <div style={{ fontSize:11, color:'var(--c-warning)', marginTop:6, fontWeight:600 }}>
@@ -865,9 +886,44 @@ function SuscripcionTab() {
             <div style={{ fontSize:14, fontWeight:700, color:'var(--c-info)' }}>{t('planLabel').replace('{label}', estado.planLabel)}</div>
             <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
               {estado.personasMax === 99999 ? t('personasIlimitadas') : t('hastaPersonas').replace('{n}', estado.personasMax)}
+              {!!estado.ultimoPago && (
+                <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
+                  {t('ultimoPago')}: {estado.ultimoPago}{estado.metodoPago ? ` · ${estado.metodoPago}` : ''}
+                </div>
+              )}
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Historial de compras */}
+      <div className="card" style={{ padding:'20px 24px' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:8, marginBottom:12 }}>
+          <h3 style={{ fontSize:14, fontWeight:700, margin:0 }}>{t('historial')}</h3>
+          {historial.length > 0 && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate('/comprobante')}>{t('verComprobante')}</button>
+          )}
+        </div>
+        {historial.length === 0 ? (
+          <p style={{ fontSize:13, color:'var(--text-muted)' }}>{t('sinHistorial')}</p>
+        ) : (
+          <div className="table-wrap"><table>
+            <thead><tr>
+              <th>{t('fecha')}</th><th>{t('plan')}</th><th>{t('metodo')}</th><th>{t('montoCol')}</th><th>Estado</th>
+            </tr></thead>
+            <tbody>
+              {historial.map((h, i) => (
+                <tr key={i}>
+                  <td>{h.fecha ? String(h.fecha).slice(0, 10) : '—'}</td>
+                  <td>{h.plan || '—'}</td>
+                  <td>{({ paypal: 'PayPal', mercadopago: 'Mercado Pago', stripe: 'Stripe', transferencia: 'Transferencia' })[String(h.metodo || '').toLowerCase()] || h.metodo || '—'}</td>
+                  <td>{h.amount ? `${h.currency || ''} ${Number(h.amount).toLocaleString('es-AR')}` : '—'}</td>
+                  <td>{h.status || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        )}
       </div>
 
       {/* Selector de medio de pago */}

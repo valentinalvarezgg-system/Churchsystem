@@ -189,7 +189,7 @@ function toIsoOrNull(value) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
 }
 
-async function ensureSubscriptionSchema() {
+export async function ensureSubscriptionSchema() {
   if (schemaReadyPromise) return schemaReadyPromise
   schemaReadyPromise = (async () => {
     // Columna trial_hasta en Iglesia (idempotente)
@@ -1013,6 +1013,52 @@ router.get('/subscriptions/ultimo-comprobante', requireAuth, requireRol('PASTOR_
       } : null,
       emitidoEn: new Date().toISOString(),
     },
+  })
+})
+
+// ── GET /subscriptions/historial — cronología de compras de la iglesia ──────
+router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL', 'GODMODE'), async (req, res) => {
+  const iglesiaId = req.user.iglesiaId
+  await ensureSubscriptionSchema()
+  const [pagos, subs, cfgRows] = await Promise.all([
+    pgMany(
+      `SELECT created_at AS fecha, plan_name AS plan, platform AS metodo, amount, currency, status
+         FROM payments WHERE iglesia_id=$1 ORDER BY created_at DESC LIMIT 50`,
+      [iglesiaId]
+    ).catch(() => []),
+    pgMany(
+      `SELECT creado_at AS fecha, plan, proveedor AS metodo, monto_ars AS amount, 'ARS' AS currency, estado AS status
+         FROM suscripciones WHERE iglesia_id=$1 ORDER BY creado_at DESC LIMIT 50`,
+      [iglesiaId]
+    ).catch(() => []),
+    pgMany(
+      `SELECT "clave","valor" FROM "Configuracion" WHERE "iglesiaId"=$1
+         AND "clave" IN ('ultimo_pago','metodo_pago','plan','paypal_order_id')`,
+      [iglesiaId]
+    ).catch(() => []),
+  ])
+  const cfg = Object.fromEntries(cfgRows.map(r => [r.clave, r.valor]))
+  const historial = [...pagos]
+  // Pago PayPal (captura vía return_url) no siempre deja fila en payments:
+  // si no hay fila de ese día, sintetizar el último desde la config vigente.
+  if (cfg.ultimo_pago && !pagos.some(p => String(p.fecha).slice(0, 10) === cfg.ultimo_pago)) {
+    historial.unshift({
+      fecha: cfg.ultimo_pago,
+      plan: cfg.plan || null,
+      metodo: cfg.metodo_pago || null,
+      amount: getPlanPrice(normalizePlan(cfg.plan || 'FREE'), 'USD').amount,
+      currency: 'USD',
+      status: 'completed',
+    })
+  }
+  historial.push(...subs)
+  historial.sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+  return res.json({
+    ok: true,
+    historial,
+    plan: cfg.plan || null,
+    ultimoPago: cfg.ultimo_pago || null,
+    metodoPago: cfg.metodo_pago || null,
   })
 })
 

@@ -257,7 +257,7 @@ router.get('/estado', requireAuth, async (req, res) => {
     `SELECT "clave", "valor" FROM "Configuracion"
      WHERE ("iglesiaId"=$1 OR "iglesiaId" IS NULL)
        AND "clave" IN ('plan','plan_label','plan_personas_max','suscripcion_activa',
-                       'suscripcion_vence','trial_fin','trial_inicio','ultimo_pago','plan_pendiente')
+                       'suscripcion_vence','trial_fin','trial_inicio','ultimo_pago','metodo_pago','plan_pendiente')
      ORDER BY "iglesiaId" NULLS FIRST`,
     [req.user.iglesiaId]
   )
@@ -282,6 +282,8 @@ router.get('/estado', requireAuth, async (req, res) => {
     suscVence:   cfg.suscripcion_vence,
     activo:      enTrial || suscActiva,
     planPendiente: cfg.plan_pendiente || '',
+    ultimoPago:   cfg.ultimo_pago || '',
+    metodoPago:   cfg.metodo_pago || '',
   })
 })
 
