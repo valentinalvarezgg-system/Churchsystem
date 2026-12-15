@@ -425,6 +425,28 @@ export default function GodMode() {
                   ))}
                 </div>
               )}
+              <div style={{ marginBottom: 16, paddingBottom: 14, borderBottom: '1px solid var(--border)' }}>
+                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Credenciales IA / Email por iglesia</div>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 10px' }}>
+                  Las claves de IA (Groq) y de email (Resend) ya no se configuran desde Configuración de cada iglesia: solo acá, como owner. Vacío = no cambiar.
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <select className="form-input" style={{ minWidth: 200 }} value={credIglesia} onChange={e => setCredIglesia(e.target.value)}>
+                    <option value="">Elegir iglesia…</option>
+                    {(data.billing || []).map(b => (
+                      <option key={b.iglesiaId} value={b.iglesiaId}>{opcionIglesia(b)}</option>
+                    ))}
+                  </select>
+                  <input className="form-input" type="password" autoComplete="off" style={{ minWidth: 220, flex: 1 }} placeholder="Groq API key (gsk_…)" value={credGroq} onChange={e => setCredGroq(e.target.value)} />
+                  <input className="form-input" type="password" autoComplete="off" style={{ minWidth: 220, flex: 1 }} placeholder="Resend API key (re_…)" value={credResend} onChange={e => setCredResend(e.target.value)} />
+                  <button type="button" className="btn btn-primary btn-sm" disabled={busy === 'credenciales' || !credIglesia || (!credGroq && !credResend)}
+                    onClick={() => act('credenciales', () => apiFetch('/godmode/iglesias/credenciales', {
+                      method: 'POST', body: JSON.stringify({ iglesiaId: Number(credIglesia), groq_key: credGroq || undefined, resend_key: credResend || undefined }),
+                    }), 'Credenciales guardadas')}>
+                    Guardar credenciales
+                  </button>
+                </div>
+              </div>
               <input className="form-input" style={{ maxWidth: 320, marginBottom: 12 }} placeholder="Buscar iglesia o #id…"
                 value={q} onChange={e => setQ(e.target.value)} />
               {iglesias.length === 0 ? (
@@ -472,28 +494,6 @@ export default function GodMode() {
                   ))}
                 </tbody></table></div>
               )}
-              <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Credenciales IA / Email por iglesia</div>
-                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 10px' }}>
-                  Las claves de IA (Groq) y de email (Resend) ya no se configuran desde Configuración de cada iglesia: solo acá, como owner. Vacío = no cambiar.
-                </p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <select className="form-input" style={{ minWidth: 200 }} value={credIglesia} onChange={e => setCredIglesia(e.target.value)}>
-                    <option value="">Elegir iglesia…</option>
-                    {(data.billing || []).map(b => (
-                      <option key={b.iglesiaId} value={b.iglesiaId}>{opcionIglesia(b)}</option>
-                    ))}
-                  </select>
-                  <input className="form-input" type="password" autoComplete="off" style={{ minWidth: 220, flex: 1 }} placeholder="Groq API key (gsk_…)" value={credGroq} onChange={e => setCredGroq(e.target.value)} />
-                  <input className="form-input" type="password" autoComplete="off" style={{ minWidth: 220, flex: 1 }} placeholder="Resend API key (re_…)" value={credResend} onChange={e => setCredResend(e.target.value)} />
-                  <button type="button" className="btn btn-primary btn-sm" disabled={busy === 'credenciales' || !credIglesia || (!credGroq && !credResend)}
-                    onClick={() => act('credenciales', () => apiFetch('/godmode/iglesias/credenciales', {
-                      method: 'POST', body: JSON.stringify({ iglesiaId: Number(credIglesia), groq_key: credGroq || undefined, resend_key: credResend || undefined }),
-                    }), 'Credenciales guardadas')}>
-                    Guardar credenciales
-                  </button>
-                </div>
-              </div>
             </div>
 
             <div className={`card${collapsed.has('usuarios') ? ' gm-collapsed' : ''}`} id="usuarios" style={{ scrollMarginTop: 16 }}>
