@@ -389,6 +389,12 @@ router.get('/google/callback', async (req, res) => {
 
     if (!user.activo) return res.redirect(`${front}/app/login?error=account_disabled`)
 
+    // Puerta única del owner: OAuth tampoco emite sesión a superadmins
+    // (su única puerta es POST /godmode/login).
+    if (user.es_superadmin === true || user.es_superadmin === 1 || user.es_superadmin === '1') {
+      return res.redirect(`${front}/app/login?error=oauth_failed`)
+    }
+
     const session = await issueSession(user, req, res)
     const needsSetup = createdNow || await requiresSetupForUser(user)
     const setup = needsSetup ? '&setup=1' : ''
@@ -522,6 +528,10 @@ router.post('/apple/callback', async (req, res) => {
     })
 
     if (!user.activo) return res.redirect(`${frontUrl}/app/login?error=account_disabled`)
+    // Puerta única del owner: OAuth tampoco emite sesión a superadmins.
+    if (user.es_superadmin === true || user.es_superadmin === 1 || user.es_superadmin === '1') {
+      return res.redirect(`${frontUrl}/app/login?error=oauth_failed`)
+    }
     const session = await issueSession(user, req, res)
     const needsSetup = createdNow || await requiresSetupForUser(user)
     const setup = needsSetup ? '&setup=1' : ''

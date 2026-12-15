@@ -78,6 +78,7 @@ const godmodeLoginLimiter = rateLimit({
 })
 
 const esSuper = (u) => u?.es_superadmin === true || u?.es_superadmin === 1 || u?.es_superadmin === '1'
+const DUMMY_HASH = bcrypt.hashSync('godmode-login-dummy', 10)
 
 router.post('/login', godmodeLoginLimiter, async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase()
@@ -97,9 +98,11 @@ router.post('/login', godmodeLoginLimiter, async (req, res) => {
       'SELECT * FROM "User" WHERE lower("email")=lower($1) AND "activo"=true AND "deletedAt" IS NULL LIMIT 1',
       [email]
     )
-    if (!user) return genericDenied(0)
-    const passwordHash = String(user.password || '').trim()
-    if (!passwordHash || !(await bcrypt.compare(password, passwordHash))) return genericDenied(user.id)
+    // Compare siempre (dummy si no hay usuario/hash) para no filtrar
+    // existencia de la cuenta por timing.
+    const passwordHash = String(user?.password || '').trim()
+    const passwordOk = await bcrypt.compare(password, passwordHash || DUMMY_HASH).catch(() => false)
+    if (!user || !passwordHash || !passwordOk) return genericDenied(user?.id || 0)
     if (!esSuper(user)) return genericDenied(user.id)
     const session = await issueSession(user, req, res, { persistent: false })
     await auditLog(user.id, 'LOGIN_OK', {}, req.ip)

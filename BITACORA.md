@@ -1,6 +1,29 @@
 # BITÁCORA — Church System
 ---
 
+## Revisión P0 GodMode: cerrados bypass OAuth y timing en la puerta owner — 2026-12-15
+
+**Estado actual:** revisadas las dos commits de la P0 (`3949e94` backend, `8a36c70` frontend) buscando errores. Encontrados y corregidos 2 huecos reales; el resto (INSERT de `--create` contra el schema real de `User`, rate-limit por email, frontend) quedó verificado sin cambios. Todo desplegado en producción (mirror: solo `oauth.js` + `godmode.js`, diff = solo estos fixes) con `/health` OK.
+
+### Errores corregidos
+- **Bypass OAuth (el hueco serio):** los callbacks de Google y Apple (`routes/oauth.js`) emitían sesión con `issueSession` a cualquier usuario existente encontrado por email/provider — un superadmin podía agarrar sesión normal por OAuth y abrir la API GodMode sin pasar por la puerta única. Ahora ambos callbacks redirigen a `error=oauth_failed` si el usuario es superadmin, antes de emitir sesión.
+- **Enumeración por timing:** en `POST /godmode/login` un email inexistente respondía sin bcrypt compare (más rápido que password mala). Ahora se compara siempre, con hash dummy si no hay usuario/hash.
+
+### Verificado sin errores (no se tocó)
+- `make-superadmin.mjs --create`: chequeado contra `information_schema` de prod — las columnas NOT NULL sin default (`email, password, nombre, iglesiaId, rolId, updatedAt`) están todas en el INSERT; `apellido` es nullable. El script ya resuelve `pg`/`bcryptjs` vía `requireFromBackend` (fix de la P0).
+- Rate-limit de la puerta (5/h por email): mismo patrón `email || req.ip` que ya usa `/auth/login` en `server.js`.
+- Frontend `GodModeLogin.jsx`: validación pre-guardado, error genérico y meta noindex correctos; rutas `/godmode` y `/vault` siguen tras `ProtectedRoute` + backend.
+- `setup.js` y `registro.js` emiten sesión solo para usuarios recién creados: sin bypass de superadmins preexistentes.
+
+### Verificación
+- `node --check` en ambos archivos; suites `godmode-http` + `auth-http` **8/8** en verde tras los fixes (misma corrida local).
+- Producción: restart por launchd, `/health` OK; probe `POST /godmode/login` con email inexistente → 401 genérico.
+
+### Pendiente (sin cambios)
+- Activación del owner por Valentín (password offline) y roadmap P1–P5 de GodMode, como quedaron en la entrada anterior. El guard OAuth no tiene test HTTP propio (mockear el intercambio con Google/Apple excede el alcance; quedó cubierto por inspección + el invariante compartido).
+
+---
+
 ## P1 cerrado: PDF con logo, contexto histórico IA, recurrencias y versiones verificadas — 2026-12-15
 
 **Estado actual:** ejecutado el plan Fase 2 (P1) del roadmap diagnosticado por subagentes, previa verificación de lo ya hecho para no reconstruir. P1#4, #5, #6 y #7 quedan completados y marcados en la tabla del roadmap; P2 sigue con #8 ampliado y #9/#11 bloqueados externamente.
