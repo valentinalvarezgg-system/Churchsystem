@@ -4,6 +4,12 @@
 
 ---
 
+## Sitemap auditado y robots.txt propio: 6 URLs sanas, /registro canonicalizado — 2026-12-15
+
+**Estado actual:** auditoría completa de `sitemap.xml` contra producción. Las 5 URLs cargadas responden 200 con canonical coincidente y `/finanzas` correctamente ausente (404 por el bloqueo legal). Correcciones aplicadas: (1) **`/registro`** es una landing real y distinta («Creá la cuenta de tu iglesia…») pero no tenía canonical ni estaba en el sitemap — agregados ambos (canonical autorreferencial, priority 0.8, lastmod hoy); (2) **`robots.txt` propio** en `landing/` servido por ruta nueva en `server.js` antes del fallback SPA: el origen no tenía archivo y Cloudflare inyectaba su bloque managed **sin línea Sitemap** y con el HTML de la SPA pegado al final (respuesta inválida); ahora la salida pública es el bloque de Cloudflare + el nuestro (`Allow: /`, `Disallow: /app/`, `Disallow: /api/`, `Sitemap: https://churchsystem.com.ar/sitemap.xml`); (3) `lastmod` de la home actualizado a 2026-12-15 (cambió hoy: nav Descargar + footer SEO). XML validado por parser (6 locs). Deploy a la copia de prod con `.pre-robots.bak` + restart: robots.txt local y público correctos, sitemap con 6 URLs, `/registro` con canonical, `/health` 200. Sigue pendiente del usuario: enviar el sitemap en Google Search Console y Bing (el archivo ya es público y está referenciado en robots.txt).
+
+---
+
 ## Consolidación de remotes: un solo repo GitHub (valentinalvarezgg-system/Churchsystem) — 2026-12-15
 
 **Estado actual:** a pedido de Valentín («el repo de Tano99ARG no debería existir, crea confusión y ya está todo en system»), se consolidó todo en el repo `valentinalvarezgg-system/Churchsystem`. En local: `git remote remove origin` (Tano99ARG/iglesia-sistema) + `git remote rename churchsystem origin` — queda **un solo remote** `origin` → Churchsystem, con `master` siguiendo a `origin/master`. Preservado antes de remover, pusheado a Churchsystem: `archive/main-2026-12-11` (los 14 únicos del viejo main, tip 73258c3) y `archive/codex-payments-local` (commit watchdog local divergente). Los duplicados idénticos en ambos repos (`claude/code-review-H1k1R`, `cloudflare/workers-autoconfig`, `codex/payments-stable-checkout`) ya existían en Churchsystem. **Bloqueados por ruleset de GitHub (correcto, no forzar):** `stabilization-v1` contiene `backup/*/backend.env` reales y zips de ~98 MB — queda solo en local, nunca pushear; `codex/sync-premerge-20260530` también fue rechazado por el ruleset, preservado solo en local.

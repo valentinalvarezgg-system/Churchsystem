@@ -423,6 +423,17 @@ if (fs.existsSync(landingFile)) {
   logger.info({ route: '/app', mode: 'spa' }, 'App React activa')
 }
 
+// robots.txt propio (Cloudflare le agrega su bloque managed encima):
+// sin esto, /robots.txt cae en el fallback SPA y se sirve el index.html.
+const robotsFile = path.join(landingDir, 'robots.txt')
+if (fs.existsSync(robotsFile)) {
+  app.get('/robots.txt', (_req, res) => {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+    res.setHeader('Cache-Control', 'public, max-age=3600')
+    return res.sendFile(robotsFile)
+  })
+}
+
 // Sitemap real para buscadores: tiene que ir antes del fallback SPA de abajo,
 // si no /sitemap.xml devuelve el index.html de la app como text/html.
 if (fs.existsSync(sitemapFile)) {
