@@ -336,6 +336,7 @@ const landingFile = path.join(landingDir, 'index.html')
 const registroFile = path.join(landingDir, 'registro.html')
 const sitemapFile = path.join(landingDir, 'sitemap.xml')
 const descargarFile = path.join(landingDir, 'descargar.html')
+const asistenciaFile = path.join(landingDir, 'asistencia.html')
 
 // Cache-Control helpers
 function noCache(res) {
@@ -426,6 +427,10 @@ if (fs.existsSync(sitemapFile)) {
 // Página comercial de descargas (apps Windows/Mac/iOS/Android, planes y FAQ).
 if (fs.existsSync(descargarFile)) {
   app.get('/descargar', (_req, res) => { noCache(res); return res.sendFile(descargarFile) })
+}
+// Página SEO de intención: asistencia con QR.
+if (fs.existsSync(asistenciaFile)) {
+  app.get('/asistencia', (_req, res) => { noCache(res); return res.sendFile(asistenciaFile) })
 }
 const landingImgDir = path.join(landingDir, 'img')
 if (fs.existsSync(landingImgDir)) app.use('/img', express.static(landingImgDir, staticOpts()))

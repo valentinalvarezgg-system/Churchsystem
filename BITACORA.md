@@ -1,6 +1,18 @@
 # BITÁCORA — Church System
 ---
 
+## Piloto SEO de contenido: página /asistencia (check-in con QR) + link Descargar en la home — 2026-12-15
+
+**Estado actual:** publicada la primera página de intención del roadmap SEO, `/asistencia`: asistencia con código QR para iglesias, con el mismo sistema visual que `/descargar` (Tahoe oscuro, Sora/Inter, voz voseo rioplatense). Todas las afirmaciones salen del código real (`routes/checkin.js`: token único por culto con ventana solo el día del culto, búsqueda por nombre con sugerencias, registro de visitante con teléfono mínimo 8 dígitos y deduplicación por email/teléfono, familiares confirmables desde la misma pantalla, total de presentes en vivo; `cultos/stats` con comparativo y ausencias habituales). Sin gate de plan en el código del check-in: el copy dice «incluido desde Free» (hasta 50 personas), consistente con la FAQ ya publicada. Estructura: hero con teléfono real, cómo funciona en 4 pasos, 6 beneficios concretos, caja de planes con link a `/descargar#planes`, FAQ específica de 7 preguntas (espejada en el JSON-LD FAQPage) y CTA final. Copy sin guiones largos, sin estadísticas ni testimonios inventados (antislop during: R-02/R-17/R-28/R-36 verificados; dials ENERGY 2 / RHYTHM 1 / MOTION 1 heredados de la identidad existente).
+
+**Cambios:** nuevo `landing/asistencia.html`; ruta `GET /asistencia` en `server.js` (mismo patrón que `/descargar`, con su `.pre-seo.bak` en la copia de prod); entrada en `sitemap.xml` (priority 0.8); en la home, link «Descargar» en nav desktop + chip móvil con clave i18n `navDownload` (es/pt/en) y link «Asistencia con QR» en el footer (enlazado interno).
+
+**Verificación:** grep sin em dashes en la página nueva, JSON-LD parsea (2 nodos), ids de sección presentes, todos los hrefs internos auditados contra destinos reales. Producción: copia de `server.js` + landing a `~/.local/church-system` + restart — `GET /asistencia` 200 con title correcto, sitemap contiene la URL, home sirve el link a `/descargar`, `/health` 200. No verificado: click-through visual en navegador (se validó por HTTP + auditoría de links/ids) ni alta en Search Console (pendiente del usuario, junto con el envío del sitemap).
+
+**Pendiente si el patrón convence:** replicar para miembros + plantilla gratuita, WhatsApp y finanzas/diezmos, reutilizando esta estructura.
+
+---
+
 ## Limpieza de trazas de test en producción (solo test, datos reales intactos) — 2026-12-15
 
 **Estado actual:** producción quedó sin los restos de las sesiones de prueba, sin tocar cuentas reales. Inventario previo (solo lectura): 13 iglesias / 6 usuarios. Borrados con DELETE físico transaccional (hijos primero: sesiones → AuditLog → Configuracion → tickets → User → Iglesia): las 7 iglesias vacías de test («Auth Iglesia A» ×6 #15/#18/#26/#42/#46/#75 y «UI Test Iglesia» #17, todas con 0 usuarios/personas), la iglesia seed #1 «Iglesia Principal» con el usuario `admin@iglesia.com`, sus 4 sesiones y 20 filas de AuditLog asociadas, y el ticket #23 de broma («me duele la cabezahh»). Resultado verificado: 5 iglesias (GODHOUSE #2 con 199 personas y pago PayPal, GODHOUSE-test #3, raíz GodMode #50, Ivan #65 y Karina #71 — estos dos como testers QA según la entrada anterior) y 5 usuarios; ticket #24 (reporte real ya corregido en código) conservado a pedido. `/health` 200, sin restart (cambio solo de datos). Backup fresco previo a la limpieza (`backup-local.sh` OK local+R2, `churchsystem_20261215_180443`).
