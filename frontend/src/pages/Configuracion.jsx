@@ -6,6 +6,7 @@ import { usePlan } from '../hooks/usePlan.js'
 import Menu from '../components/Menu.jsx'
 import BtnNotificaciones from '../components/BtnNotificaciones.jsx'
 import { apiFetch, getStoredContext } from '../services/api.js'
+import { toast } from '../components/Toast.jsx'
 import { CONTACT_CHANNELS, EMAILS } from '../utils/legal.js'
 import { APP_VERSION } from '../version.js'
 import { makeI18n } from '../lib/i18n.js'
@@ -841,13 +842,14 @@ function SuscripcionTab() {
     setLoading(true); setMsg(null)
     try {
       if (metodo === 'mercadopago') {
+        const win = window.open('', '_blank') // antes del await: si no, el navegador bloquea el popup y no pasa nada visible
         const r = await apiFetch('/subscriptions/create', {
           method:'POST',
           body: JSON.stringify({ plan: planId, planName: planId, platform: 'mercadopago', frequency: 'mensual', promo: billingCtx.promo }),
         })
         const mpUrl = r.checkoutUrl || r.checkout_url || r.init_point || r.initPoint
-        if (mpUrl) window.open(mpUrl, '_blank')
-        else setMsg({ type:'error', text: r.error || t('errorLinkPago') })
+        if (mpUrl) { if (win) win.location.href = mpUrl; else window.location.href = mpUrl }
+        else { win?.close(); setMsg({ type:'error', text: r.error || t('errorLinkPago') }); toast.error(r.error || t('errorLinkPago')) }
 
       } else if (metodo === 'stripe') {
         const r = await apiFetch('/stripe/crear-sesion', {
@@ -877,7 +879,7 @@ function SuscripcionTab() {
           setMsg({ type:'error', text: r.error || t('errorSolicitud') })
         }
       }
-    } catch(e) { setMsg({ type:'error', text: e.message }) }
+    } catch(e) { setMsg({ type:'error', text: e.message }); toast.error(e.message) }
     setLoading(false)
   }
 

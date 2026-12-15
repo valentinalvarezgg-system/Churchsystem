@@ -1,6 +1,32 @@
 # BITÁCORA — Church System
 ---
 
+## Auditoría antislop de estilos (solo propuestas, sin cambios de código) — 2026-12-15
+
+**Estado actual:** a pedido de Valentín, auditoría read-only con antislop (modo DURING de sesión, alcance solo `church-system-alpha`: `frontend/src` + `landing/`) contra `BRANDING-RULES.md` (sistema Tahoe vigente, que cumple como dirección para R-37). No se modificó código ni se hizo commit/push: quedan 9 propuestas numeradas en el chat, pendientes de aprobación por número. Verificación por grep (sin build, sin cambios): em dashes en JSX 178 líneas (prosa en `BugReporter.jsx`, `BannerTrial.jsx`, `Comunicados.jsx`, `Analytics.jsx`; el resto son placeholders de valor vacío y comentarios), `alert(`/`confirm(` 0, gradientes 58 y `backdrop-filter` 27 líneas, hex hardcodeados en JSX/JS 560 ocurrencias (`PortalMiembro.jsx` 50 líneas, `MinisterioDetalle.jsx` 41, `CheckIn.jsx` 28), `style={{` 2699 líneas con `fontSize` numérico fuera de escala (12px ×314; 8/9/10px ×59), divs clicables 52 (en su mayoría overlays de modal/sidebar, legítimos; el resto son navegaciones y cards sin teclado), `outline:none` 4 sitios, banners de comentario `───`/`====` 171 líneas. Positivos: `borderRadius` px hardcodeado solo 5, `<img>` 16 en total con alt presente salvo el QR de `CheckIn.jsx:428`.
+
+**Pendiente:** aprobación de Valentín por número (1 contraste `--text-faint`, 2 teclado/foco en divs clicables, 3 target táctil × en `Modal.jsx` + alt QR, 4 tokens en PortalMiembro/MinisterioDetalle/CheckIn, 5 em dashes en prosa, 6 gradientes/blur/orbes vs excepción de marca Tahoe, 7 escala tipográfica 12px, 8 banners de comentario, 9 landing). Al aplicar: cambios en modo during con Delivery Gate, `pnpm build`, y registro completo de esta entrada como indican `AGENTS.md`/`BRANDING-RULES.md` §7.
+
+---
+
+## Fix Mercado Pago: el `status:'authorized'` rompía la creación de preapprovals (400 genérico) — 2026-12-15
+
+**Estado actual:** diagnosticado y corregido el «clicco ma non mi fa niente» al bajar de plan vía Mercado Pago desde Configuración → Suscripción. El backend sí recibía los clicks (4× POST 400 en el log): la API de MP rechazaba la creación de la preapproval. Causa aislada por variantes contra la API real: el campo **`status:'authorized'`** en el payload — sin él crea 201 `pending` (y se autoriza cuando el pagador aprueba en `init_point`); con él, 400 `Invalid request data` siempre. Hallazgo extra durante el diagnóstico: `subscription_plans` guardaba precios viejos (STARTER ARS 19.900) mientras la grilla mostraba 14.400 del catálogo — se cobraba distinto de lo exhibido.
+
+### Cambios aplicados
+- `backend/src/routes/subscriptions.js`: payload de preapproval sin `status` (nace `pending`, flujo intacto); seed de `subscription_plans` con `ON CONFLICT DO UPDATE` (description/precios/active se sincronizan desde `COMMERCIAL_PLANS` en cada ensure, no quedan congelados al primer boot).
+- `frontend/src/pages/Configuracion.jsx` (`SuscripcionTab.pagar`): la ventana de MP se abre **antes** del `await` (el `window.open` post-await lo bloqueaba el navegador en silencio) con fallback a la misma pestaña; los errores ahora salen también por `toast` visible (antes solo en el `msg` al inicio de la pestaña, fuera de pantalla cuando el usuario está en la grilla de planes).
+
+### Verificación
+- Diagnóstico API: variantes A/B/C — sin `status` → **201** (preapproval creada y cancelada tras probar, sin cobro); con `status:'authorized'` → 400 siempre.
+- E2E por el endpoint real (pastor de GODHOUSE, STARTER): `POST /subscriptions/create` → **200** con `checkoutUrl` real; precio DB sincronizado a ARS 14.400 tras el ensure; preapproval de prueba cancelada vía API y sus filas de prueba eliminadas de `payments`/`suscripciones` (nunca aprobada por un pagador: sin cobro).
+- Suite `comprobante-http` 3/3 en DB real; `pnpm build` OK y `dist` deployado por rsync.
+
+### Pendiente
+- La aprobación real del pagador (cuenta compradora MP) en tu próximo cambio de plan: el webhook ya está verificado (401/401/200) y la activación al aprobar debería reflejarse sola.
+
+---
+
 ## Piloto SEO de contenido: página /asistencia (check-in con QR) + link Descargar en la home — 2026-12-15
 
 **Estado actual:** publicada la primera página de intención del roadmap SEO, `/asistencia`: asistencia con código QR para iglesias, con el mismo sistema visual que `/descargar` (Tahoe oscuro, Sora/Inter, voz voseo rioplatense). Todas las afirmaciones salen del código real (`routes/checkin.js`: token único por culto con ventana solo el día del culto, búsqueda por nombre con sugerencias, registro de visitante con teléfono mínimo 8 dígitos y deduplicación por email/teléfono, familiares confirmables desde la misma pantalla, total de presentes en vivo; `cultos/stats` con comparativo y ausencias habituales). Sin gate de plan en el código del check-in: el copy dice «incluido desde Free» (hasta 50 personas), consistente con la FAQ ya publicada. Estructura: hero con teléfono real, cómo funciona en 4 pasos, 6 beneficios concretos, caja de planes con link a `/descargar#planes`, FAQ específica de 7 preguntas (espejada en el JSON-LD FAQPage) y CTA final. Copy sin guiones largos, sin estadísticas ni testimonios inventados (antislop during: R-02/R-17/R-28/R-36 verificados; dials ENERGY 2 / RHYTHM 1 / MOTION 1 heredados de la identidad existente).

@@ -285,7 +285,9 @@ export async function ensureSubscriptionSchema() {
           `INSERT INTO subscription_plans
              (name, description, price_ars, price_usd, frequency, active, created_at, updated_at)
            VALUES ($1,$2,$3,$4,$5,true,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-           ON CONFLICT (name, frequency) DO NOTHING`,
+           ON CONFLICT (name, frequency) DO UPDATE SET
+             description=EXCLUDED.description, price_ars=EXCLUDED.price_ars,
+             price_usd=EXCLUDED.price_usd, active=EXCLUDED.active, updated_at=CURRENT_TIMESTAMP`,
           [name, description, Number(ars) * m, Number(usd) * m, f]
         )
       }
@@ -559,7 +561,8 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
         },
         back_url: `${baseUrl}/app/billing?pago=ok&metodo=mercadopago`,
         notification_url: `${baseUrl}/payments/mercadopago/webhook${MP_WEBHOOK_SECRET ? `?secret=${encodeURIComponent(MP_WEBHOOK_SECRET)}` : ''}`,
-        status: 'authorized',
+        // Sin "status": la API actual de preapproval lo rechaza (400 genérico);
+        // la suscripción nace pending y se autoriza cuando el pagador aprueba.
       }
       const createRes = await mpRequest('POST', '/preapproval', payload)
       if (createRes.status < 200 || createRes.status >= 300 || !createRes.data?.id) {
