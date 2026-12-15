@@ -88,6 +88,21 @@ test('paypal.js: capturar NO confía en plan/iglesiaId del querystring', () => {
   assert.ok(codigo.includes('cfg.valor !== orderId'), 'Debe comparar orderId con el guardado')
 })
 
+test('paypal.js: capturar reconcilia monto y moneda contra el plan antes de activar', () => {
+  const codigo = leerArchivo('routes/paypal.js')
+  assert.ok(codigo.includes('capMoneda !== \'USD\''), 'Debe verificar moneda USD de la captura')
+  assert.ok(codigo.includes('Math.abs(capMonto - esperado) > 0.005'), 'Debe comparar monto capturado vs esperado')
+  assert.ok(codigo.includes('monto no coincide con el plan — no se activa'), 'Si el monto no coincide, no debe activar')
+})
+
+test('stripe.js: fallos de autenticación 3DS se loguean sin activar el plan', () => {
+  const codigo = leerArchivo('routes/stripe.js')
+  assert.ok(codigo.includes('payment_intent.authentication_failure'), 'Debe registrar fallos de autenticación 3DS')
+  assert.ok(codigo.includes('checkout.session.expired'), 'Debe registrar sesiones expiradas')
+  // La activación sigue atada solo a checkout.session.completed
+  assert.ok(codigo.includes("event.type !== 'checkout.session.completed'"), 'Solo completed debe activar')
+})
+
 // ── Test 3: Stripe webhook fail-closed ────────────────────────
 test('stripe.js: webhook es fail-closed sin STRIPE_WEBHOOK_SECRET', () => {
   const codigo = leerArchivo('routes/stripe.js')

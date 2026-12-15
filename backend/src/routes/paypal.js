@@ -206,6 +206,19 @@ router.get('/capturar', async (req, res) => {
         return res.redirect(`${base}/app/configuracion?pago=error`)
       }
 
+      // Reconciliación de monto/moneda contra el precio esperado del plan
+      // (mismo criterio que el webhook de Mercado Pago): si no coincide, no se activa.
+      const cap = capture.purchase_units?.[0]?.payments?.captures?.[0]
+      const capMonto = Number(cap?.amount?.value)
+      const capMoneda = String(cap?.amount?.currency_code || '')
+      const precioBase = getPlanPrice(planKey, 'USD').amount
+      const promoRef = refParts[3] ? await getPromo(refParts[3]).catch(() => null) : null
+      const esperado = promoRef ? applyDiscount(precioBase, promoRef.descuento_porcentaje).amount : precioBase
+      if (capMoneda !== 'USD' || !Number.isFinite(capMonto) || Math.abs(capMonto - esperado) > 0.005) {
+        logger.error({ orderId, churchId, planKey, capMonto, capMoneda, esperado }, 'PayPal capture: monto no coincide con el plan — no se activa')
+        return res.redirect(`${base}/app/configuracion?pago=error`)
+      }
+
       const planInfo = PLANES[planKey]
       const vence = new Date()
       vence.setMonth(vence.getMonth() + 1)
@@ -227,7 +240,6 @@ router.get('/capturar', async (req, res) => {
       // Historial de pagos: fila en `payments` (best-effort, no bloquea la captura).
       try {
         await ensureSubscriptionSchema()
-        const cap = capture.purchase_units?.[0]?.payments?.captures?.[0]
         await pgExec(
           `INSERT INTO payments (user_id, iglesia_id, platform, subscription_id, plan_name, amount, currency, status, metadata)
            VALUES ($1,$2,'paypal',$3,$4,$5,'USD','completed',$6::jsonb)`,

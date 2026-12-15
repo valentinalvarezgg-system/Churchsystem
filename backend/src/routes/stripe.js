@@ -140,6 +140,14 @@ router.post('/webhook', async (req, res) => {
     return
   }
 
+  // Observabilidad 3DS/SCA: un fallo de autenticación o una sesión expirada
+  // nunca activan el plan (solo checkout.session.completed activa, abajo),
+  // pero quedan registrados para diagnóstico.
+  if (event.type === 'payment_intent.authentication_failure' || event.type === 'checkout.session.expired') {
+    logger.warn({ eventType: event.type, objectId: event.data?.object?.id || null }, 'Stripe: autenticación fallida o sesión expirada (sin activación)')
+    return
+  }
+
   if (event.type !== 'checkout.session.completed') return
 
   try {
