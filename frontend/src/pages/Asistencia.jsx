@@ -22,6 +22,8 @@ const ASIS_I18N = {
         showStats:'Estadísticas', noStats:'Sin datos todavía',
         attendanceTrend:'Tendencia de asistencia', byDay:'Promedio por día',
         avgPresent:'prom.', cultosLabel:'cultos',
+        absentRecent:'Ausencias recientes', absentEmpty:'Sin ausencias habituales en el último culto',
+        absentPrev:'presente en {n} cultos anteriores', vsPrev:'vs. culto anterior', prev5Avg:'Prom. últimos 5 cultos',
   },
   pt: { title:'Presença aos cultos', newService:'+ Novo culto', loadingServices:'Carregando cultos...',
         noServices:'Sem cultos carregados', present:'presentes', openAttend:'Abrir presença',
@@ -37,6 +39,8 @@ const ASIS_I18N = {
         showStats:'Estatísticas', noStats:'Sem dados ainda',
         attendanceTrend:'Tendência de presença', byDay:'Média por dia',
         avgPresent:'méd.', cultosLabel:'cultos',
+        absentRecent:'Ausências recentes', absentEmpty:'Sem ausências habituais no último culto',
+        absentPrev:'presente em {n} cultos anteriores', vsPrev:'vs. culto anterior', prev5Avg:'Méd. últimos 5 cultos',
   },
   en: { title:'Service attendance', newService:'+ New service', loadingServices:'Loading services...',
         noServices:'No services loaded', present:'present', openAttend:'Open attendance',
@@ -52,6 +56,8 @@ const ASIS_I18N = {
         showStats:'Statistics', noStats:'No data yet',
         attendanceTrend:'Attendance trend', byDay:'Average by day',
         avgPresent:'avg.', cultosLabel:'services',
+        absentRecent:'Recent absences', absentEmpty:'No habitual absences in the last service',
+        absentPrev:'present in {n} previous services', vsPrev:'vs. previous service', prev5Avg:'Avg. last 5 services',
   },
 }
 
@@ -289,6 +295,28 @@ export default function Asistencia() {
                     </div>
                   </div>
                 )}
+                {stats.comparativo && (
+                  <div>
+                    <div style={{fontSize:11,fontWeight:700,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.5,marginBottom:10}}>{t('attendanceTrend')} · {stats.comparativo.nombre || ''}</div>
+                    <p style={{fontSize:13,color:'var(--text-2)',margin:0}}>
+                      <strong>{stats.comparativo.presentes}/{stats.comparativo.total}</strong> ({stats.comparativo.pct}%)
+                      {stats.comparativo.anterior && <> · {stats.comparativo.deltaPresentes >= 0 ? '+' : ''}{stats.comparativo.deltaPresentes} {t('vsPrev')}</>}
+                      {stats.comparativo.promedio5 && <> · {t('prev5Avg')}: {stats.comparativo.promedio5.presentes} ({stats.comparativo.promedio5.pct}%)</>}
+                    </p>
+                  </div>
+                )}
+                <div>
+                  <div style={{fontSize:11,fontWeight:700,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.5,marginBottom:10}}>{t('absentRecent')}</div>
+                  {stats.ausenciasRecientes?.length ? (
+                    <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+                      {stats.ausenciasRecientes.map(p => (
+                        <span key={p.id} style={{padding:'7px 12px',background:'var(--bg)',border:'1px solid var(--border)',borderRadius:20,fontSize:12}}>
+                          <strong>{p.nombre} {p.apellido || ''}</strong> · {t('absentPrev').replace('{n}', p.presentesPrev)}
+                        </span>
+                      ))}
+                    </div>
+                  ) : <p style={{fontSize:13,color:'var(--text-muted)',margin:0}}>{t('absentEmpty')}</p>}
+                </div>
               </div>
             )}
           </div>

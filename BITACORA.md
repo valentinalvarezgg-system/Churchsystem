@@ -1,6 +1,31 @@
 # BITÁCORA — Church System
 ---
 
+## P0 cerrado: i18n completo en Calendario + Estadísticas por culto — 2026-12-15
+
+**Estado actual:** ejecutadas Fase 0 (auditoría) y Fase 1 (P0) del plan de roadmap diagnosticado por subagentes, con verificación previa de qué ya estaba hecho para no reconstruir nada. Calendario quedó 100% i18n (es/pt/en) y Asistencia ganó comparativo + ausencias habituales reales desde el backend.
+
+### Auditoría Fase 0 (verificada en código, no en la tabla vieja)
+- **Ya hecho, no se tocó:** push on-message (P0#3), recurrencias backend en `eventos.js` (P1#5 server), versiones root/frontend sincronizadas en 3.2.1-beta (P1#7: el texto “2.8.1→2.9.5” de la roadmap ya no aplica), contexto IA con conteos + historial de chat (P1#6 parcial: falta detalle por persona reciente). Configuracion/Reportes/Discipulado ya usaban `makeI18n` en todo (sin toasts hardcodeados detectados).
+- **Hueco real P0#1:** `Calendario.jsx` era la única página sin diccionario (todo en español fijo, ~50 literales).
+
+### Cambios aplicados
+- **`frontend/src/pages/Calendario.jsx`**: diccionario `CAL_I18N` (es/pt/en, ~50 claves: títulos, botones, filtros, vacío, modal de evento completo, modal RSVP con plantilla de WhatsApp localizada con placeholders, toasts de carga/error) cableado con el patrón existente `makeI18n(CAL_I18N)`; meses/días por `Intl` según idioma (fuera las constantes en español); `diasRestantes(fecha, t)` localizado. Sin framework nuevo.
+- **`GET /cultos/stats` extendido** (`backend/src/routes/cultos.js`): sigue devolviendo `tendencias`/`porDia` y suma `comparativo` (último culto vs anterior y promedio de los 5 previos, calculado de las mismas tendencias) y `ausenciasRecientes` (habituales con ≥3 presencias en cultos anteriores y ausentes en el último con asistencia tomada; 1 query tenant-scoped con CTEs, tope 25). Respuesta aditiva: consumidores viejos no se rompen.
+- **`frontend/src/pages/Asistencia.jsx`**: el panel Estadísticas suma el bloque comparativo (presentes/total · % · delta vs anterior · promedio 5) y la lista de ausencias recientes con claves i18n nuevas es/pt/en.
+- Nuevo `backend/tests/cultos-stats.test.js` (patrón terminos-http + parche async en el harness): aislamiento entre iglesias, ausencias = solo la persona habitual, comparativo correcto.
+
+### Verificación
+- Build frontend OK tras la conversión (detectados y corregidos en el proceso: valores del diccionario pisados por el script de reemplazos y una comilla de más en el array RSVP).
+- Suite backend completa en PG efímero fresco: **37/37 verde** (`--test-concurrency=1`). PG detenido y borrado.
+- **Producción**: `cultos.js` + dist a `~/.local/church-system` (backups `*.pre-estadisticas.bak`), restart launchd, health OK; en público home 200 y `/cultos/stats` sin token 401. Template/payloads sincronizados.
+
+### Pendiente / notas
+- P1#4 (PDF con logo en Reportes/export) y P1#6 (detalle histórico por persona en IA) quedan para la próxima fase; P2#9 (templates Meta) y P2#11 (Finanzas/Oración) siguen bloqueados por decisión externa/ legal, no por código.
+- Las claves API de stats nuevas no exigen edición de la UI fuera del panel: si un cliente viejo cachea la respuesta anterior, simplemente no ve los bloques nuevos.
+
+---
+
 ## Evaluación GodMode (43/100) y roadmap de funciones útiles — 2026-12-15
 
 **Estado actual:** evaluada la GodMode actual contra los criterios de un panel operable para vender el SaaS. Conclusión: la base backend es sólida (guarda DB por request, audit, rate-limit), pero el panel está **inoperable** (0 superadmins en prod) y la UI desperdicia lo que el backend ya devuelve. Score ponderado **43/100 — FAIL** (umbral 70). Detalle y roadmap priorizado acá; sin cambios de código en esta entrada.

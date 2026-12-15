@@ -5,26 +5,107 @@ import Menu from '../components/Menu.jsx'
 import { apiFetch, getUser } from '../services/api.js'
 import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
+import { makeI18n } from '../lib/i18n.js'
+
+const CAL_I18N = {
+  es: {
+    title:'Calendario', eventsInList:'{n} eventos en la lista', eventsThisMonth:'{n} eventos este mes',
+    monthBtn:'Mes', listBtn:'Lista', subscribe:'Suscribir', subscribeTip:'Suscribir en Apple, Google u Outlook',
+    newEventBtn:'+ Evento', today:'Hoy', allDay:'Todo el día', moreEvents:'+{n} más',
+    upcoming:'Próximos', pastEvents:'Pasados', noUpcomingEvents:'Sin eventos próximos', noEvents:'Sin eventos',
+    createFirstHint:'Creá el primer evento y va a aparecer acá, en el calendario y en el feed de tu calendario personal.',
+    emptyHint:'Cuando haya eventos, van a aparecer acá.', createFirstBtn:'Crear primer evento',
+    confirmationsBtn:'✅ Confirmaciones', recDaily:'Diario', recWeekly:'Semanal', recMonthly:'Mensual', recYearly:'Anual',
+    finished:'Finalizado', tomorrow:'Mañana', inDays:'En {d} días', upcomingEvents:'Próximos eventos',
+    types:'Tipos', noDate:'Sin fecha', feedTitle:'Suscribir calendario', feedDesc:'Copiá esta URL y suscribila en tu calendario: los eventos de tu iglesia se actualizan solos.',
+    feedGenerating:'Generando URL…', copied:'¡Copiado!', copyBtn:'Copiar', feedError:'No se pudo generar la URL. Cerrá y reintentá.',
+    feedApple:'Calendario → Archivo → Nuevo calendario por suscripción → pegá la URL. En iPhone: Ajustes → Calendario → Cuentas → Agregar cuenta → Otros → Agregar calendario por suscripción.',
+    feedGoogle:'calendar.google.com → Configuración → Agregar calendario → Desde URL → pegá la dirección.',
+    feedOutlook:'Agregar calendario → Suscribirse desde la web → pegá la URL.',
+    editEventTitle:'Editar evento', newEventTitle:'Nuevo evento', eventTitleLabel:'Título *', eventTitlePh:'Nombre del evento',
+    typeLabel:'Tipo', dateRequired:'Fecha *', timeLabel:'Hora', placeLabel:'Lugar', placePh:'Salón principal, zoom...',
+    recurrenceLabel:'Recurrencia', recNone:'No se repite', recEnd:'Fin de recurrencia (opcional)',
+    saveChanges:'Guardar cambios', saveEvent:'Guardar evento', deleteEventQ:'¿Eliminar evento?',
+    deleteEventMsg:'Este evento será eliminado permanentemente del calendario.',
+    rsvpLoadError:'No se pudieron cargar las respuestas.', yes:'✅ Sí', no:'❌ No', maybe:'🤔 Tal vez',
+    waInviteTitle:'Enviar invitación con confirmación por WhatsApp', shareLinkBtn:'💬 Compartir link de confirmación',
+    linkHelp:'El link incluye botones Sí / No. Al hacer clic, la persona confirma automáticamente y aparece en esta lista.',
+    responsesCount:'Respuestas ({n})', noResponses:'Todavía no hay confirmaciones. Compartí el link para empezar a recibir respuestas.',
+    loadTimeout:'La carga tardó demasiado. Revisá tu conexión y reintentá.', loadListError:'No se pudo cargar la lista de eventos',
+    waInvite:'¿Vas a asistir a *{title}* el {date}?\n\n✅ Sí: {baseUrl}/api/eventos/rsvp/confirmar?token={token}&r=SI&ig=0\n❌ No puedo: {baseUrl}/api/eventos/rsvp/confirmar?token={token}&r=NO&ig=0',
+  },
+  pt: {
+    title:'Calendário', eventsInList:'{n} eventos na lista', eventsThisMonth:'{n} eventos este mês',
+    monthBtn:'Mês', listBtn:'Lista', subscribe:'Assinar', subscribeTip:'Assinar no Apple, Google ou Outlook',
+    newEventBtn:'+ Evento', today:'Hoje', allDay:'Dia inteiro', moreEvents:'+{n} mais',
+    upcoming:'Próximos', pastEvents:'Passados', noUpcomingEvents:'Sem próximos eventos', noEvents:'Sem eventos',
+    createFirstHint:'Crie o primeiro evento e ele vai aparecer aqui, no calendário e no feed do seu calendário pessoal.',
+    emptyHint:'Quando houver eventos, eles vão aparecer aqui.', createFirstBtn:'Criar primeiro evento',
+    confirmationsBtn:'✅ Confirmações', recDaily:'Diário', recWeekly:'Semanal', recMonthly:'Mensal', recYearly:'Anual',
+    finished:'Finalizado', tomorrow:'Amanhã', inDays:'Em {d} dias', upcomingEvents:'Próximos eventos',
+    types:'Tipos', noDate:'Sem data', feedTitle:'Assinar calendário', feedDesc:'Copie esta URL e assine-a no seu calendário: os eventos da sua igreja se atualizam sozinhos.',
+    feedGenerating:'Gerando URL…', copied:'Copiado!', copyBtn:'Copiar', feedError:'Não foi possível gerar a URL. Feche e tente novamente.',
+    feedApple:'Calendário → Arquivo → Novo calendário por assinatura → cole a URL. No iPhone: Ajustes → Calendário → Contas → Adicionar conta → Outros → Adicionar calendário por assinatura.',
+    feedGoogle:'calendar.google.com → Configurações → Adicionar calendário → Por URL → cole o endereço.',
+    feedOutlook:'Adicionar calendário → Assinar pela web → cole a URL.',
+    editEventTitle:'Editar evento', newEventTitle:'Novo evento', eventTitleLabel:'Título *', eventTitlePh:'Nome do evento',
+    typeLabel:'Tipo', dateRequired:'Data *', timeLabel:'Hora', placeLabel:'Local', placePh:'Salão principal, zoom...',
+    recurrenceLabel:'Recorrência', recNone:'Não se repete', recEnd:'Fim da recorrência (opcional)',
+    saveChanges:'Salvar alterações', saveEvent:'Salvar evento', deleteEventQ:'Excluir evento?',
+    deleteEventMsg:'Este evento será excluído permanentemente do calendário.',
+    rsvpLoadError:'Não foi possível carregar as respostas.', yes:'✅ Sim', no:'❌ Não', maybe:'🤔 Talvez',
+    waInviteTitle:'Enviar convite com confirmação pelo WhatsApp', shareLinkBtn:'💬 Compartilhar link de confirmação',
+    linkHelp:'O link inclui botões Sim / Não. Ao clicar, a pessoa confirma automaticamente e aparece nesta lista.',
+    responsesCount:'Respostas ({n})', noResponses:'Ainda não há confirmações. Compartilhe o link para começar a receber respostas.',
+    loadTimeout:'O carregamento demorou demais. Verifique sua conexão e tente novamente.', loadListError:'Não foi possível carregar a lista de eventos',
+    waInvite:'Você vai participar de *{title}* no dia {date}?\n\n✅ Sim: {baseUrl}/api/eventos/rsvp/confirmar?token={token}&r=SI&ig=0\n❌ Não posso: {baseUrl}/api/eventos/rsvp/confirmar?token={token}&r=NO&ig=0',
+  },
+  en: {
+    title:'Calendar', eventsInList:'{n} events in the list', eventsThisMonth:'{n} events this month',
+    monthBtn:'Month', listBtn:'List', subscribe:'Subscribe', subscribeTip:'Subscribe in Apple, Google or Outlook',
+    newEventBtn:'+ Event', today:'Today', allDay:'All day', moreEvents:'+{n} more',
+    upcoming:'Upcoming', pastEvents:'Past', noUpcomingEvents:'No upcoming events', noEvents:'No events',
+    createFirstHint:'Create the first event and it will appear here, in the calendar and in your personal calendar feed.',
+    emptyHint:'When there are events, they will appear here.', createFirstBtn:'Create first event',
+    confirmationsBtn:'✅ Confirmations', recDaily:'Daily', recWeekly:'Weekly', recMonthly:'Monthly', recYearly:'Yearly',
+    finished:'Finished', tomorrow:'Tomorrow', inDays:'In {d} days', upcomingEvents:'Upcoming events',
+    types:'Types', noDate:'No date', feedTitle:'Subscribe to calendar', feedDesc:'Copy this URL and subscribe it in your calendar: your church events update automatically.',
+    feedGenerating:'Generating URL…', copied:'Copied!', copyBtn:'Copy', feedError:'Could not generate the URL. Close and try again.',
+    feedApple:'Calendar → File → New Calendar Subscription → paste the URL. On iPhone: Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar.',
+    feedGoogle:'calendar.google.com → Settings → Add calendar → From URL → paste the address.',
+    feedOutlook:'Add calendar → Subscribe from web → paste the URL.',
+    editEventTitle:'Edit event', newEventTitle:'New event', eventTitleLabel:'Title *', eventTitlePh:'Event name',
+    typeLabel:'Type', dateRequired:'Date *', timeLabel:'Time', placeLabel:'Place', placePh:'Main hall, zoom...',
+    recurrenceLabel:'Recurrence', recNone:'Does not repeat', recEnd:'Recurrence end (optional)',
+    saveChanges:'Save changes', saveEvent:'Save event', deleteEventQ:'Delete event?',
+    deleteEventMsg:'This event will be permanently deleted from the calendar.',
+    rsvpLoadError:'Could not load the answers.', yes:'✅ Yes', no:'❌ No', maybe:'🤔 Maybe',
+    waInviteTitle:'Send invitation with confirmation via WhatsApp', shareLinkBtn:'💬 Share confirmation link',
+    linkHelp:'The link includes Yes / No buttons. When clicked, the person confirms automatically and appears in this list.',
+    responsesCount:'Answers ({n})', noResponses:'No confirmations yet. Share the link to start receiving answers.',
+    loadTimeout:'Loading took too long. Check your connection and try again.', loadListError:'Could not load the event list',
+    waInvite:'Will you attend *{title}* on {date}?\n\n✅ Yes: {baseUrl}/api/eventos/rsvp/confirmar?token={token}&r=SI&ig=0\n❌ I can\'t: {baseUrl}/api/eventos/rsvp/confirmar?token={token}&r=NO&ig=0',
+  },
+}
 
 const TIPOS  = ['CULTO','REUNION','EVENTO','CAPACITACION','RETIRO','OTRO']
 const TCOLOR = { CULTO:'#2563EB', REUNION:'#7C3AED', EVENTO:'#059669', CAPACITACION:'#D97706', RETIRO:'#DB2777', OTRO:'#64748B' }
-const DIAS   = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
-const MESES  = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 const EMPTY  = { titulo:'', tipo:'CULTO', fecha: new Date().toISOString().slice(0,10), hora:'', lugar:'', descripcion:'', todoElDia:false, recurrencia:'NONE', recurrenciaFin:'' }
 
-function diasRestantes(fecha) {
+function diasRestantes(fecha, t) {
   const hoy0 = new Date(); hoy0.setHours(0,0,0,0)
   const ev = new Date(String(fecha).slice(0,10) + 'T00:00:00')
   const diff = Math.round((ev - hoy0) / 86400000)
   if (isNaN(diff)) return { label: '', color: 'var(--text-muted)' }
-  if (diff < 0) return { label: 'Finalizado', color: 'var(--text-muted)' }
-  if (diff === 0) return { label: 'Hoy', color: '#DC2626' }
-  if (diff === 1) return { label: 'Mañana', color: '#D97706' }
-  return { label: `En ${diff} días`, color: '#16A34A' }
+  if (diff < 0) return { label: t('finished'), color: 'var(--text-muted)' }
+  if (diff === 0) return { label: t('today'), color: '#DC2626' }
+  if (diff === 1) return { label: t('tomorrow'), color: '#D97706' }
+  return { label: t('inDays').replace('{d}', diff), color: '#16A34A' }
 }
 
 // ── Modal RSVP (confirmaciones) — portado de la ex página Eventos ───
 function RsvpModal({ evento, onClose }) {
+  const t = makeI18n(CAL_I18N)
   const [data, setData]       = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -38,21 +119,21 @@ function RsvpModal({ evento, onClose }) {
   const baseUrl = window.location.origin.replace('/app','')
   const waLink = () => {
     const token = btoa(`${evento.id}-${Date.now()}`).slice(0,16)
-    return `https://wa.me/?text=${encodeURIComponent(`¿Vas a asistir a *${evento.titulo}* el ${String(evento.fecha).slice(0,10)}?\n\n✅ Sí: ${baseUrl}/api/eventos/rsvp/confirmar?token=${token}&r=SI&ig=0\n❌ No puedo: ${baseUrl}/api/eventos/rsvp/confirmar?token=${token}&r=NO&ig=0`)}`
+    return `https://wa.me/?text=${encodeURIComponent(t('waInvite').replace('{title}', evento.titulo).replace('{date}', String(evento.fecha).slice(0,10)).replace('{baseUrl}', baseUrl).replace('{token}', token))}`
   }
 
   return (
     <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
       <div className="modal" style={{maxWidth:480}}>
         <div className="modal-header">
-          <h3 className="modal-title">Confirmaciones — {evento.titulo}</h3>
+          <h3 className="modal-title">{t('confirmationsBtn')} — {evento.titulo}</h3>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>×</button>
         </div>
         <div className="modal-body">
-          {loading ? <p style={{color:'var(--text-muted)'}}>Cargando…</p> : !data ? <p>No se pudieron cargar las respuestas.</p> : (
+          {loading ? <p style={{color:'var(--text-muted)'}}>{t('loading')}</p> : !data ? <p>{t('rsvpLoadError')}</p> : (
             <>
               <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10,marginBottom:16}}>
-                {[[`✅ Sí`,data.si,'var(--c-success)'],[`❌ No`,data.no,'var(--c-danger)'],[`🤔 Tal vez`,data.talvez,'var(--c-warning)']].map(([l,v,c])=>(
+                {[[t('yes'),data.si,'var(--c-success)'],[t('no'),data.no,'var(--c-danger)'],[t('maybe'),data.talvez,'var(--c-warning)']].map(([l,v,c])=>(
                   <div key={l} style={{textAlign:'center',background:'var(--bg-2)',borderRadius:10,padding:'12px 8px'}}>
                     <div style={{fontSize:26,fontWeight:800,color:c}}>{v}</div>
                     <div style={{fontSize:11,color:'var(--text-muted)'}}>{l}</div>
@@ -61,30 +142,30 @@ function RsvpModal({ evento, onClose }) {
               </div>
 
               <div style={{background:'var(--bg-2)',borderRadius:10,padding:'12px',marginBottom:14}}>
-                <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Enviar invitación con confirmación por WhatsApp</div>
+                <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>{t('waInviteTitle')}</div>
                 <a href={waLink()} target="_blank" rel="noopener noreferrer"
                   style={{display:'inline-flex',alignItems:'center',gap:6,padding:'8px 14px',borderRadius:8,background:'#25D366',color:'#fff',fontSize:12,fontWeight:600,textDecoration:'none'}}>
-                  💬 Compartir link de confirmación
+                  {t('shareLinkBtn')}
                 </a>
-                <p style={{fontSize:11,color:'var(--text-muted)',marginTop:6}}>El link incluye botones Sí / No. Al hacer clic, la persona confirma automáticamente y aparece en esta lista.</p>
+                <p style={{fontSize:11,color:'var(--text-muted)',marginTop:6}}>{t('linkHelp')}</p>
               </div>
 
               {data.detalle?.length > 0 && (
                 <div>
-                  <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Respuestas ({data.total})</div>
+                  <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>{t('responsesCount').replace('{n}', data.total)}</div>
                   <div style={{maxHeight:200,overflowY:'auto',display:'flex',flexDirection:'column',gap:4}}>
                     {data.detalle.map(r => (
                       <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'6px 10px',background:'var(--bg-2)',borderRadius:6,fontSize:12}}>
                         <span>{r.nombre} {r.apellido || ''}</span>
                         <span style={{fontWeight:700,color: r.respuesta==='SI'?'var(--c-success)':r.respuesta==='NO'?'var(--c-danger)':'var(--c-warning)'}}>
-                          {r.respuesta==='SI'?`✅ Sí`:r.respuesta==='NO'?`❌ No`:`🤔 Tal vez`}
+                          {r.respuesta==='SI'?t('yes'):r.respuesta==='NO'?t('no'):t('maybe')}
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-              {data.total === 0 && <p style={{color:'var(--text-muted)',fontSize:13,textAlign:'center',padding:'12px 0'}}>Todavía no hay confirmaciones. Compartí el link para empezar a recibir respuestas.</p>}
+              {data.total === 0 && <p style={{color:'var(--text-muted)',fontSize:13,textAlign:'center',padding:'12px 0'}}>{t('noResponses')}</p>}
             </>
           )}
         </div>
@@ -95,6 +176,12 @@ function RsvpModal({ evento, onClose }) {
 
 export default function Calendario() {
   const user    = getUser()
+  const t = makeI18n(CAL_I18N)
+  const lang = (localStorage.getItem('church_lang') || 'es').slice(0, 2)
+  const locale = lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en-US' : 'es-AR'
+  const MESES = Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(locale, { month: 'long' }))
+  const DIAS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + i).toLocaleDateString(locale, { weekday: 'short' }))
+  const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
   const canEdit = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION'].includes(user?.rol)
   const hoy     = new Date()
   const [searchParams] = useSearchParams()
@@ -132,7 +219,7 @@ export default function Calendario() {
       ])
       setEventos(ev||[]); setProximos(prox||[])
     } catch(e) {
-      setError(e.name === 'AbortError' ? 'La carga tardó demasiado. Revisá tu conexión y reintentá.' : e.message)
+      setError(e.name === 'AbortError' ? t('loadTimeout') : e.message)
     } finally {
       clearTimeout(timer)
       setLoading(false)
@@ -153,7 +240,7 @@ export default function Calendario() {
     try {
       setListaEventos(await apiFetch(url, { signal: ctrl.signal }) || [])
     } catch(e) {
-      if (e.name !== 'AbortError') toast.error(e.message || 'No se pudo cargar la lista de eventos')
+      if (e.name !== 'AbortError') toast.error(e.message || t('loadListError'))
       setListaEventos([])
     } finally {
       clearTimeout(timer)
@@ -280,16 +367,16 @@ export default function Calendario() {
         {/* Header */}
         <div className="page-header">
           <div>
-            <h1 className="page-title"><Icons.Calendar /> Calendario</h1>
+            <h1 className="page-title"><Icons.Calendar /> {t('title')}</h1>
             <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>
               {view === 'lista'
-                ? `${listaEventos.length} eventos en la lista`
-                : `${eventos.length} eventos este mes`}
+                ? t('eventsInList').replace('{n}', listaEventos.length)
+                : t('eventsThisMonth').replace('{n}', eventos.length)}
             </p>
           </div>
           <div style={{ display:'flex', gap:8 }}>
             <div style={{ display:'flex', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)', overflowX:'auto' }}>
-              {[['mes','Mes'],['lista','Lista']].map(([k,ic]) => (
+              {[['mes',t('monthBtn')],['lista',t('listBtn')]].map(([k,ic]) => (
                 <button key={k} onClick={() => setView(k)}
                   style={{
                     padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
@@ -301,14 +388,14 @@ export default function Calendario() {
                 </button>
               ))}
             </div>
-            <button className="btn btn-ghost" data-tip="Suscribir en Apple, Google u Outlook"
+            <button className="btn btn-ghost" data-tip={t('subscribeTip')}
               onClick={abrirFeed}>
-              <Icons.Calendar size={15} /> Suscribir
+              <Icons.Calendar size={15} /> {t('subscribe')}
             </button>
             {canEdit && (
-              <button className="btn btn-primary" data-tip="Agregar nuevo evento"
+              <button className="btn btn-primary" data-tip={t('newEventBtn')}
                 onClick={() => openNew()}>
-                + Evento
+                {t('newEventBtn')}
               </button>
             )}
           </div>
@@ -325,26 +412,26 @@ export default function Calendario() {
               display:'flex', alignItems:'center', justifyContent:'space-between',
               marginBottom:16, padding:'10px 0',
             }}>
-              <button className="btn btn-ghost btn-sm" onClick={() => navMes(-1)}>← Anterior</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => navMes(-1)}>{t('prev')}</button>
               <div style={{ textAlign:'center' }}>
                 <h2 style={{ margin:0, fontSize:18, fontWeight:800, letterSpacing:'-0.5px' }}>
-                  {MESES[mes]} {año}
+                  {cap(MESES[mes])} {año}
                 </h2>
                 <button style={{ fontSize:11, color:'var(--primary)', background:'none', border:'none', cursor:'pointer', padding:0, marginTop:2 }}
                   onClick={() => { setAño(hoy.getFullYear()); setMes(hoy.getMonth()) }}>
-                  Hoy
+                  {t('today')}
                 </button>
               </div>
-              <button className="btn btn-ghost btn-sm" onClick={() => navMes(1)}>Siguiente →</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => navMes(1)}>{t('next')}</button>
             </div>
 
               </>
             )}
-            {loading && <div className="empty"><p>Cargando...</p></div>}
+            {loading && <div className="empty"><p>{t('loading')}</p></div>}
             {!loading && error && (
               <div className="alert alert-error" style={{margin:'0 0 12px',alignItems:'center'}}>
                 <span style={{flex:1}}>{error}</span>
-                <button className="btn btn-ghost btn-sm" onClick={load}>Reintentar</button>
+                <button className="btn btn-ghost btn-sm" onClick={load}>{t('retry')}</button>
               </div>
             )}
             {/* Vista mes */}
@@ -414,7 +501,7 @@ export default function Calendario() {
                               </div>
                             ))}
                             {evs.length > 2 && (
-                              <div style={{ fontSize:10, color:'var(--text-muted)', paddingLeft:5 }}>+{evs.length-2} más</div>
+                              <div style={{ fontSize:10, color:'var(--text-muted)', paddingLeft:5 }}>{t('moreEvents').replace('{n}', evs.length - 2)}</div>
                             )}
                           </>
                         )}
@@ -429,7 +516,7 @@ export default function Calendario() {
             {view === 'lista' && (
               <div>
                 <div style={{display:'flex',gap:8,marginBottom:16,flexWrap:'wrap'}}>
-                  {[['proximos','Próximos'],['todos','Todos'],['pasados','Pasados']].map(([k,l])=>(
+                  {[['proximos',t('upcoming')],['todos',t('all')],['pasados',t('pastEvents')]].map(([k,l])=>(
                     <button key={k} className={`btn btn-sm ${filtro===k?'btn-primary':'btn-ghost'}`} onClick={()=>setFiltro(k)}>{l}</button>
                   ))}
                 </div>
@@ -438,9 +525,9 @@ export default function Calendario() {
                 ) : listaEventos.length === 0 ? (
                   <div className="empty">
                     <div className="empty-icon"><Icons.Calendar size={40} /></div>
-                    <h3>{filtro==='proximos' ? 'Sin eventos próximos' : 'Sin eventos'}</h3>
-                    <p>{canEdit ? 'Creá el primer evento y va a aparecer acá, en el calendario y en el feed de tu calendario personal.' : 'Cuando haya eventos, van a aparecer acá.'}</p>
-                    {canEdit && <button className="btn btn-primary" onClick={() => openNew()}>Crear primer evento</button>}
+                    <h3>{filtro==='proximos' ? t('noUpcomingEvents') : t('noEvents')}</h3>
+                    <p>{canEdit ? t('createFirstHint') : t('emptyHint')}</p>
+                    {canEdit && <button className="btn btn-primary" onClick={() => openNew()}>{t('createFirstBtn')}</button>}
                   </div>
                 ) : (
                   <div style={{display:'flex',flexDirection:'column',gap:24}}>
@@ -450,7 +537,7 @@ export default function Calendario() {
                       return acc
                     }, {})).sort().map(([mes, evs]) => {
                       const [y, m] = mes.split('-')
-                      const nombreMes = mes === '?' ? 'Sin fecha' : new Date(Number(y), Number(m)-1, 1).toLocaleDateString('es-AR', {month:'long', year:'numeric'})
+                      const nombreMes = mes === '?' ? t('noDate') : new Date(Number(y), Number(m)-1, 1).toLocaleDateString(locale, {month:'long', year:'numeric'})
                       return (
                         <div key={mes}>
                           <div style={{fontSize:11,fontWeight:700,color:'var(--text-muted)',textTransform:'uppercase',letterSpacing:.5,marginBottom:10}}>
@@ -458,7 +545,7 @@ export default function Calendario() {
                           </div>
                           <div style={{display:'flex',flexDirection:'column',gap:8}}>
                             {evs.map(ev => {
-                              const restantes = diasRestantes(ev.fecha)
+                              const restantes = diasRestantes(ev.fecha, t)
                               return (
                                 <div key={`${ev.id}-${ev.fecha}`} className="card"
                                   onClick={() => setSelEv(ev)}
@@ -471,21 +558,21 @@ export default function Calendario() {
                                     color: TCOLOR[ev.tipo]||'#64748B',
                                   }}>
                                     <div style={{fontSize:13,fontWeight:800}}>{String(ev.fecha).slice(8,10)}</div>
-                                    <div style={{fontSize:10}}>{MESES[Number(String(ev.fecha).slice(5,7))-1]?.slice(0,3)}</div>
+                                    <div style={{fontSize:10}}>{cap(MESES[Number(String(ev.fecha).slice(5,7))-1] || '').slice(0,3)}</div>
                                   </div>
                                   <div style={{flex:1,minWidth:0}}>
                                     <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginBottom:4}}>
                                       <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:(TCOLOR[ev.tipo]||'#64748B')+'15',color:TCOLOR[ev.tipo]||'#64748B'}}>{ev.tipo}</span>
                                       {ev.recurrencia && ev.recurrencia !== 'NONE' && (
                                         <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:'var(--c-purple-bg)',color:'var(--c-purple)'}}>
-                                          {ev.recurrencia === 'DAILY' ? 'Diario' : ev.recurrencia === 'WEEKLY' ? 'Semanal' : ev.recurrencia === 'MONTHLY' ? 'Mensual' : 'Anual'}
+                                          {ev.recurrencia === 'DAILY' ? t('recDaily') : ev.recurrencia === 'WEEKLY' ? t('recWeekly') : ev.recurrencia === 'MONTHLY' ? t('recMonthly') : t('recYearly')}
                                         </span>
                                       )}
                                       <span style={{fontSize:11,fontWeight:600,color:restantes.color}}>{restantes.label}</span>
                                     </div>
                                     <h3 style={{fontSize:15,fontWeight:700,margin:'0 0 4px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{ev.titulo}</h3>
                                     <div style={{fontSize:12,color:'var(--text-muted)',display:'flex',gap:12,flexWrap:'wrap'}}>
-                                      {ev.hora && <span>{ev.todoElDia ? 'Todo el día' : ev.hora}</span>}
+                                      {ev.hora && <span>{ev.todoElDia ? t('allDay') : ev.hora}</span>}
                                       {ev.lugar && <span>{ev.lugar}</span>}
                                     </div>
                                     {ev.descripcion && <p style={{fontSize:12,color:'var(--text-muted)',margin:'6px 0 0',lineHeight:1.5}}>{ev.descripcion}</p>}
@@ -493,12 +580,12 @@ export default function Calendario() {
                                   <div style={{display:'flex',gap:6,flexShrink:0,flexDirection:'column',alignItems:'flex-end'}}>
                                     <button className="btn btn-ghost btn-sm" style={{fontSize:11,whiteSpace:'nowrap'}}
                                       onClick={(e2) => { e2.stopPropagation(); setRsvpEvento(ev) }}>
-                                      ✅ Confirmaciones
+                                      {t('confirmationsBtn')}
                                     </button>
                                     {canEdit && (
                                       <div style={{display:'flex',gap:6}}>
-                                        <button className="btn btn-ghost btn-sm" onClick={(e2) => { e2.stopPropagation(); openEdit(ev) }}>Editar</button>
-                                        <button className="btn btn-ghost btn-sm" style={{color:'var(--c-danger)'}} onClick={(e2) => { e2.stopPropagation(); setConfirmDelEv(ev.id) }}>Eliminar</button>
+                                        <button className="btn btn-ghost btn-sm" onClick={(e2) => { e2.stopPropagation(); openEdit(ev) }}>{t('edit')}</button>
+                                        <button className="btn btn-ghost btn-sm" style={{color:'var(--c-danger)'}} onClick={(e2) => { e2.stopPropagation(); setConfirmDelEv(ev.id) }}>{t('delete')}</button>
                                       </div>
                                     )}
                                   </div>
@@ -519,10 +606,10 @@ export default function Calendario() {
           <div style={{ display: view === 'lista' ? 'none' : 'flex', flexDirection:'column', gap:12 }}>
             <div className="card">
               <h3 style={{ fontSize:13, fontWeight:700, marginBottom:14, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)' }}>
-                Próximos eventos
+                {t('upcomingEvents')}
               </h3>
               {proximos.length === 0
-                ? <p style={{ fontSize:13, color:'var(--text-muted)' }}>Sin eventos próximos</p>
+                ? <p style={{ fontSize:13, color:'var(--text-muted)' }}>{t('noUpcomingEvents')}</p>
                 : proximos.map(ev => {
                     const fecha = new Date(ev.fecha+'T12:00:00')
                     const dias  = Math.round((fecha - new Date()) / 86400000)
@@ -542,7 +629,7 @@ export default function Calendario() {
                             {String(ev.fecha.slice(8)).padStart(2,'0')}
                           </div>
                           <div style={{ fontSize:9, color:'var(--text-muted)', lineHeight:1 }}>
-                            {MESES[Number(ev.fecha.slice(5,7))-1]?.slice(0,3)}
+                            {cap(MESES[Number(ev.fecha.slice(5,7))-1] || '').slice(0,3)}
                           </div>
                         </div>
                         <div style={{ flex:1, minWidth:0 }}>
@@ -556,7 +643,7 @@ export default function Calendario() {
                           background: dias === 0 ? 'var(--c-success-bg)' : dias <= 3 ? 'var(--c-warning-bg)' : 'var(--bg)',
                           color: dias === 0 ? 'var(--c-success)' : dias <= 3 ? 'var(--c-warning)' : 'var(--text-muted)',
                         }}>
-                          {dias === 0 ? 'Hoy' : dias === 1 ? 'Mañana' : `${dias}d`}
+                          {dias === 0 ? t('today') : dias === 1 ? t('tomorrow') : `${dias}d`}
                         </span>
                       </div>
                     )
@@ -567,7 +654,7 @@ export default function Calendario() {
             {/* Leyenda de tipos */}
             <div className="card">
               <h3 style={{ fontSize:11, fontWeight:700, marginBottom:10, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)' }}>
-                Tipos
+                {t('types')}
               </h3>
               {TIPOS.map(t => (
                 <div key={t} style={{ display:'flex', alignItems:'center', gap:8, padding:'4px 0', fontSize:12 }}>
@@ -625,7 +712,7 @@ export default function Calendario() {
                 ) : <span />}
                 <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                   <button className="btn btn-ghost btn-sm" onClick={() => { const ev = selEv; setSelEv(null); setRsvpEvento(ev) }}>
-                    ✅ Confirmaciones
+                    {t('confirmationsBtn')}
                   </button>
                   <a className="btn btn-ghost btn-sm" href={googleCalUrl(selEv)} target="_blank" rel="noreferrer">
                     <Icons.Calendar size={14} /> Google
@@ -633,7 +720,7 @@ export default function Calendario() {
                   <button className="btn btn-ghost btn-sm" onClick={() => descargarIcs(selEv)}>
                     <Icons.Download size={14} /> Apple (.ics)
                   </button>
-                  <button className="btn btn-ghost" onClick={() => setSelEv(null)}>Cerrar</button>
+                  <button className="btn btn-ghost" onClick={() => setSelEv(null)}>{t('close')}</button>
                 </div>
               </div>
             </div>
@@ -645,18 +732,18 @@ export default function Calendario() {
           <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setShowFeed(false)}>
             <div className="modal" style={{ maxWidth:520 }}>
               <div className="modal-header">
-                <h3 className="modal-title"><Icons.Calendar /> Suscribir calendario</h3>
+                <h3 className="modal-title"><Icons.Calendar /> {t('feedTitle')}</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => setShowFeed(false)}>×</button>
               </div>
               <div className="modal-body" style={{display:'flex',flexDirection:'column',gap:14}}>
                 <p style={{fontSize:13,color:'var(--text-2)',lineHeight:1.6,margin:0}}>
-                  Copiá esta URL y suscribila en tu calendario: los eventos de tu iglesia se actualizan solos.
+                  {t('feedDesc')}
                 </p>
                 <div style={{display:'flex',gap:8}}>
                   <input
                     readOnly
                     value={feedUrl}
-                    placeholder="Generando URL…"
+                    placeholder={t('feedGenerating')}
                     onFocus={e => e.currentTarget.select()}
                     style={{flex:1,minWidth:0,padding:'10px 12px',borderRadius:10,border:'1px solid var(--border)',background:'var(--bg-2)',color:'var(--text)',fontSize:12,fontFamily:'var(--font)'}}
                   />
@@ -667,20 +754,20 @@ export default function Calendario() {
                       try { await navigator.clipboard.writeText(feedUrl); setFeedCopied(true) } catch { setFeedCopied(false) }
                     }}
                   >
-                    {feedCopied ? '¡Copiado!' : 'Copiar'}
+                    {feedCopied ? t('copied') : t('copyBtn')}
                   </button>
                 </div>
                 {!feedUrl && (
-                  <p style={{fontSize:12,color:'var(--c-warning)',margin:0}}>No se pudo generar la URL. Cerrá y reintentá.</p>
+                  <p style={{fontSize:12,color:'var(--c-warning)',margin:0}}>{t('feedError')}</p>
                 )}
                 <div style={{fontSize:13,color:'var(--text-2)',lineHeight:1.7}}>
-                  <div><strong style={{color:'var(--text)'}}>Apple (Mac/iPhone):</strong> Calendario → Archivo → Nuevo calendario por suscripción → pegá la URL. En iPhone: Ajustes → Calendario → Cuentas → Agregar cuenta → Otros → Agregar calendario por suscripción.</div>
-                  <div><strong style={{color:'var(--text)'}}>Google:</strong> calendar.google.com → Configuración → Agregar calendario → Desde URL → pegá la dirección.</div>
-                  <div><strong style={{color:'var(--text)'}}>Outlook:</strong> Agregar calendario → Suscribirse desde la web → pegá la URL.</div>
+                  <div><strong style={{color:'var(--text)'}}>Apple (Mac/iPhone):</strong> {t('feedApple')}</div>
+                  <div><strong style={{color:'var(--text)'}}>Google:</strong> {t('feedGoogle')}</div>
+                  <div><strong style={{color:'var(--text)'}}>Outlook:</strong> {t('feedOutlook')}</div>
                 </div>
               </div>
               <div className="modal-footer">
-                <button className="btn btn-ghost" onClick={() => setShowFeed(false)}>Cerrar</button>
+                <button className="btn btn-ghost" onClick={() => setShowFeed(false)}>{t('close')}</button>
               </div>
             </div>
           </div>
@@ -691,72 +778,72 @@ export default function Calendario() {
           <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setModal(false)}>
             <div className="modal">
               <div className="modal-header">
-                <h3 className="modal-title"><Icons.Calendar /> {editando ? 'Editar evento' : 'Nuevo evento'}</h3>
+                <h3 className="modal-title"><Icons.Calendar /> {editando ? t('editEventTitle') : t('newEventTitle')}</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => setModal(false)}>×</button>
               </div>
               <form onSubmit={handleSave}>
                 <div className="modal-body">
                   <div className="form-grid">
                     <div className="form-group full">
-                      <label>Título *</label>
+                      <label>{t('eventTitleLabel')}</label>
                       <input name="titulo" className="form-input" required
                         value={form.titulo} onChange={e => f('titulo', e.target.value)}
-                        placeholder="Nombre del evento"/>
+                        placeholder={t('eventTitlePh')}/>
                     </div>
                     <div className="form-group">
-                      <label>Tipo</label>
+                      <label>{t('typeLabel')}</label>
                       <select name="tipo" className="form-input" value={form.tipo} onChange={e => f('tipo', e.target.value)}>
                         {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
                       </select>
                     </div>
                     <div className="form-group">
-                      <label>Fecha *</label>
+                      <label>{t('dateRequired')}</label>
                       <input name="fecha" className="form-input" type="date" required
                         value={form.fecha} onChange={e => f('fecha', e.target.value)}/>
                     </div>
                     <div className="form-group">
-                      <label>Hora</label>
+                      <label>{t('timeLabel')}</label>
                       <input name="hora" className="form-input" type="time" disabled={form.todoElDia}
                         value={form.hora} onChange={e => f('hora', e.target.value)}/>
                     </div>
                     <div className="form-group">
-                      <label>Lugar</label>
+                      <label>{t('placeLabel')}</label>
                       <input name="lugar" className="form-input"
                         value={form.lugar} onChange={e => f('lugar', e.target.value)}
-                        placeholder="Salón principal, zoom..."/>
+                        placeholder={t('placePh')}/>
                     </div>
                     <div className="form-group full">
-                      <label>Descripción</label>
+                      <label>{t('description')}</label>
                       <textarea name="descripcion" className="form-input" rows={3}
                         value={form.descripcion} onChange={e => f('descripcion', e.target.value)}/>
                     </div>
                     <div className="form-group full">
                       <label style={{display:'flex',gap:10,alignItems:'center',cursor:'pointer',fontWeight:400}}>
                         <input type="checkbox" checked={!!form.todoElDia} onChange={e => f('todoElDia', e.target.checked)} style={{width:16,height:16,accentColor:'var(--primary)'}} />
-                        Todo el día
+                        {t('allDay')}
                       </label>
                     </div>
                     <div className="form-group">
-                      <label>Recurrencia</label>
+                      <label>{t('recurrenceLabel')}</label>
                       <select className="form-input" value={form.recurrencia} onChange={e => f('recurrencia', e.target.value)}>
-                        <option value="NONE">No se repite</option>
-                        <option value="DAILY">Diario</option>
-                        <option value="WEEKLY">Semanal</option>
-                        <option value="MONTHLY">Mensual</option>
-                        <option value="YEARLY">Anual</option>
+                        <option value="NONE">{t('recNone')}</option>
+                        <option value="DAILY">{t('recDaily')}</option>
+                        <option value="WEEKLY">{t('recWeekly')}</option>
+                        <option value="MONTHLY">{t('recMonthly')}</option>
+                        <option value="YEARLY">{t('recYearly')}</option>
                       </select>
                     </div>
                     {form.recurrencia !== 'NONE' && (
                       <div className="form-group">
-                        <label>Fin de recurrencia (opcional)</label>
+                        <label>{t('recEnd')}</label>
                         <input className="form-input" type="date" value={form.recurrenciaFin || ''} onChange={e => f('recurrenciaFin', e.target.value)} min={form.fecha} />
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-ghost" onClick={() => setModal(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-primary">{editando ? 'Guardar cambios' : 'Guardar evento'}</button>
+                  <button type="button" className="btn btn-ghost" onClick={() => setModal(false)}>{t('cancel')}</button>
+                  <button type="submit" className="btn btn-primary">{editando ? t('saveChanges') : t('saveEvent')}</button>
                 </div>
               </form>
             </div>
@@ -773,9 +860,9 @@ export default function Calendario() {
 
       <ConfirmModal
         open={!!confirmDelEv} onClose={()=>setConfirmDelEv(null)} onConfirm={eliminar}
-        title="¿Eliminar evento?" danger
-        message="Este evento será eliminado permanentemente del calendario."
-        confirmLabel="Eliminar" cancelLabel="Cancelar"
+        title={t('deleteEventQ')} danger
+        message={t('deleteEventMsg')}
+        confirmLabel={t('delete')} cancelLabel={t('cancel')}
       />
     </div>
   )

@@ -61,7 +61,7 @@ router.get('/stats', requireAuth, async (req, res) => {
 
   const limit = Math.min(Number(req.query.limit || 12), 52)
 
-  const [tendencias, porDia] = await Promise.all([
+  const [tendencias, porDia, ausenciasRecientes] = await Promise.all([
     pgMany(
       `SELECT c."id", c."nombre", c."fecha", c."cultoDia",
               COUNT(a."id")::int AS "total",
@@ -95,10 +95,63 @@ router.get('/stats', requireAuth, async (req, res) => {
           WHEN 'DOMINGO' THEN 7 ELSE 8 END)`,
       [iglesiaId]
     ),
+    // Ausencias habituales: presentes en ≥3 cultos anteriores y ausentes en
+    // el último culto con asistencia registrada de esta iglesia.
+    pgMany(
+      `WITH ultimo AS (
+         SELECT c.id, c.fecha FROM "Culto" c
+          WHERE c."iglesiaId"=$1 AND c."deletedAt" IS NULL
+            AND EXISTS (SELECT 1 FROM "Asistencia" a WHERE a."cultoId"=c.id AND a."iglesiaId"=$1)
+          ORDER BY c.fecha DESC, c.id DESC
+          LIMIT 1
+       ),
+       previos AS (
+         SELECT a."personaId", COUNT(*)::int AS presentes_prev
+           FROM "Asistencia" a
+           JOIN "Culto" c ON c.id=a."cultoId"
+          WHERE a."iglesiaId"=$1 AND a."presente"=true
+            AND c."iglesiaId"=$1 AND c."deletedAt" IS NULL
+            AND (c.fecha, c.id) < (SELECT fecha, id FROM ultimo)
+          GROUP BY a."personaId"
+         HAVING COUNT(*) >= 3
+       )
+       SELECT p.id, p.nombre, p.apellido, pp.presentes_prev AS "presentesPrev"
+         FROM previos pp
+         JOIN "Persona" p ON p.id=pp."personaId" AND p."iglesiaId"=$1 AND p."deletedAt" IS NULL
+        WHERE NOT EXISTS (
+          SELECT 1 FROM "Asistencia" a2
+           CROSS JOIN ultimo u
+          WHERE a2."cultoId"=u.id AND a2."personaId"=p.id AND a2."presente"=true
+        )
+        ORDER BY pp.presentes_prev DESC, p.nombre ASC
+        LIMIT 25`,
+      [iglesiaId]
+    ),
   ])
   tendencias.reverse()
 
-  res.json({ tendencias, porDia })
+  const pctDe = c => (c && c.total > 0 ? Math.round(c.presentes / c.total * 100) : 0)
+  const ultimoC = tendencias[tendencias.length - 1] || null
+  const anterior = tendencias.length > 1 ? tendencias[tendencias.length - 2] : null
+  const prev5 = tendencias.slice(-6, -1)
+  const comparativo = ultimoC ? {
+    cultoId: ultimoC.id,
+    nombre: ultimoC.nombre,
+    fecha: ultimoC.fecha,
+    presentes: ultimoC.presentes,
+    total: ultimoC.total,
+    pct: pctDe(ultimoC),
+    anterior: anterior ? { presentes: anterior.presentes, pct: pctDe(anterior) } : null,
+    deltaPresentes: anterior ? ultimoC.presentes - anterior.presentes : null,
+    deltaPct: anterior ? pctDe(ultimoC) - pctDe(anterior) : null,
+    promedio5: prev5.length ? {
+      cultos: prev5.length,
+      presentes: Math.round(prev5.reduce((s, c) => s + c.presentes, 0) / prev5.length),
+      pct: Math.round(prev5.reduce((s, c) => s + pctDe(c), 0) / prev5.length),
+    } : null,
+  } : null
+
+  res.json({ tendencias, porDia, comparativo, ausenciasRecientes })
 })
 
 router.post('/', requireAuth, async (req, res) => {
