@@ -54,6 +54,24 @@
 
 ---
 
+## Mercado Pago en producción configurado (token APP_USR + webhook secret) — 2026-12-15
+
+**Estado actual:** Mercado Pago quedó conectado con credenciales de **producción** (cuenta vendedora Argentina, `site_id MLA`). Stripe queda en pausa (Valentín perdió los códigos de recuperación; la integración ya existe en código y solo faltan sus claves).
+
+### Cambios aplicados (solo configuración, sin código)
+- `.env` de producción (`~/.local/church-system/backend/.env`): `MP_ACCESS_TOKEN` reemplazado por el de producción (`APP_USR-…`, único valor — el token TEST anterior quedó fuera); agregada `MP_WEBHOOK_SECRET` (clave secreta del panel de webhooks de la app). La URL de notificaciones del panel debe ser `https://churchsystem.com.ar/payments/mercadopago/webhook?secret=<misma clave>` (así las notificaciones del panel también pasan `verifyMpWebhook`, que acepta `?secret=` o header `x-webhook-secret`). Backend reiniciado por launchd.
+
+### Verificación (sin exponer secretos)
+- `GET https://api.mercadopago.com/users/me` con el token nuevo → **200** (id de cuenta y `site_id=MLA`; el valor nunca se imprimió).
+- `GET /subscriptions/metodos` → `mercadopago: {configured:true, testMode:false}`.
+- Gate webhook en local contra el backend ya reiniciado: sin secret → **401**, secret incorrecto → **401**, secret correcto por query → **200** (fail-closed confirmado en ambos sentidos).
+
+### Pendiente
+- Prueba E2E de pago real chico (plan STARTER, cuenta compradora MP personal distinta de la vendedora) — la preapproval aprobada cobra de verdad; cancelar después desde el panel de MP. Hasta hacerla, el alta de suscripciones MP en producción no está probada punta a punta (token y firma sí).
+- Stripe: retomar cuando Valentín recupere el acceso (todo el código ya existe; faltan `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` test y luego live).
+
+---
+
 ## Testers QA Iván/Karina: planes extendidos como CHURCH_1000 plenos — 2026-12-15
 
 **Estado actual:** aclaración de Valentín — Iván (CASA DE DIOS MVI SARANDÍ, iglesia 65) y Karina (iglesia 71) **no son prospectos de pago: son testers** que ayudan a encontrar errores. Quedaron configurados como testers con plan completo sin vencimiento cercano ni límite de trial.
