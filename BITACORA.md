@@ -4,6 +4,14 @@
 
 ---
 
+## Consolidación de remotes: un solo repo GitHub (valentinalvarezgg-system/Churchsystem) — 2026-12-15
+
+**Estado actual:** a pedido de Valentín («el repo de Tano99ARG no debería existir, crea confusión y ya está todo en system»), se consolidó todo en el repo `valentinalvarezgg-system/Churchsystem`. En local: `git remote remove origin` (Tano99ARG/iglesia-sistema) + `git remote rename churchsystem origin` — queda **un solo remote** `origin` → Churchsystem, con `master` siguiendo a `origin/master`. Preservado antes de remover, pusheado a Churchsystem: `archive/main-2026-12-11` (los 14 únicos del viejo main, tip 73258c3) y `archive/codex-payments-local` (commit watchdog local divergente). Los duplicados idénticos en ambos repos (`claude/code-review-H1k1R`, `cloudflare/workers-autoconfig`, `codex/payments-stable-checkout`) ya existían en Churchsystem. **Bloqueados por ruleset de GitHub (correcto, no forzar):** `stabilization-v1` contiene `backup/*/backend.env` reales y zips de ~98 MB — queda solo en local, nunca pushear; `codex/sync-premerge-20260530` también fue rechazado por el ruleset, preservado solo en local.
+
+**Pendiente de UI (Valentín, no se puede por git):** (1) borrar/archivar el repo `Tano99ARG/iglesia-sistema` en github.com (Settings → Danger Zone) — todo su contenido único ya está preservado en Churchsystem; (2) cambiar el default branch de Churchsystem de `master` a `main` para cerrar el rename master→main ya preparado (main existe y está al día en el repo; al confirmarlo se renombra la branch local y se borra el viejo master remoto).
+
+---
+
 ## Limpieza Tier 1 de GitHub: .env.docker fuera de git, branches muertas borradas, tags alineados — 2026-12-15
 
 **Estado actual:** auditoría de ambos remotes (`origin` Tano99ARG/iglesia-sistema, `churchsystem` valentinalvarezgg-system/Churchsystem; master alineado en ambos) y limpieza del nivel seguro, sin tocar branches con commits únicos. `.env.docker` quedó **fuera de git** (sigue en disco; agregado a `.gitignore` porque `**/.env` no lo cubría): verificado valor por valor que todo es placeholder o vacío, **sin secretos reales ni rotación necesaria** (commit `1095e9a`, pusheado a ambos). Locales borradas las 4 mergeadas (`agents/church-system-bitacora-update`, `claude/ecstatic-euler-aff1cd` −460, `release/render-cutover`, `ui/tahoe-preview`). Remoto: borrada `origin/archive/old-churchsystem-master` (0 commits fuera de master) y pusheados los tags `v1`, `v3.2.0-beta`, `v3.2.1-beta` a origin (quedaron 3 en ambos remotes; el de descarga pública es churchsystem). Intento fallido informativo: GitHub rechazó borrar `origin/main` por ser **la branch default del repo `iglesia-sistema`** en el servidor (el `origin/HEAD` local apunta a master, está desactualizado): para eliminarla hay que cambiar el default branch a `master` desde la UI de GitHub y recién ahí borrarla; su tip 73258c3 ya está conservado en `origin/archive/main-2026-12-11`.
