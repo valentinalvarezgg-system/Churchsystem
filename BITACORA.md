@@ -60,6 +60,23 @@
 
 ---
 
+## Organización: código de iglesia visible para generar y vincular cuentas — 2026-12-15
+
+**Estado actual:** la evaluación contra el criterio “en Organización debe aparecer el código/token para vincular cuentas” dio FAIL 54/100 (el token vivía solo en Usuarios, el link de invitación no sobrevivía al reload y quien entraba con código nacía `PASTOR_GENERAL`). Corregido y verificado en vivo: ahora la tab Miembros tiene ambas opciones y los dos caminos de unión dejan al usuario en la misma `iglesiaId` con rol limitado.
+
+### Cambios aplicados
+- `ConfiguracionOrganizacion.jsx` (tab Miembros): arriba de las stats aparecen `TokenIglesiaAdmin` (generar/ver/copiar/regenerar el código `IGL-XXXX-XXXX`, solo `PASTOR_GENERAL`) y la card “Vincular mi cuenta con un código” con `TokenIglesiaInput` (valida y une vía `/iglesia/unirse`, recarga al éxito). La card de Usuarios se conserva.
+- `invitaciones.js`: `GET /invitaciones` ahora incluye `link` por fila (antes solo volvía en el POST y “Copiar link” nunca aparecía tras recargar).
+- `registro.js`: el alta con `iglesiaToken` ya no crea `PASTOR_GENERAL` (rol `LIDER`, promovible luego por el pastor); el alta con `inviteToken` es el camino que faltaba para el link de invitación: valida pendiente/vigente y email coincidente (403 si es para otro), une a la iglesia de la invitación con su rol, aplica el límite de lugares y marca la invitación `aceptada` (un segundo uso responde 410).
+- `Registro.jsx`: lee `?invite=`, verifica con `/invitaciones/verificar/:token`, precarga el email, muestra banner “Fuiste invitado a {iglesia}” y envía `inviteToken` sin pedir nombre de iglesia.
+
+### Verificación
+- Suites: auth 4/4 + comprobante 3/3; build pnpm OK; `node --check` en los 2 archivos backend.
+- Probe en vivo con cuentas temporales (limpieza verificada 0/0): pastor `GET /iglesia/token` 200 `IGL-…`; invitación creada y `GET` con `link` presente; alta con `inviteToken` → misma iglesia, rol `STAFF` (el invitado); alta con `iglesiaToken` → misma iglesia, rol `LIDER`; reusar la invitación aceptada → 410.
+- Producción: backend (2 archivos) + `dist` al mirror sin `--delete`, restart `/health` OK, chunk de Organización con la card “Vincular mi cuenta” confirmado en el mirror. CI verde en run `49656290223`.
+
+---
+
 ## Favicon Nodo-C en todas las páginas (el público servía el logo viejo por caché) — 2026-12-15
 
 **Estado actual:** auditoría completa del favicon: el repo ya tenía el Nodo-C correcto en `favicon.svg`, `icon-192.png`, `icon-512.png` y el iconset de desktop, pero el público seguía viendo el logo anterior a diciembre (doble C con gradiente sobre tile blanco). Causa: `staticOpts()` marcaba `immutable` por un año todo png/svg/ico, también los de nombre estable fuera de `assets/`, y Cloudflare cacheó la versión vieja. Sin token de zona disponible para purgar, la salida es URL versionada.
@@ -153,7 +170,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49644404910` y `49652648543` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49652648543` y `49656290223` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
