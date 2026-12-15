@@ -1,5 +1,6 @@
 import logger from './logger.js'
 import { pgMany, pgExec, pgOne } from './pg.js'
+import { upsertTenantConfig } from './tenant-config.js'
 import { invalidarCotizacion } from './pricing.js'
 import { sendNotificationEmail, buildSystemEmail, sendSystemEmail } from './email.js'
 
@@ -20,12 +21,7 @@ function ensureStatsEntry(map, iglesiaId) {
 }
 
 async function upsertConfig(iglesiaId, clave, valor) {
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [iglesiaId, clave, valor]
-  )
+  await upsertTenantConfig(iglesiaId, { [clave]: valor }, { allowEmpty: true })
 }
 
 async function degradarAFree(iglesiaId) {

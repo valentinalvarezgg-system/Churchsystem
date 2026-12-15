@@ -10,6 +10,7 @@ import Stripe from 'stripe'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import { applyDiscount, getPlanPrice, normalizePlan, PLANES } from '../lib/billing.js'
 import { getPromoDisponible as getPromo } from './promo-codes.js'
 
@@ -37,12 +38,7 @@ async function getCfg(iglesiaId) {
 }
 
 async function setCfg(iglesiaId, clave, valor) {
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [iglesiaId, clave, String(valor ?? '')]
-  )
+  await upsertTenantConfig(iglesiaId, { [clave]: String(valor ?? '') }, { allowEmpty: true })
 }
 
 // getPromo: compartido en promo-codes.js (getPromoDisponible)
@@ -170,14 +166,7 @@ router.post('/webhook', async (req, res) => {
       metodo_pago:        'stripe',
     }
 
-    for (const [k, v] of Object.entries(updates)) {
-      await pgExec(
-        `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-         VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-         ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-        [Number(iglesiaId), k, v]
-      )
-    }
+    await upsertTenantConfig(Number(iglesiaId), updates, { allowEmpty: true })
 
     logger.info({ plan: resolvedPlan, iglesiaId, userId, sessionId: session.id }, 'Stripe pago aprobado')
   } catch (err) {

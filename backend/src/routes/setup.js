@@ -144,12 +144,18 @@ router.post('/', async (req, res) => {
         ['edicion', 'local'],
       ]
       for (const [clave, valor, asJson] of config) {
-        await client.query(
-          `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-           VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-           ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-          [iglesiaId, clave, asJson ? JSON.stringify(valor) : String(valor)]
+        const valorStr = asJson ? JSON.stringify(valor) : String(valor)
+        const upd = await client.query(
+          `UPDATE "Configuracion" SET "valor"=$3, "updatedAt"=CURRENT_TIMESTAMP WHERE "iglesiaId"=$1 AND "clave"=$2`,
+          [iglesiaId, clave, valorStr]
         )
+        if (!upd.rowCount) {
+          await client.query(
+            `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+             VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+            [iglesiaId, clave, valorStr]
+          )
+        }
       }
 
       return { user: usuario.rows[0], church: iglesia.rows[0] }

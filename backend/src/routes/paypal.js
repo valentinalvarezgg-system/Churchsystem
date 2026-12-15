@@ -10,6 +10,7 @@ import https from 'https'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import { applyDiscount, getPlanPrice, normalizePlan, PLANES } from '../lib/billing.js'
 import { getPromoDisponible as getPromo } from './promo-codes.js'
 import { ensureSubscriptionSchema } from './subscriptions.js'
@@ -90,12 +91,7 @@ async function getCfg(iglesiaId) {
 }
 
 async function setCfg(iglesiaId, clave, valor) {
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [iglesiaId, clave, String(valor ?? '')]
-  )
+  await upsertTenantConfig(iglesiaId, { [clave]: String(valor ?? '') }, { allowEmpty: true })
 }
 
 // getPromo: compartido en promo-codes.js (getPromoDisponible)
@@ -226,14 +222,7 @@ router.get('/capturar', async (req, res) => {
         metodo_pago:        'paypal',
       }
 
-      for (const [k, v] of Object.entries(updates)) {
-        await pgExec(
-          `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-           VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-           ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-          [churchId, k, v]
-        )
-      }
+      await upsertTenantConfig(churchId, updates, { allowEmpty: true })
 
       // Historial de pagos: fila en `payments` (best-effort, no bloquea la captura).
       try {

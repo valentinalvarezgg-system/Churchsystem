@@ -11,6 +11,7 @@ import https        from 'https'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import { applyDiscount, getPlanCatalog, getPlanPrice, normalizeCountry, normalizePlan, PLANES } from '../lib/billing.js'
 
 const router = Router()
@@ -42,12 +43,7 @@ async function getCfg(iglesiaId) {
 }
 
 async function setCfg(iglesiaId, clave, valor) {
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [iglesiaId, clave, String(valor ?? '')]
-  )
+  await upsertTenantConfig(iglesiaId, { [clave]: String(valor ?? '') }, { allowEmpty: true })
 }
 
 async function getPromo(code = '') {
@@ -140,24 +136,11 @@ router.post('/crear-preferencia', requireAuth, requireRol('PASTOR_GENERAL'), asy
     })
 
     if (preference.id) {
-      await pgExec(
-        `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-         VALUES ($1,'mp_preference_id',$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-         ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-        [req.user.iglesiaId, preference.id]
-      )
-      await pgExec(
-        `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-         VALUES ($1,'plan_pendiente',$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-         ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-        [req.user.iglesiaId, planKey]
-      )
-      await pgExec(
-        `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-         VALUES ($1,'checkout_reference',$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-         ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-        [req.user.iglesiaId, checkoutRef]
-      )
+      await upsertTenantConfig(req.user.iglesiaId, {
+        mp_preference_id: preference.id,
+        plan_pendiente: planKey,
+        checkout_reference: checkoutRef,
+      }, { allowEmpty: true })
       await setCfg(req.user.iglesiaId, 'mp_last_checkout_at', new Date().toISOString())
       await setCfg(req.user.iglesiaId, 'mp_last_checkout_plan', planKey)
       await setCfg(req.user.iglesiaId, 'mp_last_checkout_price', `${price.currency} ${discount.amount}`)
@@ -227,14 +210,7 @@ router.post('/webhook', async (req, res) => {
         plan_pendiente:     '',
       }
 
-      for (const [k, v] of Object.entries(updates)) {
-        await pgExec(
-          `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-           VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-           ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-          [user.iglesiaId, k, v]
-        )
-      }
+      await upsertTenantConfig(user.iglesiaId, updates, { allowEmpty: true })
 
       logger.info({ plan: planKey, userId, iglesiaId, paymentId: payment.id }, 'Pago aprobado')
     }

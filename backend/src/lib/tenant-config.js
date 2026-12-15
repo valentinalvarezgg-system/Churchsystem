@@ -16,10 +16,10 @@ export async function readTenantConfig(iglesiaId) {
   return cfg
 }
 
-export async function upsertTenantConfig(iglesiaId, values = {}) {
+export async function upsertTenantConfig(iglesiaId, values = {}, { allowEmpty = false } = {}) {
   const changed = []
   for (const [key, value] of Object.entries(values)) {
-    if (value === undefined || value === null || value === '') continue
+    if (value === undefined || value === null || (!allowEmpty && value === '')) continue
     // UPDATE primero: no depender de que exista UNIQUE(iglesiaId,clave)
     // (en DBs frescas/CI esa constraint puede no estar y ON CONFLICT explota).
     const valor = typeof value === 'string' ? value : JSON.stringify(value)

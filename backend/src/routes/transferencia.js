@@ -11,6 +11,7 @@ import { Router } from 'express'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import { normalizePlan, PLANES, getPlanPrice } from '../lib/billing.js'
 
 const router = Router()
@@ -33,12 +34,7 @@ async function getCfg(iglesiaId) {
 }
 
 async function setCfg(iglesiaId, clave, valor) {
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [iglesiaId, clave, String(valor ?? '')]
-  )
+  await upsertTenantConfig(iglesiaId, { [clave]: String(valor ?? '') }, { allowEmpty: true })
 }
 
 // ── POST /transferencia/solicitar ─────────────────────────────────

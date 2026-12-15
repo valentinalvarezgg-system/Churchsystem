@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { Router } from 'express'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
 
@@ -127,12 +128,7 @@ async function getIcsToken(iglesiaId) {
   ).catch(() => [])
   if (rows[0]?.valor) return rows[0].valor
   const token = crypto.randomBytes(24).toString('hex')
-  await pgExec(
-    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-     VALUES ($1,'ics_token',$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-     ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-    [iglesiaId, token],
-  )
+  await upsertTenantConfig(iglesiaId, { ics_token: token })
   return token
 }
 

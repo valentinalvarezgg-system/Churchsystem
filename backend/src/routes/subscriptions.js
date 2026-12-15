@@ -6,10 +6,12 @@ import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { COMMERCIAL_PLANS, PLANES, applyDiscount, getCommercialPlan, getPlanPrice, normalizePlan, mpAmountMatches } from '../lib/billing.js'
 import { getPromoDisponible } from './promo-codes.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 import { montoARS, getCotizacion } from '../lib/pricing.js'
 import { sendNotificationEmail, buildSystemEmail, sendSystemEmail } from '../lib/email.js'
 
 const router = Router()
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
 
 const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN || ''
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID || ''
@@ -216,6 +218,24 @@ export async function ensureSubscriptionSchema() {
     `)
     await pgExec(`CREATE INDEX IF NOT EXISTS idx_suscripciones_iglesia ON suscripciones(iglesia_id)`)
     await pgExec(`CREATE INDEX IF NOT EXISTS idx_suscripciones_estado  ON suscripciones(estado)`)
+    // Si otra fixture/código creó antes una suscripciones mínima, completar columnas:
+    // sin esto las queries por `estado` explotan en DBs frescas/compartidas (CI).
+    await pgExec(`
+      ALTER TABLE suscripciones
+        ADD COLUMN IF NOT EXISTS preapproval_id TEXT,
+        ADD COLUMN IF NOT EXISTS proveedor TEXT DEFAULT 'mercadopago',
+        ADD COLUMN IF NOT EXISTS plan TEXT,
+        ADD COLUMN IF NOT EXISTS estado TEXT DEFAULT 'pending',
+        ADD COLUMN IF NOT EXISTS monto_usd NUMERIC(10,2),
+        ADD COLUMN IF NOT EXISTS monto_ars NUMERIC(12,2),
+        ADD COLUMN IF NOT EXISTS cotizacion NUMERIC(10,2),
+        ADD COLUMN IF NOT EXISTS proximo_cobro_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS gracia_hasta TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS last_event TEXT,
+        ADD COLUMN IF NOT EXISTS creado_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        ADD COLUMN IF NOT EXISTS actualizado_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `).catch(() => {})
+    await pgExec(`CREATE UNIQUE INDEX IF NOT EXISTS suscripciones_preapproval_uidx ON suscripciones(preapproval_id)`).catch(() => {})
 
     await pgExec(`
       CREATE TABLE IF NOT EXISTS subscription_plans (
@@ -569,19 +589,12 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
       })
       if (promoCode) {
         const hasta = new Date(); hasta.setMonth(hasta.getMonth() + Number(promoCode.duracion_meses || 0))
-        for (const [k, v] of [
-          ['promo_codigo', promoCode.code],
-          ['promo_descuento', promoCode.descuento_porcentaje],
-          ['promo_meses', promoCode.duracion_meses || 0],
-          ['promo_hasta', hasta.toISOString().slice(0, 10)],
-        ]) {
-          await pgExec(
-            `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-             VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-             ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-            [req.user.iglesiaId, k, String(v)]
-          ).catch(() => {})
-        }
+        await upsertTenantConfig(req.user.iglesiaId, {
+          promo_codigo: promoCode.code,
+          promo_descuento: promoCode.descuento_porcentaje,
+          promo_meses: promoCode.duracion_meses || 0,
+          promo_hasta: hasta.toISOString().slice(0, 10),
+        }, { allowEmpty: true }).catch(() => {})
       }
       logger.info({ platform, planName, frequency, userId: req.user.id, subscriptionId: createRes.data.id }, 'Subscription created')
       return res.json({
@@ -863,31 +876,17 @@ async function activarPlan(iglesiaId, plan, proximoCobro) {
     onboarding_plan:    planKey,
     onboarding_billing_confirmed: '1',
   }
-  for (const [k, v] of Object.entries(updates)) {
-    await pgExec(
-      `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-       VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-       ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-      [iglesiaId, k, v]
-    )
-  }
+  await upsertTenantConfig(iglesiaId, updates, { allowEmpty: true })
 }
 
 async function degradarAFree(iglesiaId) {
-  for (const [k, v] of [
-    ['suscripcion_activa', '0'],
-    ['plan', 'FREE'],
-    ['plan_label', 'Free'],
-    ['plan_personas_max', '50'],
-    ['plan_pendiente', ''],
-  ]) {
-    await pgExec(
-      `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-       VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-       ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-      [iglesiaId, k, v]
-    )
-  }
+  await upsertTenantConfig(iglesiaId, {
+    suscripcion_activa: '0',
+    plan: 'FREE',
+    plan_label: 'Free',
+    plan_personas_max: '50',
+    plan_pendiente: '',
+  }, { allowEmpty: true })
 }
 
 async function getAdminEmail(iglesiaId) {
@@ -963,13 +962,13 @@ router.post('/subscriptions/crear', requireAuth, requireRol('PASTOR_GENERAL'), a
 })
 
 // ── GET /subscriptions/billing-estado — Estado unificado de billing ──
-router.get('/subscriptions/billing-estado', requireAuth, async (req, res) => {
+router.get('/subscriptions/billing-estado', requireAuth, wrap(async (req, res) => {
   const iglesiaId = req.user.iglesiaId
   res.json(await getBillingEstadoSummary(iglesiaId))
-})
+}))
 
 // ── GET /subscriptions/ultimo-comprobante — recibo del último pago ──────────
-router.get('/subscriptions/ultimo-comprobante', requireAuth, requireRol('PASTOR_GENERAL', 'GODMODE'), async (req, res) => {
+router.get('/subscriptions/ultimo-comprobante', requireAuth, requireRol('PASTOR_GENERAL', 'GODMODE'), wrap(async (req, res) => {
   const iglesiaId = req.user.iglesiaId
   const resumen = await getBillingEstadoSummary(iglesiaId)
   const rows = await pgMany(
@@ -1014,10 +1013,10 @@ router.get('/subscriptions/ultimo-comprobante', requireAuth, requireRol('PASTOR_
       emitidoEn: new Date().toISOString(),
     },
   })
-})
+}))
 
 // ── GET /subscriptions/historial — cronología de compras de la iglesia ──────
-router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL', 'GODMODE'), async (req, res) => {
+router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL', 'GODMODE'), wrap(async (req, res) => {
   const iglesiaId = req.user.iglesiaId
   await ensureSubscriptionSchema()
   const [pagos, subs, cfgRows] = await Promise.all([
@@ -1060,7 +1059,7 @@ router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL',
     ultimoPago: cfg.ultimo_pago || null,
     metodoPago: cfg.metodo_pago || null,
   })
-})
+}))
 
 // ── POST /subscriptions/bajar-a-free — downgrade inmediato a Free ───────────
 router.post('/subscriptions/bajar-a-free', requireAuth, requireRol('PASTOR_GENERAL'), async (req, res) => {
