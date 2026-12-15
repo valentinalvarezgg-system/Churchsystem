@@ -1,6 +1,28 @@
 # BITÁCORA — Church System
 ---
 
+## Downgrade de plan en Suscripción + grilla legible — 2026-12-15
+
+**Estado actual:** desde la sección Suscripción ya se puede **bajar de plan**: a Free con confirmación inline (inmediato, avisando que se pierde el plan pago sin esperar al vencimiento) y a un pago menor por el checkout del método elegido. La grilla de planes ya no se rompe en dos líneas y el método por defecto es uno utilizable hoy.
+
+### Diagnóstico (screenshot de Valentín)
+- Precios partidos (`ARS` en una línea, monto abajo) por el tamaño en cards angostas.
+- Todos los botones decían «Suscribirse», incluso el plan actual y el FREE.
+- Downgrade imposible: el checkout rechaza FREE («no requiere checkout») y el método por defecto era Mercado Pago en modo TEST (el backend lo bloquea con 503 a propósito).
+
+### Cambios aplicados
+- Backend: nuevo `POST /subscriptions/bajar-a-free` (PASTOR_GENERAL) — UPDATE-primero a `plan=FREE`, `plan_label/personas` de Free, `suscripcion_activa=0`, `plan_pendiente=''` (se conserva `suscripcion_vence` para historial/comprobante). Con try/catch → 500 (nunca colgado).
+- Frontend (`SuscripcionTab`): precio en una línea (`nowrap`, 20px); botón contextual por plan — **Plan actual** (deshabilitado), **Bajar a Free** (con confirmación inline y consecuencia visible), **Bajar a este plan** / **Mejorar a este plan** según precio vs actual (Transferencia mantiene «Solicitar»); método por defecto inteligente desde `/subscriptions/metodos`: gateway live → PayPal → otros configurados → Transferencia (Mercado Pago en TEST queda último entre gateways porque su checkout está bloqueado a propósito). SW `v89→v90`.
+
+### Verificación
+- `comprobante-http.test.js` **3/3** (nuevo caso bajar-a-free persiste FREE + activa 0; 401 sin token) en DB real; `pnpm build` OK.
+- Visual en el Chrome de Valentín: precios en una línea (`ARS 14.400/mes`), «Pagando con PayPal (USD)», botones «Bajar a Free» / «Bajar a este plan» visibles. Backend deployado al mirror (solo `subscriptions.js`) + restart; `dist` por rsync.
+
+### Pendiente / comportamiento
+- Bajar a un plan pago menor crea la suscripción nueva por checkout (sin prorrateo), consistente con el cambio de plan actual; la reversión del promo MP sigue pendiente como ya estaba anotado.
+
+---
+
 ## Fix sección Suscripción vacía en Configuración (tab nunca renderizada) — 2026-12-15
 
 **Estado actual:** la sección **Suscripción** de Configuración ahora renderiza completa. Causa raíz del panel vacío que reportó Valentín: la categoría `suscripcion` tenía `secciones: []` y el componente `SuscripcionTab` existía pero **nunca se renderizaba** en el switch principal — `secActiva` quedaba undefined (título vacío) y el contenido no aparecía, aunque la lógica interna (estado, historial, métodos, planes) estaba construida desde sesiones anteriores.

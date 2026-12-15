@@ -1062,6 +1062,36 @@ router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL',
   })
 })
 
+// ── POST /subscriptions/bajar-a-free — downgrade inmediato a Free ───────────
+router.post('/subscriptions/bajar-a-free', requireAuth, requireRol('PASTOR_GENERAL'), async (req, res) => {
+  try {
+    const iglesiaId = req.user.iglesiaId
+    const setOU = async (clave, valor) => {
+      const upd = await pgExec(
+        `UPDATE "Configuracion" SET "valor"=$3, "updatedAt"=CURRENT_TIMESTAMP WHERE "iglesiaId"=$1 AND clave=$2`,
+        [iglesiaId, clave, String(valor)]
+      )
+      if (!upd.rowCount) {
+        await pgExec(
+          `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+           VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+          [iglesiaId, clave, String(valor)]
+        )
+      }
+    }
+    await setOU('plan', 'FREE')
+    await setOU('plan_label', PLANES.FREE.label.es)
+    await setOU('plan_personas_max', PLANES.FREE.personas)
+    await setOU('suscripcion_activa', '0')
+    await setOU('plan_pendiente', '')
+    logger.info({ iglesiaId, userId: req.user.id }, 'Downgrade a Free')
+    return res.json({ ok: true, plan: 'FREE' })
+  } catch (e) {
+    logger.error({ err: e.message }, 'bajar-a-free error')
+    return res.status(500).json({ error: 'No se pudo bajar de plan' })
+  }
+})
+
 // ── GET /subscriptions/metodos — métodos de pago configurados (sin secretos) ──
 // Lo usa la página Checkout para mostrar solo métodos utilizables.
 router.get('/subscriptions/metodos', requireAuth, async (req, res) => {

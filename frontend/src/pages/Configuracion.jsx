@@ -74,6 +74,9 @@ const I18N = {
     porMes:'/mes',
     ilimitadas:'Ilimitadas',
     solicitar:'Solicitar', suscribirse:'Suscribirse',
+    bajarPlan:'Bajar a este plan', mejorarPlan:'Mejorar a este plan', planActualBtn:'Plan actual',
+    bajarFree:'Bajar a Free', confirmarBaja:'Confirmar baja a Free', cancelarBaja:'Cancelar',
+    bajaConsecuencia:'Vas a perder el plan pago al instante (sin esperar al vencimiento {fecha}).',
     // General
     noSePudoCargar:'No se pudo cargar configuración',
     driveConectado:'Google Drive conectado correctamente.',
@@ -316,6 +319,9 @@ const I18N = {
     porMes:'/mês',
     ilimitadas:'Ilimitadas',
     solicitar:'Solicitar', suscribirse:'Assinar',
+    bajarPlan:'Baixar para este plano', mejorarPlan:'Melhorar para este plano', planActualBtn:'Plano atual',
+    bajarFree:'Baixar para Free', confirmarBaja:'Confirmar baixa para Free', cancelarBaja:'Cancelar',
+    bajaConsecuencia:'Você perderá o plano pago imediatamente (sem esperar o vencimento {fecha}).',
     noSePudoCargar:'Não foi possível carregar configuração',
     driveConectado:'Google Drive conectado com sucesso.',
     driveError:'Não foi possível conectar o Google Drive.',
@@ -545,6 +551,9 @@ const I18N = {
     porMes:'/month',
     ilimitadas:'Unlimited',
     solicitar:'Request', suscribirse:'Subscribe',
+    bajarPlan:'Downgrade to this plan', mejorarPlan:'Upgrade to this plan', planActualBtn:'Current plan',
+    bajarFree:'Downgrade to Free', confirmarBaja:'Confirm downgrade to Free', cancelarBaja:'Cancel',
+    bajaConsecuencia:'You will lose the paid plan immediately (without waiting until {fecha}).',
     noSePudoCargar:'Could not load configuration',
     driveConectado:'Google Drive connected successfully.',
     driveError:'Could not connect Google Drive.',
@@ -793,14 +802,27 @@ function SuscripcionTab() {
   const [metodo, setMetodo]     = React.useState('mercadopago')
   const [datosTransf, setDatosTransf] = React.useState(null)
   const metodosPago = getMetodosPago(t)
+  const [confirmBajaFree, setConfirmBajaFree] = useState(false)
+  const precioActual = planes.find(x => x.id === estado?.plan)?.precio ?? null
 
   React.useEffect(() => {
     Promise.all([
       apiFetch('/mp/estado').catch(() => null),
       apiFetch('/config').catch(() => ({})),
       apiFetch('/subscriptions/historial').catch(() => null),
-    ]).then(([estadoRes, cfg, histRes]) => {
+      apiFetch('/subscriptions/metodos').catch(() => null),
+    ]).then(([estadoRes, cfg, histRes, metodosRes]) => {
       setHistorial(histRes?.historial || [])
+      if (metodosRes) {
+        // Gateway real primero (live si existe; si no, el de test configurado);
+        // transferencia manual solo como último recurso.
+        const gateways = ['mercadopago', 'paypal', 'stripe']
+        const elegido = gateways.find(k => metodosRes[k]?.configured && !metodosRes[k]?.testMode)
+          || (metodosRes.paypal?.configured ? 'paypal' : null)
+          || gateways.find(k => metodosRes[k]?.configured)
+          || 'transferencia'
+        setMetodo(elegido)
+      }
       if (estadoRes) setEstado(estadoRes)
       const ctx = {
         country: cfg.pais || cfg.country || billingCtx.country || 'AR',
@@ -855,6 +877,18 @@ function SuscripcionTab() {
           setMsg({ type:'error', text: r.error || t('errorSolicitud') })
         }
       }
+    } catch(e) { setMsg({ type:'error', text: e.message }) }
+    setLoading(false)
+  }
+
+  async function bajarFree() {
+    setLoading(true); setMsg(null)
+    try {
+      await apiFetch('/subscriptions/bajar-a-free', { method:'POST', body: JSON.stringify({}) })
+      setConfirmBajaFree(false)
+      const est = await apiFetch('/mp/estado').catch(() => null)
+      if (est) setEstado(est)
+      setMsg({ type:'success', text: `${t('ok')} · FREE` })
     } catch(e) { setMsg({ type:'error', text: e.message }) }
     setLoading(false)
   }
@@ -1019,17 +1053,38 @@ function SuscripcionTab() {
               <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:.5, marginBottom:6 }}>
                 {p.label} {p.id === estado.plan && t('okActual')}
               </div>
-              <div style={{ fontSize:26, fontWeight:800, marginBottom:4 }}>
+              <div style={{ fontSize:20, fontWeight:800, marginBottom:4, whiteSpace:'nowrap', overflow:'hidden' }}>
                 {p.currency || 'ARS'} {Number(p.precio || 0).toLocaleString('es-AR')}
-                <span style={{ fontSize:13, fontWeight:400, color:'var(--text-muted)' }}>{t('porMes')}</span>
+                <span style={{ fontSize:12, fontWeight:400, color:'var(--text-muted)' }}>{t('porMes')}</span>
               </div>
               <div style={{ fontSize:12, color:'var(--text-muted)', marginBottom:12 }}>
                 {p.personas === 99999 ? t('ilimitadas') : `${t('hastaPersonas').replace('{n}', p.personas)}`}
               </div>
-              <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%' }}
-                onClick={() => pagar(p.id)} disabled={loading}>
-                {loading ? '…' : metodo === 'transferencia' ? t('solicitar') : t('suscribirse')}
-              </button>
+              {p.id === 'FREE' && confirmBajaFree && estado.plan !== 'FREE' ? (
+                <div>
+                  <p style={{ fontSize:12, color:'var(--c-warning)', margin:'0 0 8px' }}>{t('bajaConsecuencia').replace('{fecha}', estado.suscVence || '—')}</p>
+                  <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%', marginBottom:6 }}
+                    onClick={bajarFree} disabled={loading}>
+                    {t('confirmarBaja')}
+                  </button>
+                  <button type="button" className="btn btn-secondary btn-sm" style={{ width:'100%' }}
+                    onClick={() => setConfirmBajaFree(false)}>
+                    {t('cancelarBaja')}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%' }}
+                  onClick={() => p.id === 'FREE' ? setConfirmBajaFree(true) : pagar(p.id)}
+                  disabled={loading || p.id === estado.plan}>
+                  {p.id === estado.plan
+                    ? t('planActualBtn')
+                    : p.id === 'FREE'
+                      ? t('bajarFree')
+                      : metodo === 'transferencia'
+                        ? t('solicitar')
+                        : (precioActual != null && Number(p.precio) < Number(precioActual) ? t('bajarPlan') : t('mejorarPlan'))}
+                </button>
+              )}
             </div>
           ))}
         </div>

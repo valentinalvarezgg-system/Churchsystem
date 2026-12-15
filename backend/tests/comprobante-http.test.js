@@ -153,3 +153,18 @@ test('historial: sintético desde config cuando no hay fila en payments, y filas
   const vacio = await (await fetch(`${baseUrl}/subscriptions/historial`, { headers: { Authorization: `Bearer ${tokenB}` } })).json()
   assert.equal(vacio.historial.length, 0)
 })
+
+test('bajar-a-free: plan pasa a FREE y suscripcion se apaga; sin token 401', { skip: !hasDb }, async () => {
+  const r = await fetch(`${baseUrl}/subscriptions/bajar-a-free`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` }, body: '{}',
+  })
+  assert.equal(r.status, 200)
+  const body = await r.json()
+  assert.equal(body.plan, 'FREE')
+  const cfg = Object.fromEntries((await pg.pgMany(`SELECT clave, valor FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave IN ('plan','suscripcion_activa')`, [iglesiaA])).map(x => [x.clave, x.valor]))
+  assert.equal(cfg.plan, 'FREE')
+  assert.equal(cfg.suscripcion_activa, '0')
+
+  const sinToken = await fetch(`${baseUrl}/subscriptions/bajar-a-free`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+  assert.equal(sinToken.status, 401)
+})
