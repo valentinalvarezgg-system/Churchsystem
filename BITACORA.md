@@ -115,6 +115,7 @@
 - Suites godmode+auth 12/12; build pnpm OK.
 - Probe en vivo con cuenta temporal (limpieza verificada): pastor común `PUT /config {groq_key}` → **403** sin escribir nada; el mismo PUT con sesión GodMode (superadmin vía `/godmode/login`) → 200; `POST /godmode/iglesias/credenciales` → 200 y fila guardada.
 - Nota CI: el primer run dio rojo por el guard de frescura de `dist` (el `dist` committato incluía cambios sin commitear de otra sesión); se resolvió con rebuild limpio desde HEAD en worktree (`39c8bd6`). CI verde en run `49666796363`.
+- Ajuste de visibilidad: el primer deploy dejó el form al fondo de la card Iglesias (debajo de la tabla) y Valentín no lo vio al entrar a GodMode. Verificado que el chunk público sí contenía el form; se movió arriba de todo en la card (antes del buscador) y se redesplegó con rebuild limpio vía worktree (`12f0cc3` + `15da17f`). CI verde en run `49672476999`.
 
 ---
 
@@ -245,7 +246,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49660478992` y `49666796363` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49666796363` y `49672476999` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
