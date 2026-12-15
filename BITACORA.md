@@ -1,6 +1,6 @@
 # BITÁCORA — Church System
 
-> Fuente única canónica: repo `church-system-alpha`, rama `master`. Leer primero **Estado actual** y **Pendientes**. El histórico completo previo a esta compactación vive en el historial git (commit anterior a esta reescritura). Fecha de compactación: 2026-12-15.
+> Fuente única canónica: repo `church-system-alpha`, rama `main`. Leer primero **Estado actual** y **Pendientes**. El histórico completo previo a esta compactación vive en el historial git (commit anterior a esta reescritura). Fecha de compactación: 2026-12-15.
 
 ---
 
@@ -47,6 +47,12 @@
 
 ---
 
+## Rename master→main completado y repo Tano99ARG eliminado: un solo repo, una sola branch — 2026-12-15
+
+**Estado actual:** cerrado el rename aprobado. Valentín eliminó el repo `Tano99ARG/iglesia-sistema` (verificado: SSH `Repository not found`, web 404) y cambió el default branch de `valentinalvarezgg-system/Churchsystem` a `main` (toast «Default branch changed to main» en la UI; verificado por `ls-remote --symref`). En git: `main` avanzó por fast-forward a `ca13ff8` (incluye el commit de branding de la sesión paralela), la branch local se renombró `master`→`main` siguiendo a `origin/main`, se borró el `master` remoto y se actualizó `origin/HEAD`. Estado final verificado: HEAD del servidor = `refs/heads/main`, local `main` == `origin/main`, working tree limpio sobre `main`. Referencias actualizadas en la tanda: `deploy.yml` (job si `refs/heads/main`), `AGENTS.md`, `scripts/setup-server.sh` y esta BITÁCORA (quote + Estado actual). Las entradas históricas que mencionan `master` quedan como registro de su época. Nota para sesiones paralelas: trabajar sobre `main`; un push a `master` recrearía la branch vieja.
+
+---
+
 ## Job de reversión de promo MP vencida implementado — 2026-12-15
 
 **Estado actual:** el diseño de la lane billing quedó implementado y desplegado. Cuando vence `promo_hasta`, el tick diario restaura en Mercado Pago el precio de lista contratado al crear la suscripción (no el de catálogo de hoy) y limpia solo el marker; nunca toca una preapproval con monto inesperado.
@@ -89,7 +95,7 @@
 
 ## Estado actual
 
-- **Producto:** SaaS multi-tenant para iglesias (SPA React + Capacitor Android/iOS + edición desktop local). Versión vigente: ver footer. Remotos: `origin` + `churchsystem`, ambos pusheados.
+- **Producto:** SaaS multi-tenant para iglesias (SPA React + Capacitor Android/iOS + edición desktop local). Versión vigente: ver footer. Remoto único: `origin` → `valentinalvarezgg-system/Churchsystem`, rama `main` (el repo Tano99ARG/iglesia-sistema fue eliminado por Valentín el 2026-12-15, con su history preservada en `archive/*` del repo único).
 - **Producción pública hoy:** backend local en la Mac de Valentín (`localhost:4000`) detrás de Cloudflare Tunnel — evidencia de logs del 2026-12-15. Existe también un servicio en Render deployando desde el repo (emails de build): **confirmar cuál es el canónico público** (pendiente abajo). Copia de deploy local: `~/.local/church-system` (no canónica; se actualiza a mano por rsync).
 - **Datos reales:** 6 usuarios no-test y 13 iglesias (incluidos restos de tests `Auth Iglesia A`). Reales: GODHOUSE (Valentín, iglesia 2), Iván Franco Gómez (CASA DE DIOS MVI SARANDÍ, 65) y Karina Finocchio (71) — **Iván y Karina son testers QA**, no pipeline de pago: quedaron con CHURCH_1000 pleno extendido (vence 2027-05-14 / 2027-06-13, sin límite de trial) tras ayudar a encontrar errores.
 - **GodMode operativo completo** (evaluación 40→80/100): puerta única `owner@churchsystem.com.ar` (login solo por `/vault-login`; bloqueado en `/auth/login` y OAuth; re-chequeo `es_superadmin` en DB por request), sidebar dedicada con menú por secciones, recap de acceso al entrar, filtros y colapso/densidad, usuarios/iglesias/pagos/tickets/actividad/auditoría/servicios. Cuenta creada offline con `--create`; password solo en prompt, sin recupero web por diseño.
