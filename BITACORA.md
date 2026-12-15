@@ -4,6 +4,14 @@
 
 ---
 
+## Fondo global mate fijo al viewport (halos de marca + grano, sin backdrop-filter) — 2026-12-15
+
+**Estado actual:** atendiendo el pedido de Valentín (screenshot de Grupos con una cucitura horizontal a mitad de pantalla y fondo plano desigual), todo el fondo de la app pasa a ser **una sola capa mate oscura fija al viewport**: `body::before` con dos radial-gradients del color de marca a baja intensidad (violeta `--primary` arriba a la izquierda, cian `#06B6D4` abajo a la derecha, eco de los orbes de la landing) y `body::after` con grano SVG `feTurbulence` desaturado en tile de 180px (opacidad .07 en dark, .05 en light), ambos `position: fixed; inset: 0; z-index: -1; pointer-events: none`. `html` recibe también `background: var(--bg)` para que el overscroll no destelle. Decisión antislop consciente: **sin `backdrop-filter` en toda la pantalla** (costo de GPU y glassmorphism como default, R-10); el efecto «vidrio esmerilado» se logra con materia opaca + grano, y las tarjetas quedan sólidas para legibilidad. Oculto en `@media print` para no afectar el comprobante. SW `v96→v98` (v97 fue el primer deploy con la misma capa a menor intensidad, ajustada antes de commitear).
+
+**Verificación:** computed styles en vivo confirman pseudo `fixed` con gradientes y grano activos; screenshots en producción de Grupos (página corta, sin cucitura y con halo superior) y Dashboard (página larga, textura fija al hacer scroll) con las tarjetas sólidas legibles. `pnpm build` OK, deploy por rsync del `dist` sin restart.
+
+---
+
 ## Comprobante: recibo centrado (columna de 720px con margin auto) — 2026-12-15
 
 **Estado actual:** corregida la asimetría de `/app/comprobante` señalada por Valentín con screenshot: el recibo (maxWidth 720 sin centrar) quedaba pegado a la izquierda con un vacío enorme a la derecha en pantallas anchas, y la fila de botones ocupaba todo el ancho. Cambio mínimo en `Comprobante.jsx`: `margin: 0 auto` en el recibo, en la tarjeta de error y en el estado de carga, y la fila de botones acotada a la misma columna de 720px centrada. Motivo: un comprobante es un documento; centrado se lee como tal y la acción principal queda sobre el documento. La stampa no cambia (las reglas print ocultan el chrome y el `margin: auto` centra también en papel). SW `v95→v96`.
