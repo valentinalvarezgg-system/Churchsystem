@@ -53,6 +53,7 @@ const I18N = {
     historial:'Historial de compras',
     sinHistorial:'Todavía no hay compras registradas.',
     verComprobante:'Ver comprobante',
+    estadoCol:'Estado', estCompletado:'Completado', estPendiente:'Pendiente', estCancelado:'Cancelado',
     ultimoPago:'Último pago',
     fecha:'Fecha', plan:'Plan', metodo:'Método', montoCol:'Monto',
     vence:'Vence: {fecha}', renovacion:'Renovación: {fecha}',
@@ -298,6 +299,7 @@ const I18N = {
     historial:'Histórico de compras',
     sinHistorial:'Ainda não há compras registradas.',
     verComprobante:'Ver comprovante',
+    estadoCol:'Estado', estCompletado:'Concluído', estPendiente:'Pendente', estCancelado:'Cancelado',
     ultimoPago:'Último pagamento',
     fecha:'Data', plan:'Plano', metodo:'Método', montoCol:'Valor',
     vence:'Vence: {fecha}', renovacion:'Renovação: {fecha}',
@@ -530,6 +532,7 @@ const I18N = {
     historial:'Purchase history',
     sinHistorial:'No purchases recorded yet.',
     verComprobante:'View receipt',
+    estadoCol:'Status', estCompletado:'Completed', estPendiente:'Pending', estCancelado:'Cancelled',
     ultimoPago:'Last payment',
     fecha:'Date', plan:'Plan', metodo:'Method', montoCol:'Amount',
     vence:'Expires: {fecha}', renovacion:'Renewal: {fecha}',
@@ -775,7 +778,7 @@ function getMetodosPago(t) {
   return [
     { key:'mercadopago', label:t('mpMercadopago'), icon:'', desc:t('mpMercadopagoDesc') },
     { key:'stripe',      label:t('mpStripe'),      icon:'', desc:t('mpStripeDesc') },
-    { key:'paypal',      label:t('mpPayPal'),      icon:'🅿',  desc:t('mpPayPalDesc') },
+    { key:'paypal',      label:t('mpPayPal'),      icon:'',  desc:t('mpPayPalDesc') },
     { key:'transferencia', label:t('mpTransferencia'), icon:'', desc:t('mpTransferenciaDesc') },
   ]
 }
@@ -805,6 +808,17 @@ function SuscripcionTab() {
   const metodosPago = getMetodosPago(t)
   const [confirmBajaFree, setConfirmBajaFree] = useState(false)
   const precioActual = planes.find(x => x.id === estado?.plan)?.precio ?? null
+  // El historial muestra compras, no intentos abandonados de gateway (checkout
+  // pending/cancelled); la transferencia manual pendiente sí es una compra en curso.
+  const historialCompras = historial.filter(h => {
+    const st = String(h.status || '').toLowerCase()
+    const mt = String(h.metodo || '').toLowerCase()
+    return !((st === 'pending' || st === 'cancelled' || st === 'canceled') && ['mercadopago', 'stripe', 'paypal'].includes(mt))
+  })
+  const textoEstado = (s) => ({
+    completed: t('estCompletado'), authorized: t('estCompletado'), approved: t('estCompletado'),
+    pending: t('estPendiente'), cancelled: t('estCancelado'), canceled: t('estCancelado'),
+  })[String(s || '').toLowerCase()] || s || '—'
 
   React.useEffect(() => {
     Promise.all([
@@ -906,7 +920,7 @@ function SuscripcionTab() {
         <h3 style={{ fontSize:14, fontWeight:700, marginBottom:16 }}>{t('estadoSuscripcion')}</h3>
         <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
           <div style={{ flex:1, minWidth:160, padding:'14px 16px', borderRadius:'var(--r-lg)', background: estado.activo ? 'var(--c-success-bg)' : 'var(--c-warning-bg)', border: `1px solid ${estado.activo ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}` }}>
-            <div style={{ fontSize:22, marginBottom:4 }}>{estado.activo ? t('ok') : t('advertencia')}</div>
+            <div style={{ marginBottom:4, display:'flex', color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>{estado.activo ? <Icons.CheckCircle size={26} /> : <Icons.AlertTriangle size={26} />}</div>
             <div style={{ fontSize:14, fontWeight:700, color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>
               {estado.suscActiva ? t('suscripcionActiva') : estado.enTrial ? t('trialDias').replace('{dias}', estado.diasTrial) : t('sinSuscripcion')}
             </div>
@@ -919,9 +933,9 @@ function SuscripcionTab() {
               </div>
             )}
           </div>
-          <div style={{ flex:1, minWidth:160, padding:'14px 16px', borderRadius:'var(--r-lg)', background:'var(--c-info-bg)', border:'1px solid var(--c-info-brd)' }}>
-            <div style={{ fontSize:22, marginBottom:4 }}></div>
-            <div style={{ fontSize:14, fontWeight:700, color:'var(--c-info)' }}>{t('planLabel').replace('{label}', estado.planLabel)}</div>
+          <div style={{ flex:1, minWidth:160, padding:'14px 16px', borderRadius:'var(--r-lg)', background:'var(--primary-soft)', border:'1px solid var(--border)' }}>
+            <div style={{ marginBottom:4, display:'flex', color:'var(--primary)' }}><Icons.Premium size={26} /></div>
+            <div style={{ fontSize:14, fontWeight:700, color:'var(--primary)' }}>{t('planLabel').replace('{label}', estado.planLabel)}</div>
             <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
               {estado.personasMax === 99999 ? t('personasIlimitadas') : t('hastaPersonas').replace('{n}', estado.personasMax)}
               {!!estado.ultimoPago && (
@@ -938,25 +952,25 @@ function SuscripcionTab() {
       <div className="card" style={{ padding:'20px 24px' }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:8, marginBottom:12 }}>
           <h3 style={{ fontSize:14, fontWeight:700, margin:0 }}>{t('historial')}</h3>
-          {historial.length > 0 && (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate('/comprobante')}>{t('verComprobante')}</button>
+          {historialCompras.length > 0 && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/comprobante')}>{t('verComprobante')}</button>
           )}
         </div>
-        {historial.length === 0 ? (
+        {historialCompras.length === 0 ? (
           <p style={{ fontSize:13, color:'var(--text-muted)' }}>{t('sinHistorial')}</p>
         ) : (
           <div className="table-wrap"><table>
             <thead><tr>
-              <th>{t('fecha')}</th><th>{t('plan')}</th><th>{t('metodo')}</th><th>{t('montoCol')}</th><th>Estado</th>
+              <th>{t('fecha')}</th><th>{t('plan')}</th><th>{t('metodo')}</th><th>{t('montoCol')}</th><th>{t('estadoCol')}</th>
             </tr></thead>
             <tbody>
-              {historial.map((h, i) => (
+              {historialCompras.map((h, i) => (
                 <tr key={i}>
                   <td>{h.fecha ? String(h.fecha).slice(0, 10) : '—'}</td>
                   <td>{h.plan || '—'}</td>
                   <td>{({ paypal: 'PayPal', mercadopago: 'Mercado Pago', stripe: 'Stripe', transferencia: 'Transferencia' })[String(h.metodo || '').toLowerCase()] || h.metodo || '—'}</td>
                   <td>{h.amount ? `${h.currency || ''} ${Number(h.amount).toLocaleString('es-AR')}` : '—'}</td>
-                  <td>{h.status || '—'}</td>
+                  <td>{textoEstado(h.status)}</td>
                 </tr>
               ))}
             </tbody>

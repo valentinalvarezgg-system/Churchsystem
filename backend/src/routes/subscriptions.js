@@ -1062,7 +1062,7 @@ router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL',
     ).catch(() => []),
     pgMany(
       `SELECT creado_at AS fecha, plan, proveedor AS metodo, monto_ars AS amount, 'ARS' AS currency, estado AS status
-         FROM suscripciones WHERE iglesia_id=$1 ORDER BY creado_at DESC LIMIT 50`,
+         FROM suscripciones WHERE iglesia_id=$1 AND lower(estado)='authorized' ORDER BY creado_at DESC LIMIT 50`,
       [iglesiaId]
     ).catch(() => []),
     pgMany(
@@ -1085,7 +1085,12 @@ router.get('/subscriptions/historial', requireAuth, requireRol('PASTOR_GENERAL',
       status: 'completed',
     })
   }
-  historial.push(...subs)
+  // Una suscripción autorizada ya suele tener su fila en payments el mismo día:
+  // no duplicarla en el historial.
+  historial.push(...subs.filter(s => !pagos.some(p =>
+    String(p.fecha).slice(0, 10) === String(s.fecha).slice(0, 10)
+    && String(p.plan_name || '').toUpperCase() === String(s.plan || '').toUpperCase()
+  )))
   historial.sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
   return res.json({
     ok: true,
