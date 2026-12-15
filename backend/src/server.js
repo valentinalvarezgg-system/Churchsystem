@@ -365,7 +365,10 @@ function staticOpts() {
         || filePath.endsWith(`${path.sep}sw.js`)
         || filePath.endsWith(`${path.sep}manifest.json`)
       ) noCache(res)
-      else if (/\.(js|css|woff2?|png|svg|ico|webp)$/.test(filePath)) longCache(res)
+      else if (filePath.includes(`${path.sep}assets${path.sep}`)) longCache(res)
+      // Fuera de assets/ los nombres son estables (favicon.svg, icon-*.png):
+      // immutable por un año dejó el logo viejo en Cloudflare tras el rebrand.
+      else if (/\.(png|svg|ico|webp)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=86400')
     },
   }
 }
