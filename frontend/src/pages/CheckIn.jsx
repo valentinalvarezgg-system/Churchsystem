@@ -414,7 +414,7 @@ export default function CheckInAdmin() {
     w.document.write(`<!DOCTYPE html><html><head><title>QR ${qrData.culto?.nombre}</title>
     <style>
       body { font-family:-apple-system,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; margin:0; background:#fff; }
-      h1 { font-size:30px; font-weight:800; margin:0 0 8px; color:#1E1B4B; font-family:'Sora',sans-serif; letter-spacing:-.5px; }
+      h1 { font-size:30px; font-weight:800; margin:0 0 8px; color:#1E1B4B; font-family:'Geist',sans-serif; letter-spacing:-.5px; }
       p  { color:#64748B; margin:4px 0; font-size:15px; }
       img { margin:24px 0; border:2px solid #E2E8F0; border-radius:12px; padding:8px; }
       .url { font-size:12px; color:#94A3B8; word-break:break-all; max-width:460px; text-align:center; }

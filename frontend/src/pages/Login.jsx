@@ -10,7 +10,7 @@ import { isNativeApp } from '../lib/native.js'
 const S = {
   bg: { minHeight:'100dvh', display:'flex', alignItems:'center', justifyContent:'center',
     background:'radial-gradient(circle at 50% -20%, rgba(139,124,255,.24), transparent 36%), radial-gradient(circle at 12% 82%, rgba(59,130,246,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)', padding:'clamp(16px, 3vw, 32px)', position:'relative', overflow:'hidden',
-    fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif", isolation:'isolate' },
+    fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist', sans-serif", isolation:'isolate' },
   orb1: { position:'fixed', width:560, height:560, borderRadius:'50%',
     background:'radial-gradient(circle, rgba(139,124,255,.22), rgba(109,93,251,.04) 58%, transparent 70%)', filter:'blur(18px)', opacity:.78,
     top:-260, right:-150, pointerEvents:'none' },

@@ -6,7 +6,7 @@ import BrandLogo from '../components/BrandLogo.jsx'
 
 const S = {
   bg: { minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center',
-    background:'#0A0E1A', padding:'20px', fontFamily:"'Inter','Sora',sans-serif" },
+    background:'#0A0E1A', padding:'20px', fontFamily:"'Geist','Geist',sans-serif" },
   card: { width:'100%', maxWidth:420, background:'#0F1629', border:'1px solid #1E293B',
     borderRadius:20, padding:'36px 32px' },
   h1: { fontSize:22, fontWeight:800, color:'#F1F5F9', textAlign:'center', margin:'0 0 6px' },

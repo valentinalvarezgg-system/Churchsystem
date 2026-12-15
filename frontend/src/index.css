@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
    CHURCH SYSTEM — Design System 3.0 (Pre-Release)
-   Paleta violeta · Inter + Sora · Radios premium · Aire visual
+   Paleta violeta · Geist · Radios premium · Aire visual
    ═══════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
 
 button, [role="button"] { cursor: pointer; }
 
@@ -60,8 +60,8 @@ button, [role="button"] { cursor: pointer; }
   --t:    all 0.15s cubic-bezier(.4,0,.2,1);
 
   /* ── Tipografía ────────────────────────────────────────── */
-  --font:       'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-title: 'Sora', 'Inter', sans-serif;
+  --font:       'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: 'Geist', sans-serif;
 
   /* ── Semánticos light ──────────────────────────────────── */
   --c-success:     #166534;
@@ -2173,7 +2173,7 @@ tbody tr:last-child td { border-bottom: none; }
 .kpi-value {
   font-size:   28px;
   font-weight: 800;
-  font-family: var(--font-title, Sora, Inter, sans-serif);
+  font-family: var(--font-title, Geist, sans-serif);
   color:       var(--text);
   line-height: 1;
   margin:      0;

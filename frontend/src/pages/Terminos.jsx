@@ -7,7 +7,7 @@ const c = { bg:'#0A0E1A', surf:'rgba(30,41,59,0.85)', border:'rgba(255,255,255,0
 function Section({ title, children }) {
   return (
     <div style={{marginBottom:32}}>
-      <h2 style={{fontFamily:"'Sora',sans-serif", fontSize:17, fontWeight:700,
+      <h2 style={{fontFamily:"'Geist',sans-serif", fontSize:17, fontWeight:700,
         color:c.text, margin:'0 0 12px', paddingBottom:8,
         borderBottom:`1px solid ${c.border}`}}>{title}</h2>
       <div style={{fontSize:14, color:c.text2, lineHeight:1.8}}>{children}</div>
@@ -23,7 +23,7 @@ export default function Terminos() {
   const navigate = useNavigate()
   return (
     <div style={{minHeight:'100vh', background:c.bg, padding:'0 0 60px',
-      fontFamily:"'Inter',sans-serif"}}>
+      fontFamily:"'Geist',sans-serif"}}>
       {/* Header */}
       <div style={{background:'rgba(30,41,59,0.9)', borderBottom:`1px solid ${c.border}`,
         padding:'16px 24px', display:'flex', alignItems:'center', gap:16,
@@ -34,7 +34,7 @@ export default function Terminos() {
           ← Volver
         </button>
         <div style={{flex:1, textAlign:'center'}}>
-          <span style={{fontFamily:"'Sora',sans-serif", fontWeight:700,
+          <span style={{fontFamily:"'Geist',sans-serif", fontWeight:700,
             color:c.text, fontSize:16}}>Términos y Condiciones</span>
         </div>
         <div style={{fontSize:12, color:c.muted}}>v{VERSION_LEGAL}</div>
@@ -46,7 +46,7 @@ export default function Terminos() {
           borderRadius:14, padding:'20px 24px', marginBottom:40}}>
           <div style={{fontSize:12, fontWeight:700, textTransform:'uppercase',
             letterSpacing:1.5, color:c.pri, marginBottom:6}}>Documento legal</div>
-          <h1 style={{fontFamily:"'Sora',sans-serif", fontSize:24, fontWeight:800,
+          <h1 style={{fontFamily:"'Geist',sans-serif", fontSize:24, fontWeight:800,
             color:c.text, margin:'0 0 6px'}}>Términos y Condiciones de Uso</h1>
           <p style={{fontSize:13, color:c.muted, margin:0}}>
             Versión {VERSION_LEGAL} · Vigente desde {FECHA_LEGAL} · {SITIO}
@@ -148,7 +148,7 @@ export default function Terminos() {
         {/* Contacto */}
         <div style={{background:c.surf, border:`1px solid ${c.border}`, borderRadius:14,
           padding:'24px', marginTop:40}}>
-          <h3 style={{fontFamily:"'Sora',sans-serif", fontSize:16, fontWeight:700,
+          <h3 style={{fontFamily:"'Geist',sans-serif", fontSize:16, fontWeight:700,
             color:c.text, margin:'0 0 16px'}}>Contacto legal</h3>
           <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12}}>
             {[['Legal', EMAILS.legal],['Soporte', EMAILS.soporte],['Privacidad', EMAILS.privacidad]].map(([l,e])=>(

@@ -268,7 +268,7 @@ export default function PortalMiembro() {
   ]
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-2)', fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-2)', fontFamily: "-apple-system, BlinkMacSystemFont, 'Geist', sans-serif" }}>
       {/* Header */}
       <div style={{ background: 'linear-gradient(135deg,var(--text),var(--primary-hover))', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 100 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

@@ -77,7 +77,7 @@ function FaqItem({ q, a }) {
 export default function FAQ() {
   const navigate = useNavigate()
   return (
-    <div style={{minHeight:'100vh', background:c.bg, padding:'0 0 60px', fontFamily:"'Inter',sans-serif"}}>
+    <div style={{minHeight:'100vh', background:c.bg, padding:'0 0 60px', fontFamily:"'Geist',sans-serif"}}>
       <div style={{background:'rgba(30,41,59,0.9)', borderBottom:`1px solid ${c.border}`,
         padding:'16px 24px', display:'flex', alignItems:'center', gap:16,
         position:'sticky', top:0, zIndex:10, backdropFilter:'blur(12px)'}}>
@@ -86,7 +86,7 @@ export default function FAQ() {
           ← Volver
         </button>
         <div style={{flex:1, textAlign:'center'}}>
-          <span style={{fontFamily:"'Sora',sans-serif", fontWeight:700, color:c.text, fontSize:16}}>
+          <span style={{fontFamily:"'Geist',sans-serif", fontWeight:700, color:c.text, fontSize:16}}>
             Preguntas frecuentes
           </span>
         </div>
@@ -95,7 +95,7 @@ export default function FAQ() {
 
       <div style={{maxWidth:720, margin:'0 auto', padding:'40px 24px'}}>
         <div style={{marginBottom:40}}>
-          <h1 style={{fontFamily:"'Sora',sans-serif", fontSize:28, fontWeight:800,
+          <h1 style={{fontFamily:"'Geist',sans-serif", fontSize:28, fontWeight:800,
             color:c.text, margin:'0 0 8px'}}>¿En qué podemos ayudarte?</h1>
           <p style={{fontSize:15, color:c.muted}}>
             Respuestas a las preguntas más frecuentes sobre Church System.
@@ -115,7 +115,7 @@ export default function FAQ() {
 
         {/* Contacto */}
         <div style={{background:c.surf, border:`1px solid ${c.border}`, borderRadius:14, padding:'28px'}}>
-          <h3 style={{fontFamily:"'Sora',sans-serif", fontSize:18, fontWeight:700,
+          <h3 style={{fontFamily:"'Geist',sans-serif", fontSize:18, fontWeight:700,
             color:c.text, margin:'0 0 6px'}}>¿No encontraste lo que buscabas?</h3>
           <p style={{fontSize:14, color:c.muted, marginBottom:20}}>
             Escribinos directamente. Te respondemos a la brevedad.

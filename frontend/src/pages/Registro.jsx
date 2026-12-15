@@ -445,7 +445,7 @@ export default function Registro() {
       minHeight:'100vh', display:'flex', flexDirection:'column',
       alignItems:'center', justifyContent:'center',
       background:c.bg, padding:'24px 16px', position:'relative', overflow:'hidden',
-      fontFamily:"'Inter','Sora',sans-serif",
+      fontFamily:"'Geist','Geist',sans-serif",
     }}>
       {/* Orbs */}
       <div style={{position:'fixed', width:500, height:500, borderRadius:'50%',
@@ -474,7 +474,7 @@ export default function Registro() {
             <div style={{textAlign:'center', marginBottom:32}}>
               <div style={{fontSize:12, fontWeight:700, textTransform:'uppercase',
                 letterSpacing:2, color:c.pri, marginBottom:8}}>{t('stepCounter')}</div>
-              <h2 style={{fontFamily:"'Sora',sans-serif", fontSize:26, fontWeight:800,
+              <h2 style={{fontFamily:"'Geist',sans-serif", fontSize:26, fontWeight:800,
                 color:c.text, margin:'0 0 6px'}}>{t('choosePlan')}</h2>
               <p style={{fontSize:14, color:c.muted}}>
                 {lang === 'pt'
@@ -572,10 +572,10 @@ export default function Registro() {
                             padding:'2px 10px', borderRadius:100,
                           }}>{t('selected')}</div>
                         )}
-                        <div style={{fontFamily:"'Sora',sans-serif", fontSize:15, fontWeight:800,
+                        <div style={{fontFamily:"'Geist',sans-serif", fontSize:15, fontWeight:800,
                           color: sel ? c.priL : c.text, marginBottom:4}}>{planName(plan)}</div>
                         <div style={{
-                          fontFamily:"'Sora',sans-serif", fontSize:26, fontWeight:800,
+                          fontFamily:"'Geist',sans-serif", fontSize:26, fontWeight:800,
                           color: sel ? c.pri : c.text2, marginBottom:4,
                         }}>
                           {plan.free ? '0' : `${currencyFor(plan)} ${priceFor(plan)}`}<span style={{fontSize:12, fontWeight:400, color:c.muted}}>{plan.free ? '' : t('perMonth')}</span>
@@ -895,7 +895,7 @@ export default function Registro() {
               display:'flex', alignItems:'center', justifyContent:'center',
               fontSize:40,
             }}>OK</div>
-            <h2 style={{fontFamily:"'Sora',sans-serif", fontSize:24, fontWeight:800,
+            <h2 style={{fontFamily:"'Geist',sans-serif", fontSize:24, fontWeight:800,
               color:c.text, margin:'0 0 8px'}}>
               {t('accountCreated')}
             </h2>
