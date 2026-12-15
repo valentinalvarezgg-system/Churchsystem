@@ -8,7 +8,7 @@ import { makeI18n } from '../lib/i18n.js'
 import { useOrientation } from '../hooks/useOrientation.js'
 
 const MSG_I18N = {
-  es: { title:'Mensajería', notConfigured:'sin configurar',
+  es: { title:'Mensajería', notConfigured:'sin configurar', channelOff:'Este canal no está configurado. Configuralo para poder enviar.',
         tabSend:'Enviar', tabTemplates:'Plantillas', tabHistory:'Historial',
         tabSegment:'Segmentar',
         loadingMsg:'Cargando mensajería...', noMessages:'Sin mensajes aún',
@@ -33,7 +33,7 @@ const MSG_I18N = {
         delTemplate:'¿Eliminar plantilla?', delTemplateMsg:'Esta plantilla será eliminada permanentemente.',
         confirmSendTitle:'¿Enviar mensaje masivo?', confirmSendMsg:'Se enviará a todos los destinatarios seleccionados.',
   },
-  pt: { title:'Mensagens', notConfigured:'sem configuração',
+  pt: { title:'Mensagens', notConfigured:'sem configuração', channelOff:'Este canal não está configurado. Configure-o para poder enviar.',
         tabSend:'Enviar', tabTemplates:'Templates', tabHistory:'Histórico',
         tabSegment:'Segmentar',
         loadingMsg:'Carregando mensagens...', noMessages:'Sem mensagens ainda',
@@ -58,7 +58,7 @@ const MSG_I18N = {
         delTemplate:'Excluir template?', delTemplateMsg:'Este template será excluído permanentemente.',
         confirmSendTitle:'Enviar mensagem em massa?', confirmSendMsg:'Será enviado para todos os destinatários selecionados.',
   },
-  en: { title:'Messaging', notConfigured:'not configured',
+  en: { title:'Messaging', notConfigured:'not configured', channelOff:'This channel is not set up. Set it up to be able to send.',
         tabSend:'Send', tabTemplates:'Templates', tabHistory:'History',
         tabSegment:'Segment',
         loadingMsg:'Loading messaging...', noMessages:'No messages yet',
@@ -477,6 +477,10 @@ export default function Mensajes() {
   const todasPlantillas = [...PLANTILLAS_DEFAULT, ...plantillas]
   const twOk  = config.twilio_configurado
   const emlOk = config.email_configurado
+  // WhatsApp vale por Twilio o por la conexión Meta: sin ninguno de los dos,
+  // el botón de envío se deshabilita con aviso (no se intenta y falla).
+  const waOk = twOk || !!config.whatsapp_cloud_configurado
+  const canalOk = form.tipo === 'WHATSAPP' ? waOk : emlOk
 
   const badgeColor = (ok) => ok
     ? { background: 'var(--c-success-bg)', color: 'var(--c-success)' }
@@ -489,8 +493,8 @@ export default function Mensajes() {
           <div>
             <h1 className="page-title"><Icons.Messages /> {t('title')}</h1>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3, display: 'flex', gap: 10 }}>
-              <span style={{ ...badgeColor(twOk), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
-                WhatsApp {twOk ? 'OK' : `Advertencia ${t('notConfigured')}`}
+              <span style={{ ...badgeColor(waOk), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
+                WhatsApp {waOk ? 'OK' : `Advertencia ${t('notConfigured')}`}
               </span>
               <span style={{ ...badgeColor(emlOk), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
                 Email {emlOk ? 'OK' : `Advertencia ${t('notConfigured')}`}
@@ -537,7 +541,7 @@ export default function Mensajes() {
                   <div className="form-group">
                     <label>{t('channel')}</label>
                     <select name="tipo" className="form-input" value={form.tipo} onChange={e => f('tipo', e.target.value)}>
-                      <option value="WHATSAPP"><Icons.CheckIn /> WhatsApp{!twOk ? ' (sin config)' : ''}</option>
+                      <option value="WHATSAPP"><Icons.CheckIn /> WhatsApp{!waOk ? ' (sin config)' : ''}</option>
                       <option value="EMAIL">Email Email{!emlOk ? ' (sin config)' : ''}</option>
                     </select>
                   </div>
@@ -600,9 +604,12 @@ export default function Mensajes() {
                   </div>
                 )}
 
-                <button type="submit" className="btn btn-primary" disabled={sending}>
+                <button type="submit" className="btn btn-primary" disabled={sending || !canalOk}>
                   {sending ? t('sending') : form.modo === 'individual' ? t('sendMsg') : `${t('sendToAll')} (${contarDestinatarios()})`}
                 </button>
+                {!canalOk && (
+                  <p style={{ fontSize: 12, color: 'var(--c-warning)', marginTop: 8 }}>{t('channelOff')}</p>
+                )}
               </form>
             </div>
 

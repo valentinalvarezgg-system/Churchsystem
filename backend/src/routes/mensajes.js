@@ -73,8 +73,13 @@ async function enviarWhatsApp(cfg, destino, texto) {
 
 async function enviarEmail(cfg, destinatario, asunto, html, texto) {
   const key = cfg.resend_key || process.env.RESEND_API_KEY
-  const from = cfg.email_from || process.env.EMAIL_FROM || 'no-reply@churchsystem.com.ar'
   const iglesia = cfg.nombre_iglesia || 'Church System'
+  // Normalizar el remitente: si el valor ya trae formato "Nombre <email>",
+  // reutilizarlo tal cual; si viene anidado o sucio, quedarse con la dirección.
+  const fromRaw = String(cfg.email_from || process.env.EMAIL_FROM || 'no-reply@churchsystem.com.ar').trim()
+  const emailAddr = fromRaw.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0] || 'no-reply@churchsystem.com.ar'
+  const nombreRemitente = String(iglesia).replace(/[<>\n\r]/g, '').trim() || 'Church System'
+  const from = `${nombreRemitente} <${emailAddr}>`
 
   if (!key) return { demo: true }
 
@@ -86,7 +91,7 @@ async function enviarEmail(cfg, destinatario, asunto, html, texto) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: `${iglesia} <${from}>`,
+      from,
       to: [destinatario],
       subject: asunto,
       html: html || `<p>${texto}</p>`,
@@ -100,7 +105,7 @@ async function enviarEmail(cfg, destinatario, asunto, html, texto) {
 
 function buildEmailHTML(cfg, nombre, mensaje) {
   const iglesia = cfg.nombre_iglesia || 'Church System'
-  const color = cfg.color_primario || '#2563EB'
+  const color = cfg.color_primario || '#3E5A3F'
   return `<!DOCTYPE html>
 <html lang="es">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
