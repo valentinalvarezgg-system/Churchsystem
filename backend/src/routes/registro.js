@@ -8,6 +8,7 @@ import { effectivePlanDetail } from '../middlewares/plan.js'
 import { sendNotificationEmail, sendSystemEmail, buildSystemEmail } from '../lib/email.js'
 import { issueSession } from '../lib/sessions.js'
 import { isDisponible } from './promo-codes.js'
+import { upsertTenantConfig } from '../lib/tenant-config.js'
 
 const router = Router()
 
@@ -65,13 +66,17 @@ export async function crearCuentaHandler(req, res) {
     iglesiaToken = '',   // soporte para unirse a iglesia existente
   } = req.body || {}
 
-  if (!nombreIglesia?.trim() && !iglesiaToken?.trim()) {
+  const nombreIglesiaTrim = String(nombreIglesia || '').trim()
+  if (!nombreIglesiaTrim && !iglesiaToken?.trim()) {
     return res.status(400).json({ error: 'Nombre de iglesia requerido' })
+  }
+  if (!iglesiaToken?.trim() && (nombreIglesiaTrim.length < 2 || nombreIglesiaTrim.length > 80)) {
+    return res.status(400).json({ error: 'Escribí el nombre de la iglesia (entre 2 y 80 caracteres).' })
   }
   if (!email?.trim()) return res.status(400).json({ error: 'Email requerido' })
   if (!password || password.length < 8) return res.status(400).json({ error: 'Contraseña mínimo 8 caracteres' })
 
-  const tenantId = tenantSlug(nombreIglesia || nombre || 'iglesia')
+  const tenantId = tenantSlug(nombreIglesiaTrim || nombre || 'iglesia')
 
   try {
     const exists = await pgOne('SELECT id FROM "User" WHERE lower("email")=lower($1) LIMIT 1', [email.trim().toLowerCase()])
@@ -104,7 +109,7 @@ export async function crearCuentaHandler(req, res) {
     } else {
       const iglesia = await pgOne(
         'INSERT INTO "Iglesia" ("nombre","token","createdAt","updatedAt") VALUES ($1,$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP) RETURNING id, token',
-        [nombreIglesia.trim(), randomToken()]
+        [nombreIglesiaTrim, randomToken()]
       )
       iglesiaId = iglesia.id
       iglesiaTokenOut = iglesia.token
@@ -120,20 +125,13 @@ export async function crearCuentaHandler(req, res) {
         `UPDATE "Iglesia" SET trial_hasta = NOW() + INTERVAL '30 days', "updatedAt"=CURRENT_TIMESTAMP WHERE id=$1`,
         [iglesiaId]
       )
-      for (const [k, v] of [
-        ['trial_inicio', new Date().toISOString().slice(0, 10)],
-        ['trial_fin', trialFin],
-        ['onboarding_plan', selectedPlanKey],
-        ['onboarding_billing_confirmed', '0'],
-        ['setup_completado', '0'],
-      ]) {
-        await pgExec(
-          `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-           VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-           ON CONFLICT ("iglesiaId","clave") DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-          [iglesiaId, k, v]
-        )
-      }
+      await upsertTenantConfig(iglesiaId, {
+        trial_inicio: new Date().toISOString().slice(0, 10),
+        trial_fin: trialFin,
+        onboarding_plan: selectedPlanKey,
+        onboarding_billing_confirmed: '0',
+        setup_completado: '0',
+      })
     }
 
     // Asientos: al sumarse a una iglesia existente por token, vale el límite
@@ -179,7 +177,7 @@ export async function crearCuentaHandler(req, res) {
         price.currency,
         selectedIdioma,
         String(telefono || '').trim(),
-        (iglesiaCreada ? nombreIglesia?.trim() : '') || '',
+        (iglesiaCreada ? nombreIglesiaTrim : '') || '',
         promoCode?.code || '',
         Number(promoCode?.descuento_porcentaje || 0),
         Number(promoCode?.duracion_meses || 0),

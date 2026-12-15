@@ -292,16 +292,42 @@ router.post('/contact-mail-smoke', requireAuth, requireRol('PASTOR_GENERAL'), wr
 router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res) => {
   const changed = []
   const iglesiaId = req.user.iglesiaId || null
+  // Nombre de iglesia: fuente de verdad es Configuracion; Iglesia.nombre es espejo
+  // (GodMode y listados leen Iglesia.nombre). Vacío/espacios: ignorar, nunca pisar.
+  let nombreIglesiaSync = null
+  if ('nombre_iglesia' in (req.body || {})) {
+    const raw = req.body.nombre_iglesia
+    if (raw !== '' && raw !== null && raw !== undefined) {
+      const trimmed = String(raw).trim()
+      if (trimmed.length === 1 || trimmed.length > 80) {
+        return res.status(400).json({ error: 'Escribí el nombre de la iglesia (entre 2 y 80 caracteres).' })
+      }
+      if (trimmed.length >= 2) nombreIglesiaSync = trimmed
+    }
+  }
   for (const [key, val] of Object.entries(req.body || {})) {
     if (!ALLOWED.includes(key) || val === '' || val === null || val === undefined) continue
-    await pgExec(
-      `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
-       VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-       ON CONFLICT ("iglesiaId","clave")
-       DO UPDATE SET "valor"=EXCLUDED."valor","updatedAt"=CURRENT_TIMESTAMP`,
-      [iglesiaId, key, String(val)]
+    if (key === 'nombre_iglesia' && nombreIglesiaSync === null) continue
+    const valorGuardar = key === 'nombre_iglesia' ? nombreIglesiaSync : String(val)
+    // UPDATE primero: no depender de UNIQUE(iglesiaId,clave) (ausente en DBs frescas/CI)
+    const upd = await pgExec(
+      `UPDATE "Configuracion" SET "valor"=$3,"updatedAt"=CURRENT_TIMESTAMP WHERE "iglesiaId"=$1 AND clave=$2`,
+      [iglesiaId, key, valorGuardar]
     )
+    if (!upd.rowCount) {
+      await pgExec(
+        `INSERT INTO "Configuracion" ("iglesiaId","clave","valor","createdAt","updatedAt")
+         VALUES ($1,$2,$3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+        [iglesiaId, key, valorGuardar]
+      )
+    }
     changed.push(key)
+  }
+  if (nombreIglesiaSync !== null && iglesiaId && changed.includes('nombre_iglesia')) {
+    await pgExec(
+      `UPDATE "Iglesia" SET "nombre"=$2, "updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$1 AND "deletedAt" IS NULL`,
+      [iglesiaId, nombreIglesiaSync]
+    )
   }
 
   const sync = {

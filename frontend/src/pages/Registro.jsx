@@ -44,6 +44,7 @@ const REG_I18N = {
     continueWith:'Continuar con', aPlan:'un plan', already:'¿Ya tenés cuenta?', signIn:'Ingresar',
     selectedPlan:'Plan seleccionado', change:'Cambiar', quickSignup:'Registrate rápido con', emailOption:'o con email',
     firstName:'Nombre *', lastName:'Apellido', email:'Email *', password:'Contraseña * (mín. 8)',
+    churchName:'Nombre de la iglesia *', churchNamePh:'Ej.: Iglesia Bautista Central', churchNameLen:'El nombre de la iglesia debe tener entre 2 y 80 caracteres.',
     confirmPassword:'Confirmar contraseña *', churchCode:'Código de iglesia (opcional)',
     churchHelp:'Pedíselo al pastor. Lo podés agregar después desde Mi Perfil.',
     noCharge:'Sin cobro durante 30 días', afterTrial:'Después del período de prueba se cobra',
@@ -69,6 +70,7 @@ const REG_I18N = {
     continueWith:'Continuar com', aPlan:'um plano', already:'Já tem conta?', signIn:'Entrar',
     selectedPlan:'Plano selecionado', change:'Alterar', quickSignup:'Cadastre-se rápido com', emailOption:'ou com email',
     firstName:'Nome *', lastName:'Sobrenome', email:'Email *', password:'Senha * (mín. 8)',
+    churchName:'Nome da igreja *', churchNamePh:'Ex.: Igreja Batista Central', churchNameLen:'O nome da igreja deve ter entre 2 e 80 caracteres.',
     confirmPassword:'Confirmar senha *', churchCode:'Código da igreja (opcional)',
     churchHelp:'Peça ao pastor. Você também pode adicionar depois em Meu Perfil.',
     noCharge:'Sem cobrança por 30 dias', afterTrial:'Depois do período de teste será cobrado',
@@ -94,6 +96,7 @@ const REG_I18N = {
     continueWith:'Continue with', aPlan:'a plan', already:'Already have an account?', signIn:'Sign in',
     selectedPlan:'Selected plan', change:'Change', quickSignup:'Sign up quickly with', emailOption:'or with email',
     firstName:'First name *', lastName:'Last name', email:'Email *', password:'Password * (min. 8)',
+    churchName:'Church name *', churchNamePh:'E.g.: Central Baptist Church', churchNameLen:'Church name must be between 2 and 80 characters.',
     confirmPassword:'Confirm password *', churchCode:'Church code (optional)',
     churchHelp:'Ask your pastor. You can also add it later from My Profile.',
     noCharge:'No charge for 30 days', afterTrial:'After the trial period you will be charged',
@@ -262,7 +265,7 @@ export default function Registro() {
   const [showPass, setShowPass]   = useState(false)
   const [showPass2, setShowPass2] = useState(false)
   const [aceptoTerminos, setAceptoTerminos] = useState(false)
-  const [form, setForm]           = useState({ nombre:'', apellido:'', email:'', password:'', confirmar:'', iglesiaToken:'' })
+  const [form, setForm]           = useState({ nombre:'', apellido:'', email:'', password:'', confirmar:'', iglesiaToken:'', nombreIglesia:'' })
   const f = (k,v) => setForm(p=>({...p,[k]:v}))
 
   function clearOAuthParams() {
@@ -359,9 +362,12 @@ export default function Registro() {
     const msg = REG_I18N[lang] || REG_I18N.es
     if (form.password !== form.confirmar) { toast.error(msg.passwordMismatch); return }
     if (form.password.length < 8) { toast.error(msg.passwordMin); return }
+    if (!form.iglesiaToken) {
+      const n = form.nombreIglesia.trim()
+      if (n.length < 2 || n.length > 80) { toast.error(msg.churchNameLen); return }
+    }
     setLoading(true)
     try {
-      const IGLESIA_DEFAULT = { es: 'Mi Iglesia', pt: 'Minha Igreja', en: 'My Church' }
       const res = await apiFetch('/registro/crear', { method:'POST', body:JSON.stringify({
         nombre: form.nombre,
         apellido: form.apellido,
@@ -373,7 +379,7 @@ export default function Registro() {
         lang,
         promo: promo || undefined,
         iglesiaToken: form.iglesiaToken || undefined,
-        nombreIglesia: form.iglesiaToken ? undefined : (IGLESIA_DEFAULT[lang] || 'Mi Iglesia'),
+        nombreIglesia: form.iglesiaToken ? undefined : form.nombreIglesia.trim(),
       })})
       if (res?.token) {
         setAuthToken(res.token); setRefreshToken(res.refreshToken)
@@ -689,6 +695,20 @@ export default function Registro() {
                     onBlur={e=>e.target.style.borderColor=c.border}/>
                 </div>
               </div>
+              {!form.iglesiaToken && (
+                <div>
+                  <label style={label}>{t('churchName')}</label>
+                  <input
+                    name="churchName"
+                    autoComplete="organization"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
+                    type="text" required minLength={2} maxLength={80} value={form.nombreIglesia} placeholder={t('churchNamePh')}
+                    style={inp} onChange={e=>f('nombreIglesia',e.target.value)}
+                    onFocus={e=>e.target.style.borderColor=c.pri}
+                    onBlur={e=>e.target.style.borderColor=c.border}/>
+                </div>
+              )}
               <div>
                 <label style={label}>{t('email')}</label>
                 <input

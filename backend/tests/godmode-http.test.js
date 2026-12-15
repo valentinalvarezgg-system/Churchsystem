@@ -27,6 +27,7 @@ let owner = null
 let normal = null
 let iglesiaIds = []
 let tenantId = null
+let dupIds = []
 const PASS = 'TestGodMode123!'
 
 async function seedUser(email, rol, plan, esSuperadmin, iglesiaId, rolId) {
@@ -90,6 +91,12 @@ before(async () => {
   const tenant = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('GodMode Test Tenant',$1,NOW()) RETURNING id`, [`GMTEST-${ts}`])
   iglesiaIds = [root.id, tenant.id]
   tenantId = tenant.id
+
+  // Dos iglesias homónimas: el tag #id de GodMode las distingue en la UI.
+  const dup1 = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('Mi Iglesia',$1,NOW()) RETURNING id`, [`DUP1-${ts}`])
+  const dup2 = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('Mi Iglesia',$1,NOW()) RETURNING id`, [`DUP2-${ts}`])
+  dupIds = [dup1.id, dup2.id]
+  iglesiaIds.push(dup1.id, dup2.id)
 
   owner = { ...(await seedUser(`owner-${ts}@test.local`, 'GODMODE', 'GODMODE', true, root.id, rolIdBase)), email: `owner-${ts}@test.local` }
   normal = { ...(await seedUser(`normal-${ts}@test.local`, 'PASTOR_GENERAL', 'STARTER', false, tenant.id, rolIdBase)), email: `normal-${ts}@test.local` }
@@ -289,4 +296,39 @@ test('recap de acceso: stats, alertas, tickets graves e ingresos recientes', { s
 
   const sinToken = await fetch(`${baseUrl}/godmode/recap`)
   assert.equal(sinToken.status, 401)
+})
+
+test('tag #id: overview distingue iglesias homónimas; recap y audit-log resuelven iglesiaId', { skip: !hasDb }, async () => {
+  const jwt = (await import('jsonwebtoken')).default
+  const row = await pg.pgOne(`SELECT id, email, rol, plan, "iglesiaId" FROM "User" WHERE id=$1`, [owner.id])
+  const token = jwt.sign({ id: row.id, email: row.email, rol: row.rol, nombre: 'Tag Test', plan: row.plan, iglesiaId: row.iglesiaId }, process.env.JWT_SECRET, { expiresIn: '10m' })
+  const H = { Authorization: `Bearer ${token}` }
+
+  const overview = await (await fetch(`${baseUrl}/godmode/overview`, { headers: H })).json()
+  const dups = (overview.billing || []).filter(b => b.iglesia === 'Mi Iglesia' && dupIds.includes(Number(b.iglesiaId)))
+  assert.equal(dups.length, 2)
+  assert.notEqual(dups[0].iglesiaId, dups[1].iglesiaId)
+
+  const recap = await (await fetch(`${baseUrl}/godmode/recap`, { headers: H })).json()
+  assert.ok(recap.altas.every(a => 'iglesiaId' in a))
+  assert.ok(recap.altas.some(a => Number(a.iglesiaId) === tenantId))
+  assert.ok(recap.ingresos.every(g => 'iglesiaId' in g))
+
+  // Primera llamada: ensureGodModeSchema crea la tabla.
+  await fetch(`${baseUrl}/godmode/audit-log`, { headers: H })
+  await pg.pgExec(
+    `INSERT INTO godmode_audit (usuario_id, accion, detalle, ip) VALUES ($1,'TEST_TAG',$2::jsonb,'')`,
+    [owner.id, JSON.stringify({ iglesiaId: tenantId })]
+  )
+  await pg.pgExec(
+    `INSERT INTO godmode_audit (usuario_id, accion, detalle, ip) VALUES ($1,'TEST_TAG',$2::jsonb,'')`,
+    [owner.id, JSON.stringify({ otro: 1 })]
+  )
+  const audit = await (await fetch(`${baseUrl}/godmode/audit-log`, { headers: H })).json()
+  const tagItems = (audit.items || []).filter(a => a.accion === 'TEST_TAG')
+  const conIglesia = tagItems.find(a => Number(a.iglesiaId) === tenantId)
+  assert.ok(conIglesia)
+  assert.equal(conIglesia.iglesia, 'GodMode Test Tenant')
+  const sinIglesia = tagItems.find(a => a.iglesiaId === null)
+  assert.ok(sinIglesia)
 })

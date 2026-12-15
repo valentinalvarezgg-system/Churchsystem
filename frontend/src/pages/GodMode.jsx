@@ -68,6 +68,14 @@ function Kpi({ label, value }) {
   )
 }
 
+// Nombre de iglesia + #id siempre visible: dos iglesias pueden llamarse igual.
+function IglesiaTag({ nombre, id }) {
+  const name = String(nombre || '').trim() || '—'
+  if (!id) return <>{name}</>
+  return <>{name}<br /><span style={{ color: 'var(--text-muted)', fontSize: 12 }}>#{id}</span></>
+}
+const opcionIglesia = (b) => `${String(b?.iglesia || '').trim() || '—'} (#${b?.iglesiaId})`
+
 export default function GodMode() {
   const navigate = useNavigate()
   const [data, setData] = useState(null)
@@ -212,9 +220,14 @@ export default function GodMode() {
   }
 
   const planDe = (id, actual) => planSel[id] || actual || 'PRO'
-  const iglesias = (data?.billing || []).filter(b =>
-    !q.trim() || String(b.iglesia || '').toLowerCase().includes(q.trim().toLowerCase())
-  )
+  const iglesias = (data?.billing || []).filter(b => {
+    const needle = q.trim().toLowerCase()
+    if (!needle) return true
+    const byName = String(b.iglesia || '').toLowerCase().includes(needle)
+    const digits = needle.replace(/^#/, '')
+    const byId = /^\d+$/.test(digits) && String(b.iglesiaId ?? '').includes(digits)
+    return byName || byId
+  })
   const planesIglesia = PLANES
     .map(p => ({ p, n: (data?.billing || []).filter(b => (b.plan || '') === p).length }))
     .filter(x => x.n > 0)
@@ -314,7 +327,7 @@ export default function GodMode() {
                     {(recap.ticketsGraves || []).length === 0
                       ? <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin tickets ALTA abiertos.</p>
                       : recap.ticketsGraves.map(t => (
-                        <div key={t.id} style={{ fontSize: 13, padding: '4px 0' }}><b>#{t.id}</b> {t.iglesia || ''} — {String(t.detalle || '').slice(0, 80)}</div>
+                        <div key={t.id} style={{ fontSize: 13, padding: '4px 0' }}><b>#{t.id}</b> <IglesiaTag nombre={t.iglesia} id={t.iglesiaId} /> — {String(t.detalle || '').slice(0, 80)}</div>
                       ))}
                   </div>
                   <div>
@@ -322,13 +335,13 @@ export default function GodMode() {
                     {(recap.ingresos || []).length === 0
                       ? <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin ingresos registrados.</p>
                       : recap.ingresos.map((g, i) => (
-                        <div key={i} style={{ fontSize: 13, padding: '4px 0' }}>{g.usuario || '—'} · {g.iglesia || '—'} · {g.createdAt ? String(g.createdAt).slice(0, 16).replace('T', ' ') : ''}</div>
+                        <div key={i} style={{ fontSize: 13, padding: '4px 0' }}>{g.usuario || '—'} · <IglesiaTag nombre={g.iglesia} id={g.iglesiaId} /> · {g.createdAt ? String(g.createdAt).slice(0, 16).replace('T', ' ') : ''}</div>
                       ))}
                     {(recap.altas || []).length > 0 && (
                       <>
                         <h4 style={{ margin: '10px 0 6px' }}>Altas esta semana</h4>
                         {recap.altas.map((a, i) => (
-                          <div key={i} style={{ fontSize: 13, padding: '4px 0' }}>{a.nombre || a.email} · {a.iglesia || '—'} · {fecha(a.createdAt)}</div>
+                          <div key={i} style={{ fontSize: 13, padding: '4px 0' }}>{a.nombre || a.email} · <IglesiaTag nombre={a.iglesia} id={a.iglesiaId} /> · {fecha(a.createdAt)}</div>
                         ))}
                       </>
                     )}
@@ -377,7 +390,7 @@ export default function GodMode() {
                 </tr></thead><tbody>
                   {pendientes.map(t => (
                     <tr key={t.iglesiaId}>
-                      <td>{t.iglesia || `#${t.iglesiaId}`}</td>
+                      <td><IglesiaTag nombre={t.iglesia} id={t.iglesiaId} /></td>
                       <td>
                         <select className="form-input" style={{ minWidth: 130 }} value={planDe(t.iglesiaId, t.plan)}
                           onChange={e => setPlanSel(prev => ({ ...prev, [t.iglesiaId]: e.target.value }))}>
@@ -409,7 +422,7 @@ export default function GodMode() {
                   ))}
                 </div>
               )}
-              <input className="form-input" style={{ maxWidth: 320, marginBottom: 12 }} placeholder="Buscar iglesia…"
+              <input className="form-input" style={{ maxWidth: 320, marginBottom: 12 }} placeholder="Buscar iglesia o #id…"
                 value={q} onChange={e => setQ(e.target.value)} />
               {iglesias.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sin iglesias para mostrar.</p>
@@ -419,7 +432,7 @@ export default function GodMode() {
                 </tr></thead><tbody>
                   {iglesias.map(ig => (
                     <tr key={ig.iglesiaId}>
-                      <td>{ig.iglesia || `#${ig.iglesiaId}`}</td>
+                      <td><IglesiaTag nombre={ig.iglesia} id={ig.iglesiaId} /></td>
                       <td>{fecha(ig.createdAt)}</td>
                       <td>
                         <select className="form-input" style={{ minWidth: 130 }} value={planDe(ig.iglesiaId, ig.plan)}
@@ -466,7 +479,7 @@ export default function GodMode() {
                 <select className="form-input" style={{ minWidth: 180 }} value={uIglesia} onChange={e => setUIglesia(e.target.value)}>
                   <option value="">Todas las iglesias</option>
                   {(data.billing || []).map(b => (
-                    <option key={b.iglesiaId} value={b.iglesiaId}>{b.iglesia || `#${b.iglesiaId}`}</option>
+                    <option key={b.iglesiaId} value={b.iglesiaId}>{opcionIglesia(b)}</option>
                   ))}
                 </select>
               </div>
@@ -479,7 +492,7 @@ export default function GodMode() {
                   {usuarios.map(u => (
                     <tr key={u.id}>
                       <td>{u.nombre || '—'}<br /><span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{u.email}</span></td>
-                      <td>{u.iglesia || '—'}</td>
+                      <td><IglesiaTag nombre={u.iglesia} id={u.iglesiaId} /></td>
                       <td>{u.rol}</td>
                       <td>{u.plan || '—'}</td>
                       <td>{fecha(u.createdAt)}</td>
@@ -530,7 +543,7 @@ export default function GodMode() {
                   <th>Iglesia</th><th>Último pago</th>
                 </tr></thead><tbody>
                   {(data.recentPayments || []).map((p, i) => (
-                    <tr key={i}><td>{p.iglesia || `#${p.iglesiaId ?? p.iglesiaid}`}</td><td>{p.ultimoPago || '—'}</td></tr>
+                    <tr key={i}><td><IglesiaTag nombre={p.iglesia} id={p.iglesiaId ?? p.iglesiaid} /></td><td>{p.ultimoPago || '—'}</td></tr>
                   ))}
                 </tbody></table></div>
               )}
@@ -543,7 +556,7 @@ export default function GodMode() {
                 </tr></thead><tbody>
                   {(data.suscripciones || []).map(s => (
                     <tr key={s.id}>
-                      <td>{s.iglesia || `#${s.iglesia_id}`}</td><td>{s.plan}</td><td>{s.estado}</td>
+                      <td><IglesiaTag nombre={s.iglesia} id={s.iglesia_id} /></td><td>{s.plan}</td><td>{s.estado}</td>
                       <td>{s.monto_ars ? `$${s.monto_ars}` : s.monto_usd ? `US$${s.monto_usd}` : '—'}</td>
                       <td>{fecha(s.proximo_cobro_at)}</td>
                     </tr>
@@ -639,7 +652,7 @@ export default function GodMode() {
                 </tr></thead><tbody>
                   {ticketsFiltrados.map(t => (
                     <tr key={t.id}>
-                      <td>{t.id}</td><td>{t.iglesia || `#${t.iglesiaId}`}</td><td>{t.categoria}</td><td>{t.urgencia}</td>
+                      <td>{t.id}</td><td><IglesiaTag nombre={t.iglesia} id={t.iglesiaId} /></td><td>{t.categoria}</td><td>{t.urgencia}</td>
                       <td>{String(t.detalle || '').slice(0, 90)}</td><td>{t.estado}</td><td>{fecha(t.createdAt)}</td>
                     </tr>
                   ))}
@@ -707,7 +720,7 @@ export default function GodMode() {
                       <td>{a.creado_at ? String(a.creado_at).slice(0, 16).replace('T', ' ') : '—'}</td>
                       <td>{a.email || `#${a.usuario_id}`}</td>
                       <td>{a.accion}</td>
-                      <td>{JSON.stringify(a.detalle || {}).slice(0, 120)}</td>
+                      <td>{JSON.stringify(a.detalle || {}).slice(0, 120)}{a.iglesiaId ? <><br /><IglesiaTag nombre={a.iglesia} id={a.iglesiaId} /></> : null}</td>
                     </tr>
                   ))}
                 </tbody></table></div>
@@ -726,7 +739,7 @@ export default function GodMode() {
                 <select className="form-input" style={{ minWidth: 180 }} value={actIglesia} onChange={e => setActIglesia(e.target.value)}>
                   <option value="">Todas las iglesias</option>
                   {(data.billing || []).map(b => (
-                    <option key={b.iglesiaId} value={b.iglesiaId}>{b.iglesia || `#${b.iglesiaId}`}</option>
+                    <option key={b.iglesiaId} value={b.iglesiaId}>{opcionIglesia(b)}</option>
                   ))}
                 </select>
                 <select className="form-input" style={{ minWidth: 150 }} value={actRango} onChange={e => setActRango(e.target.value)}>
@@ -749,7 +762,7 @@ export default function GodMode() {
                   {actividadFiltrada.map(a => (
                     <tr key={a.id}>
                       <td>{a.createdAt ? String(a.createdAt).slice(0, 16).replace('T', ' ') : '—'}</td>
-                      <td>{a.iglesia || '—'}</td>
+                      <td><IglesiaTag nombre={a.iglesia} id={a.iglesiaId} /></td>
                       <td>{a.usuario || '—'}</td>
                       <td>{a.action}</td>
                       <td>{a.entity || '—'}</td>
@@ -762,7 +775,7 @@ export default function GodMode() {
             <div className={`card${collapsed.has('oauth') ? ' gm-collapsed' : ''}`} id="oauth" style={{ scrollMarginTop: 16 }}>
               {cardHead('oauth', 'Cuentas OAuth vinculadas')}
               <div className="table-wrap"><table><thead><tr><th>Email</th><th>Iglesia</th><th>Proveedor</th></tr></thead><tbody>
-                {(data.oauthAccounts || []).slice(0, 20).map(r => <tr key={r.id}><td>{r.email}</td><td>{r.iglesia || '—'}</td><td>{r.oauth_provider}</td></tr>)}
+                {(data.oauthAccounts || []).slice(0, 20).map(r => <tr key={r.id}><td>{r.email}</td><td><IglesiaTag nombre={r.iglesia} id={r.iglesiaId} /></td><td>{r.oauth_provider}</td></tr>)}
               </tbody></table></div>
             </div>
           </div>

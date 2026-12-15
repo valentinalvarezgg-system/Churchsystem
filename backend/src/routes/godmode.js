@@ -166,7 +166,8 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
   ])
 
   const paidChurchIds = new Set(payments.map(p => Number(p.iglesiaid || p.iglesiaId)).filter(Boolean))
-  const allChurchRows = await pgMany('SELECT "id","nombre","createdAt" FROM "Iglesia" WHERE "deletedAt" IS NULL ORDER BY "createdAt" DESC LIMIT 100')
+  // shortcut: tope 1000 sin paginar; si se supera, paginar billing
+  const allChurchRows = await pgMany('SELECT "id","nombre","createdAt" FROM "Iglesia" WHERE "deletedAt" IS NULL ORDER BY "createdAt" DESC LIMIT 1000')
   const cfgRows = await pgMany(
     `SELECT "iglesiaId", clave, valor FROM "Configuracion"
       WHERE clave IN ('plan','suscripcion_vence','suscripcion_activa')`
@@ -423,7 +424,7 @@ router.get('/recap', ...gdProtect, async (_req, res) => {
         ORDER BY t.id DESC LIMIT 5`
     ).catch(() => []),
     pgMany(
-      `SELECT a."createdAt", u.email AS usuario, i."nombre" AS iglesia
+      `SELECT a."createdAt", a."iglesiaId", u.email AS usuario, i."nombre" AS iglesia
          FROM "AuditLog" a
          LEFT JOIN "User" u ON u.id = a."userId"
          LEFT JOIN "Iglesia" i ON i.id = a."iglesiaId"
@@ -431,7 +432,7 @@ router.get('/recap', ...gdProtect, async (_req, res) => {
         ORDER BY a.id DESC LIMIT 5`
     ).catch(() => []),
     pgMany(
-      `SELECT u.nombre, u.email, u."createdAt", i."nombre" AS iglesia
+      `SELECT u.nombre, u.email, u."createdAt", u."iglesiaId", i."nombre" AS iglesia
          FROM "User" u LEFT JOIN "Iglesia" i ON i.id = u."iglesiaId"
         WHERE u."deletedAt" IS NULL AND u."createdAt" >= NOW() - INTERVAL '7 days'
         ORDER BY u.id DESC LIMIT 5`
@@ -485,9 +486,14 @@ router.post('/mail-test', ...gdProtect, async (req, res) => {
 router.get('/audit-log', ...gdProtect, async (_req, res) => {
   await ensureGodModeSchema()
   const rows = await pgMany(
-    `SELECT a.id, a.usuario_id, u.email, a.accion, a.detalle, a.ip, a.creado_at
+    `SELECT a.id, a.usuario_id, u.email, a.accion, a.detalle, a.ip, a.creado_at,
+            i."nombre" AS iglesia,
+            CASE WHEN a.detalle->>'iglesiaId' ~ '^[0-9]+$'
+                 THEN (a.detalle->>'iglesiaId')::int END AS "iglesiaId"
        FROM godmode_audit a
        LEFT JOIN "User" u ON u.id = a.usuario_id
+       LEFT JOIN "Iglesia" i ON i.id = CASE WHEN a.detalle->>'iglesiaId' ~ '^[0-9]+$'
+                 THEN (a.detalle->>'iglesiaId')::int END
       ORDER BY a.creado_at DESC
       LIMIT 200`
   ).catch(() => [])

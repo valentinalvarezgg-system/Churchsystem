@@ -1,6 +1,30 @@
 # BITÁCORA — Church System
 ---
 
+## Iglesias homónimas en GodMode: tag #id siempre visible + nombre sincronizado y obligatorio — 2026-12-15
+
+**Estado actual:** GodMode distingue iglesias con el mismo nombre (el tag `#id` se ve siempre junto al nombre en todas las secciones, selects y buscador) y la causa raíz quedó cerrada: el nombre real elegido en el wizard ahora se espeja a `"Iglesia".nombre` al guardar, el registro público exige nombre real (2–80) y ya no nacen iglesias genéricas por la web. Backfill aplicado en producción (3 iglesias renombradas desde Configuracion; queda 1 genérica sin wizard, distinguible por su `#id`).
+
+### Diagnóstico
+- `"Iglesia".nombre` se fijaba al crear (casi siempre el genérico `'Mi Iglesia'` que mandaba el front de registro, o el hardcodeado de OAuth) y **nunca se actualizaba**: no existía ningún `UPDATE "Iglesia" SET nombre` — el nombre real vivía solo en `Configuracion.nombre_iglesia`. GodMode leía la tabla (stale) en casi todas las secciones; solo Transferencias leía Config. Dos altas web = dos "Mi Iglesia" indistinguibles, con acciones destructivas (suspender/cambiar plan) sobre la fila equivocada.
+
+### Cambios aplicados
+- Backend: `PUT /config` valida `nombre_iglesia` (trim, 2–80; vacío/espacios se ignora sin pisar nada) y tras escribir Config espeja a `"Iglesia".nombre` — la escritura a Configuración pasó al patrón UPDATE-primero (sin depender de la UNIQUE). `POST /registro/crear` exige 2–80 sin token (con token el nombre no aplica) y guarda recortado; el alias deprecado `/auth/registro` ya no inyecta `'Mi Iglesia'` (sin nombre ni token → 400). Las claves de trial del registro usan `upsertTenantConfig`. `godmode.js`: recap `ingresos`/`altas` ahora traen `iglesiaId`, auditoría resuelve nombre+id con JOIN guardado (regex antes del cast), billing `LIMIT 100→1000` (shortcut comentado, sin paginación).
+- Frontend: helper `IglesiaTag` (nombre + línea atenuada `#id`) aplicado en Recap, Transferencias, Iglesias, Usuarios, Pagos, Suscripciones MP, Tickets, Actividad, OAuth y Auditoría; selects de filtro con sufijo `(#id)`; buscador de Iglesias matchea también por `#id`/dígitos. `Registro.jsx`: campo real «Nombre de la iglesia» (i18n es/pt/en) que **desaparece si hay token válido** (sin fricción falsa), validación espejo 2–80 y payload sin el genérico. SW `v91→v92`.
+- Script `scripts/backfill-iglesia-nombre.mjs`: idempotente, dry-run por defecto, `--apply` para escribir; solo copia Config→Iglesia donde hoy hay genérico y Config tiene nombre real válido. CHECK `btrim(nombre)<>''` diferido (decisión del blueprint: medición dio `vacios=0`, entra como follow-up manual si se quiere).
+
+### Verificación
+- Medición read-only previa en prod: 12 iglesias — pob. a (genérica con nombre real en Config) 3, pob. b (sin wizard) 1, pob. c 8, vacíos 0, 2 grupos duplicados. Dry-run del script coincidió (pob_a=3; total 13 al momento de aplicar por un alta nueva).
+- Tests: nuevo `config-sync-http` (7 casos: espejo recortado, espacios no pisa, largo 2–80, PUT sin la clave, registro con/sin token, alias sin genérico) + extensión de `godmode-http` (overview con dos homónimas, recap con `iglesiaId`, JOIN de auditoría). Suite backend completa **61/61** en Postgres efímero fresco (condiciones CI; en DB reutilizada los `ALTER … ADD COLUMN` defensivos del setup nuevo evitan el choque de schemas entre archivos). `pnpm build` OK (chunks GodMode/Registro con el tag y el campo nuevos).
+- Producción: backup fresco (`backup-local.sh` OK local+R2) → 4 archivos backend con `.pre-iglesiatag.bak` + `dist` por rsync + restart (`/health` 200 local y público, chunk GodMode nuevo servido 200) → backfill `--apply`: 3 filas actualizadas, `pob_a_copiar=0` (total 13: a=0, b=1, c=12, vacíos=0) → probe `POST /registro/crear` con nombre de 1 carácter → 400 «entre 2 y 80» en vivo (sin crear nada).
+
+### Pendiente / notas
+- La 1 iglesia de pob. b sigue genérica hasta que su pastor complete el wizard (el sync de `PUT /config` lo corrige solo); mientras tanto GodMode la muestra como `Mi Iglesia #<id>`.
+- `LIMIT 1000` sin paginar en billing (shortcut): `kpis.totalChurches` viene de un COUNT aparte, la discrepancia sería visible si se supera.
+- OAuth sigue creando con placeholder interno `'Mi Iglesia'` (no hay nombre disponible al crear); el wizard + sync lo corrigen al guardar. El `CHECK` de nombre no-vacío en DB queda para follow-up tras esta tanda.
+
+---
+
 ## ON CONFLICT (iglesiaId,clave) eliminado de todo el runtime + schema suscripciones auto-reparable — 2026-12-15
 
 **Estado actual:** corregida la causa raíz de los CI rojos encadenados (tests colgados 300s en Postgres efímero). Dos defectos de la misma familia: (1) el patrón `INSERT … ON CONFLICT ("iglesiaId","clave")` explotaba en DBs sin esa UNIQUE — ya quedaba latente en 17 sitios de 9 archivos además de los dos helpers ya corregidos; (2) `ensureSubscriptionSchema()` no completaba una tabla `suscripciones` mínima preexistente (la del fixture de `auth-http`), así que `getBillingEstadoSummary` explotaba con `column "estado" does not exist` y los handlers async sin wrap dejaban requests colgadas (Express 4).

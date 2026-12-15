@@ -196,7 +196,7 @@ router.post('/registro', async (req, res, next) => {
   res.set('Deprecation', 'version="v2"')
   res.set('Link', '</registro/crear>; rel="successor-version"')
   // Normalizar campos viejos al schema canónico de /registro/crear
-  req.body.nombreIglesia = req.body.nombreIglesia || req.body.iglesia || 'Mi Iglesia'
+  req.body.nombreIglesia = req.body.nombreIglesia || req.body.iglesia || ''
   req.body.country  = req.body.country  || req.body.pais   || 'AR'
   req.body.currency = req.body.currency || req.body.divisa  || ''
   req.body.lang     = req.body.lang     || req.body.idioma  || ''
