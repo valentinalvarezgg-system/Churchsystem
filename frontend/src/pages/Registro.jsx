@@ -36,7 +36,7 @@ const REG_I18N = {
     oauthOk:'Cuenta creada correctamente', oauthMissing:'OAuth no configurado para este dominio', oauthError:'No pudimos completar el acceso con este proveedor. Intentá nuevamente o usá email.', oauthExpired:'La sesión OAuth expiró en el navegador. Volvé a tocar Google o Apple.', oauthNoToken:'El proveedor no devolvió token. Revisá la configuración OAuth del dominio.',
     passwordMismatch:'Las contraseñas no coinciden', passwordMin:'Mínimo 8 caracteres',
     createError:'Error al crear la cuenta', choosePlanToast:'Elegí un plan para continuar',
-    stepCounter:'Paso 1 de 3', choosePlan:'Elegí tu plan',
+    stepCounter:'Paso 1 de 4', choosePlan:'Elegí tu plan',
     chooseSub:'Podés cambiarlo cuando quieras · Todos incluyen 30 días de prueba gratis',
     country:'País', currency:'Divisa', language:'Idioma', invitation:'Invitación',
     popular:'Más popular', selected:'OK Seleccionado', perMonth:'/mes',
@@ -61,7 +61,7 @@ const REG_I18N = {
     oauthOk:'Conta criada com sucesso', oauthMissing:'OAuth não está configurado para este domínio', oauthError:'Não foi possível concluir o acesso com este provedor. Tente novamente ou use email.', oauthExpired:'A sessão OAuth expirou no navegador. Toque novamente em Google ou Apple.', oauthNoToken:'O provedor não devolveu token. Revise a configuração OAuth do domínio.',
     passwordMismatch:'As senhas não coincidem', passwordMin:'Mínimo de 8 caracteres',
     createError:'Erro ao criar a conta', choosePlanToast:'Escolha um plano para continuar',
-    stepCounter:'Passo 1 de 3', choosePlan:'Escolha seu plano',
+    stepCounter:'Passo 1 de 4', choosePlan:'Escolha seu plano',
     chooseSub:'Você pode mudar quando quiser · Todos incluem 30 dias de teste grátis',
     country:'País', currency:'Moeda', language:'Idioma', invitation:'Convite',
     popular:'Mais popular', selected:'OK Selecionado', perMonth:'/mês',
@@ -86,7 +86,7 @@ const REG_I18N = {
     oauthOk:'Account created successfully', oauthMissing:'OAuth is not configured for this domain', oauthError:'We could not complete sign in with this provider. Try again or use email.', oauthExpired:'The OAuth session expired in the browser. Tap Google or Apple again.', oauthNoToken:'The provider did not return a token. Check the domain OAuth configuration.',
     passwordMismatch:'Passwords do not match', passwordMin:'Minimum 8 characters',
     createError:'Error creating account', choosePlanToast:'Choose a plan to continue',
-    stepCounter:'Step 1 of 3', choosePlan:'Choose your plan',
+    stepCounter:'Step 1 of 4', choosePlan:'Choose your plan',
     chooseSub:'You can change it anytime · All plans include a 30-day free trial',
     country:'Country', currency:'Currency', language:'Language', invitation:'Invitation',
     popular:'Most popular', selected:'OK Selected', perMonth:'/mo',
@@ -413,7 +413,7 @@ export default function Registro() {
   const planActual = availablePlans.find(p=>p.key === planSel) || availablePlans.find(p => p.key === 'PRO') || availablePlans[0]
   const leadershipPlans = availablePlans.filter(plan => plan.audience === 'individual' || plan.audience === 'leadership')
   const churchPlans = availablePlans.filter(plan => plan.audience === 'church')
-  const priceFor = plan => Number(plan?.price ?? 0)
+  const priceFor = plan => Number(plan?.price ?? 0).toLocaleString('es-AR')
   const currencyFor = plan => plan?.currency || currency
   const messages = REG_I18N[lang] || REG_I18N.es
   const t = key => messages[key] || REG_I18N.es[key] || key
@@ -803,6 +803,19 @@ export default function Registro() {
                 </div>
               </div>
 
+              {/* Checkbox legal (arriba de los botones: es lo que habilita el submit) */}
+              <label style={{display:'flex', alignItems:'flex-start', gap:10, cursor:'pointer'}}>
+                <input type="checkbox" checked={aceptoTerminos} onChange={e=>setAceptoTerminos(e.target.checked)}
+                  style={{marginTop:2, accentColor:c.pri, flexShrink:0, width:16, height:16}}/>
+                <span style={{fontSize:12, color:c.muted, lineHeight:1.5}}>
+                  {t('acceptA')}{' '}
+                  <a href="terminos" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('terms')}</a>,
+                  {' '}{t('privacyJoin')}{' '}
+                  <a href="privacidad" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('privacy')}</a>
+                  {' '}{t('cookies')}
+                </span>
+              </label>
+
               <div style={{display:'flex', gap:10}}>
                 <button type="button" onClick={()=>setPaso(0)}
                   style={{flex:1, padding:'13px', fontSize:14, fontWeight:600,
@@ -819,19 +832,6 @@ export default function Registro() {
                       : t('createFree')}
                 </button>
               </div>
-
-              {/* Checkbox legal */}
-              <label style={{display:'flex', alignItems:'flex-start', gap:10, cursor:'pointer', marginTop:4}}>
-                <input type="checkbox" checked={aceptoTerminos} onChange={e=>setAceptoTerminos(e.target.checked)}
-                  style={{marginTop:2, accentColor:c.pri, flexShrink:0, width:16, height:16}}/>
-                <span style={{fontSize:12, color:c.muted, lineHeight:1.5}}>
-                  {t('acceptA')}{' '}
-                  <a href="terminos" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('terms')}</a>,
-                  {' '}{t('privacyJoin')}{' '}
-                  <a href="privacidad" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('privacy')}</a>
-                  {' '}{t('cookies')}
-                </span>
-              </label>
 
               {/* Aviso organización */}
               <div style={{fontSize:11, color:c.muted, lineHeight:1.6, padding:'10px 12px',

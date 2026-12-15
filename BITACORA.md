@@ -1,6 +1,27 @@
 # BITÁCORA — Church System
 ---
 
+## Audit wizard de registro: la sección «Facturación» de Ivan era caché vieja; 3 fixes en el flujo actual — 2026-12-15
+
+**Estado actual:** auditado el wizard de creación de cuenta a pedido de Valentín (video de Ivan Franco Gómez trabado en un paso «2 Facturación» que **ya no existe en el código actual**). El flujo vigente se probó end-to-end en producción y funciona (Plan → Cuenta → Verificar email con código enviado); Ivan estaba en una versión cacheada por el service worker. Se corrigieron 3 defectos reales del flujo actual.
+
+### Hallazgos
+- **El paso del video no existe en el código actual**: no hay ningún bloque «Facturación» en `Registro.jsx` (grep sin resultados); el wizard vigente es Plan → Cuenta → Verificar → Listo y se probó completo hasta el envío del código. La pantalla de Ivan es la versión anterior servida por caché vieja de su navegador (mismo patrón ya visto hoy): solución, hard reload.
+- **Submit deshabilitado sin explicación visible (percepción de «no se puede proseguir»)**: el botón «Crear cuenta gratis» nace deshabilitado hasta tildar los TyC, pero el checkbox estaba **debajo** de la fila de botones — fuera de vista en pantallas chicas se veía solo el botón gris sin contexto.
+- **Contador inconsistente**: el encabezado decía «PASO 1 DE 3» pero el stepper tiene 4 pasos (Plan/Cuenta/Verificar/Listo) en es/pt/en.
+- **Precios sin separador de miles** en las cards del paso 1 (`ARS 46800/mes` vs `46.800` en Configuración): mismo `priceFor` alimenta badge y texto post-trial.
+- Sin bug (verificado): preselección `?plan=max` funciona (normalize + «OK Seleccionado»), botón Cambiar y OAuth están fuera del `<form>` (no disparan submit), Apple/Google manejan errores de retorno con toast, y el alta crea cuenta + sesión + trial y avanza a verificación.
+
+### Cambios aplicados
+- `Registro.jsx`: checkbox de TyC **antes** de la fila de botones; `stepCounter` → «…de 4» en los 3 idiomas; `priceFor` formatea con `toLocaleString('es-AR')` en los 3 usos. SW `v90→v91`. Sin cambios de backend.
+
+### Verificación
+- E2E en producción con cuenta de prueba temporal (creada y **eliminada** al terminar: user/iglesia/AuditLog/config): paso 1 con `?plan=max` muestra «PASO 1 DE 4» y `ARS 14.400`; continuar → form de cuenta; completar + tildar términos → botón habilitado; submit → paso Verificar con código de 6 dígitos enviado y countdown de reenvío.
+- Post-fix en vivo: contador «PASO 1 DE 4», precio `ARS 14.400`, checkbox por encima del submit (medido por bounding boxes en el navegador).
+- No verificado: la recepción real del código en una casilla real (el dominio de prueba era `@test.local`; el envío por Resend está probado desde el soporte).
+
+---
+
 ## Downgrade de plan en Suscripción + grilla legible — 2026-12-15
 
 **Estado actual:** desde la sección Suscripción ya se puede **bajar de plan**: a Free con confirmación inline (inmediato, avisando que se pierde el plan pago sin esperar al vencimiento) y a un pago menor por el checkout del método elegido. La grilla de planes ya no se rompe en dos líneas y el método por defecto es uno utilizable hoy.
