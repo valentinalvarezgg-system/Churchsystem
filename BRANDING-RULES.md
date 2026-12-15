@@ -25,7 +25,7 @@
 
 ## 2. Color — paleta violeta de marca
 
-Encabezado del sistema (`index.css`, líneas 1–16): *«Paleta violeta · Inter + Sora ·
+Encabezado del sistema (`index.css`, líneas 1–16): *«Paleta violeta · Geist ·
 Radios premium · Aire visual»*.
 
 ### Primario
@@ -89,7 +89,7 @@ Definidas en `index.css` («Forma y transición — Tahoe inspired», bloque glo
 
 ## 4. Tipografía y espaciado
 
-- **Fuentes:** `--font: 'Inter', …` para texto; `--font-title: 'Sora', 'Inter', …`
+- **Fuentes:** `--font: 'Geist', …` para texto; `--font-title: 'Geist', …`
   para títulos.
 - **Escala de texto** (`theme.css`): `--text-xs: 11px` · `label: 12px` · `sm: 13px` · `md: 14px` ·
   `lg: 16px` · `xl: 20px` · `2xl: 28px`.
@@ -141,8 +141,8 @@ blanco/oscuro con gradiente azul-violeta.
 - **En la app React** se usa un único componente, `BrandLogo.jsx`
   (`BrandMark`), igual en claro y oscuro: **no** usar los SVG estáticos
   light/dark en header/sidebar. El wordmark se compone con variables CSS:
-  «Church» en Sora 800 (`var(--font-title)` / `var(--text)`) y «System» en
-  Inter 400 (`var(--font)` / `var(--text-2)`), así se adapta solo al tema.
+  «Church» en Geist 800 (`var(--font-title)` / `var(--text)`) y «System» en
+  Geist 400 (`var(--font)` / `var(--text-2)`), así se adapta solo al tema.
   En pantallas siempre oscuras (piloto Tahoe de Login/Registro) se pasan
   colores explícitos por props (`textColor`/`subtitleColor`).
 - **Archivos fuente** (`frontend/public/`): `church-system-icon.svg`
