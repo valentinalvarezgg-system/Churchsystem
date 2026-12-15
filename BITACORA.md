@@ -39,6 +39,15 @@
 
 ---
 
+## Nota operativa: no borrar assets viejos del dist al deployar (schede aperte → chunk 404 → 500) — 2026-12-15
+
+**Estado actual:** diagnosticado el 500 en `/app/godmode` de Valentín: no era el servidor (logs con 200 en login/chunk/index) ni el código nuevo — su pestaña abierta desde antes de los despliegues de hoy tenía el JS viejo en memoria y al navegar pedía el chunk lazy de GodMode con el hash anterior, ya borrado del servidor por el `rsync --delete` del dist. El ErrorBoundary tradujo ese 404 de chunk a la pantalla 500. Verificado: con sesión owner fresca la página renderiza completa (sidebar + recap); la sesión de diagnóstico fue revocada y el archivo temporal eliminado.
+
+### Cambio operativo (sin código)
+- Los despliegues del `frontend/dist` al mirror ya **no** usan `--delete` sobre los assets con hash: el `index.html` nuevo apunta a los chunks nuevos, pero los viejos quedan servidos para pestañas abiertas. Limpieza manual periódica de assets con más de ~30 días (no automática en cada deploy).
+
+---
+
 ## Auditoría antislop de estilos (solo propuestas, sin cambios de código) — 2026-12-15
 
 **Estado actual:** a pedido de Valentín, auditoría read-only con antislop (modo DURING de sesión, alcance solo `church-system-alpha`: `frontend/src` + `landing/`) contra `BRANDING-RULES.md` (sistema Tahoe vigente, que cumple como dirección para R-37). No se modificó código ni se hizo commit/push: quedan 9 propuestas numeradas en el chat, pendientes de aprobación por número. Verificación por grep (sin build, sin cambios): em dashes en JSX 178 líneas (prosa en `BugReporter.jsx`, `BannerTrial.jsx`, `Comunicados.jsx`, `Analytics.jsx`; el resto son placeholders de valor vacío y comentarios), `alert(`/`confirm(` 0, gradientes 58 y `backdrop-filter` 27 líneas, hex hardcodeados en JSX/JS 560 ocurrencias (`PortalMiembro.jsx` 50 líneas, `MinisterioDetalle.jsx` 41, `CheckIn.jsx` 28), `style={{` 2699 líneas con `fontSize` numérico fuera de escala (12px ×314; 8/9/10px ×59), divs clicables 52 (en su mayoría overlays de modal/sidebar, legítimos; el resto son navegaciones y cards sin teclado), `outline:none` 4 sitios, banners de comentario `───`/`====` 171 líneas. Positivos: `borderRadius` px hardcodeado solo 5, `<img>` 16 en total con alt presente salvo el QR de `CheckIn.jsx:428`.
