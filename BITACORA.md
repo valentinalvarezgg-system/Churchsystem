@@ -4,6 +4,28 @@
 
 ---
 
+## Seguridad de pagos/auth: bypass Apple cerrado, webhooks reconciliados y fallback de plan sin regalos — 2026-12-15
+
+**Estado actual:** cerrados los hallazgos de la lane de seguridad de la orquestación (1 crítico, 2 altos, 4 medios y 3 bajos de la lista). El bypass de Apple era explotable hoy mismo: `POST /oauth/apple/callback` aceptaba un `id_token` armado por el cliente sin verificar firma alguna.
+
+### Cambios aplicados
+- **CRITICAL — Apple ID token:** verificación RS256 contra JWKS de Apple (`iss`/`aud`/`alg` estrictos, caché 1h); todo token no verificable → `oauth_failed`. La identidad OAuth externa ya **no se vincula** a cuentas superadmin (guarda en `findOrCreateOAuthUser` y en la rama local de Google, antes del UPDATE que pisaba `oauth_id`).
+- **HIGH — webhook legacy de Mercado Pago (`/mp/webhook`):** firmado fail-closed ahora (con secret configurado se exige `?secret=`/header `x-webhook-secret`; sin secret en producción → 503), dedup por `mp_last_webhook_payment_id` (un replay ya no extiende el vencimiento), reconciliación de monto/moneda contra precio de lista menos promo del `external_reference`, `data.id` validado `/^\d+$/` antes de interpolarlo en la API, e `X-Idempotency-Key` UUID (antes `Date.now()`, colisionable).
+- **HIGH — fallback de plan regalado:** `effectivePlanDetail` con iglesia presente ya no cae al plan elegido en el signup (sin trial/suscripción/gracia → STARTER; con suscripción/gracia sin plan en config → STARTER). Registrarse eligiendo MAX ya no otorga MAX para siempre tras el trial. Sin `iglesiaId` (root/superadmin) se conserva el plan del JWT.
+- **MEDIUM — Stripe webhook:** orden seguro (firma → proceso → 200; errores de proceso devuelven 500 para reintento), exige `payment_status==='paid'`, reconcilia monto/moneda contra lo **congelado al crear la sesión** (`stripe_expected_amount/currency`), dedup por `payment_intent`, y limpia `stripe_session_id` al activar. Se conserva la observabilidad 3DS/SCA existente.
+- **MEDIUM — PayPal captura:** valida **antes** de capturar (lee la orden, exige `APPROVED`, compara monto contra `paypal_expected_amount` congelado al crearla); si no calza, no captura ni activa. El ajuste de monto ya no se recalcula con promo vigente al momento de capturar.
+- **MEDIUM — GodMode overview:** `resend_key` sale enmascarada (`[configured]`), nunca el valor.
+- **MEDIUM — Webhook PayPal de suscripciones:** reconcilia `plan_id` y último monto contra la API de PayPal y la fila guardada antes de activar (error de verificación → 500, sin activar).
+- **LOW — sesiones tras promoción a superadmin:** el refresh revoca y rechaza sesiones cuyo scope no es `GODMODE` si el usuario hoy es superadmin; el login de GodMode etiqueta su sesión `scope='GODMODE'`; `consumeOAuthBridge` rechaza superadmins. **Webhook MP de suscripciones:** verifica que el usuario del `external_reference` pertenezca a la iglesia indicada antes de guardar/activar.
+- Tests estáticos de seguridad actualizados al flujo nuevo de captura (validar antes de capturar es más estricto que el patrón anterior que exigían).
+
+### Verificación
+- Suites en DB real: comprobante 3/3 · godmode 7/7 · auth 4/4 · promo 2/2 · fase1 (dentro de corrida 30/32 con los 2 estáticos viejos) · security **14/14** tras actualizar aserciones al flujo pre-captura. `node --check` en los 8 archivos backend tocados.
+- Producción (mirror: 8 archivos + restart, `/health` OK): Apple con token forjado → 302 `apple_not_configured` (Apple aún no configurado en prod; con config, el camino de firma JWKS es el que rechaza); webhook legacy MP sin secret → **401**; Stripe sin secret configurado → **400** fail-closed.
+- Pendiente de menor: el secret de MP viaja en query `?secret=` de la `notification_url` (queda en logs de acceso de MP/proxy — endurecer a HMAC `x-signature` cuando se toque ese flujo) y el fail-closed-webhook solo-en-producción en staging sin secret (aceptado: en producción sí está exigido). El gate `es_superadmin` por request de GodMode quedó limpio en la revisión.
+
+---
+
 ## Estado actual
 
 - **Producto:** SaaS multi-tenant para iglesias (SPA React + Capacitor Android/iOS + edición desktop local). Versión vigente: ver footer. Remotos: `origin` + `churchsystem`, ambos pusheados.

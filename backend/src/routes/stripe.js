@@ -99,6 +99,8 @@ router.post('/crear-sesion', requireAuth, requireRol('PASTOR_GENERAL'), async (r
     await setCfg(req.user.iglesiaId, 'plan_pendiente', planKey)
     await setCfg(req.user.iglesiaId, 'checkout_reference', checkoutRef)
     await setCfg(req.user.iglesiaId, 'stripe_session_id', session.id)
+    await setCfg(req.user.iglesiaId, 'stripe_expected_amount', String(discount.amount))
+    await setCfg(req.user.iglesiaId, 'stripe_expected_currency', price.currency)
     await setCfg(req.user.iglesiaId, 'stripe_last_checkout_at', new Date().toISOString())
 
     res.json({
@@ -120,15 +122,14 @@ router.post('/crear-sesion', requireAuth, requireRol('PASTOR_GENERAL'), async (r
 // ── POST /stripe/webhook ──────────────────────────────────────────
 // Stripe llama este endpoint cuando el pago se completa
 router.post('/webhook', async (req, res) => {
-  // Fail-closed: si no hay webhook secret, no procesar eventos
+  // Fail-closed y en orden: firma primero, proceso, recién ahí el 200.
+  // (Ackear antes dejaba pagos sin activar y sin reintento de Stripe.)
   if (!STRIPE_WHK) {
     logger.warn('Stripe webhook recibido sin STRIPE_WEBHOOK_SECRET — ignorando')
     return res.status(400).json({ error: 'Webhook no configurado' })
   }
+  if (!STRIPE_SK) return res.status(503).json({ error: 'Stripe no configurado' })
 
-  res.sendStatus(200)
-
-  if (!STRIPE_SK) return
   const stripe = new Stripe(STRIPE_SK, { apiVersion: '2024-04-10' })
 
   let event
@@ -137,7 +138,7 @@ router.post('/webhook', async (req, res) => {
     event = stripe.webhooks.constructEvent(req.body, sig, STRIPE_WHK)
   } catch (err) {
     logger.warn({ err: err.message }, 'Stripe webhook signature error')
-    return
+    return res.status(400).json({ error: 'Invalid signature' })
   }
 
   // Observabilidad 3DS/SCA: un fallo de autenticación o una sesión expirada
@@ -145,18 +146,48 @@ router.post('/webhook', async (req, res) => {
   // pero quedan registrados para diagnóstico.
   if (event.type === 'payment_intent.authentication_failure' || event.type === 'checkout.session.expired') {
     logger.warn({ eventType: event.type, objectId: event.data?.object?.id || null }, 'Stripe: autenticación fallida o sesión expirada (sin activación)')
-    return
+    return res.status(200).json({ ok: true })
   }
 
-  if (event.type !== 'checkout.session.completed') return
+  if (event.type !== 'checkout.session.completed') return res.status(200).json({ ok: true })
 
   try {
     const session = event.data.object
     const { iglesiaId, userId, planKey } = session.metadata || {}
-    if (!iglesiaId || !planKey) return
+    if (!iglesiaId || !planKey) return res.status(200).json({ ok: true })
+
+    if (session.payment_status !== 'paid') {
+      logger.info({ sessionId: session.id, paymentStatus: session.payment_status }, 'Stripe webhook: sesión no pagada, ignorada')
+      return res.status(200).json({ ok: true })
+    }
 
     const resolvedPlan = normalizePlan(planKey)
-    if (!PLANES[resolvedPlan]) return
+    if (!PLANES[resolvedPlan]) return res.status(200).json({ ok: true })
+
+    const cfg = await getCfg(Number(iglesiaId))
+
+    // Dedup: este pago ya activó (un reenvío de Stripe no extiende el plan).
+    if (cfg.stripe_payment_id && session.payment_intent && cfg.stripe_payment_id === String(session.payment_intent)) {
+      logger.info({ sessionId: session.id }, 'Stripe webhook duplicado ignorado')
+      return res.status(200).json({ ok: true })
+    }
+
+    // Monto/moneda contra lo congelado al crear la sesión (fallback: lista menos promo del ref).
+    const monedaEsp0 = String(cfg.stripe_expected_currency || session.currency || 'USD').toUpperCase()
+    const precioLista = getPlanPrice(resolvedPlan, monedaEsp0)
+    const promoDelRef = String(session.metadata?.checkoutRef || '').split('|')[3] || ''
+    const promoSess = promoDelRef ? await getPromo(promoDelRef).catch(() => null) : null
+    const esperadoBase = cfg.stripe_expected_amount
+      ? Number(cfg.stripe_expected_amount)
+      : (promoSess ? applyDiscount(precioLista.amount, promoSess.descuento_porcentaje).amount : precioLista.amount)
+    const monedaEsp = String(cfg.stripe_expected_currency || precioLista.currency || session.currency || '').toUpperCase()
+    const monedaSes = String(session.currency || '').toUpperCase()
+    const ZERO_DECIMAL = ['CLP', 'COP', 'ARS', 'UYU', 'BRL']
+    const esperadoMinor = ZERO_DECIMAL.includes(monedaEsp) ? Math.round(esperadoBase) : Math.round(esperadoBase * 100)
+    if (monedaSes !== monedaEsp || Number(session.amount_total) !== esperadoMinor) {
+      logger.error({ iglesiaId, amountTotal: session.amount_total, monedaSes, esperadoMinor, monedaEsp }, 'Stripe webhook: monto/moneda no coincide — no se activa')
+      return res.status(200).json({ ok: true })
+    }
 
     const planInfo = PLANES[resolvedPlan]
     const vence = new Date()
@@ -170,6 +201,7 @@ router.post('/webhook', async (req, res) => {
       suscripcion_vence:  vence.toISOString().slice(0, 10),
       ultimo_pago:        new Date().toISOString().slice(0, 10),
       stripe_payment_id:  session.payment_intent || session.id,
+      stripe_session_id:  '',
       plan_pendiente:     '',
       metodo_pago:        'stripe',
     }
@@ -177,8 +209,10 @@ router.post('/webhook', async (req, res) => {
     await upsertTenantConfig(Number(iglesiaId), updates, { allowEmpty: true })
 
     logger.info({ plan: resolvedPlan, iglesiaId, userId, sessionId: session.id }, 'Stripe pago aprobado')
+    return res.status(200).json({ ok: true })
   } catch (err) {
     logger.error({ err: err.message }, 'Stripe webhook processing error')
+    return res.status(500).json({ error: 'Processing failed' })
   }
 })
 

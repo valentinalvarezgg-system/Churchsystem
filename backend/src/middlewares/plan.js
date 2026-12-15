@@ -62,7 +62,7 @@ export async function effectivePlanDetail(iglesiaId, userPlan) {
 
     // Suscripción paga vigente
     if (cfg.suscripcion_activa === '1' && cfg.suscripcion_vence && hoy <= cfg.suscripcion_vence) {
-      return { plan: resolvePlan(cfg.plan || userPlan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'suscripcion' }
+      return { plan: resolvePlan(cfg.plan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'suscripcion' }
     }
 
     // Gracia: buscar en tabla suscripciones
@@ -74,13 +74,15 @@ export async function effectivePlanDetail(iglesiaId, userPlan) {
         [iglesiaId]
       )
       if (sus.length > 0) {
-        return { plan: resolvePlan(sus[0].plan || userPlan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'gracia' }
+        return { plan: resolvePlan(sus[0].plan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'gracia' }
       }
     } catch { /* tabla puede no existir aún */ }
 
-    return { plan: fallback, enTrial: false, trialFin: cfg.trial_fin || null, source: 'jwt' }
+    // Con iglesia y sin trial/suscripción/gracia: NUNCA el plan elegido en el
+    // signup (User.plan se guarda antes de pagar; usarlo regala ese plan para siempre).
+    return { plan: 'STARTER', enTrial: false, trialFin: cfg.trial_fin || null, source: 'jwt' }
   } catch {
-    return { plan: fallback, enTrial: false, trialFin: null, source: 'jwt' }
+    return { plan: 'STARTER', enTrial: false, trialFin: null, source: 'jwt' }
   }
 }
 

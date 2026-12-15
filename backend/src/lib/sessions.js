@@ -202,6 +202,14 @@ export async function refreshSession(refreshToken) {
     throw Object.assign(new Error('Sesión inválida'), { code: 'SESION_INVALIDA' })
   }
 
+  // Puerta única del owner: una sesión común (pre-promoción o emitida por otra
+  // vía) no sobrevive por refresh si el usuario hoy es superadmin.
+  const usrSup = await pgOne(`SELECT es_superadmin FROM "User" WHERE id=$1 LIMIT 1`, [sesion.usuario_id]).catch(() => null)
+  if (usrSup && (usrSup.es_superadmin === true || usrSup.es_superadmin === 1 || usrSup.es_superadmin === '1') && sesion.scope !== 'GODMODE') {
+    await pgExec(`UPDATE sesiones_auth SET revocado_at=NOW() WHERE id=$1`, [sesion.id]).catch(() => {})
+    throw Object.assign(new Error('Sesión inválida'), { code: 'SESION_INVALIDA' })
+  }
+
   // Rotación: nuevo token, actualizar hash
   return rotateSessionById(sesion.id, tokenHash)
 }
@@ -293,6 +301,11 @@ export async function consumeOAuthBridge(bridgeToken, req, res = null) {
   )
   if (!user) {
     throw Object.assign(new Error('Usuario no encontrado'), { code: 'SESION_INVALIDA' })
+  }
+
+  // Puerta única del owner: el bridge OAuth tampoco entrega sesiones a superadmins.
+  if (user.es_superadmin === true || user.es_superadmin === 1 || user.es_superadmin === '1') {
+    throw Object.assign(new Error('Bridge OAuth inválido'), { code: 'OAUTH_BRIDGE_INVALID' })
   }
 
   // Consumir bridge atómicamente — si rowCount=0 otro request ganó la carrera (TOCTOU)

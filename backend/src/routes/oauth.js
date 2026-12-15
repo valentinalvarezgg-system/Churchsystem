@@ -87,10 +87,26 @@ function consumePkceVerifier(nonce) {
   return entry.verifier
 }
 
-function decodeJwtPayload(token = '') {
+const esSuperUser = (u) => u?.es_superadmin === true || u?.es_superadmin === 1 || u?.es_superadmin === '1'
+
+// Un id_token de Apple solo vale si su firma RS256 verifica contra las claves
+// públicas de Apple: decodificar sin verificar permitía forjar tokens con el
+// email de cualquier pastor (el client_id es público).
+let appleJwksCache = { keys: null, fetchedAt: 0 }
+async function verifyAppleIdToken(idToken, clientId) {
   try {
-    const payload = token.split('.')[1]
-    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
+    const header = JSON.parse(Buffer.from(String(idToken).split('.')[0] || '', 'base64url').toString('utf8'))
+    if (!header?.kid) return null
+    if (!appleJwksCache.keys || Date.now() - appleJwksCache.fetchedAt > 3600e3) {
+      const r = await fetch('https://appleid.apple.com/auth/keys')
+      if (!r.ok) return null
+      const j = await r.json()
+      appleJwksCache = { keys: j.keys || [], fetchedAt: Date.now() }
+    }
+    const jwk = appleJwksCache.keys.find(k => k.kid === header.kid)
+    if (!jwk) return null
+    const pub = crypto.createPublicKey({ key: jwk, format: 'jwk' })
+    return await jwt.verify(idToken, pub, { algorithms: ['RS256'], issuer: 'https://appleid.apple.com', audience: clientId })
   } catch {
     return null
   }
@@ -234,6 +250,9 @@ async function findOrCreateOAuthUser({ provider, providerId, email, nombre = '',
       actionUrl: `${frontUrl}/app`,
     }).catch(() => {})
   } else {
+    // Nunca vincular una identidad OAuth externa a un superadmin desde el
+    // callback (la sesión ya se bloquea después; el linking no debe ocurrir).
+    if (esSuperUser(user)) return { user, createdNow, blockedSuperadmin: true }
     await pgExec(
       'UPDATE "User" SET "emailVerificado"=$1, "oauth_provider"=$2, "oauth_id"=$3, "updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$4',
       [emailVerified ? true : !!user.emailVerificado, provider, providerId, user.id]
@@ -360,6 +379,7 @@ router.get('/google/callback', async (req, res) => {
       user = await pgOne('SELECT * FROM "User" WHERE "oauth_provider"=$1 AND "oauth_id"=$2 LIMIT 1', ['google', String(info.id)])
       if (!user) user = await pgOne('SELECT * FROM "User" WHERE lower("email")=lower($1) LIMIT 1', [info.email])
       if (!user) return res.redirect(`${front}/app/login?error=oauth_not_registered_local`)
+      if (esSuperUser(user)) return res.redirect(`${front}/app/login?error=oauth_failed`)
       if (String(user.oauth_provider || '') !== 'google' || String(user.oauth_id || '') !== String(info.id)) {
         await pgExec(
           'UPDATE "User" SET "emailVerificado"=$1, "oauth_provider"=$2, "oauth_id"=$3, "updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$4',
@@ -506,8 +526,8 @@ router.post('/apple/callback', async (req, res) => {
       }
     }
 
-    const info = decodeJwtPayload(idToken)
-    if (!info?.email || info.aud !== clientId)
+    const info = await verifyAppleIdToken(idToken, clientId)
+    if (!info?.email)
       return res.redirect(`${frontUrl}/app/login?error=oauth_failed`)
 
     const { user, createdNow } = await findOrCreateOAuthUser({

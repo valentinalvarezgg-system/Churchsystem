@@ -85,14 +85,17 @@ test('paypal.js: capturar NO confía en plan/iglesiaId del querystring', () => {
   assert.ok(codigo.includes("const [, igId, planKey] = refParts"), 'Debe extraer igId y planKey de ref')
   // Debe verificar orderId contra paypal_order_id guardado
   assert.ok(codigo.includes("'paypal_order_id'"), 'Debe verificar paypal_order_id')
-  assert.ok(codigo.includes('cfg.valor !== orderId'), 'Debe comparar orderId con el guardado')
+  assert.ok(codigo.includes('cfgOrder.valor !== orderId'), 'Debe comparar orderId con el guardado')
 })
 
 test('paypal.js: capturar reconcilia monto y moneda contra el plan antes de activar', () => {
   const codigo = leerArchivo('routes/paypal.js')
-  assert.ok(codigo.includes('capMoneda !== \'USD\''), 'Debe verificar moneda USD de la captura')
-  assert.ok(codigo.includes('Math.abs(capMonto - esperado) > 0.005'), 'Debe comparar monto capturado vs esperado')
-  assert.ok(codigo.includes('monto no coincide con el plan — no se activa'), 'Si el monto no coincide, no debe activar')
+  // El flujo valida la orden (GET) y su monto contra el esperado congelado al
+  // crearla ANTES de ejecutar la captura: nunca se captura para después rechazar.
+  assert.ok(codigo.includes('`/v2/checkout/orders/${orderId}`'), 'Debe leer la orden antes de capturar')
+  assert.ok(codigo.indexOf('`/v2/checkout/orders/${orderId}`') < codigo.indexOf('`/v2/checkout/orders/${orderId}/capture`'), 'Debe validar la orden antes de ejecutar la captura')
+  assert.ok(codigo.includes("'paypal_expected_amount'"), 'Debe comparar contra el monto congelado al crear la orden')
+  assert.ok(codigo.includes('no se captura'), 'Si el monto no coincide, no debe capturar ni activar')
 })
 
 test('stripe.js: fallos de autenticación 3DS se loguean sin activar el plan', () => {

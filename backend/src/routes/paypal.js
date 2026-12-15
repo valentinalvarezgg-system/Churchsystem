@@ -149,6 +149,7 @@ router.post('/crear-orden', requireAuth, requireRol('PASTOR_GENERAL'), async (re
     await setCfg(req.user.iglesiaId, 'plan_pendiente', planKey)
     await setCfg(req.user.iglesiaId, 'checkout_reference', checkoutRef)
     await setCfg(req.user.iglesiaId, 'paypal_order_id', order.id)
+    await setCfg(req.user.iglesiaId, 'paypal_expected_amount', String(discount.amount))
     await setCfg(req.user.iglesiaId, 'paypal_last_checkout_at', new Date().toISOString())
 
     res.json({
@@ -179,45 +180,50 @@ router.get('/capturar', async (req, res) => {
 
   try {
     const accessToken = await getAccessToken()
+
+    // Validar ANTES de capturar: ref iglesia/plan, orden guardada y monto
+    // congelado al crearla. (Capturar primero y rechazar después dejaba el
+    // dinero cobrado en PayPal sin activar el plan.)
+    const refParts = String(ref).split('|')
+    if (refParts.length < 3) {
+      logger.error({ ref, orderId }, 'PayPal capture: ref inválido')
+      return res.redirect(`${base}/app/configuracion?pago=error`)
+    }
+    const [, igId, planKey] = refParts
+    const churchId = Number(igId)
+    if (!churchId || !PLANES[planKey]) {
+      logger.error({ ref, orderId }, 'PayPal capture: iglesiaId o plan inválido en ref')
+      return res.redirect(`${base}/app/configuracion?pago=error`)
+    }
+    const cfgOrder = await pgOne(
+      'SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND "clave"=$2',
+      [churchId, 'paypal_order_id']
+    )
+    if (!cfgOrder || cfgOrder.valor !== orderId) {
+      logger.error({ orderId, expected: cfgOrder?.valor, churchId }, 'PayPal capture: orderId no coincide con checkout_reference')
+      return res.redirect(`${base}/app/configuracion?pago=error`)
+    }
+    const cfgMonto = await pgOne(
+      'SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND "clave"=$2',
+      [churchId, 'paypal_expected_amount']
+    ).catch(() => null)
+    const esperadoOrden = cfgMonto?.valor ? Number(cfgMonto.valor) : null
+
+    const orden = await ppRequest('GET', `/v2/checkout/orders/${orderId}`, null, accessToken)
+    if (orden?.status !== 'APPROVED') {
+      logger.warn({ status: orden?.status, orderId }, 'PayPal capture: orden no aprobada — no se captura')
+      return res.redirect(`${base}/app/configuracion?pago=pendiente`)
+    }
+    const puAmount = orden.purchase_units?.[0]?.amount
+    if (esperadoOrden != null && (String(puAmount?.currency_code || '') !== 'USD' || Math.abs(Number(puAmount?.value) - esperadoOrden) > 0.005)) {
+      logger.error({ orderId, churchId, planKey, montoOrden: puAmount?.value, moneda: puAmount?.currency_code, esperado: esperadoOrden }, 'PayPal capture: monto de la orden no coincide — no se captura')
+      return res.redirect(`${base}/app/configuracion?pago=error`)
+    }
+
     const capture = await ppRequest('POST', `/v2/checkout/orders/${orderId}/capture`, {}, accessToken)
 
     if (capture.status === 'COMPLETED') {
-      // Reconciliar contra el checkout_reference guardado en Configuracion
-      // El ref tiene formato: userId|iglesiaId|planKey|promo|timestamp
-      const refParts = String(ref).split('|')
-      if (refParts.length < 3) {
-        logger.error({ ref, orderId }, 'PayPal capture: ref inválido')
-        return res.redirect(`${base}/app/configuracion?pago=error`)
-      }
-      const [, igId, planKey] = refParts
-      const churchId = Number(igId)
-      if (!churchId || !PLANES[planKey]) {
-        logger.error({ ref, orderId }, 'PayPal capture: iglesiaId o plan inválido en ref')
-        return res.redirect(`${base}/app/configuracion?pago=error`)
-      }
-
-      // Verificar que el orderId coincide con el guardado en Configuracion
-      const cfg = await pgOne(
-        'SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND "clave"=$2',
-        [churchId, 'paypal_order_id']
-      )
-      if (!cfg || cfg.valor !== orderId) {
-        logger.error({ orderId, expected: cfg?.valor, churchId }, 'PayPal capture: orderId no coincide con checkout_reference')
-        return res.redirect(`${base}/app/configuracion?pago=error`)
-      }
-
-      // Reconciliación de monto/moneda contra el precio esperado del plan
-      // (mismo criterio que el webhook de Mercado Pago): si no coincide, no se activa.
       const cap = capture.purchase_units?.[0]?.payments?.captures?.[0]
-      const capMonto = Number(cap?.amount?.value)
-      const capMoneda = String(cap?.amount?.currency_code || '')
-      const precioBase = getPlanPrice(planKey, 'USD').amount
-      const promoRef = refParts[3] ? await getPromo(refParts[3]).catch(() => null) : null
-      const esperado = promoRef ? applyDiscount(precioBase, promoRef.descuento_porcentaje).amount : precioBase
-      if (capMoneda !== 'USD' || !Number.isFinite(capMonto) || Math.abs(capMonto - esperado) > 0.005) {
-        logger.error({ orderId, churchId, planKey, capMonto, capMoneda, esperado }, 'PayPal capture: monto no coincide con el plan — no se activa')
-        return res.redirect(`${base}/app/configuracion?pago=error`)
-      }
 
       const planInfo = PLANES[planKey]
       const vence = new Date()

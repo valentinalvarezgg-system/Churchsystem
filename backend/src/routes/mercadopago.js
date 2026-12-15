@@ -8,6 +8,7 @@
  */
 import { Router }   from 'express'
 import https        from 'https'
+import crypto       from 'node:crypto'
 import logger from '../lib/logger.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
@@ -70,7 +71,7 @@ function mpRequest(method, path, body) {
         'Authorization':  `Bearer ${MP_ACCESS_TOKEN}`,
         'Content-Type':   'application/json',
         'Content-Length': Buffer.byteLength(bodyStr),
-        'X-Idempotency-Key': Date.now().toString(),
+        'X-Idempotency-Key': crypto.randomUUID(),
       }
     }, res => {
       let d = ''
@@ -167,10 +168,21 @@ router.post('/crear-preferencia', requireAuth, requireRol('PASTOR_GENERAL'), asy
 // ── POST /mp/webhook — IPN de MercadoPago ─────────────────────
 // MercadoPago llama este endpoint cuando se hace un pago
 router.post('/webhook', async (req, res) => {
-  res.sendStatus(200) // Responder rápido para MP
+  // Fail-closed: con secret se exige (query ?secret= o header x-webhook-secret);
+  // sin secret en producción no se procesa nada.
+  const whSecret = process.env.MP_WEBHOOK_SECRET || ''
+  if (whSecret) {
+    const incoming = String(req.query.secret || req.headers['x-webhook-secret'] || '')
+    const ok = incoming.length === whSecret.length && crypto.timingSafeEqual(Buffer.from(incoming), Buffer.from(whSecret))
+    if (!ok) return res.status(401).json({ error: 'Invalid webhook signature' })
+  } else if (process.env.NODE_ENV === 'production') {
+    return res.status(503).json({ error: 'Webhook no configurado' })
+  }
+  res.sendStatus(200) // Responder rápido para MP (recién tras autenticar)
 
   const { type, data } = req.body || {}
   if (type !== 'payment') return
+  if (!data?.id || !/^\d+$/.test(String(data.id))) return
 
   try {
     const payment = await mpRequest('GET', `/v1/payments/${data.id}`, null)
@@ -189,6 +201,28 @@ router.post('/webhook', async (req, res) => {
         logger.warn({ userId, extIglesiaId: iglesiaId, userIglesiaId: user.iglesiaId }, 'Webhook ignored due to tenant mismatch')
         return
       }
+      // Idempotencia: este payment.id ya activó una vez (un replay no extiende).
+      const yaPago = await pgOne(
+        `SELECT "valor" FROM "Configuracion" WHERE "iglesiaId"=$1 AND clave='mp_last_webhook_payment_id' LIMIT 1`,
+        [user.iglesiaId]
+      ).catch(() => null)
+      if (yaPago?.valor && String(yaPago.valor) === String(payment.id)) {
+        logger.info({ paymentId: payment.id }, 'MP webhook duplicado ignorado')
+        return
+      }
+
+      // Monto esperado: precio de lista ARS menos promo del external_reference.
+      let esperado = getPlanPrice(planKey, 'ARS').amount
+      if (promo) {
+        const pr = await pgOne('SELECT "descuento_porcentaje" FROM "promo_codes" WHERE "code"=$1 LIMIT 1', [String(promo).toUpperCase()]).catch(() => null)
+        if (pr) esperado = applyDiscount(esperado, pr.descuento_porcentaje).amount
+      }
+      const montoPago = Number(payment.transaction_amount || 0)
+      if (!montoPago || Math.abs(montoPago - esperado) > 0.01) {
+        logger.error({ paymentId: payment.id, montoPago, esperado, planKey }, 'MP webhook: monto no coincide con el plan — no se activa')
+        return
+      }
+
       await setCfg(user.iglesiaId, 'mp_last_webhook_at', new Date().toISOString())
       await setCfg(user.iglesiaId, 'mp_last_webhook_payment_id', payment.id || data.id || '')
       await setCfg(user.iglesiaId, 'mp_last_webhook_status', payment.status || 'unknown')

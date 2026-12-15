@@ -783,6 +783,13 @@ async function handleMercadoPagoWebhook(req, res) {
       const status = ['authorized', 'paused', 'cancelled'].includes(statusRaw) ? statusRaw : statusRaw || 'unknown'
       const extRef = String(detail.data.external_reference || '')
       const [userId, iglesiaId] = extRef.split('|')
+      if (userId && iglesiaId) {
+        const usrTenant = await pgOne(`SELECT "iglesiaId" FROM "User" WHERE id=$1 AND "deletedAt" IS NULL LIMIT 1`, [Number(userId)]).catch(() => null)
+        if (!usrTenant || String(usrTenant.iglesiaId) !== String(iglesiaId)) {
+          logger.error({ userId, iglesiaId, iglesiaReal: usrTenant?.iglesiaId || null }, 'MP webhook: external_reference no coincide con el tenant del usuario — no se procesa')
+          return res.status(200).json({ ok: true })
+        }
+      }
       const planKey = planFromExternalReference(extRef) || detectPlanInText(detail.data.reason) || 'PRO'
       if (userId && iglesiaId) {
         const existingId = await updatePaymentBySubscription(String(detail.data.id), status, { webhook: req.body || {}, extRef })
@@ -838,6 +845,30 @@ router.post('/payments/paypal/webhook', async (req, res) => {
     const payment = await updatePaymentBySubscription(String(subscriptionId), status, { webhook: req.body || {} })
     if (payment?.iglesia_id) {
       const planKey = normalizeKnownPlan(payment.plan_name) || 'PRO'
+      if (status === 'authorized') {
+        // Reconciliar contra PayPal: plan_id y último monto deben coincidir
+        // con la fila de payments creada al suscribir (si no, no se activa).
+        try {
+          const ppToken = await getPayPalAccessToken()
+          const sub = await ppRequest('GET', `/v1/billing/subscriptions/${subscriptionId}`, null, ppToken)
+          const planEsperado = await pgOne(
+            `SELECT paypal_plan_id FROM subscription_plans WHERE upper(name)=upper($1) AND paypal_plan_id IS NOT NULL LIMIT 1`,
+            [payment.plan_name]
+          ).catch(() => null)
+          if (sub?.plan_id && planEsperado?.paypal_plan_id && sub.plan_id !== planEsperado.paypal_plan_id) {
+            logger.error({ subscriptionId, planIdPayPal: sub.plan_id, esperado: planEsperado.paypal_plan_id }, 'PayPal webhook: plan_id no coincide — no se activa')
+            return res.status(200).json({ ok: true })
+          }
+          const montoReal = Number(sub?.billing_info?.last_payment?.amount?.value || 0)
+          if (montoReal && payment.amount && Math.abs(montoReal - Number(payment.amount)) > 0.005) {
+            logger.error({ subscriptionId, montoReal, montoGuardado: Number(payment.amount) }, 'PayPal webhook: monto no coincide — no se activa')
+            return res.status(200).json({ ok: true })
+          }
+        } catch (e) {
+          logger.error({ err: e.message, subscriptionId }, 'PayPal webhook: no se pudo verificar la suscripción — no se activa')
+          return res.status(500).json({ ok: false })
+        }
+      }
       await syncSubscriptionRecord({
         iglesiaId: payment.iglesia_id,
         proveedor: 'paypal',

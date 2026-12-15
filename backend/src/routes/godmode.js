@@ -106,7 +106,7 @@ router.post('/login', godmodeLoginLimiter, async (req, res) => {
     const passwordOk = await bcrypt.compare(password, passwordHash || DUMMY_HASH).catch(() => false)
     if (!user || !passwordHash || !passwordOk) return genericDenied(user?.id || 0)
     if (!esSuper(user)) return genericDenied(user.id)
-    const session = await issueSession(user, req, res, { persistent: false })
+    const session = await issueSession({ ...user, scope: 'GODMODE' }, req, res, { persistent: false })
     await auditLog(user.id, 'LOGIN_OK', {}, req.ip)
     return res.json({ token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user })
   } catch (error) {
@@ -201,7 +201,7 @@ router.get('/overview', ...gdProtect, async (_req, res) => {
       paidChurches: billing.filter(b => b.pagoRegistrado).length,
       unpaidChurches: billing.filter(b => !b.pagoRegistrado).length,
     },
-    plans, billing, recentPayments: payments, suscripciones: suscripcionesRecientes, oauthAccounts: oauth, mailConfigs: mailCfg,
+    plans, billing, recentPayments: payments, suscripciones: suscripcionesRecientes, oauthAccounts: oauth, mailConfigs: mailCfg.map(r => r.clave === 'resend_key' ? { ...r, valor: '[configured]' } : r),
     services,
     contactMail,
     mailboxHint: {
