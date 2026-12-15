@@ -48,11 +48,24 @@ async function sembrar({ promoHastaDias, estado = 'authorized', montoArs = 23040
   ]) {
     await pg.pgExec(`INSERT INTO "Configuracion" ("iglesiaId",clave,"valor") VALUES ($1,$2,$3)`, [igId, clave, valor])
   }
-  await pg.pgExec(
-    `INSERT INTO suscripciones (id, iglesia_id, proveedor, preapproval_id, plan, estado, monto_ars, creado_at, actualizado_at)
-     VALUES ($1,$2,'mercadopago',$3,'PRO',$4,$5,NOW(),NOW())`,
-    [crypto.randomUUID(), igId, preapprovalId, estado, montoArs]
-  )
+  // El id de suscripciones es UUID en producción pero SERIAL en el fixture
+  // efímero de CI (compartido con otros tests): sembrar según el tipo real.
+  const tipoId = (await pg.pgOne(
+    `SELECT data_type FROM information_schema.columns WHERE table_name='suscripciones' AND column_name='id' LIMIT 1`
+  ).catch(() => null))?.data_type
+  if (tipoId === 'integer') {
+    await pg.pgExec(
+      `INSERT INTO suscripciones (iglesia_id, proveedor, preapproval_id, plan, estado, monto_ars, creado_at, actualizado_at)
+       VALUES ($1,'mercadopago',$2,'PRO',$3,$4,NOW(),NOW())`,
+      [igId, preapprovalId, estado, montoArs]
+    )
+  } else {
+    await pg.pgExec(
+      `INSERT INTO suscripciones (id, iglesia_id, proveedor, preapproval_id, plan, estado, monto_ars, creado_at, actualizado_at)
+       VALUES ($1,$2,'mercadopago',$3,'PRO',$4,$5,NOW(),NOW())`,
+      [crypto.randomUUID(), igId, preapprovalId, estado, montoArs]
+    )
+  }
   return igId
 }
 
