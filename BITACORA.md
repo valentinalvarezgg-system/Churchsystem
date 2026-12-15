@@ -4,6 +4,14 @@
 
 ---
 
+## Blur esmerilado real sobre el fondo (backdrop-filter) retocado para la paleta Bosco — 2026-12-15
+
+**Estado actual:** a pedido de Valentín («fai il blur»), el fondo suma **blur real**: los halos de color viven en `body::before` (fijo, z-index -1) y `body::after` aplica `backdrop-filter: blur(20px) saturate(1.08)` (12px en móvil ≤767px) con la grana encima; las tarjetas siguen sólidas (un solo elemento con blur en toda la pantalla, dosis R-10 respetada). Respeta `prefers-reduced-transparency` (sin blur ni halos) y se oculta en print. Detalle de coordinación: entre la primera subida y la verificación aterrizó el rebranding Bosco de la sesión paralela (`7f86a34`: `--primary` del violeta `#6D4AFF` al verde lima `#B5CC7A`); el primer tunning del blur pensado para violeta (halo 26% + saturate 1.15) creaba una niebla verde excesiva, así que se retocó a halo 15%/9%/7% y saturate 1.08 antes de commitear el blur: el resultado acompaña la nueva paleta sin teñir la app. SW `v104→v105`.
+
+**Verificación:** computed styles en prod (`backdropFilter: blur(20px) saturate(1.08)`, grano .22, sin gradiente lineal) y screenshots de Grupos: fondo mate con halo suave arriba a la izquierda y grana fina en las zonas vacías, sin costura y con las tarjetas sólidas legibles. `pnpm build` OK, deploy por rsync sin restart.
+
+---
+
 ## Fondo mate ajustado: un solo tono uniforme (sin gradiente vertical) y grano visible — 2026-12-15
 
 **Estado actual:** ajuste del fondo global tras la observación de Valentín («sigue imperceptible y la división de los dos colores debe desaparecer: arriba gris y abajo negro»). Se quitó el intento intermedio de gradiente vertical (iban en dirección contraria: creaba el dos tonos) y la base quedó en **un solo tono `--bg` uniforme** bajo los dos halos radiales locales (sin borde horizontal posible: ningún elemento del árbol pinta fondo sobre `.main`, verificado por computed styles y escaneo de elementos con fondo en Grupos). La grana se reforzó para que se perciba de verdad en las zonas vacías: tile 220px, `baseFrequency` 0.55 (smerigliato más grueso) y opacidad .22 en dark / .14 en light. SW `v98→v101` en los tres despliegues de la tarde. Verificación: computed styles (`grainOpacity .22`, sin `linear-gradient` en el pseudo) y screenshots en prod de Grupos/Dashboard sin cucitura; la grana fina se atenúa en las capturas comprimidas, a resolución nativa se ve en las áreas vacías.

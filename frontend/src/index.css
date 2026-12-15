@@ -259,9 +259,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1100px 750px at 12% -10%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 60%),
-    radial-gradient(950px 700px at 92% 112%, color-mix(in srgb, #06B6D4 16%, transparent), transparent 55%),
-    radial-gradient(900px 600px at 55% 118%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 60%);
+    radial-gradient(1100px 750px at 12% -10%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 60%),
+    radial-gradient(950px 700px at 92% 112%, color-mix(in srgb, #06B6D4 9%, transparent), transparent 55%),
+    radial-gradient(900px 600px at 55% 118%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 60%);
 }
 body::after {
   content: "";
@@ -273,8 +273,8 @@ body::after {
   background-size: 220px 220px;
   opacity: .22;
   /* Vidrio esmerilado: difumina los halos del fondo (sin tocar tarjetas ni textos) */
-  -webkit-backdrop-filter: blur(20px) saturate(1.15);
-  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.08);
+  backdrop-filter: blur(20px) saturate(1.08);
 }
 [data-theme="light"] body::after { opacity: .14; }
 @media (max-width: 767px) {
