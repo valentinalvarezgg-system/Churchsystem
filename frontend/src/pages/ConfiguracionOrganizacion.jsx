@@ -5,6 +5,7 @@ import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { ConfirmModal } from '../components/Modal.jsx'
 import Icons from '../components/Icons.jsx'
+import { TokenIglesiaAdmin, TokenIglesiaInput } from '../components/TokenIglesia.jsx'
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
 const ROLES = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION','STAFF','LIDER']
@@ -208,6 +209,16 @@ function TabMiembros({ users, currentUser, onRefresh }) {
 
   return (
     <div>
+      {/* Código de la iglesia: generarlo/copiarlo (solo pastor general) y vincular una cuenta con código */}
+      <TokenIglesiaAdmin />
+      <div style={{ ...S.card, marginBottom:24 }}>
+        <div style={S.sectionLabel}>Vincular mi cuenta con un código</div>
+        <p style={{ fontSize:13, color:'var(--text-muted)', margin:'0 0 14px' }}>
+          ¿Tu cuenta está en otra iglesia? Pegá el código que te compartió tu pastor para unirte a su equipo y compartir los mismos datos.
+        </p>
+        <TokenIglesiaInput label="Código de la iglesia de tu pastor" onSuccess={() => window.location.reload()} />
+      </div>
+
       {/* Stats */}
       <div style={{ display:'flex', gap:12, marginBottom:24, flexWrap:'wrap' }}>
         {[['total','Miembros'],['activos','Activos'],['pastores','Pastores']].map(([k,l]) => (

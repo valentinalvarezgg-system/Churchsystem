@@ -45,7 +45,7 @@ router.get('/', requireAuth, ADMIN, async (req, res) => {
        LIMIT 100`,
       [req.user.iglesiaId]
     )
-    res.json(rows)
+    res.json(rows.map(r => ({ ...r, link: `${FRONT()}/registro?invite=${r.token}` })))
   } catch (err) {
     res.status(500).json({ error: err.message })
   }

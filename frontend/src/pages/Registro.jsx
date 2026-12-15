@@ -266,6 +266,14 @@ export default function Registro() {
   const [aceptoTerminos, setAceptoTerminos] = useState(false)
   const [form, setForm]           = useState({ nombre:'', apellido:'', email:'', password:'', confirmar:'', iglesiaToken:'', nombreIglesia:'' })
   const f = (k,v) => setForm(p=>({...p,[k]:v}))
+  const inviteTokenParam = searchParams.get('invite') || ''
+  const [inviteInfo, setInviteInfo] = useState(null)
+  useEffect(() => {
+    if (!inviteTokenParam) return
+    apiFetch(`/invitaciones/verificar/${inviteTokenParam}`, { skipAuthRedirect: true })
+      .then(r => { setInviteInfo(r); setForm(p => ({ ...p, email: p.email || r.email || '' })) })
+      .catch(() => {})
+  }, [inviteTokenParam])
 
   function clearOAuthParams() {
     const next = new URLSearchParams(searchParams)
@@ -361,7 +369,7 @@ export default function Registro() {
     const msg = REG_I18N[lang] || REG_I18N.es
     if (form.password !== form.confirmar) { toast.error(msg.passwordMismatch); return }
     if (form.password.length < 8) { toast.error(msg.passwordMin); return }
-    if (!form.iglesiaToken) {
+    if (!form.iglesiaToken && !inviteTokenParam) {
       const n = form.nombreIglesia.trim()
       if (n.length < 2 || n.length > 80) { toast.error(msg.churchNameLen); return }
     }
@@ -378,7 +386,8 @@ export default function Registro() {
         lang,
         promo: promo || undefined,
         iglesiaToken: form.iglesiaToken || undefined,
-        nombreIglesia: form.iglesiaToken ? undefined : form.nombreIglesia.trim(),
+        inviteToken: inviteTokenParam || undefined,
+        nombreIglesia: (form.iglesiaToken || inviteTokenParam) ? undefined : form.nombreIglesia.trim(),
       })})
       if (res?.token) {
         setAuthToken(res.token); setRefreshToken(res.refreshToken)
@@ -630,6 +639,11 @@ export default function Registro() {
         {/* ══ PASO 1: CREAR CUENTA ═════════════════════════════════════════════ */}
         {paso === 1 && (
           <>
+            {inviteInfo && (
+              <div style={{ background:'rgba(34,197,94,.12)', border:'1px solid rgba(34,197,94,.35)', borderRadius:12, padding:'10px 14px', marginBottom:16, fontSize:13 }}>
+                {lang === 'pt' ? `Você foi convidado para ${inviteInfo.iglesiaNombre}. Sua conta será vinculada a essa igreja.` : lang === 'en' ? `You were invited to ${inviteInfo.iglesiaNombre}. Your account will be linked to that church.` : `Fuiste invitado a ${inviteInfo.iglesiaNombre}. Tu cuenta se vinculará a esa iglesia.`}
+              </div>
+            )}
             {/* Plan badge */}
             <div style={{
               display:'flex', alignItems:'center', justifyContent:'space-between',

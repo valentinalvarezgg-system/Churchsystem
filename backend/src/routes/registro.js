@@ -64,13 +64,14 @@ export async function crearCuentaHandler(req, res) {
     country = 'AR', pais = country, currency = '', divisa = currency,
     lang = '', idioma = lang, promo = '',
     iglesiaToken = '',   // soporte para unirse a iglesia existente
+    inviteToken = '',    // invitación por email a una iglesia existente (rol de la invitación)
   } = req.body || {}
 
   const nombreIglesiaTrim = String(nombreIglesia || '').trim()
-  if (!nombreIglesiaTrim && !iglesiaToken?.trim()) {
+  if (!nombreIglesiaTrim && !iglesiaToken?.trim() && !inviteToken?.trim()) {
     return res.status(400).json({ error: 'Nombre de iglesia requerido' })
   }
-  if (!iglesiaToken?.trim() && (nombreIglesiaTrim.length < 2 || nombreIglesiaTrim.length > 80)) {
+  if (!iglesiaToken?.trim() && !inviteToken?.trim() && (nombreIglesiaTrim.length < 2 || nombreIglesiaTrim.length > 80)) {
     return res.status(400).json({ error: 'Escribí el nombre de la iglesia (entre 2 y 80 caracteres).' })
   }
   if (!email?.trim()) return res.status(400).json({ error: 'Email requerido' })
@@ -97,8 +98,21 @@ export async function crearCuentaHandler(req, res) {
     let iglesiaId
     let iglesiaTokenOut
     let iglesiaCreada = false
+    let rolNuevo = 'PASTOR_GENERAL'
+    let invitacionRow = null
 
-    if (iglesiaToken?.trim()) {
+    if (inviteToken?.trim()) {
+      invitacionRow = await pgOne('SELECT * FROM "Invitacion" WHERE "token"=$1 LIMIT 1', [String(inviteToken).trim()]).catch(() => null)
+      if (!invitacionRow || invitacionRow.estado !== 'pendiente' || new Date(invitacionRow.expiresAt) < new Date()) {
+        return res.status(400).json({ error: 'Invitación inválida o expirada' })
+      }
+      if (String(invitacionRow.email).toLowerCase() !== email.trim().toLowerCase()) {
+        return res.status(403).json({ error: 'La invitación fue enviada a otro email' })
+      }
+      iglesiaId = invitacionRow.iglesiaId
+      iglesiaTokenOut = invitacionRow.token
+      rolNuevo = invitacionRow.rol || 'LIDER'
+    } else if (iglesiaToken?.trim()) {
       const found = await pgOne(
         'SELECT id, token FROM "Iglesia" WHERE "token"=$1 LIMIT 1',
         [String(iglesiaToken).trim().toUpperCase()]
@@ -106,6 +120,7 @@ export async function crearCuentaHandler(req, res) {
       if (!found) return res.status(400).json({ error: 'Token de iglesia inválido' })
       iglesiaId = found.id
       iglesiaTokenOut = found.token
+      rolNuevo = 'LIDER'
     } else {
       const iglesia = await pgOne(
         'INSERT INTO "Iglesia" ("nombre","token","createdAt","updatedAt") VALUES ($1,$2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP) RETURNING id, token',
@@ -155,7 +170,7 @@ export async function crearCuentaHandler(req, res) {
       ).catch(() => {})
     }
 
-    const roleId = await ensureRoleId('PASTOR_GENERAL')
+    const roleId = await ensureRoleId(rolNuevo)
     const hashPwd = await bcrypt.hash(password, 10)
     const created = await pgOne(
       `INSERT INTO "User"
@@ -163,7 +178,7 @@ export async function crearCuentaHandler(req, res) {
          "rol","plan","pais","divisa","idioma","telefono","iglesia","promoCode","promoDescuento","promoMeses","promoUsadoAt")
        VALUES
         ($1,$2,$3,$4,true,false,$5,$6,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,
-         'PASTOR_GENERAL',$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+         $17,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
        RETURNING "id","email","nombre","apellido","rol","iglesiaId","plan","pais","divisa","idioma"`,
       [
         email.trim().toLowerCase(),
@@ -182,8 +197,16 @@ export async function crearCuentaHandler(req, res) {
         Number(promoCode?.descuento_porcentaje || 0),
         Number(promoCode?.duracion_meses || 0),
         promoCode ? new Date().toISOString() : null,
+        rolNuevo,
       ]
     )
+
+    if (invitacionRow) {
+      await pgExec(
+        `UPDATE "Invitacion" SET "estado"='aceptada', "acceptedAt"=NOW(), "updatedAt"=NOW() WHERE id=$1`,
+        [invitacionRow.id]
+      ).catch(() => {})
+    }
 
     if (promoCode?.id) {
       const usos = Number(promoCode.usos || 0) + 1
