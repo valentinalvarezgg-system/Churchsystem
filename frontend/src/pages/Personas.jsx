@@ -89,6 +89,7 @@ const PERS_I18N = {
 const ESTADOS = ['ACTIVO','INACTIVO','VISITANTE','NUEVO']
 const ESTADOS_ESP = ['NUEVO_CREYENTE','CONSOLIDADO','DISCIPULO','LIDER','MINISTRO']
 const CULTOS  = ['','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO']
+const fmtDias = (v) => String(v || '').split(',').map(s => s.trim()).filter(Boolean).join(' · ')
 const TIPOS_SEG = ['CONTACTO','VISITA','LLAMADA','REUNION','ORACION','MENSAJE','OTRO']
 const EMPTY   = {nombre:'',apellido:'',email:'',telefono:'',cultoDia:'',cultoTurno:0,
   grupoId:'',asignadoA:'',estado:'ACTIVO',notas:'',fechaIngreso:'',fechaNacimiento:''}
@@ -347,7 +348,7 @@ export default function Personas() {
                 </button>
                 <div className="mobile-person-meta">
                   <span>{p.grupoNombre || t('noGroup')}</span>
-                  <span>{p.cultoDia || t('noService')}</span>
+                  <span>{fmtDias(p.cultoDia) || t('noService')}</span>
                 </div>
                 <div className="mobile-person-actions">
                   <button className="btn btn-ghost btn-sm" onClick={()=>openSeguimiento(p)}><Icons.Messages /> {t('followUpTitle').replace(':','')}</button>
@@ -369,7 +370,7 @@ export default function Personas() {
                     <tr key={p.id}>
                       <td onClick={()=>setPersonaPreview(p)} style={{cursor:'pointer',fontWeight:600}}>{p.nombre} {p.apellido}</td>
                       <td>{p.email}<br/><small>{p.telefono}</small></td>
-                      <td>{p.cultoDia}</td>
+                      <td>{fmtDias(p.cultoDia)}</td>
                       <td><small>{p.grupoNombre||'-'}</small></td>
                       <td><span className={`badge badge-${p.estado.toLowerCase()}`}>{p.estado}</span></td>
                       <td style={{whiteSpace:'nowrap'}}>
@@ -420,7 +421,7 @@ export default function Personas() {
                     {personaPreview.estado && <span className={`badge badge-${String(personaPreview.estado).toLowerCase()}`}>{personaPreview.estado}</span>}
                   </div>
                   <p style={{margin:'4px 0 0',fontSize:13,color:'var(--text-muted)'}}>
-                    {personaPreview.grupoNombre || t('noGroup')} · {personaPreview.cultoDia || t('noService')}
+                    {personaPreview.grupoNombre || t('noGroup')} · {fmtDias(personaPreview.cultoDia) || t('noService')}
                   </p>
                 </div>
               </div>
@@ -458,7 +459,20 @@ export default function Personas() {
             <div className="form-group"><label>Email</label><input name="input_78" type="email" value={form.email} onChange={e=>f('email',e.target.value)}/></div>
             <div className="form-group"><label>Teléfono</label><input name="input_79" type="tel" value={form.telefono} onChange={e=>f('telefono',e.target.value)}/></div>
             <div className="form-group"><label>Fecha nacimiento</label><input name="input_80" type="date" value={form.fechaNacimiento} onChange={e=>f('fechaNacimiento',e.target.value)}/></div>
-            <div className="form-group"><label>Culto</label><select name="select_21" value={form.cultoDia} onChange={e=>f('cultoDia',e.target.value)}>{CULTOS.map(c=><option key={c} value={c}>{c||'Sin asignar'}</option>)}</select></div>
+            <div className="form-group"><label>Culto</label>
+              <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                {CULTOS.filter(Boolean).map(d=>{
+                  const sel = String(form.cultoDia||'').split(',').map(s=>s.trim().toUpperCase()).includes(d)
+                  return (<label key={d} style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 10px',borderRadius:999,border:`1px solid ${sel?'var(--primary)':'var(--border)'}`,background:sel?'var(--primary-soft)':'var(--surface)',cursor:'pointer',fontSize:12}}>
+                    <input type="checkbox" checked={sel} onChange={e=>{
+                      const actuales = String(form.cultoDia||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean)
+                      const next = e.target.checked ? [...new Set([...actuales,d])] : actuales.filter(x=>x!==d)
+                      f('cultoDia', CULTOS.filter(x=>next.includes(x)).join(','))
+                    }} style={{accentColor:'var(--primary)'}}/>{d}
+                  </label>)
+                })}
+              </div>
+            </div>
             <div className="form-group"><label>Estado</label><select name="select_22" value={form.estado} onChange={e=>f('estado',e.target.value)}>{ESTADOS.map(e=><option key={e} value={e}>{e}</option>)}</select></div>
             <div className="form-group"><label>Grupo</label><select name="select_23" value={form.grupoId} onChange={e=>f('grupoId',e.target.value)}><option value="">Sin grupo</option>{grupos.map(g=><option key={g.id} value={g.id}>{g.nombre}</option>)}</select></div>
             <div className="form-group" style={{gridColumn:'1/-1'}}><label>Notas</label><textarea name="textarea_1" value={form.notas} onChange={e=>f('notas',e.target.value)} rows={3}/></div>

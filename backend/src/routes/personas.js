@@ -7,6 +7,15 @@ import { registrar } from '../utils/auditoria.js'
 const router = Router()
 const FULL = ['PASTOR_GENERAL', 'CONSOLIDACION']
 
+// "cultoDia" admite varios días separados por coma (ej. "DOMINGO,MIERCOLES"):
+// el editor de persona los tilda múltiples, el resto del sistema los lee.
+const DIAS_VALIDOS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO']
+function normalizarCultosDia(valor) {
+  const dados = new Set(String(valor || '').split(',').map(s => s.trim().toUpperCase()).filter(d => DIAS_VALIDOS.includes(d)))
+  return DIAS_VALIDOS.filter(d => dados.has(d)).join(',')
+}
+const cultoMatch = (ph) => `(','||COALESCE(p."cultoDia",'')||',') LIKE '%,'||${ph}||',%'`
+
 router.get('/', requireAuth, async (req, res) => {
   const { rol, id, cultoDia: userCultoDia, cultoTurno, iglesiaId } = req.user
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
@@ -25,7 +34,7 @@ router.get('/', requireAuth, async (req, res) => {
     where.push(`p."asignadoAUserId"=$${idx++}`)
     params.push(Number(id))
   } else if (rol === 'PASTOR_CULTO') {
-    where.push(`p."cultoDia"=$${idx++}`)
+    where.push(cultoMatch(`$${idx++}`))
     params.push(userCultoDia || '')
     where.push(`p."cultoTurno"=$${idx++}`)
     params.push(Number(cultoTurno || 0))
@@ -48,7 +57,7 @@ router.get('/', requireAuth, async (req, res) => {
     params.push(String(estadoEspiritual))
   }
   if (cultoDiaFilter && rol !== 'PASTOR_CULTO') {
-    where.push(`p."cultoDia"=$${idx++}`)
+    where.push(cultoMatch(`$${idx++}`))
     params.push(String(cultoDiaFilter))
   }
   if (fechaIngresoDesde) {
@@ -125,7 +134,7 @@ router.post('/', requireAuth, async (req, res) => {
       telefono,
       estado,
       Number(asignadoA || req.user.id),
-      cultoDia,
+      normalizarCultosDia(cultoDia),
       Number(cultoTurno || 0),
       grupoId ? Number(grupoId) : null,
       notas,
@@ -174,7 +183,7 @@ router.put('/:id', requireAuth, async (req, res) => {
       m.apellido,
       m.email,
       m.telefono,
-      m.cultoDia || '',
+      normalizarCultosDia(m.cultoDia),
       Number(m.cultoTurno || 0),
       m.grupoId ? Number(m.grupoId) : null,
       m.asignadoAUserId != null ? Number(m.asignadoAUserId) : (m.asignadoA != null ? Number(m.asignadoA) : null),

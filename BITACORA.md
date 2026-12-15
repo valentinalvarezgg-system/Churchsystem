@@ -1,6 +1,24 @@
 # BITÁCORA — Church System
 ---
 
+## Persona con culto multi-día (ticket #24) — 2026-12-15
+
+**Estado actual:** el editor de persona (sección Culto) ahora permite tildar **varios días** en vez de uno solo, tanto al crear como al editar. El valor se guarda en la misma columna `Persona.cultoDia` como lista ordenada separada por comas (`MIERCOLES,DOMINGO`), sin migración de schema.
+
+### Cambios aplicados
+- Frontend (`Personas.jsx`): el `<select>` de culto pasa a chips con checkbox por día (LUNES–DOMINGO, orden fijo Lun–Dom), marcados en `var(--primary-soft)` cuando están activos; sin tildar ninguno = sin asignar. Lista, tabla y preview muestran los días con `·` (`fmtDias`).
+- Backend (`routes/personas.js`): `normalizarCultosDia()` en POST y PUT (trim, mayúsculas, solo días válidos, dedupe, orden Lun–Dom) y match por token en los dos filtros por día (`','||cultoDia||',' LIKE '%,DIA,%'`): el filtro `?cultoDia=` y el scope forzado del `PASTOR_CULTO` ahora encuentran personas multi-día por cualquiera de sus días, en vez de igualdad exacta que las perdía.
+
+### Verificación
+- Nuevo `backend/tests/personas-culto-http.test.js` **2/2** en DB real: alta con `'domingo, miercoles, DOMINGO, INVENTADO'` guarda `MIERCOLES,DOMINGO`; filtros DOMINGO/MIERCOLES la encuentran y JUEVES no; PUT a un día normaliza igual.
+- Producción: mirror solo con `personas.js` + restart; probe en vivo con pastor de GODHOUSE — POST 201, guardada `MIERCOLES,DOMINGO`, filtro DOMINGO la contiene y JUEVES no; persona temporal eliminada. `pnpm build` OK y `dist` deployado (SW `v85→v86`).
+
+### Pendiente / notas
+- El editor de **usuarios del sistema** (`Users.jsx`) y el de **grupos** siguen con día único: fuera del alcance del ticket #24 (era el editor de persona); se pueden unificar después si se quiere.
+- El turno sigue siendo uno solo (`cultoTurno`) compartido por todos los días tildados.
+
+---
+
 ## Fix CI: `ON CONFLICT` sin UNIQUE en DBs frescas dejaba requests colgadas — 2026-12-15
 
 **Estado actual:** corregida la causa de los runs rojos de `Church System CI` (y los avisos de Render encadenados): el test de operaciones de GodMode tardaba 300s y moría por `Headers Timeout` en Postgres efímero, mientras en producción pasaba. Causa raíz: `setConfig`/`upsertTenantConfig` usaban `INSERT ... ON CONFLICT ("iglesiaId","clave") DO UPDATE`, que exige una UNIQUE que **no existe** en DBs frescas (el fixture de CI crea `Configuracion` sin ella; en prod la constraint legacy sí está). El error en un handler `async` sin wrap en Express 4 nunca respondía: la request quedaba colgada hasta el timeout del cliente.
