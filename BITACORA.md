@@ -4,6 +4,23 @@
 
 ---
 
+## Sección Suscripción: corregidos los elementos fuera de branding — 2026-12-15
+
+**Estado actual:** la pantalla de Configuración → Suscripción se veía "de debug" en producción (captura de Valentín): un `OK` gigante de placeholder, tarjeta de plan azul saturada, botón blanco ajeno y un historial con estados en inglés y los intentos de pago de nuestras pruebas. Corregido y desplegado (SW v94).
+
+### Cambios aplicados
+- Estado de suscripción: el `OK`/`Advertencia` de 22px (clave i18n `ok`) pasa a ícono Tahoe (`CheckCircle`/`AlertTriangle`) en el color semántico; el texto fuerte sigue siendo "Suscripción activa".
+- Tarjeta del plan: de celeste saturado (`--c-info-*`) a la paleta de marca (`--primary-soft` + `--primary`) con ícono `Premium`, eliminando el div vacío de 22px que alineaba a mano.
+- "Ver comprobante": `btn-secondary` (pastilla blanca en dark) → `btn-primary`.
+- Historial: estados traducidos (`Completado`/`Pendiente`/`Cancelado`, con claves es/pt/en) y encabezado i18n; PayPal sin el emoji 🅿 que se renderizaba como cuadrado negro. El historial oculta intentos abandonados de gateway (pending/cancelled de Mercado Pago/Stripe/PayPal) pero conserva la transferencia manual pendiente.
+- Backend `GET /subscriptions/historial`: las filas de `suscripciones` solo entran si están `authorized` y no duplican una fila de `payments` del mismo día y plan. Las dos compras MAX de GODHOUSE que se ven son filas reales de nuestras pruebas sandbox, no un defecto nuevo.
+
+### Verificación
+- Suite comprobante 3/3 (incluye historial), `node --check` backend, build de frontend OK.
+- Producción: backend al mirror + restart (`/health` OK), `dist` sincronizado sin `--delete`, `sw.js` público ya sirve `church-system-v94`. CI verde en run `49644404910`.
+
+---
+
 ## Job de reversión de promo MP vencida implementado — 2026-12-15
 
 **Estado actual:** el diseño de la lane billing quedó implementado y desplegado. Cuando vence `promo_hasta`, el tick diario restaura en Mercado Pago el precio de lista contratado al crear la suscripción (no el de catálogo de hoy) y limpia solo el marker; nunca toca una preapproval con monto inesperado.
@@ -57,7 +74,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49619522569` y `49628926831` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49628926831` y `49644404910` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
