@@ -190,7 +190,7 @@ function SegmentadorAvanzado({ grupos }) {
   }
 
   return (
-    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:16, alignItems:'start' }}>
+    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:16, alignItems:'start', maxWidth: 980, margin: '0 auto' }}>
       <ConfirmModal
         open={confirmEnvio}
         onClose={() => setConfirmEnvio(false)}

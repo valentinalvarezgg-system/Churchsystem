@@ -182,6 +182,10 @@ export default function Calendario() {
   const MESES = Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(locale, { month: 'long' }))
   const DIAS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + i).toLocaleDateString(locale, { weekday: 'short' }))
   const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
+  const contarEventos = (key, n) => {
+    const txt = t(key).replace('{n}', n)
+    return n === 1 ? txt.replace(/\beventos\b/i, 'evento').replace(/\bevents\b/i, 'event') : txt
+  }
   const canEdit = ['PASTOR_GENERAL','PASTOR_CULTO','CONSOLIDACION'].includes(user?.rol)
   const hoy     = new Date()
   const [searchParams] = useSearchParams()
@@ -370,8 +374,8 @@ export default function Calendario() {
             <h1 className="page-title"><Icons.Calendar /> {t('title')}</h1>
             <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>
               {view === 'lista'
-                ? t('eventsInList').replace('{n}', listaEventos.length)
-                : t('eventsThisMonth').replace('{n}', eventos.length)}
+                ? contarEventos('eventsInList', listaEventos.length)
+                : contarEventos('eventsThisMonth', eventos.length)}
             </p>
           </div>
           <div style={{ display:'flex', gap:8 }}>

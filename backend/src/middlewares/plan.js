@@ -16,7 +16,7 @@ export const PLANES = {
       'comunicados','seguimiento','discipulado','analytics',
       'asistencia','calendario','mensajes','alertas',
       'reportes','historial','consolidacion','configuracion',
-      'backup',
+      'users','backup',
     ],
   },
   MAX: {

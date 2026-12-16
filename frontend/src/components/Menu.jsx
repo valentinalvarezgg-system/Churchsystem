@@ -8,6 +8,7 @@ import { useNotificaciones } from '../hooks/useNotificaciones.js'
 import Icons from './Icons.jsx'
 import { Moon, Sun } from 'lucide-react'
 import { resolveAccessTier } from '../lib/commercialPlans.js'
+import { usePlan } from '../hooks/usePlan.js'
 
 const BOTTOM_LINKS_BY_ROLE = {
   LIDER: [
@@ -236,6 +237,8 @@ export default function Menu() {
 
   // Navigation keeps using access tiers even if the commercial catalog grows.
   const planKey = resolveAccessTier(user?.plan || 'STARTER')
+  const { modulosLegales } = usePlan()
+  const linkHabilitado = (to) => modulosLegales !== false || (to !== '/finanzas' && to !== '/oracion')
 
   const isMax = planKey === 'MAX' || rol === 'PASTOR_GENERAL' || rol === 'GODMODE'
   const navTier = isMax ? 'MAX' : planKey === 'PRO' ? 'PRO' : 'STARTER'
@@ -330,7 +333,7 @@ export default function Menu() {
                     <span>{tt(section.titleKey)}</span>
                     <Icons.ChevronDown style={{ transform: expanded ? 'none' : 'rotate(-90deg)' }} />
                   </button>
-                  {expanded && section.links.map(link => {
+                  {expanded && section.links.filter(link => linkHabilitado(link.to)).map(link => {
                     const Icon = Icons[link.icon]
                     const badge = link.badgeKey === 'alerts' ? alertCount : 0
                     return lnk(link.to, <Icon />, link.label || tt(link.labelKey), false, badge)

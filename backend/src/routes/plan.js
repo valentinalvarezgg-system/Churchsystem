@@ -54,6 +54,12 @@ router.get('/me', requireAuth, async (req, res) => {
     nombre: p.nombre,
     precio: p.precio,
     modulos: p.modulos,
+    // Módulos legalmente ocultos (misma regla que server.js): el menú los
+    // esconde en vez de dejar ítems que llevan a un callejón sin salida.
+    modulosLegales: (() => {
+      const env = process.env.LEGAL_HIDE_FINANZAS_ORACION
+      return typeof env === 'string' ? env.toLowerCase() !== 'true' : process.env.NODE_ENV !== 'production'
+    })(),
     suscripcion: suscripcion || null,
   })
 })

@@ -12,7 +12,7 @@ const FALLBACK = {
     'comunicados','seguimiento','discipulado','analytics',
     'asistencia','calendario','mensajes','alertas',
     'reportes','historial','consolidacion','configuracion',
-    'backup',
+    'users','backup',
   ],
   MAX:[
     'dashboard','personas','grupos','perfil','checkin',
