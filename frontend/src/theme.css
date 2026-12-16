@@ -791,3 +791,37 @@ table,
     background: var(--surface);
   }
 }
+
+/* ============================================================
+   PALETTE COLORS — 7 optioni (light/dark)
+   Aggiungi `data-theme="paletteX-light|dark"` sull'elemento html
+   Per attivare: <button class="palette-btn" data-theme="palette3-light">3</button>
+   ============================================================ */
+
+/* Palette 1: Verde */
+:root[data-theme="palette1-light"] { --color-primary: #22c55e; --color-primary-hover: #16a34a; --color-surface: #f0fdf4; --color-surface-hover: #dcfce7; --color-text: #0f172a; --color-text-secondary: #64748b; --color-border: #a5f3fc; }
+:root[data-theme="palette1-dark"] { --color-primary: #14b8a6; --color-primary-hover: #0d9488; --color-surface: #0f172a; --color-surface-hover: #1e293b; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #334155; }
+
+/* Palette 2: Viola */
+:root[data-theme="palette2-light"] { --color-primary: #a78bfa; --color-primary-hover: #8b5cf6; --color-surface: #faf5ff; --color-surface-hover: #e9d8fd; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #c4b5fd; }
+:root[data-theme="palette2-dark"] { --color-primary: #8b5cf6; --color-primary-hover: #7c3aed; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #4f46e5; }
+
+/* Palette 3: Bosco */
+:root[data-theme="palette3-light"] { --color-primary: #6b7280; --color-primary-hover: #4b5563; --color-surface: #f8f9fa; --color-surface-hover: #e2e8f0; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #94a3b8; }
+:root[data-theme="palette3-dark"] { --color-primary: #4b5563; --color-primary-hover: #6b7280; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #64748b; }
+
+/* Palette 4: Tramonto */
+:root[data-theme="palette4-light"] { --color-primary: #f97316; --color-primary-hover: #ea580c; --color-surface: #fff7ed; --color-surface-hover: #ffedd5; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #fdba8c; }
+:root[data-theme="palette4-dark"] { --color-primary: #fb923c; --color-primary-hover: #f97316; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #fdba8c; }
+
+/* Palette 5: Oceano */
+:root[data-theme="palette5-light"] { --color-primary: #0ea5e9; --color-primary-hover: #0284c7; --color-surface: #eff6ff; --color-surface-hover: #dbeafe; --color-text: #0f172a; --color-text-secondary: #64748b; --color-border: #bfdbfe; }
+:root[data-theme="palette5-dark"] { --color-primary: #0891b2; --color-primary-hover: #0e7490; --color-surface: #0f172a; --color-surface-hover: #1e3a5a; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #3b82f6; }
+
+/* Palette 6: Ametista */
+:root[data-theme="palette6-light"] { --color-primary: #a855f7; --color-primary-hover: #9333ea; --color-surface: #faf5ff; --color-surface-hover: #e9d8fd; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #c084fc; }
+:root[data-theme="palette6-dark"] { --color-primary: #9333ea; --color-primary-hover: #a855f7; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #a78bfa; }
+
+/* Palette 7: Emerald */
+:root[data-theme="palette7-light"] { --color-primary: #14b8a6; --color-primary-hover: #0d9488; --color-surface: #f0fdf4; --color-surface-hover: #dcfce7; --color-text: #0f172a; --color-text-secondary: #64748b; --color-border: #86efac; }
+:root[data-theme="palette7-dark"] { --color-primary: #0d9488; --color-primary-hover: #14b8a6; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #22c55e; }

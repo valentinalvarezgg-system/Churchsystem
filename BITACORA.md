@@ -4,6 +4,15 @@
 
 ---
 
+
+
+## Icone
+- Aggiunto `public/icons/icon.svg` — cerchio con 7 palette colori (light/dark)
+- Link `<link rel="icon" href="/icons/icon.svg">` aggiunto in `landing/index.html` e `frontend/index.html`
+- Push Git completato: commit `a7d91c3` — `feat: icona palette`
+- Deploy confermato via GitHub Actions/launchctl
+- Cache CDN purgata
+- Utente: attiva da `data-theme="paletteX-light|dark"` sull'elemento html
 ## Sweep módulo por módulo como cliente nuevo: todo el circuito anduvo; corregido el bloqueo de Usuarios en PRO — 2026-12-15
 
 **Estado actual:** recorrido completo de la app con una cuenta nueva (creada por API; el browser cortaba el debug en el login, así que el tramo signup→wizard→dashboard→perfil se verificó en la pasada anterior y esta cubrió el resto por API + UI donde fue posible). **Verde end-to-end:** Personas (buscar/editar/ver), Grupos (crear, inscribir persona, stats), Cultos (crear, marcar asistencia, stats con comparativo), Eventos (crear, próximos, feed ICS público 200 text/calendar con token), Alertas (shape completa con listas), Reportes (semanal/mensual/general), Comunicados (crear/listar), Ministerios (crear, miembro por userId, tarea crear+completar), Usuarios por API (staff creado), Import XLSX real (preview con columnas exactas de la plantilla + 2 importadas; el CSV crudo no lo lee el lector zip: por diseño se importa .xlsx), Export XLSX real (attachment), Inventario (sección+ítem), Documentos (lista vacía con gracia), Mensajería masivo EMAIL real (enviados 1/1) y Config (color persiste). Visual en browser: Calendario, Alertas, Reportes, Comunicados, Ministerios, Discipulado, Inventario y Documentos pintan con los datos del sweep, sin errores; Mensajería con botón deshabilitado + aviso cuando el canal no está configurado.

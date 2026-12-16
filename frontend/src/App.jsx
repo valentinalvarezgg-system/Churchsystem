@@ -75,6 +75,24 @@ class ErrorBoundary extends React.Component {
         <div aria-hidden="true" style={{ position: 'absolute', width: 560, height: 560, borderRadius: '50%', filter: 'blur(120px)', opacity: 0.12, background: '#6B5CFF', top: -200, right: -100, pointerEvents: 'none' }} />
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 24, padding: '48px 36px', maxWidth: 480, width: '100%' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}><BrandLogo size={56} /></div>
+
+        {/* Theme selector */}
+        <div style={{ position: 'fixed', right: 24, top: 24, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette1-light'} title="Verde chiaro">V1</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette1-dark'} title="Verde scuro">V2</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette2-light'} title="Viola chiaro">V3</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette2-dark'} title="Viola scuro">V4</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette3-light'} title="Bosco chiaro">V5</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette3-dark'} title="Bosco scuro">V6</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette4-light'} title="Tramonto chiaro">V7</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette4-dark'} title="Tramonto scuro">V8</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette5-light'} title="Oceano chiaro">V9</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette5-dark'} title="Oceano scuro">V10</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette6-light'} title="Ametista chiaro">V11</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette6-dark'} title="Ametista scuro">V12</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette7-light'} title="Emerald chiaro">V13</button>
+          <button class="theme-btn" onClick={() => document.documentElement.dataset.theme = 'palette7-dark'} title="Emerald scuro">V14</button>
+        </div>
           <div style={{ fontFamily: 'var(--font-title)', fontSize: 88, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, background: 'linear-gradient(135deg,#8C72FF,#4C66FF)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 14 }}>500</div>
           <h2 style={{ fontFamily: 'var(--font-title)', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 10px' }}>Algo salió mal</h2>
           <p style={{ fontSize: 15, lineHeight: 1.65, color: 'var(--text-2)', margin: '0 0 28px' }}>Tuvimos un problema inesperado. Si el problema sigue, contactá al administrador de tu iglesia.</p>
