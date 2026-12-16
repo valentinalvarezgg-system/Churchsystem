@@ -70,12 +70,12 @@ function emailDiagnostics(cfg = {}) {
   if (!process.env.RESEND_INBOUND_SECRET) warnings.push('Falta RESEND_INBOUND_SECRET para recibir emails inbound de Resend.')
   if (!fromEmail) warnings.push('Falta EMAIL_FROM con un remitente valido.')
   if (domain && !expectedDomains.includes(domain)) warnings.push(`El remitente usa ${domain}; verificar que ese dominio este validado en Resend.`)
-  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) warnings.push('Google OAuth no tiene todas las variables en Render.')
-  if (!process.env.APPLE_CLIENT_ID || !process.env.APPLE_TEAM_ID || !process.env.APPLE_KEY_ID || !process.env.APPLE_PRIVATE_KEY) warnings.push('Apple Sign-In no tiene todas las variables en Render.')
-  if (!process.env.DATABASE_URL) warnings.push('Falta DATABASE_URL en entorno.')
-  if (!process.env.JWT_SECRET) warnings.push('Falta JWT_SECRET en entorno.')
-  if (!process.env.META_APP_ID || !process.env.META_APP_SECRET) warnings.push('Meta App ID/Secret incompletos para WhatsApp Cloud API.')
-  if (!(process.env.META_WEBHOOK_VERIFY_TOKEN || process.env.META_VERIFY_TOKEN)) warnings.push('Falta META_WEBHOOK_VERIFY_TOKEN para validar webhook de WhatsApp.')
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) warnings.push('Google OAuth no tiene tutte le variabili in Render.')
+  if (!process.env.APPLE_CLIENT_ID || !process.env.APPLE_TEAM_ID || !process.env.APPLE_KEY_ID || !process.env.APPLE_PRIVATE_KEY) warnings.push('Apple Sign-In non ha tutte le variabili in Render.')
+  if (!process.env.DATABASE_URL) warnings.push('Falta DATABASE_URL in ambiente.')
+  if (!process.env.JWT_SECRET) warnings.push('Falta JWT_SECRET in ambiente.')
+  if (!process.env.META_APP_ID || !process.env.META_APP_SECRET) warnings.push('Meta App ID/Secret incompleti per WhatsApp Cloud API.')
+  if (!(process.env.META_WEBHOOK_VERIFY_TOKEN || process.env.META_VERIFY_TOKEN)) warnings.push('Falta META_WEBHOOK_VERIFY_TOKEN per validare webhook di WhatsApp.')
 
   return {
     ok: warnings.length === 0,
@@ -112,13 +112,13 @@ function commercialDiagnostics(cfg = {}) {
   const expectedGoogleCallback = baseUrl ? `${baseUrl}/oauth/google/callback` : ''
   const expectedAppleCallback = String(process.env.APPLE_REDIRECT_URI || '').trim() || (baseUrl ? `${baseUrl}/oauth/apple/callback` : '')
   const checks = [
-    { key: 'mp_access_token', ok: mpConfigured, detail: mpConfigured ? 'Configurado' : 'Falta MP_ACCESS_TOKEN' },
-    { key: 'public_url', ok: !!publicUrlRaw, detail: publicUrlRaw || 'Falta PUBLIC_URL' },
-    { key: 'frontend_url', ok: !!frontUrlRaw, detail: frontUrlRaw || 'Falta FRONTEND_URL' },
-    { key: 'base_url', ok: !!baseUrlRaw, detail: baseUrlRaw || 'Falta BASE_URL' },
+    { key: 'mp_access_token', ok: mpConfigured, detail: mpConfigured ? 'Configurato' : 'Manca MP_ACCESS_TOKEN' },
+    { key: 'public_url', ok: !!publicUrlRaw, detail: publicUrlRaw || 'Manca PUBLIC_URL' },
+    { key: 'frontend_url', ok: !!frontUrlRaw, detail: frontUrlRaw || 'Manca FRONTEND_URL' },
+    { key: 'base_url', ok: !!baseUrlRaw, detail: baseUrlRaw || 'Manca BASE_URL' },
     { key: 'google_oauth', ok: oauthGoogleConfigured, detail: oauthGoogleConfigured ? 'Google OAuth OK' : 'Google OAuth incompleto' },
     { key: 'apple_oauth', ok: oauthAppleConfigured, detail: oauthAppleConfigured ? 'Apple Sign-In OK' : 'Apple Sign-In incompleto' },
-    { key: 'email_sender', ok: !!(cfg.resend_key || process.env.RESEND_API_KEY), detail: cfg.resend_key || process.env.RESEND_API_KEY ? 'Email saliente OK' : 'Email saliente incompleto' },
+    { key: 'email_sender', ok: !!(cfg.resend_key || process.env.RESEND_API_KEY), detail: cfg.resend_key || process.env.RESEND_API_KEY ? 'Email outgoing OK' : 'Email outgoing incompleto' },
     {
       key: 'whatsapp_cloud',
       ok: !!(
@@ -130,15 +130,15 @@ function commercialDiagnostics(cfg = {}) {
         process.env.META_ACCESS_TOKEN
       ),
       detail: (cfg.wa_phone_number_id || process.env.META_PHONE_NUMBER_ID)
-        ? 'WhatsApp Cloud preparado'
-        : 'WhatsApp Cloud sin numero conectado',
+        ? 'WhatsApp Cloud preparato'
+        : 'WhatsApp Cloud senza numero collegato',
     },
     {
       key: 'google_drive',
       ok: !!cfg.google_drive_refresh_token || String(cfg.google_drive_status || '').toLowerCase() === 'connected',
       detail: cfg.google_drive_email
-        ? `Drive conectado: ${cfg.google_drive_email}`
-        : 'Google Drive sin conectar',
+        ? `Drive collegato: ${cfg.google_drive_email}`
+        : 'Google Drive senza collegare',
     },
   ]
   return {
@@ -172,12 +172,12 @@ function launchReadiness(cfg = {}) {
   const commercial = commercialDiagnostics(cfg)
   const email = emailDiagnostics(cfg)
   const checks = [
-    { key: 'jwt_secret', ok: !!process.env.JWT_SECRET, detail: process.env.JWT_SECRET ? 'JWT_SECRET configurado' : 'Falta JWT_SECRET' },
-    { key: 'database_url', ok: String(process.env.DATABASE_URL || '').includes('sslmode=require'), detail: process.env.DATABASE_URL ? 'DATABASE_URL configurado' : 'Falta DATABASE_URL' },
-    { key: 'backend_url', ok: !!process.env.BASE_URL, detail: process.env.BASE_URL || 'Falta BASE_URL' },
-    { key: 'frontend_url', ok: !!process.env.FRONTEND_URL, detail: process.env.FRONTEND_URL || 'Falta FRONTEND_URL' },
-    { key: 'commercial', ok: commercial.ok, detail: commercial.ok ? 'Cobro y OAuth OK' : 'Cobro/OAuth incompleto' },
-    { key: 'email', ok: email.ok, detail: email.ok ? 'Email saliente OK' : 'Email saliente incompleto' },
+    { key: 'jwt_secret', ok: !!process.env.JWT_SECRET, detail: process.env.JWT_SECRET ? 'JWT_SECRET configurato' : 'Manca JWT_SECRET' },
+    { key: 'database_url', ok: String(process.env.DATABASE_URL || '').includes('sslmode=require'), detail: process.env.DATABASE_URL ? 'DATABASE_URL configurato' : 'Manca DATABASE_URL' },
+    { key: 'backend_url', ok: !!process.env.BASE_URL, detail: process.env.BASE_URL || 'Manca BASE_URL' },
+    { key: 'frontend_url', ok: !!process.env.FRONTEND_URL, detail: process.env.FRONTEND_URL || 'Manca FRONTEND_URL' },
+    { key: 'commercial', ok: commercial.ok, detail: commercial.ok ? 'Pagamento e OAuth OK' : 'Pagamento/OAuth incompleto' },
+    { key: 'email', ok: email.ok, detail: email.ok ? 'Email outgoing OK' : 'Email outgoing incompleto' },
   ]
   const passed = checks.filter(c => c.ok).length
   return {
@@ -199,7 +199,7 @@ router.post('/google-drive/connect-url', requireAuth, requireRol('PASTOR_GENERAL
   }, process.env.JWT_SECRET, { expiresIn: '10m' })
 
   const url = buildGoogleDriveAuthUrl({ state, baseUrl: base })
-  if (!url) return res.status(500).json({ error: 'Google Drive no está configurado' })
+  if (!url) return res.status(500).json({ error: 'Google Drive non è configurato' })
   return res.json({ ok: true, url })
 }))
 
@@ -222,17 +222,17 @@ router.get('/', requireAuth, wrap(async (req, res) => {
   return res.json({
     ...safe,
     twilio_configurado: !!cfg.twilio_token,
-    whatsapp_cloud_configurado: !!(cfg.wa_phone_number_id || process.env.META_PHONE_NUMBER_ID) && !!(cfg.wa_access_token || process.env.META_SYSTEM_TOKEN || process.env.META_ACCESS_TOKEN),
+    whatsapp_cloud_configurato: !!(cfg.wa_phone_number_id || process.env.META_PHONE_NUMBER_ID) && !!(cfg.wa_access_token || process.env.META_SYSTEM_TOKEN || process.env.META_ACCESS_TOKEN),
     wa_token_ok: !!(cfg.wa_access_token || process.env.META_SYSTEM_TOKEN || process.env.META_ACCESS_TOKEN),
     wa_verify_ok: !!(cfg.wa_verify_token || process.env.META_WEBHOOK_VERIFY_TOKEN || process.env.META_VERIFY_TOKEN),
-    email_configurado: !!(cfg.resend_key || process.env.RESEND_API_KEY),
-    ia_configurada: !!(cfg.anthropic_key || cfg.openai_key || cfg.groq_key),
+    email_configurato: !!(cfg.resend_key || process.env.RESEND_API_KEY),
+    ia_configurata: !!(cfg.anthropic_key || cfg.openai_key || cfg.groq_key),
     ia_proveedor: cfg.ia_proveedor || 'groq',
     url_publica: String(process.env.FRONTEND_URL || process.env.PUBLIC_URL || process.env.BASE_URL || '').trim().replace(/\/$/, ''),
     anthropic_ok: !!cfg.anthropic_key,
     openai_ok: !!cfg.openai_key,
     groq_ok: !!cfg.groq_key,
-    google_drive_configurado: !!(cfg.google_drive_refresh_token || String(cfg.google_drive_status || '').toLowerCase() === 'connected'),
+    google_drive_configurato: !!(cfg.google_drive_refresh_token || String(cfg.google_drive_status || '').toLowerCase() === 'connected'),
     google_drive_status: cfg.google_drive_status || 'disconnected',
     google_drive_email: cfg.google_drive_email || '',
     google_drive_connected_at: cfg.google_drive_connected_at || '',
@@ -260,13 +260,13 @@ router.post('/email-test', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async
   try {
     const result = await sendNotificationEmail({
       to: req.user.email,
-      subject: 'Prueba de email - Church System',
-      title: 'Email de prueba',
-      intro: 'Si recibiste este mensaje, la salida de emails desde Church System esta funcionando.',
+      subject: 'Test email - Church System',
+      title: 'Email test',
+      intro: 'If you received this message, email outgoing from Church System is working.',
       lines: [
-        `Remitente: ${diag.emailFrom}`,
-        `Dominio: ${diag.domain || 'sin detectar'}`,
-        `Fecha: ${new Date().toISOString()}`,
+        `Sender: ${diag.emailFrom}`,
+        `Domain: ${diag.domain || 'not detected'}`,
+        `Date: ${new Date().toISOString()}`,
       ],
     })
     return res.json({ ok: true, result, diagnostics: diag })
@@ -279,7 +279,7 @@ router.post('/contact-mail-smoke', requireAuth, requireRol('PASTOR_GENERAL'), wr
   const mode = String(req.body?.mode || 'outbound').toLowerCase()
   const alias = String(req.body?.alias || 'soporte').toLowerCase()
   if (!['outbound', 'inbound'].includes(mode)) {
-    return res.status(400).json({ ok: false, error: 'mode debe ser outbound o inbound' })
+    return res.status(400).json({ ok: false, error: 'mode deve essere outbound o inbound' })
   }
   const result = await runContactMailSmoke({
     mode,
@@ -293,12 +293,12 @@ router.post('/contact-mail-smoke', requireAuth, requireRol('PASTOR_GENERAL'), wr
 router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res) => {
   const changed = []
   const iglesiaId = req.user.iglesiaId || null
-  // Credenciales de plataforma (IA/email): solo el owner superadmin las configura,
-  // desde GodMode. Un pastor común ni siquiera ve esas secciones en Configuración.
+  // Platform credentials (IA/email): only the owner superadmin configures them,
+  // from GodMode. A common pastor doesn't even see those sections in Configuración.
   const CRED_PLATAFORMA = ['groq_key', 'anthropic_key', 'openai_key', 'resend_key']
-  // Solo cuenta como intento si el valor CAMBIA respecto de la DB: el wizard
-  // reenvia el config completo tal como lo devolvio el GET (incluido
-  // ia_proveedor sintetizado), y eso no debe gatillar el 403.
+  // Only counts as an attempt if the value CHANGES compared to the DB: the wizard
+  // re-sends the full config as it was returned by the GET (including
+  // ia_proveedor synthesized), and that should not trigger the 403.
   const credsEnBody = Object.entries(req.body || {}).filter(([k, v]) => CRED_PLATAFORMA.includes(k) && String(v ?? '').trim() && !String(v).includes('••'))
   let intentoCred = []
   if (credsEnBody.length) {
@@ -308,27 +308,27 @@ router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res)
   if (intentoCred.length) {
     const usr = await pgOne(`SELECT es_superadmin FROM "User" WHERE id=$1 LIMIT 1`, [req.user.id]).catch(() => null)
     const esSup = usr?.es_superadmin === true || usr?.es_superadmin === 1 || usr?.es_superadmin === '1'
-    if (!esSup) return res.status(403).json({ error: 'Las credenciales de IA y email solo se configuran desde GodMode' })
+    if (!esSup) return res.status(403).json({ error: 'Le credenziali di IA e email si configurano solo da GodMode' })
   }
-  // Nombre de iglesia: fuente de verdad es Configuracion; Iglesia.nombre es espejo
-  // (GodMode y listados leen Iglesia.nombre). Vacío/espacios: ignorar, nunca pisar.
+  // Church name: source of truth is Configuracion; Iglesia.nombre is mirror
+  // (GodMode and listings read Iglesia.nombre). Empty/spaces: ignore, never overwrite.
   let nombreIglesiaSync = null
   if ('nombre_iglesia' in (req.body || {})) {
     const raw = req.body.nombre_iglesia
     if (raw !== '' && raw !== null && raw !== undefined) {
       const trimmed = String(raw).trim()
       if (trimmed.length === 1 || trimmed.length > 80) {
-        return res.status(400).json({ error: 'Escribí el nombre de la iglesia (entre 2 y 80 caracteres).' })
+        return res.status(400).json({ error: 'Scrivi il nome della chiesa (tra 2 e 80 caratteri).' })
       }
       if (trimmed.length >= 2) nombreIglesiaSync = trimmed
     }
   }
   for (const [key, val] of Object.entries(req.body || {})) {
     if (!ALLOWED.includes(key) || val === '' || val === null || val === undefined) continue
-    if (CRED_PLATAFORMA.includes(key) && String(val).includes('••')) continue // placeholder enmascarado: no cambiar
+    if (CRED_PLATAFORMA.includes(key) && String(val).includes('••')) continue // placeholder enmascarato: non cambiare
     if (key === 'nombre_iglesia' && nombreIglesiaSync === null) continue
     const valorGuardar = key === 'nombre_iglesia' ? nombreIglesiaSync : String(val)
-    // UPDATE primero: no depender de UNIQUE(iglesiaId,clave) (ausente en DBs frescas/CI)
+    // UPDATE first: don't depend on UNIQUE(iglesiaId,clave) (absent in fresh DBs/CI)
     const upd = await pgExec(
       `UPDATE "Configuracion" SET "valor"=$3,"updatedAt"=CURRENT_TIMESTAMP WHERE "iglesiaId"=$1 AND clave=$2`,
       [iglesiaId, key, valorGuardar]
@@ -378,12 +378,12 @@ router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res)
   if (critical.length) {
     await sendNotificationEmail({
       to: req.user.email,
-      subject: 'Configuracion critica actualizada - Church System',
-      title: 'Configuracion critica actualizada',
-      intro: 'Se actualizaron campos sensibles de la plataforma.',
+      subject: 'Configurazione critica aggiornata - Church System',
+      title: 'Configurazione critica aggiornata',
+      intro: 'Sono stati aggiornati campi sensibili della piattaforma.',
       lines: critical.map(k => `Campo: ${k}`),
-      actionUrl: `${process.env.FRONTEND_URL || process.env.BASE_URL || 'https://churchsystem.com.ar'}/app/configuracion`,
-      actionLabel: 'Revisar configuracion',
+      actionUrl: `${process.env.FRONTEND_URL || process.env.BASE_URL || 'https://churchsystem.com.ar'}/app/configurazione`,
+      actionLabel: 'Rivedi configurazione',
     }).catch(() => {})
   }
 

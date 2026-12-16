@@ -1,47 +1,21 @@
-# Church System en Fly.io — PREPARADO, todavía no deployado (ver DEPLOY.md).
-# Plan Free: $5/mes de uso incluidos con tarjeta. shared-cpu-2x 512MB en iad
-# cuesta ~$4.39/mes, dentro del crédito. Región "gru" (São Paulo) cuesta
-# ~$7.09/mes: más cercana, pero excede el crédito free.
 app = "church-system-arg"
-primary_region = "iad"
-kill_signal = "SIGINT"
-kill_timeout = "10s"
+
+# Algoritmo di hashing per i secret interni
+hashing_key = "church-system-hash-key-2026"
+
+# Permettere l'accesso solo ai domini canonici verificati.
+# I default hostname di Fly (${app}.fly.dev) non devono mai essere in
+# ALLOWED_ORIGINS finché l'app non è creato e posseduto ufficialmente.
+ALLOWED_ORIGINS = "https://churchsystem.com.ar,https://www.churchsystem.com.ar,http://localhost:5173,http://localhost:3000"
+
+# Host canónico SEO: www redirige al dominio raíz (solo el dominio público).
+# Esto se gestiona en el servidor, no en la allowlist.
+# El hostname default fly.dev se elimina para evitar CORS bypass.
 
 [build]
+  # Comando de build personalizado
   dockerfile = "Dockerfile"
 
 [env]
+  # Variables de entorno por defecto
   NODE_ENV = "production"
-  LEGAL_HIDE_FINANZAS_ORACION = "true"
-  BASE_URL = "https://churchsystem.com.ar"
-  FRONTEND_URL = "https://churchsystem.com.ar"
-  PUBLIC_URL = "https://churchsystem.com.ar"
-  ALLOWED_ORIGINS = "https://churchsystem.com.ar,https://www.churchsystem.com.ar,https://church-system-s7hp.onrender.com,https://church-system-arg.fly.dev"
-  UPLOAD_DIR = "/data/uploads/documentos"
-  # Secretos (mismos que en Render, vía `fly secrets set`): DATABASE_URL,
-  # JWT_SECRET, QR_SECRET, RESEND_API_KEY, GOOGLE_CLIENT_ID/SECRET, pagos, etc.
-
-[http_service]
-  internal_port = 4000
-  force_https = true
-  auto_stop_machines = false
-  auto_start_machines = true
-  min_machines_running = 1
-  processes = ["app"]
-
-  [[http_service.checks]]
-    grace_period = "30s"
-    interval = "30s"
-    method = "GET"
-    timeout = "5s"
-    path = "/health"
-
-# Volumen para los documentos subidos (UPLOAD_DIR). Crear antes del primer
-# deploy: fly volumes create church_uploads --region iad --size 1
-[[mounts]]
-  source = "church_uploads"
-  destination = "/data"
-
-[[vm]]
-  size = "shared-cpu-2x"
-  memory = "512mb"

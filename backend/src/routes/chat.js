@@ -77,15 +77,20 @@ router.post('/:grupoId/mensajes', requireAuth, wrap(async (req, res) => {
   )
   const msg = { ...row, autorNombre: req.user.nombre || req.user.email, autorRol: req.user.rol }
 
-  // Broadcast SSE a todos los conectados en este grupo
+  // Broadcast SSE a tutti connessi in questo gruppo
   broadcast(grupoId, { tipo: 'MENSAJE', mensaje: msg })
 
   res.status(201).json(msg)
 }))
 
 // GET /chat/:grupoId/stream — SSE real-time
-router.get('/:grupoId/stream', requireAuthSSE, (req, res) => {
+router.get('/:grupoId/stream', requireAuthSSE, wrap(async (req, res) => {
   const grupoId = String(req.params.grupoId)
+  const iglesiaId = Number(req.user.iglesiaId || 0)
+
+  // Verificar que el usuario tiene acceso a este grupo/iglesia
+  const g = await pgOne('SELECT "id" FROM "Grupo" WHERE "id"=$1 AND "iglesiaId"=$2 AND "deletedAt" IS NULL', [grupoId, iglesiaId])
+  if (!g) return res.status(403).json({ error: 'Sin acceso a este grupo' })
 
   res.setHeader('Content-Type', 'text/event-stream')
   res.setHeader('Cache-Control', 'no-cache')
@@ -97,13 +102,17 @@ router.get('/:grupoId/stream', requireAuthSSE, (req, res) => {
   if (!sseClients.has(grupoId)) sseClients.set(grupoId, new Set())
   sseClients.get(grupoId).add(res)
 
-  // Ping cada 25s para mantener conexión
-  const ping = setInterval(() => { try { res.write(': ping\n\n') } catch {} }, 25000)
+  // Ping ogni 25s per mantenere la conexión
+  const ping = setInterval(() => {
+    try { res.write(': ping\n\n') } catch {
+      clearInterval(ping)
+      sseClients.get(grupoId).delete(res)
+    }
+  }, 25000)
 
-  req.on('close', () => {
+  // Cleanup al cierre
+  res.on('close', () => {
     clearInterval(ping)
-    sseClients.get(grupoId)?.delete(res)
+    sseClients.get(grupoId).delete(res)
   })
-})
-
-export default router
+}))
