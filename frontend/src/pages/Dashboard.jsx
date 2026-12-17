@@ -8,6 +8,8 @@ import { usePlan } from '../hooks/usePlan.js'
 import { useRealtimeQuery } from '../hooks/useRealtimeQuery.js'
 import { AnalyticsContenido } from './Analytics.jsx'
 import { hapticTap } from '../lib/native.js'
+import ProfileSummaryCard from '../components/ProfileSummaryCard.jsx'
+import { toast } from '../components/Toast.jsx'
 
 const DASH_I18N = {
   es: {
@@ -127,6 +129,11 @@ function formatBirthday(person, locale) {
   return date.toLocaleDateString(locale, { day:'numeric', month:'long' })
 }
 
+const ROLE_LABELS = {
+  PASTOR_GENERAL: 'Pastor general', PASTOR_CULTO: 'Pastor de culto',
+  CONSOLIDACION: 'Consolidación', STAFF: 'Staff', LIDER: 'Líder', GODMODE: 'GodMode',
+}
+
 function OnboardingChecklist({ navigate, prog, billingEstado, copy, txt }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('church_onboarding_seen') === '1')
 
@@ -210,6 +217,7 @@ export default function Dashboard({ initialTab }) {
     const p = initialTab || new URLSearchParams(window.location.search).get('tab')
     return p === 'analytics' || p === 'premium' ? 'analytics' : 'resumen'
   })
+  const [cardSaved, setCardSaved] = useState(() => localStorage.getItem('church_dash_card_saved') === '1')
   useEffect(() => { if (tabHub === 'analytics' && !tieneModulo('analytics')) setTabHub('resumen') }, [tabHub, tieneModulo])
   const lang = (localStorage.getItem('church_lang') || user?.idioma || getStoredContext().lang || 'es').slice(0, 2)
   const copy = DASH_I18N[lang] || DASH_I18N.es
@@ -247,6 +255,31 @@ export default function Dashboard({ initialTab }) {
   const pct = t.pctAsistencia || 0
   const pctColor = pct >= 70 ? 'var(--c-success)' : pct >= 45 ? 'var(--c-warning)' : 'var(--c-danger)'
 
+  // ProfileSummaryCard (adapted Card9): real data only — onboarding completion
+  // uses the same steps as OnboardingChecklist below.
+  const ob = overview?.onboarding || null
+  const completionPct = ob
+    ? Math.round(([ob.personas > 0, ob.grupos > 0, ob.cultos > 0, ob.comunicados > 0, ob.users > 1].filter(Boolean).length / 5) * 100)
+    : null
+  const initials = (user?.nombre || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()
+  const roleLabel = ROLE_LABELS[user?.rol] || user?.rol || ''
+  const planLabel = user?.plan ? `Plan ${String(user.plan).replaceAll('_', ' ')}` : ''
+  async function shareDashboard() {
+    const url = window.location.href
+    try {
+      if (navigator.share) { await navigator.share({ url }) }
+      else { await navigator.clipboard.writeText(url); toast.success('Enlace copiado') }
+    } catch { /* user cancelled the share sheet */ }
+  }
+  function toggleCardSaved() {
+    setCardSaved(v => {
+      const next = !v
+      localStorage.setItem('church_dash_card_saved', next ? '1' : '0')
+      return next
+    })
+    hapticTap()
+  }
+
   return (
     <div className="layout"><Menu />
       <main className="main">
@@ -282,6 +315,29 @@ export default function Dashboard({ initialTab }) {
             </a>
           )}
         </div>
+
+        {completionPct !== null && (
+          <div style={{ marginBottom: 20 }}>
+            <ProfileSummaryCard
+              initials={initials}
+              name={user?.nombre || txt('pastor')}
+              line2={planLabel}
+              line3={roleLabel}
+              dateLabel={hoyStr.charAt(0).toUpperCase() + hoyStr.slice(1)}
+              newCount={`+${t.nuevosMes || 0}`}
+              newLabel={txt('newThisMonth')}
+              attendanceLabel={txt('attendance')}
+              attendancePct={pct}
+              completionPct={completionPct}
+              completionLabel={txt('firstSteps')}
+              saved={cardSaved}
+              onShare={shareDashboard}
+              onToggleSave={toggleCardSaved}
+              shareLabel="Compartir"
+              saveLabel="Guardar resumen"
+            />
+          </div>
+        )}
 
         <OnboardingChecklist navigate={navigate} prog={overview?.onboarding || null} billingEstado={overview?.billing || null} copy={copy} txt={txt} />
 

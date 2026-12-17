@@ -878,3 +878,127 @@ table,
 .palette-swatch .palette-circle { width: 24px; height: 24px; }
 .palette-swatch[aria-pressed="true"] { border-color: var(--primary); }
 .palette-swatch:hover { border-color: var(--border-strong); }
+
+/* ProfileSummaryCard (adapted Card9) — purpose: one-glance identity + church
+   snapshot at the top of Dashboard. Colors come from the palette tokens, so
+   the card follows light/dark and all 7 palettes with no extra rules.
+   Every selector is scoped under .mc-card (the app already has a .card). */
+.mc-card {
+  position: relative;
+  width: clamp(200px, 80vw, 500px);
+  max-width: 100%;
+  padding-top: 30px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+}
+.mc-logo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  width: 92px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 3px solid var(--primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-title);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+.mc-main {
+  padding: 24px 24px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.mc-card :is(h2, h3, h4, h5) { font-weight: 400; margin: 0; }
+.mc-card em { font-style: normal; color: var(--primary); }
+.mc-main h2 { margin: 18px 0; font-size: clamp(20px, 5vw, 24px); overflow-wrap: anywhere; }
+.mc-main h3 { font-size: clamp(16px, 4vw, 20px); color: var(--text-muted); }
+.mc-main h4 { font-weight: 500; font-size: clamp(22px, 5.5vw, 26px); margin-bottom: 6px; }
+.mc-main h5 { color: var(--text-muted); font-size: clamp(14px, 4vw, 16px); margin-bottom: 40px; }
+.mc-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 24px;
+  margin-bottom: 20px;
+  font-size: clamp(14px, 4vw, 16px);
+}
+.mc-detail-main { font-weight: 700; }
+.mc-detail-main em { color: var(--text-muted); font-weight: 400; }
+.mc-detail-date { color: var(--text-muted); }
+.mc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+.mc-footer > button {
+  background: transparent;
+  border: 1px solid var(--border);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition: background .2s;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mc-footer > button:hover { background: var(--primary-soft); }
+.mc-badge {
+  display: inline-flex;
+  margin-right: auto;
+  align-items: center;
+  gap: 12px;
+  padding-right: 20px;
+  border-radius: 50px;
+  background: var(--primary-soft);
+  min-width: 0;
+}
+.mc-badge-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.mc-badge p { color: var(--text-muted); margin: 0; font-size: 14px; white-space: nowrap; }
+.mc-badge-text { display: none; }
+
+@media (min-width: 430px) {
+  .mc-card { padding-top: 0; }
+  .mc-logo {
+    top: 20px;
+    right: 20px;
+    left: auto;
+    translate: 0;
+    width: clamp(68px, 12vw, 80px);
+    border-color: transparent;
+    box-shadow: none;
+    font-size: 24px;
+  }
+  .mc-main { text-align: left; }
+  .mc-badge-text { display: inline; }
+  .mc-main h5 { margin-bottom: 28px; }
+}
