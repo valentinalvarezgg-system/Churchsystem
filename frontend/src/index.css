@@ -252,9 +252,9 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Fondo global mate: base opaca con degradado vertical suave + tres halos de marca y grano fino en dos escalas.
-   Fijo al viewport en ambas capas: cubre el 100% siempre, sin cortes ni costuras.
-   Sin backdrop-filter: el cristal esmerilado va en el fondo, las tarjetas quedan sólidas. */
+/* Page backdrop: palette-tinted glass field + frosted grain. Two fixed layers
+   cover the viewport without seams; cards stay solid above the backdrop.
+   No noise or blur touches boxes/text: only the page behind them. */
 body::before {
   content: "";
   position: fixed;
@@ -262,10 +262,17 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1100px 750px at 12% -10%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 60%),
-    radial-gradient(950px 700px at 92% 112%, color-mix(in srgb, #06B6D4 9%, transparent), transparent 55%),
-    radial-gradient(900px 600px at 55% 118%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 60%),
-    linear-gradient(180deg, color-mix(in srgb, var(--primary) 3%, transparent) 0%, transparent 45%);
+    radial-gradient(1100px 780px at 8% -12%, color-mix(in srgb, var(--p4, #5BAFF9) 26%, transparent), transparent 62%),
+    radial-gradient(900px 720px at 94% 6%, color-mix(in srgb, var(--p3, #1579E6) 17%, transparent), transparent 58%),
+    radial-gradient(900px 700px at 88% 108%, color-mix(in srgb, var(--pop, #FF9E6B) 15%, transparent), transparent 60%),
+    radial-gradient(760px 600px at 12% 108%, color-mix(in srgb, var(--p5, #B9DEFF) 24%, transparent), transparent 62%);
+}
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(1100px 780px at 8% -12%, color-mix(in srgb, var(--p4, #5BAFF9) 22%, transparent), transparent 62%),
+    radial-gradient(900px 720px at 94% 6%, color-mix(in srgb, var(--p3, #1579E6) 12%, transparent), transparent 58%),
+    radial-gradient(900px 700px at 88% 108%, color-mix(in srgb, var(--pop, #FF9E6B) 13%, transparent), transparent 60%),
+    radial-gradient(760px 600px at 12% 108%, color-mix(in srgb, var(--p5, #B9DEFF) 50%, transparent), transparent 62%);
 }
 body::after {
   content: "";
@@ -274,19 +281,19 @@ body::after {
   z-index: -1;
   pointer-events: none;
   background-image:
+    linear-gradient(118deg, color-mix(in srgb, var(--p6, #EAF6FF) 16%, transparent) 0%, transparent 26%, color-mix(in srgb, var(--p6, #EAF6FF) 7%, transparent) 46%, transparent 66%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='340' height='340' filter='url(%23n2)' opacity='0.35'/%3E%3C/svg%3E");
-  background-size: 180px 180px, 340px 340px;
+  background-size: 100% 100%, 180px 180px, 340px 340px;
   opacity: .28;
-  /* Vidrio esmerilado: difumina los halos del fondo (sin tocar tarjetas ni textos) */
-  -webkit-backdrop-filter: blur(20px) saturate(1.08);
-  backdrop-filter: blur(20px) saturate(1.08);
+  -webkit-backdrop-filter: blur(20px) saturate(1.12);
+  backdrop-filter: blur(20px) saturate(1.12);
 }
 [data-theme="light"] body::after { opacity: .18; }
 @media (max-width: 767px) {
   body::after {
-    -webkit-backdrop-filter: blur(12px) saturate(1.1);
-    backdrop-filter: blur(12px) saturate(1.1);
+    -webkit-backdrop-filter: blur(12px) saturate(1.12);
+    backdrop-filter: blur(12px) saturate(1.12);
   }
 }
 @media (prefers-reduced-transparency: reduce) {

@@ -23,8 +23,12 @@ import { isNativeApp, syncNativeChrome } from './lib/native.js'
 import { apiFetch, syncContextFromUser, setAuthToken, setRefreshToken } from './services/api.js'
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
-// Paleta guardada: aplicar antes del primer render (sin flash Bosco).
-{ const p = localStorage.getItem('palette'); if (p && p !== 'bosco') document.documentElement.dataset.palette = p }
+// Paleta guardada: aplicar antes del primer render (sin flash de otra paleta).
+{
+  const P = ['glacier', 'cherry', 'aqua', 'ruby', 'desert', 'peach']
+  const saved = localStorage.getItem('palette')
+  document.documentElement.dataset.palette = P.includes(saved) ? saved : 'glacier'
+}
 
 // Retorno OAuth nativo: churchsystem://auth?code=<bridge monouso>.
 // Se canjea por la sesión y se guarda igual que el login web.

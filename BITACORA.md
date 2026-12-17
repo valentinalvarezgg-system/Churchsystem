@@ -4,7 +4,11 @@
 
 ---
 
+## Palettes refreshed (6 presets, Ruby Red) + palette-tinted glass grain backdrop — 2026-12-17
 
+**Estado actual:** palette picker now exposes the six requested presets: Glacier Blue (default), Cherry Cola, Tropical Aqua, Ruby Red, Desert Sand and Peach Sorbet, each with its full 6-colour ramp. Bosco and Violeta were removed; Ruby Red (`#5B0A14… #FFE8EB`) was added to `theme.css` light/dark token maps and `Menu.jsx` swatches now render all 6 colours. Default palette is Glacier Blue (`index.html` + `main.jsx`), stored legacy `bosco`/`viola` values fall back to it cleanly, and the palette stays in `localStorage`. The page backdrop (`body::before`/`body::after` in `index.css`) is now a palette-driven frosted glass field: radial colour washes from `--p3/--p4/--p5/--pop`, a diagonal sheen from `--p6`, existing SVG grain and backdrop blur. Cards, modals, sidebar and all boxes were left untouched (solid surfaces). SW `v115→v116`. Verified with `pnpm build`, a CSS parity check (6 palettes × 6 hex present, no `viola`), and headless Chrome screenshots (Glacier light, Ruby dark) showing the glass grain backdrop with unchanged solid cards; deployed `frontend/dist` to `~/.local/church-system/frontend/dist` (backup `pre-palettes-ruby-20261217`), `/health` ok, `/sw.js` serves v116 and `/app/` serves `data-palette="glacier"` plus the Ruby CSS rule.
+
+---
 
 ## Plan quotas enforced, seats tied to effective plan, Meta WhatsApp monthly cap — 2026-12-17
 

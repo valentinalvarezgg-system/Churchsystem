@@ -793,27 +793,27 @@ table,
 }
 
 /* ============================================================
-   PALETTES — 7 options (Bosco default + Viola, Cherry Cola,
-   Glacier Blue, Tropical Aqua, Desert Sand, Peach Sorbet),
-   each remapped for light and dark via data-palette (see below).
+   PALETTES — 6 options (Glacier Blue default, Cherry Cola,
+   Tropical Aqua, Ruby Red, Desert Sand, Peach Sorbet), each
+   remapped for light and dark via data-palette (see below).
    ============================================================ */
 
 /* ── Palettes: data-palette on <html> (Menu.jsx). data-theme light|dark unchanged.
-   Each palette = 6 hex from the reference photo (--p1 darkest … --p6 lightest)
-   + accent picks (--pa primary light, --pf fill light, --pah hover,
-   --pad primary dark, --pfd fill dark). Bosco = defaults, no rules needed. ── */
-:root[data-palette="viola"]   { --p1:#1E1B4B; --p2:#4C1D95; --p3:#6D28D9; --p4:#8B5CF6; --p5:#C4B5FD; --p6:#F5F3FF; --pa:#6D28D9; --pf:#6D28D9; --pah:#4C1D95; --pad:#A78BFA; --pfd:#6D28D9; --pop:#F2C14E; --popl:#A87B12; }
-:root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; --pop:#2DD4BF; --popl:#0E7C6F; }
+   Each palette = 6 hex (--p1 darkest … --p6 lightest) + accent picks
+   (--pa primary light, --pf fill light, --pah hover, --pad primary dark,
+   --pfd fill dark). ── */
 :root[data-palette="glacier"] { --p1:#0A1F44; --p2:#0D3E7C; --p3:#1579E6; --p4:#5BAFF9; --p5:#B9DEFF; --p6:#EAF6FF; --pa:#0D3E7C; --pf:#1579E6; --pah:#0A1F44; --pad:#5BAFF9; --pfd:#1579E6; --pop:#FF9E6B; --popl:#C75B21; }
+:root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; --pop:#2DD4BF; --popl:#0E7C6F; }
 :root[data-palette="aqua"]    { --p1:#004D4D; --p2:#007E7A; --p3:#00B3A6; --p4:#34DCC7; --p5:#A6F4EA; --p6:#E8FFFB; --pa:#007E7A; --pf:#007E7A; --pah:#004D4D; --pad:#34DCC7; --pfd:#007E7A; --pop:#FF7A59; --popl:#D94F2B; }
+:root[data-palette="ruby"]    { --p1:#5B0A14; --p2:#8F0417; --p3:#E11D3A; --p4:#FF4757; --p5:#FFA3AE; --p6:#FFE8EB; --pa:#8F0417; --pf:#8F0417; --pah:#5B0A14; --pad:#FF4757; --pfd:#8F0417; --pop:#2DD4BF; --popl:#0E7C6F; }
 :root[data-palette="desert"]  { --p1:#3E2A1F; --p2:#6B4426; --p3:#A0673A; --p4:#D9A870; --p5:#F4D9B6; --p6:#FFF6E8; --pa:#6B4426; --pf:#A0673A; --pah:#3E2A1F; --pad:#D9A870; --pfd:#A0673A; --pop:#2F7E79; --popl:#256A64; }
 :root[data-palette="peach"]   { --p1:#7A2E1E; --p2:#C24D33; --p3:#FF7A59; --p4:#FFA98A; --p5:#FFD6C2; --p6:#FFF4EF; --pa:#C24D33; --pf:#C24D33; --pah:#7A2E1E; --pad:#FFA98A; --pfd:#C24D33; --pop:#1F8A80; --popl:#177A71; }
 
 /* Light mode tokens per palette */
-:root[data-palette="viola"]:not([data-theme="dark"]),
-:root[data-palette="cherry"]:not([data-theme="dark"]),
 :root[data-palette="glacier"]:not([data-theme="dark"]),
+:root[data-palette="cherry"]:not([data-theme="dark"]),
 :root[data-palette="aqua"]:not([data-theme="dark"]),
+:root[data-palette="ruby"]:not([data-theme="dark"]),
 :root[data-palette="desert"]:not([data-theme="dark"]),
 :root[data-palette="peach"]:not([data-theme="dark"]) {
   --primary: var(--pa); --primary-hover: var(--pah); --primary-dark: var(--pa);
@@ -838,10 +838,10 @@ table,
 }
 
 /* Dark mode tokens per palette */
-:root[data-theme="dark"][data-palette="viola"],
-:root[data-theme="dark"][data-palette="cherry"],
 :root[data-theme="dark"][data-palette="glacier"],
+:root[data-theme="dark"][data-palette="cherry"],
 :root[data-theme="dark"][data-palette="aqua"],
+:root[data-theme="dark"][data-palette="ruby"],
 :root[data-theme="dark"][data-palette="desert"],
 :root[data-theme="dark"][data-palette="peach"] {
   --primary: var(--pad); --primary-hover: color-mix(in srgb, var(--pad) 80%, #fff); --primary-dark: var(--pad);
@@ -881,7 +881,7 @@ table,
 
 /* ProfileSummaryCard (adapted Card9) — purpose: one-glance identity + church
    snapshot at the top of Dashboard. Full content width like the cards below
-   it; colors from palette tokens so it follows light/dark and all 7 palettes.
+   it; colors from palette tokens so it follows light/dark and all 6 palettes.
    Every selector scoped under .mc-card (the app already has a .card). */
 .mc-card {
   position: relative;

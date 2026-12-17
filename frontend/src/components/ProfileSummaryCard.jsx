@@ -4,7 +4,7 @@ import Icons from './Icons.jsx'
 // The job-card layout (circle logo overlapping the top edge, centered headline
 // on mobile / left-aligned from 430px, details row, footer badge + round
 // actions) re-scoped to Church System tokens in theme.css (.mc-* classes), so
-// it follows light/dark and the 7 palettes. All labels arrive as props: the
+// it follows light/dark and the 6 palettes. All labels arrive as props: the
 // caller owns i18n and passes only real data (no invented match percentages).
 export default function ProfileSummaryCard({
   initials, name, line2, line3, subLabel,
