@@ -1,50 +1,86 @@
-version: '3.8'
+# ─────────────────────────────────────────────────────────────────────────────
+# Church System — Docker Compose
+#
+# Modo DEV LOCAL (sin Neon, DB en container):
+#   docker compose --profile dev up -d
+#
+# Solo backend + DB (más liviano):
+#   docker compose --profile dev up -d db backend
+#
+# Producción local (testear el build final):
+#   docker compose --profile prod up -d --build
+#
+# Limpiar todo:
+#   docker compose down -v
+# ─────────────────────────────────────────────────────────────────────────────
 
 services:
-  db:
-    image: postgres:15-alpine
-    restart: always
-    environment:
-      - POSTGRES_USER=church
-      - POSTGRES_PASSWORD=${DB_PASSWORD?Please set DB_PASSWORD in .env}
-      - POSTGRES_DB=church
-    ports:
-      - "127.0.0.1:5433:5432"
-    volumes:
-      - db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "church", "-d", "church"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
+  # ── Base de datos local (solo para desarrollo, NO para producción) ──────────
+  db:
+    image: postgres:16-alpine
+    container_name: church-db
+    profiles: [dev]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: churchsystem
+      POSTGRES_USER: church
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required in .env}
+    ports:
+      - "127.0.0.1:5433:5432" # solo loopback; 5433 en host para no pisar Postgres local si existiera
+    volumes:
+      - church_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U church -d churchsystem"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── Backend ──────────────────────────────────────────────────────────────────
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    restart: always
-    depends_on:
-      db:
-        condition: service_healthy
+    container_name: church-backend
+    profiles: [dev, prod]
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
     environment:
-      - NODE_ENV=${NODE_ENV:-development}
-      - DATABASE_URL=postgresql://church:${DB_PASSWORD}@db:5433/church?sslmode=require
-      - JWT_SECRET=${JWT_SECRET?Please set JWT_SECRET in .env}
-      - PORT=4000
-      - LEGAL_HIDE_FINANZAS_ORACION=${LEGAL_HIDE_FINANZAS_ORACION:-true}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
-      - CORS_ORIGINS=${CORS_ORIGINS:-}
-      - RESEND_API_KEY=${RESEND_API_KEY}
-      - META_SYSTEM_TOKEN=${META_SYSTEM_TOKEN}
-      - META_ACCESS_TOKEN=${META_ACCESS_TOKEN}
-      - META_PHONE_NUMBER_ID=${META_PHONE_NUMBER_ID}
-      - MP_ACCESS_TOKEN=${MP_ACCESS_TOKEN}
-      - COTIZACION_USD_ARS=${COTIZACION_USD_ARS}
-      - QR_SECRET=${QR_SECRET}
+      # En modo dev sobreescribir DATABASE_URL para apuntar al container local
+      DATABASE_URL: ${DATABASE_URL:-postgresql://church:${DB_PASSWORD:?DB_PASSWORD required in .env}@db:5432/churchsystem?sslmode=disable}
+      NODE_ENV: development
+      PORT: "4000"
     ports:
       - "127.0.0.1:4000:4000"
     volumes:
-      - .env:/app/backend/.env:ro
+      - church_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:4000/health',(r)=>{process.exit(r.statusCode===200?0:1)})\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ── Frontend (build de producción servido por nginx) ─────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: church-frontend
+    profiles: [prod]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
-  db_data:
+  church_db_data:
+    name: church_db_data
+  church_uploads:
+    name: church_uploads
