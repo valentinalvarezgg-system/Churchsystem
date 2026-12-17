@@ -226,7 +226,7 @@ export default function App() {
           <Route path="/app/planes"   element={<Navigate to="/billing" replace />} />
           <Route path="*"              element={<NotFound />} />
         </Routes>
-        {isLoggedIn && !wizardVisible && !location.pathname.includes('godmode') && !location.pathname.includes('vault-login') && <AppFooter />}
+        {isLoggedIn && !wizardVisible && !location.pathname.startsWith('/app') && !location.pathname.includes('godmode') && !location.pathname.includes('vault-login') && <AppFooter />}
       </Suspense>
 
       <ToastContainer />
