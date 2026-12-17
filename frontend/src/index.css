@@ -335,8 +335,8 @@ body::after {
 .sidebar-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 20px 18px 16px;
+  gap: 8px;
+  padding: 18px 16px 14px;
   border-bottom: 1px solid var(--sidebar-border);
   flex-shrink: 0;
 }
@@ -346,14 +346,15 @@ body::after {
 }
 .sidebar-logo-text {
   font-family: var(--font-title);
-  font-size: 14px; font-weight: 700;
+  font-size: 13px; font-weight: 700;
   color: var(--text);
   letter-spacing: -0.3px;
   flex: 1;
+  min-width: 0;
   line-height: 1.2;
 }
 .sidebar-logo-text span {
-  display: block; font-size: 10px;
+  display: block; font-size: 9.5px;
   font-weight: 400;
   color: var(--text-muted);
   letter-spacing: 0.1px;

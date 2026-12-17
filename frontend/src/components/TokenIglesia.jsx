@@ -29,7 +29,7 @@ export function TokenIglesiaAdmin() {
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:16}}>
         <div><h3 style={{fontSize:15,fontWeight:700,margin:0}}>Token de la iglesia</h3>
         <p style={{fontSize:13,color:'var(--text-muted)',margin:'4px 0 0'}}>Compartí este código con tu equipo para que se unan.</p></div>
-        {data?.miembros!==undefined&&<span style={{fontSize:12,fontWeight:600,padding:'4px 10px',borderRadius:20,background:'var(--primary-bg,#6B5CFF22)',color:'var(--primary)'}}>{data.miembros} miembros</span>}
+        {data?.miembros!==undefined&&<span style={{fontSize:12,fontWeight:600,padding:'4px 10px',borderRadius:20,background:'var(--primary-soft)',color:'var(--primary)'}}>{data.miembros} {data.miembros === 1 ? 'miembro' : 'miembros'}</span>}
       </div>
       {loading?<div className="skeleton" style={{height:56,borderRadius:12}}/>:
       <div style={{display:'flex',alignItems:'center',gap:12,background:'var(--bg)',border:'2px solid var(--primary)',borderRadius:12,padding:'12px 16px',fontFamily:'monospace',fontSize:22,fontWeight:800,letterSpacing:4,color:'var(--primary)'}}>

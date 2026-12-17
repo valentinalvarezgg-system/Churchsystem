@@ -347,7 +347,7 @@ export default function Menu() {
       <aside className={`sidebar${open ? ' open' : ''}`}>
         <div className="sidebar-logo">
           <a href="/" onClick={e => { e.preventDefault(); navigate('/') }} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, textDecoration: 'none', color: 'inherit' }} aria-label="Church System">
-          <BrandLogo variant={dark ? 'dark' : 'light'} size={40} wordmark={false} />
+          <BrandLogo variant={dark ? 'dark' : 'light'} size={32} wordmark={false} />
           <div className="sidebar-logo-text">
             Church{' '}
             <span style={{ display: 'inline', fontFamily: 'var(--font)', fontWeight: 400, color: 'var(--text-2)' }}>System</span>
