@@ -197,7 +197,7 @@
 
 ## Docker/Dokploy listo: Dockerfile multi-stage + docker-compose (aún sin VPS) — 2026-12-17
 
-**Estado actual:** el repo queda listo para desplegar en Dokploy (self-hosted, software gratis; requiere VPS paga ~4 GB RAM). No se contrató servidor ni se tocó la producción: sigue en el Mac con tunnel. Archivos nuevos: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `DEPLOY-DOKPLOY.md` (pasos de VPS, env, dominio, migración de DB y uploads).
+**Estado actual:** el repo queda listo para desplegar en Dokploy (self-hosted, software gratis; requiere VPS paga ~4 GB RAM). No se contrató servidor ni se tocó la producción: sigue en el Mac con tunnel. Archivos nuevos: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `DEPLOY-DOKPLOY.md` (pasos de VPS, env, dominio, migración de DB y uploads; incluye sección **Oracle Cloud Always Free**: Ampere A1 4 OCPU/24 GB ARM64 — compatible sin cambios con la imagen multi-arch —, doble firewall (Security List + iptables de Ubuntu OCI), `install.sh` de Dokploy, reintentos ante “Out of host capacity” y avisos de límites/reclamo por inactividad).
 
 ### Cambios aplicados
 - `Dockerfile`: build stage `node:20-bookworm-slim` con pnpm 9.15.5 (corepack) que instala y buildea el frontend; runtime slim con `ca-certificates`, instala backend `--prod`, copia `backend/src|public|ssl|migrations`, `frontend/dist`, `landing`; layout `/app/{backend,frontend,landing}` con cwd `/app/backend`; usuario `node` no-root; `HEALTHCHECK` a `/health` vía fetch; `CMD node src/server.js`.
