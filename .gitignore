@@ -7,7 +7,6 @@ node_modules/
 desktop/oauth.local.json
 .env
 **/.env
-.env.docker
 *.env.local
 *.env.production
 

@@ -21,15 +21,7 @@ OUT_FILE="$BACKUP_DIR/churchsystem_${TIMESTAMP}.sql.gz"
 TMP_FILE="$BACKUP_DIR/churchsystem_${TIMESTAMP}.sql"
 
 echo "Iniciando backup PostgreSQL..."
-if command -v docker >/dev/null 2>&1; then
-  docker run --rm \
-    -e "DATABASE_URL=$DATABASE_URL" \
-    -v "$BACKUP_DIR:/backup" \
-    postgres:18 \
-    bash -lc "pg_dump \"\$DATABASE_URL\" --no-owner --no-privileges --format=plain --file=\"/backup/churchsystem_${TIMESTAMP}.sql\""
-else
-  pg_dump "$DATABASE_URL" --no-owner --no-privileges --format=plain --file="$TMP_FILE"
-fi
+pg_dump "$DATABASE_URL" --no-owner --no-privileges --format=plain --file="$TMP_FILE"
 
 if [[ ! -f "$TMP_FILE" ]]; then
   echo "ERROR: no se genero el dump SQL"

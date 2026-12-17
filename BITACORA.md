@@ -6,6 +6,18 @@
 
 
 
+## Working agreement from 2026-12-17: English code, no Docker
+
+**How we work from now on**
+
+- **Code in English.** New code, comments, identifiers, log messages, commit messages and internal docs are English only — one unified language, no new bilingual code. Exceptions that never change for language reasons: product UI copy (Spanish, Argentina voseo, with es/pt/en i18n), user-facing API error messages (Spanish), and the existing DB schema/column names and already-published public routes. New tables/columns use English names. Existing Spanish identifiers stay put; convert only opportunistically inside a block already being edited — no mass renames for language alone. Written into `AGENTS.md` ("Code language") so every session inherits it.
+- **No Docker.** Deleted: `docker-compose.yml`, root/`backend/`/`frontend/` `Dockerfile`, `.dockerignore`, `.env.docker` + `.env.docker.example`, `fly.toml`, `.github/workflows/deploy-fly.yml`. Production stays the owner's Mac via launchd + Cloudflare Tunnel; the optional mirror is Render (`render.yaml`, Node runtime). The two remaining functional Docker uses were replaced, not kept: CI backup now installs the PGDG `postgresql-client-18` and runs `pg_dump` directly (`.github/workflows/db-backup.yml`, replacing `docker run postgres:18`); `backend/scripts/backup-postgres.sh` dropped its Docker branch and always uses local `pg_dump`. VS Code tasks/workspace entries and the Fly section of `DEPLOY.md` were removed. Historical entries in this file that mention Docker stay as history. Do not reintroduce Docker artifacts without an explicit decision recorded here.
+- **Workflow per turn (unchanged mechanics):** read this file first; grep every caller before changing shared code; follow existing patterns; `cd frontend && pnpm build` must pass; backend changes run their affected tests (ephemeral Postgres); narrow-pathspec commits (parallel sessions share this tree — check `git log`/`git status` right before committing); push to `main`; update this file in the same turn.
+
+**Verification:** `git grep -il docker` over tracked functional files returns only `AGENTS.md`/`DEPLOY.md` (the rule statements themselves); `db-backup.yml` parses as YAML and `backup-postgres.sh` passes `bash -n`.
+
+---
+
 ## Paletas de color (7) junto al toggle claro/oscuro — 2026-12-17
 
 **Estado actual:** selector de paleta en `Menu.jsx`, al lado del toggle sol/luna (header mobile y logo de la sidebar): botón círculo multicolor tipo Photoshop (`conic-gradient`) que abre panel con 7 swatches — Bosco (default, sin reglas), Violeta, Cherry Cola `#2B010B…#FFE7EA`, Glacier Blue `#0A1F44…#EAF6FF`, Tropical Aqua `#004D4D…#E8FFFB`, Desert Sand `#3E2A1F…#FFF6E8`, Peach Sorbet `#7A2E1E…#FFF4EF` (hex exactos de las fotos de Valentín). La modalidad sigue siendo `data-theme="light|dark"` (mecanismo existente intacto); la paleta es `data-palette` con persistencia `localStorage.palette`, aplicada pre-render en `main.jsx`. En `theme.css` cada paleta define `--p1…--p6` + acentos y dos reglas generadas (light/dark) remapean los tokens reales (`--primary`, `--surface`, `--bg`, `--text`, sidebar, nav, borders) con `color-mix` — los componentes no cambiaron. Reemplaza el intento anterior (selectores V1–V14 dentro de la pantalla de error de `App.jsx` + variables `--color-*` sin uso, retirados). SW `v108→v109`. Verificado: `pnpm build` OK y hex/reglas presentes en el CSS compilado.

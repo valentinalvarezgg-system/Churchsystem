@@ -462,7 +462,7 @@ import { toast }    from '../components/Toast.jsx' // nunca alert()
 
 La app Electron (`desktop/` en este repo, payload en `../local-edition/`)
 se distribuye como **Release de GitHub** (`v3.2.1-beta` en adelante), no por
-GitHub Packages (pensado para npm/Docker, no para instaladores de usuario).
+GitHub Packages (pensado para npm, no para instaladores de usuario).
 
 **Regla anti-arretraso:** el código fuente vive solo en este repo
 (`frontend/`, `backend/`, `desktop/`). Los payloads de `../local-edition`

@@ -45,6 +45,21 @@ SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
 -- Soft-delete: "deletedAt" IS NULL
 ```
 
+## Code language (from 2026-12-17)
+
+- New code, comments, identifiers, log messages, commit messages and internal docs: **English only**. One unified language in the codebase — no new bilingual code.
+- Exceptions that stay as-is (never rename for language reasons):
+  - Product UI copy: Spanish (Argentina, voseo) with es/pt/en i18n objects.
+  - API error messages shown to end users: Spanish.
+  - Existing DB schema/table/column names and public URL routes already published.
+  - New tables/columns, however, use English names.
+- Existing Spanish identifiers/comments stay in place. Convert opportunistically only inside a block already being edited, when it costs nothing. No mass-rename changes for language alone.
+
+## No Docker (from 2026-12-17)
+
+- No Dockerfiles, compose files, `.dockerignore` or docker-based deploys. Production is the owner's Mac (launchd) behind a Cloudflare Tunnel; the optional mirror is Render (Node runtime, `render.yaml`).
+- Do not reintroduce Docker artifacts without an explicit decision recorded in `BITACORA.md`.
+
 ### Roles de usuario
 `PASTOR_GENERAL` | `PASTOR_CULTO` | `CONSOLIDACION` | `STAFF` | `LIDER`
 

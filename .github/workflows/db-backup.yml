@@ -40,15 +40,15 @@ jobs:
       - name: Create backup directory
         run: mkdir -p backup
 
-      - name: Dump PostgreSQL (postgres:18 client)
+      - name: Dump PostgreSQL (pg_dump 18 client, PGDG)
         run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /usr/share/postgresql-common/pgdg/apt.postgresql.org.key >/dev/null
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.key] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-18
           TS="$(date +'%Y%m%d_%H%M%S')"
           FILE="churchsystem_${TS}.sql"
-          docker run --rm \
-            -e DATABASE_URL="${DATABASE_URL}" \
-            -v "${PWD}/backup:/backup" \
-            postgres:18 \
-            bash -lc "pg_dump \"\$DATABASE_URL\" --no-owner --no-privileges --format=plain --file=\"/backup/${FILE}\""
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges --format=plain --file="backup/${FILE}"
           gzip -f "backup/${FILE}"
           echo "BACKUP_FILE=backup/${FILE}.gz" >> "$GITHUB_ENV"
 

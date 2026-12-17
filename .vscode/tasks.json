@@ -56,24 +56,6 @@
         "cwd": "${workspaceFolder}/frontend"
       },
       "problemMatcher": []
-    },
-    {
-      "label": "docker: up",
-      "type": "shell",
-      "command": "docker compose up -d --build",
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "docker: down",
-      "type": "shell",
-      "command": "docker compose down",
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": []
     }
   ]
 }
