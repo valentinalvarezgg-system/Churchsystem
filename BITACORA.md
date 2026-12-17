@@ -157,6 +157,22 @@
 
 ---
 
+## Sidebar flotante de cristal con accordion animado (adaptación del reference) — 2026-12-17
+
+**Estado actual:** la sidebar adoptó el patrón del post de frontendjoe (sidebar fija flotante con blur y accordion CSS puro), adaptado a tokens/palettes y a la estructura existencial de `Menu.jsx`: en desktop es una ventana flotante de vidrio (260px, inset 16px, radio 28px, blur+saturate, highlight superior inset); en mobile sigue siendo drawer deslizable, ahora también flotante con radio 24px. Las secciones se expanden/colapsan con animación `grid-template-rows 0fr→1fr` sin montar/desmontar, y el chevron rota vía CSS según `aria-expanded`.
+
+### Cambios aplicados
+- `Menu.jsx`: el cuerpo de cada sección pasó a renderizarse siempre dentro de `.nav-submenu > .nav-submenu-inner` (clase `open` según estado); el chevron perdió el transform inline.
+- `index.css`: `.sidebar` flotante (`top/left/bottom 16px`, fondo `color-mix(--sidebar-bg 84%, transparent)` + `backdrop-filter: blur(22px) saturate(1.35)`, borde token, sombra inset + caída suave); `.main` desktop con margen 292px (16+260+16); `--sidebar-w` 260px.
+- Botones de nav en estilo reference (padding 10/12, radio 12, gap 12, hover con tinte primario 8% en vez de blanco 3% — invisible en light) y encabezado de sección expandida con tinte primario 10% (equivalente al `white 10%` del reference, pero válido en light/dark y en las 7 palettes).
+- No se copió el dot de sub-item sin icono del reference: nuestros sub-links llevan icono propio (sistema de diseño), el dot duplicaría señal. El footer (usuario/notificaciones/logout) ya quedaba fijo abajo con `flex` + nav scrollable, equivalente al `margin-top:auto` del reference.
+
+### Verificación
+- Build pnpm limpio vía worktree (sin WIP de otras sesiones en el `dist`); CSS publicado contiene `backdrop-filter:blur(22px) saturate(1.35)` y `.nav-submenu`; chunk de `Menu` con la clase nueva confirmado en el mirror.
+- Suite backend sin cambios de comportamiento (solo CSS/JSX de presentación). CI verde en run `49950160267`.
+
+---
+
 ## Acento pop por paleta para personas nuevas y notificaciones activas — 2026-12-17
 
 **Estado actual:** nuevo token `--pop` (color complementario que destaca dentro de cada paleta) aplicado a la card “+N este mes / nuevas personas” del Dashboard, a la pill “Notificaciones activas” del sidebar y al estado activo de `BtnNotificaciones`. Además, el panel del selector de paleta ya no desborda: envuelve en dos filas dentro del ancho de la sidebar. Bosco sigue siendo el default (`data-palette` ausente); el navegador de Valentín tenía guardado “Glacier Blue”, por eso su screenshot se veía azul.
@@ -317,7 +333,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49672476999` y `49945668747` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49945668747` y `49950160267` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
