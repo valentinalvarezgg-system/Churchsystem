@@ -157,6 +157,22 @@
 
 ---
 
+## Acento pop por paleta para personas nuevas y notificaciones activas — 2026-12-17
+
+**Estado actual:** nuevo token `--pop` (color complementario que destaca dentro de cada paleta) aplicado a la card “+N este mes / nuevas personas” del Dashboard, a la pill “Notificaciones activas” del sidebar y al estado activo de `BtnNotificaciones`. Además, el panel del selector de paleta ya no desborda: envuelve en dos filas dentro del ancho de la sidebar. Bosco sigue siendo el default (`data-palette` ausente); el navegador de Valentín tenía guardado “Glacier Blue”, por eso su screenshot se veía azul.
+
+### Cambios aplicados
+- `--pop` por paleta/tema: Bosco `#9A6B14` light / `#E8B54D` dark (ámbar dorado sobre verde); Viola oro, Cherry teal, Glacier pesca cálida (`#FF9E6B`/`#C75B21`), Aqua corallo, Desert teal, Peach verde agua. En light las palettes usan la variante profunda (`--popl`) para contraste sobre fondo claro.
+- Dashboard: la card de personas nuevas usa fondo/borde/icono/texto `--pop` (antes `--c-success` verde, que sobre Glacier se leía como parche ajeno). Sidebar: pill de notificaciones activas en pop. `BtnNotificaciones`: estado activo en pop.
+- `theme.css`: `.palette-panel` con `flex-wrap` y ancho fijo 188px (4 por fila), sin corte en el borde de la sidebar.
+
+### Verificación
+- Tokens computados en producción verificados en vivo: Bosco dark `#E8B54D`, Bosco light `#9A6B14`, Glacier dark `#FF9E6B`, Glacier light `#C75B21`, Viola dark `#F2C14E`, Aqua dark `#FF7A59`.
+- Suite `config-sync-http` 9/9 en local (incluye el caso “eco de ia_proveedor no gatilla el guard”, ya contemplado por la otra sesión). El primer CI dio rojo por un mismatch preexistente (`84940d9` localizó el mensaje de validación al italiano y el test esperaba español): regex del test ahora bilingüe. CI verde en run `49945668747`.
+- Deploy con rebuild limpio vía worktree (`3f247ef` + `1ba0354`).
+
+---
+
 ## Credenciales IA/email: fuera de Configuración, solo desde GodMode — 2026-12-15
 
 **Estado actual:** las secciones Inteligencia Artificial y Email de Configuración ya no aparecen para pastores comunes (ni por menú ni por link directo `?sec=`): son credenciales de plataforma y solo el owner superadmin las configura, desde GodMode. El backend lo refuerza: un `PUT /config` con claves IA/email de un no-superadmin recibe 403.
@@ -301,7 +317,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49666796363` y `49672476999` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49672476999` y `49945668747` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
