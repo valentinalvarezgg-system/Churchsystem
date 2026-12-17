@@ -5,7 +5,7 @@ import Icons from './Icons.jsx'
 const ESTADO_META = {
   idle:          { Icon: Icons.Comunicados,  label: 'Desactivadas', color: 'var(--text-muted)' },
   solicitando:   { Icon: Icons.Refresh,      label: 'Activando...', color: 'var(--c-warning)'  },
-  activo:        { Icon: Icons.CheckCircle,  label: 'Activas',      color: 'var(--c-success)'  },
+  activo:        { Icon: Icons.CheckCircle,  label: 'Activas',      color: 'var(--pop)'  },
   denegado:      { Icon: Icons.XCircle,      label: 'Bloqueadas',   color: 'var(--c-danger)'   },
   'sin-soporte': { Icon: Icons.X,            label: 'Sin soporte',  color: 'var(--text-muted)' },
 }
@@ -49,7 +49,7 @@ export default function BtnNotificaciones() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <div style={{
           width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-          background: estado === 'activo' ? 'var(--c-success-bg)' : 'var(--bg-2)',
+          background: estado === 'activo' ? 'color-mix(in srgb, var(--pop) 16%, transparent)' : 'var(--bg-2)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <Icon color={color} />

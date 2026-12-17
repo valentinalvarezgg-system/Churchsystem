@@ -802,12 +802,12 @@ table,
    Each palette = 6 hex from the reference photo (--p1 darkest … --p6 lightest)
    + accent picks (--pa primary light, --pf fill light, --pah hover,
    --pad primary dark, --pfd fill dark). Bosco = defaults, no rules needed. ── */
-:root[data-palette="viola"]   { --p1:#1E1B4B; --p2:#4C1D95; --p3:#6D28D9; --p4:#8B5CF6; --p5:#C4B5FD; --p6:#F5F3FF; --pa:#6D28D9; --pf:#6D28D9; --pah:#4C1D95; --pad:#A78BFA; --pfd:#6D28D9; }
-:root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; }
-:root[data-palette="glacier"] { --p1:#0A1F44; --p2:#0D3E7C; --p3:#1579E6; --p4:#5BAFF9; --p5:#B9DEFF; --p6:#EAF6FF; --pa:#0D3E7C; --pf:#1579E6; --pah:#0A1F44; --pad:#5BAFF9; --pfd:#1579E6; }
-:root[data-palette="aqua"]    { --p1:#004D4D; --p2:#007E7A; --p3:#00B3A6; --p4:#34DCC7; --p5:#A6F4EA; --p6:#E8FFFB; --pa:#007E7A; --pf:#007E7A; --pah:#004D4D; --pad:#34DCC7; --pfd:#007E7A; }
-:root[data-palette="desert"]  { --p1:#3E2A1F; --p2:#6B4426; --p3:#A0673A; --p4:#D9A870; --p5:#F4D9B6; --p6:#FFF6E8; --pa:#6B4426; --pf:#A0673A; --pah:#3E2A1F; --pad:#D9A870; --pfd:#A0673A; }
-:root[data-palette="peach"]   { --p1:#7A2E1E; --p2:#C24D33; --p3:#FF7A59; --p4:#FFA98A; --p5:#FFD6C2; --p6:#FFF4EF; --pa:#C24D33; --pf:#C24D33; --pah:#7A2E1E; --pad:#FFA98A; --pfd:#C24D33; }
+:root[data-palette="viola"]   { --p1:#1E1B4B; --p2:#4C1D95; --p3:#6D28D9; --p4:#8B5CF6; --p5:#C4B5FD; --p6:#F5F3FF; --pa:#6D28D9; --pf:#6D28D9; --pah:#4C1D95; --pad:#A78BFA; --pfd:#6D28D9; --pop:#F2C14E; --popl:#A87B12; }
+:root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; --pop:#2DD4BF; --popl:#0E7C6F; }
+:root[data-palette="glacier"] { --p1:#0A1F44; --p2:#0D3E7C; --p3:#1579E6; --p4:#5BAFF9; --p5:#B9DEFF; --p6:#EAF6FF; --pa:#0D3E7C; --pf:#1579E6; --pah:#0A1F44; --pad:#5BAFF9; --pfd:#1579E6; --pop:#FF9E6B; --popl:#C75B21; }
+:root[data-palette="aqua"]    { --p1:#004D4D; --p2:#007E7A; --p3:#00B3A6; --p4:#34DCC7; --p5:#A6F4EA; --p6:#E8FFFB; --pa:#007E7A; --pf:#007E7A; --pah:#004D4D; --pad:#34DCC7; --pfd:#007E7A; --pop:#FF7A59; --popl:#D94F2B; }
+:root[data-palette="desert"]  { --p1:#3E2A1F; --p2:#6B4426; --p3:#A0673A; --p4:#D9A870; --p5:#F4D9B6; --p6:#FFF6E8; --pa:#6B4426; --pf:#A0673A; --pah:#3E2A1F; --pad:#D9A870; --pfd:#A0673A; --pop:#2F7E79; --popl:#256A64; }
+:root[data-palette="peach"]   { --p1:#7A2E1E; --p2:#C24D33; --p3:#FF7A59; --p4:#FFA98A; --p5:#FFD6C2; --p6:#FFF4EF; --pa:#C24D33; --pf:#C24D33; --pah:#7A2E1E; --pad:#FFA98A; --pfd:#C24D33; --pop:#1F8A80; --popl:#177A71; }
 
 /* Light mode tokens per palette */
 :root[data-palette="viola"]:not([data-theme="dark"]),
@@ -832,6 +832,7 @@ table,
   --text-faint: color-mix(in srgb, var(--p1) 38%, var(--p6));
   --c-purple: var(--pa); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pa) 25%, transparent);
   --c-info: var(--pa); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --pop: var(--popl);
   --nav-active-bg: var(--primary-soft); --nav-active-text: var(--pah); --nav-active-icon: var(--pa);
   --nav-hover-bg: color-mix(in srgb, var(--p5) 35%, var(--p6));
 }
@@ -866,7 +867,7 @@ table,
 /* Palette picker (Menu.jsx, next to light/dark toggle) */
 .palette-circle { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-med); display: block; flex-shrink: 0; }
 .palette-panel {
-  position: absolute; top: calc(100% + 8px); right: 0; display: flex; gap: 8px;
+  position: absolute; top: calc(100% + 8px); right: 0; display: flex; flex-wrap: wrap; gap: 8px; width: 188px;
   padding: 10px; background: var(--surface-raised); border: 1px solid var(--border);
   border-radius: 14px; box-shadow: var(--shadow-lg); z-index: 60;
 }

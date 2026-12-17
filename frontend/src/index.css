@@ -83,6 +83,8 @@ button, [role="button"] { cursor: pointer; }
   --c-purple-bg:   #E4EAD3;
   --c-purple-brd:  rgba(82,122,77,0.25);
   --c-muted:       #5F705F;
+  /* Acento pop: color que destaca dentro de la paleta (personas nuevas, notificaciones activas) */
+  --pop:           #9A6B14;
 
   /* ── Nav active (light) ────────────────────────────────── */
   --nav-active-bg:   #DFE8C8;
@@ -152,6 +154,7 @@ button, [role="button"] { cursor: pointer; }
   --c-purple-bg:   #24382D;
   --c-purple-brd:  rgba(201,222,155,0.2);
   --c-muted:       #8FA08C;
+  --pop:           #E8B54D;
 
   /* ── Nav active (dark) ─────────────────────────────────── */
   --nav-active-bg:   #2C4A3A;

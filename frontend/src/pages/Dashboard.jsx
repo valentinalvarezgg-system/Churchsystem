@@ -271,12 +271,12 @@ export default function Dashboard({ initialTab }) {
           {t.nuevosMes > 0 && (
             <a href="/personas" onClick={e => { e.preventDefault(); navigate('/personas') }} style={{ textDecoration:'none', color:'inherit',
               padding:'10px 16px', borderRadius:'var(--r)', cursor:'pointer',
-              background:'var(--c-success-bg)', border:'1px solid var(--c-success-brd)',
+              background:'color-mix(in srgb, var(--pop) 16%, transparent)', border:'1px solid color-mix(in srgb, var(--pop) 45%, transparent)',
               display:'flex', alignItems:'center', gap:8,
             }}>
-              <Icons.TrendingUp size={18} color='var(--c-success)' />
+              <Icons.TrendingUp size={18} color='var(--pop)' />
               <div>
-                <div style={{ fontSize:14, fontWeight:700, color:'var(--c-success)' }}>+{t.nuevosMes} {txt('newThisMonth')}</div>
+                <div style={{ fontSize:14, fontWeight:700, color:'var(--pop)' }}>+{t.nuevosMes} {txt('newThisMonth')}</div>
                 <div style={{ fontSize:12, color:'var(--text-2)' }}>{txt('newPeople')}</div>
               </div>
             </a>

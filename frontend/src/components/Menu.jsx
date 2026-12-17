@@ -434,8 +434,8 @@ export default function Menu() {
               style={{
                 display:'flex', alignItems:'center', gap:8, padding:'8px 10px',
                 borderRadius:'var(--r)', border:'1px solid var(--border)',
-                background: suscrito ? 'var(--c-success-bg)' : 'var(--bg)',
-                color: suscrito ? 'var(--c-success)' : 'var(--text-muted)',
+                background: suscrito ? 'color-mix(in srgb, var(--pop) 16%, transparent)' : 'var(--bg)',
+                color: suscrito ? 'var(--pop)' : 'var(--text-muted)',
                 fontSize:12, cursor:'pointer', width:'100%', marginBottom:6,
               }}>
               <Icons.Comunicados />
