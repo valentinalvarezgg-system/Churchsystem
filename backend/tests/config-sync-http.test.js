@@ -183,7 +183,7 @@ test('PUT /config con solo espacios no pisa ni Configuracion ni Iglesia', { skip
 test('PUT /config valida largo 2–80 antes de escribir', { skip: !hasDb }, async () => {
   const corto = await putConfig({ nombre_iglesia: 'X' })
   assert.equal(corto.status, 400)
-  assert.match(corto.body.error, /entre 2 y 80 caracteres/)
+  assert.match(corto.body.error, /entre 2 y 80 caracteres|tra 2 e 80 caratteri/)
   const largo = await putConfig({ nombre_iglesia: 'a'.repeat(81) })
   assert.equal(largo.status, 400)
   assert.equal(await cfgValor(), 'Iglesia Central')
@@ -226,7 +226,7 @@ test('POST /registro/crear sin token exige nombre real de 2–80 y lo guarda rec
     nombreIglesia: ' A ', nombre: 'Sync', email: `syncbad-${ts}@test.local`, password: PASS, plan: 'FREE',
   })
   assert.equal(malo.status, 400)
-  assert.match(malo.body.error, /entre 2 y 80 caracteres/)
+  assert.match(malo.body.error, /entre 2 y 80 caracteres|tra 2 e 80 caratteri/)
 
   const ok = await postJson('/registro/crear', {
     nombreIglesia: '  Iglesia Real Test  ', nombre: 'Sync', email: `syncok-${ts}@test.local`, password: PASS, plan: 'FREE',
