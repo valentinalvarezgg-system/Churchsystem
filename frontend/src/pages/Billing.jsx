@@ -183,6 +183,7 @@ export default function Billing() {
   const paidCurrentPlan = normalizeCommercialPlan(estado.planPago || '')
   const effectivePlanKey = normalizeCommercialPlan(estado.efectivePlan || 'FREE') || 'FREE'
   const pendingPlan = normalizeCommercialPlan(estado.planPendiente || '')
+  const planLabel = key => plans.find(p => String(p.id || '').toUpperCase() === key)?.label || getCommercialPlanUi(key, lang).name || key
   const {
     enTrial, diasTrial, trialFin, suscActiva, suscVence, enGracia, diasGracia, estadoSus, estadoPendiente,
   } = estado
@@ -206,14 +207,14 @@ export default function Billing() {
                 <div style={{ padding: '12px 16px', borderRadius: 10, flex: 1, minWidth: 220, background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.2)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: 1 }}>Trial activo</div>
                   <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>{diasTrial} días</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Hasta {trialFin || '—'} · plan efectivo {effectivePlanKey || 'PRO'}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Hasta {trialFin || '—'} · plan efectivo {planLabel(effectivePlanKey || 'PRO')}</div>
                 </div>
               )}
 
               {suscActiva && (
                 <div style={{ padding: '12px 16px', borderRadius: 10, flex: 1, minWidth: 220, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--c-success)', textTransform: 'uppercase', letterSpacing: 1 }}>Suscripción activa</div>
-                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>{paidCurrentPlan || effectivePlanKey}</div>
+                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>{planLabel(paidCurrentPlan || effectivePlanKey)}</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Vence {suscVence || '—'} · estado {estadoSus || 'active'}</div>
                 </div>
               )}
@@ -221,7 +222,7 @@ export default function Billing() {
               {pendingPlan && (
                 <div style={{ padding: '12px 16px', borderRadius: 10, flex: 1, minWidth: 220, background: 'var(--c-warning-bg)', border: '1px solid var(--c-warning-brd)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--c-warning)', textTransform: 'uppercase', letterSpacing: 1 }}>Checkout pendiente</div>
-                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>{pendingPlan}</div>
+                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)', marginTop: 4 }}>{planLabel(pendingPlan)}</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Estado {estadoPendiente || 'pending'} · completá o reintentá el pago.</div>
                 </div>
               )}

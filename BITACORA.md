@@ -6,6 +6,14 @@
 
 
 
+## Plans catalog fix: Church 100 and 500 were missing from the app — 2026-12-17
+
+**Estado actual:** `/plan/lista` already served all 7 plans, but frontend `COMMERCIAL_PLAN_ORDER` only listed `FREE, STARTER, PRO, MAX, CHURCH_1000`. Church 100 and Church 500 never appeared in Facturación, Registro or SetupWizard, `/checkout?plan=CHURCH_100` answered "selected plan not found" (`normalizeCommercialPlan` returned empty for them), and landing links `/app/registro?plan=church_100` fell back to the default plan. Fixed in `frontend/src/lib/commercialPlans.js`: full 7-plan order, normalization of `CHURCH_100/500/1000`, the backend's legacy aliases (`LIDER, CULTO, CONSOLIDACION, ADMINISTRACION, GENERAL, BASICO, ESTANDAR`) and tier map aligned with `backend/src/lib/billing.js` (`CULTO` was STARTER→PRO; `ADMINISTRACION`/`GENERAL` PRO→MAX, which also hid Max modules in the menu for legacy JWT values); `resolveAccessTier` now normalizes aliases first. `UpgradeGate.jsx` legacy labels updated to match. `Billing.jsx` shows human plan labels in "Estado actual" instead of raw keys (`CHURCH_100`). New DB-less regression test `backend/tests/plans-frontend-parity.test.js` checks catalog order/normalization and tier parity against `billing.js` (2/2 green). Also verified landing prices: 56/56 values in `landing/registro.html` and 56/56 in `landing/index.html` match `billing.js` across all 7 plans and 8 currencies. SW `v114→v115`.
+
+**Pendiente conocido:** personas, WhatsApp and SMS quotas are advertised in the catalog but not enforced in backend routes (grep finds `includedWhatsApp`/`includedSms` only in billing/catalog responses; `personas` limit has no create-time check). Only seats are enforced (`getSeatsLimit` in `users.js`). Also `users.js` passes the raw `req.user.plan` to `getSeatsLimit`, so a user whose stored plan is `CHURCH_*` (even unpaid/expired trial, effective STARTER) gets unlimited seats (`getSeatsLimit` returns null before the effective-tier floor). Needs a product decision on how to tie seats to the church's effective subscription before enforcing.
+
+---
+
 ## Token invite row: share by WhatsApp, Telegram, email and SMS — 2026-12-17
 
 **Estado actual:** `TokenIglesiaAdmin` (shared by Usuarios and Organización) gains an "Invitar con:" row under the regenerate button: circular 40px brand buttons that open `wa.me`, `t.me/share`, `mailto:` and `sms:` with the invite message prefilled (registration URL + the church token, Spanish voseo copy). WhatsApp (`#25D366`) and Telegram (`#229ED9`) glyphs are inline simple-icons paths in the component — no new dependency; mail/SMS reuse the existing lucide `Mail`/`Messages` icons in `--primary`. Buttons follow the palette tokens on hover (border/background from `--primary`/`--primary-soft`), `rel="noopener noreferrer"`, `aria-label` per channel. SW `v113→v114`. Verified with `pnpm build` and bundle greps (`wa.me`, `t.me/share`, "Invitar por" in the TokenIglesia chunk).

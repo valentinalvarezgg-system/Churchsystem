@@ -6,7 +6,7 @@ const LABELS = {
   FREE:'Free', STARTER:'Starter', PRO:'Pro', MAX:'Max',
   CHURCH_100:'Church 100', CHURCH_500:'Church 500', CHURCH_1000:'Church 1000+',
   // Legacy labels still in some JWTs
-  LIDER:'Starter', CULTO:'Starter', CONSOLIDACION:'Pro', ADMINISTRACION:'Pro', GENERAL:'Pro',
+  LIDER:'Starter', CULTO:'Pro', CONSOLIDACION:'Pro', ADMINISTRACION:'Max', GENERAL:'Max',
 }
 // Plan MÍNIMO que incluye cada módulo. DEBE coincidir con PLANES en backend/src/middlewares/plan.js
 const MOD_PLAN = {
