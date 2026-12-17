@@ -377,13 +377,17 @@ export default function Menu() {
                 return <>
                   <button className="nav-section nav-section-toggle" onClick={() => toggleSection(section.titleKey, expanded)} aria-expanded={expanded}>
                     <span>{tt(section.titleKey)}</span>
-                    <Icons.ChevronDown style={{ transform: expanded ? 'none' : 'rotate(-90deg)' }} />
+                    <Icons.ChevronDown />
                   </button>
-                  {expanded && section.links.filter(link => linkHabilitado(link.to)).map(link => {
-                    const Icon = Icons[link.icon]
-                    const badge = link.badgeKey === 'alerts' ? alertCount : 0
-                    return lnk(link.to, <Icon />, link.label || tt(link.labelKey), false, badge)
-                  })}
+                  <div className={`nav-submenu${expanded ? ' open' : ''}`}>
+                    <div className="nav-submenu-inner">
+                      {section.links.filter(link => linkHabilitado(link.to)).map(link => {
+                        const Icon = Icons[link.icon]
+                        const badge = link.badgeKey === 'alerts' ? alertCount : 0
+                        return lnk(link.to, <Icon />, link.label || tt(link.labelKey), false, badge)
+                      })}
+                    </div>
+                  </div>
                 </>
               })()}
             </div>
