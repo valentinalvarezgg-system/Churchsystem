@@ -7,7 +7,7 @@ import Icons from './Icons.jsx'
 // it follows light/dark and the 7 palettes. All labels arrive as props: the
 // caller owns i18n and passes only real data (no invented match percentages).
 export default function ProfileSummaryCard({
-  initials, name, line2, line3, dateLabel,
+  initials, name, line2, line3, subLabel,
   newCount, newLabel, attendanceLabel, attendancePct,
   completionPct, completionLabel,
   saved, onShare, onToggleSave, shareLabel, saveLabel,
@@ -19,7 +19,7 @@ export default function ProfileSummaryCard({
         <h2>{name}</h2>
         <h3>{line2}</h3>
         <h4>{line3}</h4>
-        <h5>{dateLabel}</h5>
+        <h5>{subLabel}</h5>
       </div>
       <div className="mc-details">
         <span className="mc-detail-main">{newCount}<em> {newLabel}</em></span>

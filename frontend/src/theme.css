@@ -880,17 +880,17 @@ table,
 .palette-swatch:hover { border-color: var(--border-strong); }
 
 /* ProfileSummaryCard (adapted Card9) — purpose: one-glance identity + church
-   snapshot at the top of Dashboard. Colors come from the palette tokens, so
-   the card follows light/dark and all 7 palettes with no extra rules.
-   Every selector is scoped under .mc-card (the app already has a .card). */
+   snapshot at the top of Dashboard. Full content width like the cards below
+   it; colors from palette tokens so it follows light/dark and all 7 palettes.
+   Every selector scoped under .mc-card (the app already has a .card). */
 .mc-card {
   position: relative;
-  width: clamp(200px, 80vw, 500px);
+  width: 100%;
   max-width: 100%;
   padding-top: 30px;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-med);
   border-radius: 24px;
   box-shadow: var(--shadow-card);
 }
@@ -902,7 +902,7 @@ table,
   width: 92px;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: var(--primary-soft);
+  background: var(--surface-raised);
   color: var(--primary);
   border: 3px solid var(--primary-soft);
   display: flex;
@@ -922,17 +922,17 @@ table,
 }
 .mc-card :is(h2, h3, h4, h5) { font-weight: 400; margin: 0; }
 .mc-card em { font-style: normal; color: var(--primary); }
-.mc-main h2 { margin: 18px 0; font-size: clamp(20px, 5vw, 24px); overflow-wrap: anywhere; }
+.mc-main h2 { font-weight: 700; margin: 4px 0 2px; font-size: clamp(20px, 5vw, 24px); overflow-wrap: anywhere; }
 .mc-main h3 { font-size: clamp(16px, 4vw, 20px); color: var(--text-muted); }
 .mc-main h4 { font-weight: 500; font-size: clamp(22px, 5.5vw, 26px); margin-bottom: 6px; }
-.mc-main h5 { color: var(--text-muted); font-size: clamp(14px, 4vw, 16px); margin-bottom: 40px; }
+.mc-main h5 { color: var(--text-muted); font-size: clamp(14px, 4vw, 16px); margin-bottom: 18px; overflow-wrap: anywhere; }
 .mc-details {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 0 24px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   font-size: clamp(14px, 4vw, 16px);
 }
 .mc-detail-main { font-weight: 700; }
@@ -954,7 +954,7 @@ table,
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--text-muted);
+  color: var(--text-2);
   transition: background .2s;
   cursor: pointer;
   flex-shrink: 0;
@@ -967,15 +967,16 @@ table,
   gap: 12px;
   padding-right: 20px;
   border-radius: 50px;
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
   min-width: 0;
 }
 .mc-badge-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--primary);
+  border: 1px solid var(--border-med);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -983,8 +984,13 @@ table,
   font-size: 13px;
   flex-shrink: 0;
 }
-.mc-badge p { color: var(--text-muted); margin: 0; font-size: 14px; white-space: nowrap; }
+.mc-badge p { color: var(--text-2); margin: 0; font-size: 14px; white-space: nowrap; }
 .mc-badge-text { display: none; }
+
+@media (max-width: 429px) {
+  /* room for the overlapping logo above the card edge */
+  .mc-card { margin-top: 36px; }
+}
 
 @media (min-width: 430px) {
   .mc-card { padding-top: 0; }
@@ -994,11 +1000,10 @@ table,
     left: auto;
     translate: 0;
     width: clamp(68px, 12vw, 80px);
-    border-color: transparent;
+    border-color: var(--border-med);
     box-shadow: none;
     font-size: 24px;
   }
   .mc-main { text-align: left; }
   .mc-badge-text { display: inline; }
-  .mc-main h5 { margin-bottom: 28px; }
 }

@@ -263,7 +263,7 @@ export default function Dashboard({ initialTab }) {
     : null
   const initials = (user?.nombre || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()
   const roleLabel = ROLE_LABELS[user?.rol] || user?.rol || ''
-  const planLabel = user?.plan ? `Plan ${String(user.plan).replaceAll('_', ' ')}` : ''
+  const planLabel = user?.plan ? `Plan ${String(user.plan).replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}` : ''
   async function shareDashboard() {
     const url = window.location.href
     try {
@@ -323,7 +323,7 @@ export default function Dashboard({ initialTab }) {
               name={user?.nombre || txt('pastor')}
               line2={planLabel}
               line3={roleLabel}
-              dateLabel={hoyStr.charAt(0).toUpperCase() + hoyStr.slice(1)}
+              subLabel={user?.email || hoyStr.charAt(0).toUpperCase() + hoyStr.slice(1)}
               newCount={`+${t.nuevosMes || 0}`}
               newLabel={txt('newThisMonth')}
               attendanceLabel={txt('attendance')}
