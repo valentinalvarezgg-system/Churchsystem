@@ -18,6 +18,16 @@ function valueLooksUnsafe(value = '') {
   return !normalized || INSECURE_VALUES.has(normalized) || normalized.length < 32
 }
 
+function databaseLooksUnsafe(value = '') {
+  if (!value) return true
+  try {
+    const url = new URL(value)
+    return url.protocol !== 'postgresql:' && url.protocol !== 'postgres:'
+  } catch {
+    return true
+  }
+}
+
 export function assertLaunchEnvironment() {
   const errors = []
   const warnings = []

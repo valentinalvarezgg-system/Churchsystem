@@ -793,35 +793,87 @@ table,
 }
 
 /* ============================================================
-   PALETTE COLORS — 7 optioni (light/dark)
-   Aggiungi `data-theme="paletteX-light|dark"` sull'elemento html
-   Per attivare: <button class="palette-btn" data-theme="palette3-light">3</button>
+   PALETTES — 7 options (Bosco default + Viola, Cherry Cola,
+   Glacier Blue, Tropical Aqua, Desert Sand, Peach Sorbet),
+   each remapped for light and dark via data-palette (see below).
    ============================================================ */
 
-/* Palette 1: Verde */
-:root[data-theme="palette1-light"] { --color-primary: #22c55e; --color-primary-hover: #16a34a; --color-surface: #f0fdf4; --color-surface-hover: #dcfce7; --color-text: #0f172a; --color-text-secondary: #64748b; --color-border: #a5f3fc; }
-:root[data-theme="palette1-dark"] { --color-primary: #14b8a6; --color-primary-hover: #0d9488; --color-surface: #0f172a; --color-surface-hover: #1e293b; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #334155; }
+/* ── Palettes: data-palette on <html> (Menu.jsx). data-theme light|dark unchanged.
+   Each palette = 6 hex from the reference photo (--p1 darkest … --p6 lightest)
+   + accent picks (--pa primary light, --pf fill light, --pah hover,
+   --pad primary dark, --pfd fill dark). Bosco = defaults, no rules needed. ── */
+:root[data-palette="viola"]   { --p1:#1E1B4B; --p2:#4C1D95; --p3:#6D28D9; --p4:#8B5CF6; --p5:#C4B5FD; --p6:#F5F3FF; --pa:#6D28D9; --pf:#6D28D9; --pah:#4C1D95; --pad:#A78BFA; --pfd:#6D28D9; }
+:root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; }
+:root[data-palette="glacier"] { --p1:#0A1F44; --p2:#0D3E7C; --p3:#1579E6; --p4:#5BAFF9; --p5:#B9DEFF; --p6:#EAF6FF; --pa:#0D3E7C; --pf:#1579E6; --pah:#0A1F44; --pad:#5BAFF9; --pfd:#1579E6; }
+:root[data-palette="aqua"]    { --p1:#004D4D; --p2:#007E7A; --p3:#00B3A6; --p4:#34DCC7; --p5:#A6F4EA; --p6:#E8FFFB; --pa:#007E7A; --pf:#007E7A; --pah:#004D4D; --pad:#34DCC7; --pfd:#007E7A; }
+:root[data-palette="desert"]  { --p1:#3E2A1F; --p2:#6B4426; --p3:#A0673A; --p4:#D9A870; --p5:#F4D9B6; --p6:#FFF6E8; --pa:#6B4426; --pf:#A0673A; --pah:#3E2A1F; --pad:#D9A870; --pfd:#A0673A; }
+:root[data-palette="peach"]   { --p1:#7A2E1E; --p2:#C24D33; --p3:#FF7A59; --p4:#FFA98A; --p5:#FFD6C2; --p6:#FFF4EF; --pa:#C24D33; --pf:#C24D33; --pah:#7A2E1E; --pad:#FFA98A; --pfd:#C24D33; }
 
-/* Palette 2: Viola */
-:root[data-theme="palette2-light"] { --color-primary: #a78bfa; --color-primary-hover: #8b5cf6; --color-surface: #faf5ff; --color-surface-hover: #e9d8fd; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #c4b5fd; }
-:root[data-theme="palette2-dark"] { --color-primary: #8b5cf6; --color-primary-hover: #7c3aed; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #4f46e5; }
+/* Light mode tokens per palette */
+:root[data-palette="viola"]:not([data-theme="dark"]),
+:root[data-palette="cherry"]:not([data-theme="dark"]),
+:root[data-palette="glacier"]:not([data-theme="dark"]),
+:root[data-palette="aqua"]:not([data-theme="dark"]),
+:root[data-palette="desert"]:not([data-theme="dark"]),
+:root[data-palette="peach"]:not([data-theme="dark"]) {
+  --primary: var(--pa); --primary-hover: var(--pah); --primary-dark: var(--pa);
+  --primary-fill: var(--pf); --primary-soft: color-mix(in srgb, var(--p5) 55%, var(--p6));
+  --primary-glow: color-mix(in srgb, var(--pa) 22%, transparent);
+  --gradient: linear-gradient(135deg, var(--pf), var(--pah));
+  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pa) 28%, transparent);
+  --sidebar-bg: var(--p5); --sidebar-border: color-mix(in srgb, var(--pa) 22%, var(--p6));
+  --bg: var(--p6); --bg-2: color-mix(in srgb, var(--p5) 45%, var(--p6));
+  --surface: color-mix(in srgb, #fff 82%, var(--p6)); --surface-raised: #fff;
+  --border: color-mix(in srgb, var(--pa) 20%, var(--p6));
+  --border-med: color-mix(in srgb, var(--pa) 34%, var(--p6));
+  --border-strong: color-mix(in srgb, var(--pa) 65%, var(--p6));
+  --text: var(--p1); --text-2: color-mix(in srgb, var(--p1) 78%, var(--pa));
+  --text-muted: color-mix(in srgb, var(--p1) 58%, var(--p6));
+  --text-faint: color-mix(in srgb, var(--p1) 38%, var(--p6));
+  --c-purple: var(--pa); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --c-info: var(--pa); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --nav-active-bg: var(--primary-soft); --nav-active-text: var(--pah); --nav-active-icon: var(--pa);
+  --nav-hover-bg: color-mix(in srgb, var(--p5) 35%, var(--p6));
+}
 
-/* Palette 3: Bosco */
-:root[data-theme="palette3-light"] { --color-primary: #6b7280; --color-primary-hover: #4b5563; --color-surface: #f8f9fa; --color-surface-hover: #e2e8f0; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #94a3b8; }
-:root[data-theme="palette3-dark"] { --color-primary: #4b5563; --color-primary-hover: #6b7280; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #64748b; }
+/* Dark mode tokens per palette */
+:root[data-theme="dark"][data-palette="viola"],
+:root[data-theme="dark"][data-palette="cherry"],
+:root[data-theme="dark"][data-palette="glacier"],
+:root[data-theme="dark"][data-palette="aqua"],
+:root[data-theme="dark"][data-palette="desert"],
+:root[data-theme="dark"][data-palette="peach"] {
+  --primary: var(--pad); --primary-hover: color-mix(in srgb, var(--pad) 80%, #fff); --primary-dark: var(--pad);
+  --primary-fill: var(--pfd); --primary-soft: color-mix(in srgb, var(--p2) 70%, #000);
+  --primary-glow: color-mix(in srgb, var(--pad) 25%, transparent);
+  --gradient: linear-gradient(135deg, var(--pfd), var(--p2));
+  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pfd) 45%, transparent);
+  --sidebar-bg: color-mix(in srgb, var(--p1) 82%, #000); --sidebar-border: color-mix(in srgb, var(--pad) 22%, transparent);
+  --bg: color-mix(in srgb, var(--p1) 88%, #000); --bg-2: color-mix(in srgb, var(--p1) 76%, #000);
+  --surface: color-mix(in srgb, var(--p2) 58%, #0B0B0B); --surface-raised: color-mix(in srgb, var(--p2) 74%, #111111);
+  --border: color-mix(in srgb, var(--pad) 16%, transparent);
+  --border-med: color-mix(in srgb, var(--pad) 28%, transparent);
+  --border-strong: color-mix(in srgb, var(--pad) 55%, transparent);
+  --text: var(--p6); --text-2: color-mix(in srgb, var(--p6) 82%, var(--pad));
+  --text-muted: color-mix(in srgb, var(--p6) 62%, var(--p1));
+  --text-faint: color-mix(in srgb, var(--p6) 42%, var(--p1));
+  --c-purple: var(--pad); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pad) 25%, transparent);
+  --c-info: var(--pad); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pad) 25%, transparent);
+  --nav-active-bg: color-mix(in srgb, var(--p2) 65%, #000); --nav-active-text: var(--p6); --nav-active-icon: var(--pad);
+  --nav-hover-bg: color-mix(in srgb, var(--p2) 42%, #000);
+}
 
-/* Palette 4: Tramonto */
-:root[data-theme="palette4-light"] { --color-primary: #f97316; --color-primary-hover: #ea580c; --color-surface: #fff7ed; --color-surface-hover: #ffedd5; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #fdba8c; }
-:root[data-theme="palette4-dark"] { --color-primary: #fb923c; --color-primary-hover: #f97316; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #fdba8c; }
-
-/* Palette 5: Oceano */
-:root[data-theme="palette5-light"] { --color-primary: #0ea5e9; --color-primary-hover: #0284c7; --color-surface: #eff6ff; --color-surface-hover: #dbeafe; --color-text: #0f172a; --color-text-secondary: #64748b; --color-border: #bfdbfe; }
-:root[data-theme="palette5-dark"] { --color-primary: #0891b2; --color-primary-hover: #0e7490; --color-surface: #0f172a; --color-surface-hover: #1e3a5a; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #3b82f6; }
-
-/* Palette 6: Ametista */
-:root[data-theme="palette6-light"] { --color-primary: #a855f7; --color-primary-hover: #9333ea; --color-surface: #faf5ff; --color-surface-hover: #e9d8fd; --color-text: #1e293b; --color-text-secondary: #64748b; --color-border: #c084fc; }
-:root[data-theme="palette6-dark"] { --color-primary: #9333ea; --color-primary-hover: #a855f7; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #a78bfa; }
-
-/* Palette 7: Emerald */
-:root[data-theme="palette7-light"] { --color-primary: #14b8a6; --color-primary-hover: #0d9488; --color-surface: #f0fdf4; --color-surface-hover: #dcfce7; --color-text: #0f172a; --color-text-secondary: #64748b; --color-border: #86efac; }
-:root[data-theme="palette7-dark"] { --color-primary: #0d9488; --color-primary-hover: #14b8a6; --color-surface: #1e293b; --color-surface-hover: #312e81; --color-text: #f8fafc; --color-text-secondary: #94a3b8; --color-border: #22c55e; }
+/* Palette picker (Menu.jsx, next to light/dark toggle) */
+.palette-circle { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-med); display: block; flex-shrink: 0; }
+.palette-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; display: flex; gap: 8px;
+  padding: 10px; background: var(--surface-raised); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: var(--shadow-lg); z-index: 60;
+}
+.palette-swatch {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid transparent; padding: 0;
+  background: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.palette-swatch .palette-circle { width: 24px; height: 24px; }
+.palette-swatch[aria-pressed="true"] { border-color: var(--primary); }
+.palette-swatch:hover { border-color: var(--border-strong); }

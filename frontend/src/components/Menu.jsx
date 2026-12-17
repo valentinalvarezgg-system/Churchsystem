@@ -113,7 +113,7 @@ const I18N = {
   es: {
     smart:'Gestión Pastoral Inteligente', openMenu:'Abrir menú', search:'Buscar', notifications:'Notificaciones',
     activeNotifications:'Notificaciones activas', enableNotifications:'Activar notificaciones',
-    lightMode:'Modo claro', darkMode:'Modo oscuro', searchPlaceholder:'Buscar...', logout:'Cerrar sesión',
+    lightMode:'Modo claro', darkMode:'Modo oscuro', palette:'Color de la app', searchPlaceholder:'Buscar...', logout:'Cerrar sesión',
     principal:'Principal', congregation:'Personas y actividades', management:'Comunicación', tools:'Informes y herramientas', admin:'Administración',
     home:'Inicio', dashboard:'Dashboard', communications:'Comunicados', oracion:'Oración', finanzas:'Finanzas',
     people:'Personas', groups:'Grupos', attendance:'Asistencia', checkin:'Check-in QR', calendar:'Calendario',
@@ -126,7 +126,7 @@ const I18N = {
   pt: {
     smart:'Gestão Pastoral Inteligente', openMenu:'Abrir menu', search:'Buscar', notifications:'Notificações',
     activeNotifications:'Notificações ativas', enableNotifications:'Ativar notificações',
-    lightMode:'Modo claro', darkMode:'Modo escuro', searchPlaceholder:'Buscar...', logout:'Sair',
+    lightMode:'Modo claro', darkMode:'Modo escuro', palette:'Cor do app', searchPlaceholder:'Buscar...', logout:'Sair',
     principal:'Principal', congregation:'Pessoas e atividades', management:'Comunicação', tools:'Relatórios e ferramentas', admin:'Administração',
     home:'Início', dashboard:'Dashboard', communications:'Comunicados', oracion:'Oração', finanzas:'Finanças',
     people:'Pessoas', groups:'Grupos', attendance:'Presença', checkin:'Check-in QR', calendar:'Calendário',
@@ -139,7 +139,7 @@ const I18N = {
   en: {
     smart:'Smart Pastoral Management', openMenu:'Open menu', search:'Search', notifications:'Notifications',
     activeNotifications:'Notifications active', enableNotifications:'Enable notifications',
-    lightMode:'Light mode', darkMode:'Dark mode', searchPlaceholder:'Search...', logout:'Sign out',
+    lightMode:'Light mode', darkMode:'Dark mode', palette:'App color', searchPlaceholder:'Search...', logout:'Sign out',
     principal:'Main', congregation:'People and activities', management:'Communication', tools:'Reports and tools', admin:'Administration',
     home:'Home', dashboard:'Dashboard', communications:'Announcements', oracion:'Prayer', finanzas:'Finances',
     people:'People', groups:'Groups', attendance:'Attendance', checkin:'QR Check-in', calendar:'Calendar',
@@ -151,6 +151,19 @@ const I18N = {
   },
 }
 
+// 7 palettes: Bosco (default tokens in index.css) + Viola + 5 reference photos.
+// Light/dark stays data-theme; palette is data-palette (theme.css remaps tokens).
+const PALETTES = [
+  { id: 'bosco',   name: 'Bosco',         colors: ['#527A4D', '#B5CC7A', '#E9EDE0'] },
+  { id: 'viola',   name: 'Violeta',       colors: ['#4C1D95', '#8B5CF6', '#C4B5FD'] },
+  { id: 'cherry',  name: 'Cherry Cola',   colors: ['#540012', '#D4193C', '#FF6B7A'] },
+  { id: 'glacier', name: 'Glacier Blue',  colors: ['#0D3E7C', '#1579E6', '#B9DEFF'] },
+  { id: 'aqua',    name: 'Tropical Aqua', colors: ['#007E7A', '#00B3A6', '#A6F4EA'] },
+  { id: 'desert',  name: 'Desert Sand',   colors: ['#6B4426', '#A0673A', '#F4D9B6'] },
+  { id: 'peach',   name: 'Peach Sorbet',  colors: ['#C24D33', '#FF7A59', '#FFD6C2'] },
+]
+const paletteBg = p => `conic-gradient(${p.colors[0]} 0 33%, ${p.colors[1]} 33% 66%, ${p.colors[2]} 66% 100%)`
+
 export default function Menu() {
   const navigate   = useNavigate()
   const location   = useLocation()
@@ -161,6 +174,8 @@ export default function Menu() {
   const { suscrito, suscribir, permiso, soportado } = useNotificaciones()
   const [alertCount, setAlertCount] = useState(0)
   const [dark, setDark]           = useState(() => localStorage.getItem('theme') === 'dark')
+  const [palette, setPalette]     = useState(() => localStorage.getItem('palette') || 'bosco')
+  const [palOpen, setPalOpen]     = useState(false)
   const [expandedSections, setExpandedSections] = useState({})
   const [ctx, setCtx] = useState(getStoredContext())
   const lang = (ctx.lang || localStorage.getItem('church_lang') || user?.idioma || 'es').slice(0, 2)
@@ -202,6 +217,13 @@ export default function Menu() {
     localStorage.setItem('theme', dark ? 'dark' : 'light')
     syncNativeChrome(dark)
   }, [dark])
+
+  // Paleta de color (independiente de claro/oscuro)
+  useEffect(() => {
+    if (palette === 'bosco') document.documentElement.removeAttribute('data-palette')
+    else document.documentElement.setAttribute('data-palette', palette)
+    localStorage.setItem('palette', palette)
+  }, [palette])
 
   // Bloquear scroll del body cuando sidebar está abierta
   useEffect(() => {
@@ -253,6 +275,28 @@ export default function Menu() {
     setExpandedSections(current => ({ ...current, [titleKey]: !currentlyExpanded }))
   }
 
+  // Botón de paleta (círculo multicolor) + panel con las 7 opciones.
+  // Se usa junto al toggle claro/oscuro en header mobile y en la sidebar.
+  const palettePicker = btnClass => (
+    <span style={{ position: 'relative', display: 'flex', flexShrink: 0 }}>
+      <button className={btnClass} onClick={() => { setPalOpen(o => !o); hapticTap() }}
+        aria-label={tt('palette')} aria-expanded={palOpen} title={tt('palette')}>
+        <span className="palette-circle" style={{ background: paletteBg(PALETTES.find(p => p.id === palette) || PALETTES[0]) }} />
+      </button>
+      {palOpen && (
+        <span className="palette-panel" role="group" aria-label={tt('palette')} style={{ position: 'absolute' }}>
+          {PALETTES.map(p => (
+            <button key={p.id} className="palette-swatch" aria-pressed={palette === p.id}
+              title={p.name} aria-label={p.name}
+              onClick={() => { setPalette(p.id); setPalOpen(false); hapticTap() }}>
+              <span className="palette-circle" style={{ background: paletteBg(p) }} />
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  )
+
   // Nombre de la página actual para el header mobile
   const PAGE_NAMES = {
     '/': tt('dashboard'), '/personas': tt('people'), '/grupos': tt('groups'),
@@ -292,6 +336,7 @@ export default function Menu() {
             <Icons.Comunicados />
           </button>
         )}
+        {palettePicker('mobile-menu-btn')}
         <button className="mobile-menu-btn" onClick={() => { setDark(d => !d); hapticTap() }} aria-label={dark ? tt('lightMode') : tt('darkMode')}>
           <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
         </button>
@@ -309,6 +354,7 @@ export default function Menu() {
             <span>{tt('smart')}</span>
           </div>
           </a>
+          {palettePicker('sidebar-theme-btn')}
           <button className="sidebar-theme-btn" onClick={() => { setDark(d => !d); hapticTap() }}
             title={dark ? tt('lightMode') : tt('darkMode')}>
             <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>

@@ -6,13 +6,13 @@
 
 
 
-## Icone
-- Aggiunto `public/icons/icon.svg` — cerchio con 7 palette colori (light/dark)
-- Link `<link rel="icon" href="/icons/icon.svg">` aggiunto in `landing/index.html` e `frontend/index.html`
-- Push Git completato: commit `a7d91c3` — `feat: icona palette`
-- Deploy confermato via GitHub Actions/launchctl
-- Cache CDN purgata
-- Utente: attiva da `data-theme="paletteX-light|dark"` sull'elemento html
+## Paletas de color (7) junto al toggle claro/oscuro — 2026-12-17
+
+**Estado actual:** selector de paleta en `Menu.jsx`, al lado del toggle sol/luna (header mobile y logo de la sidebar): botón círculo multicolor tipo Photoshop (`conic-gradient`) que abre panel con 7 swatches — Bosco (default, sin reglas), Violeta, Cherry Cola `#2B010B…#FFE7EA`, Glacier Blue `#0A1F44…#EAF6FF`, Tropical Aqua `#004D4D…#E8FFFB`, Desert Sand `#3E2A1F…#FFF6E8`, Peach Sorbet `#7A2E1E…#FFF4EF` (hex exactos de las fotos de Valentín). La modalidad sigue siendo `data-theme="light|dark"` (mecanismo existente intacto); la paleta es `data-palette` con persistencia `localStorage.palette`, aplicada pre-render en `main.jsx`. En `theme.css` cada paleta define `--p1…--p6` + acentos y dos reglas generadas (light/dark) remapean los tokens reales (`--primary`, `--surface`, `--bg`, `--text`, sidebar, nav, borders) con `color-mix` — los componentes no cambiaron. Reemplaza el intento anterior (selectores V1–V14 dentro de la pantalla de error de `App.jsx` + variables `--color-*` sin uso, retirados). SW `v108→v109`. Verificado: `pnpm build` OK y hex/reglas presentes en el CSS compilado.
+
+**De paso (daño del turno anterior, reparado):** `landing/index.html` había quedado trunco a 23 líneas → restaurado desde `d15b33a` (783 líneas); `backend/src/lib/env.js` había perdido `databaseLooksUnsafe()` (el server no arrancaba desde el repo) → función restaurada y verificada por ejecución; `backend/.env.example` trunco → restaurado con solo el fix JWT (placeholder vacío).
+
+**Pendientes:** nada de esta tanda. Residuo conocido: gradientes violeta hardcodeados en ErrorBoundary/NotFound (no siguen la paleta), ya anotado como residuo P1 en tandas previas.
 ## Sweep módulo por módulo como cliente nuevo: todo el circuito anduvo; corregido el bloqueo de Usuarios en PRO — 2026-12-15
 
 **Estado actual:** recorrido completo de la app con una cuenta nueva (creada por API; el browser cortaba el debug en el login, así que el tramo signup→wizard→dashboard→perfil se verificó en la pasada anterior y esta cubrió el resto por API + UI donde fue posible). **Verde end-to-end:** Personas (buscar/editar/ver), Grupos (crear, inscribir persona, stats), Cultos (crear, marcar asistencia, stats con comparativo), Eventos (crear, próximos, feed ICS público 200 text/calendar con token), Alertas (shape completa con listas), Reportes (semanal/mensual/general), Comunicados (crear/listar), Ministerios (crear, miembro por userId, tarea crear+completar), Usuarios por API (staff creado), Import XLSX real (preview con columnas exactas de la plantilla + 2 importadas; el CSV crudo no lo lee el lector zip: por diseño se importa .xlsx), Export XLSX real (attachment), Inventario (sección+ítem), Documentos (lista vacía con gracia), Mensajería masivo EMAIL real (enviados 1/1) y Config (color persiste). Visual en browser: Calendario, Alertas, Reportes, Comunicados, Ministerios, Discipulado, Inventario y Documentos pintan con los datos del sweep, sin errores; Mensajería con botón deshabilitado + aviso cuando el canal no está configurado.

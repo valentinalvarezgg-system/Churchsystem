@@ -1,23 +1,783 @@
 <!DOCTYPE html>
-<html lang="es" dir="es">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Church System — Gestión pastoral integral">
-  <title>Church System — Gestión Pastoral</title>
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=bosco">
-  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" aria-label="Palette Church System">
-  <!-- Meta tags -->
+  <meta name="description" content="Gestioná miembros, asistencia con QR, cultos, diezmos, WhatsApp y finanzas en una plataforma. Empezá gratis, sin tarjeta.">
+  <title>Software para iglesias evangélicas | Church System</title>
+  <link rel="canonical" href="https://churchsystem.com.ar/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Church System">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:url" content="https://churchsystem.com.ar/">
+  <meta property="og:title" content="Software para iglesias evangélicas | Church System">
+  <meta property="og:description" content="Gestioná miembros, asistencia con QR, cultos, diezmos, WhatsApp y finanzas en una plataforma. Empezá gratis, sin tarjeta.">
   <meta property="og:image" content="https://churchsystem.com.ar/icon-512.png">
+  <meta property="og:image:alt" content="Church System">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Software para iglesias evangélicas | Church System">
+  <meta name="twitter:description" content="Gestioná miembros, asistencia con QR, cultos, diezmos, WhatsApp y finanzas en una plataforma. Empezá gratis, sin tarjeta.">
   <meta name="twitter:image" content="https://churchsystem.com.ar/icon-512.png">
-  <meta property="og:title" content="Church System">
-  <meta property="og:description" content="Gestión pastoral integral para iglesias">
-  <!-- Fonts & CSS -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://churchsystem.com.ar/#organization",
+        "name": "Church System",
+        "url": "https://churchsystem.com.ar/",
+        "logo": "https://churchsystem.com.ar/icon-512.png"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://churchsystem.com.ar/#website",
+        "url": "https://churchsystem.com.ar/",
+        "name": "Church System",
+        "publisher": { "@id": "https://churchsystem.com.ar/#organization" },
+        "inLanguage": ["es", "pt", "en"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Church System",
+        "url": "https://churchsystem.com.ar/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["es", "pt", "en"],
+        "description": "Plataforma SaaS multi-tenant para personas, cultos, asistencia con QR, seguimiento pastoral, ministerios, comunicaciones y reportes para iglesias evangélicas.",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "USD",
+          "lowPrice": "0",
+          "highPrice": "299",
+          "offerCount": "7"
+        },
+        "featureList": [
+          "Gestión de personas y miembros",
+          "Control de asistencia y check-in QR",
+          "Seguimiento pastoral y consolidación",
+          "Grupos y células",
+          "Reportes y estadísticas",
+          "Comunicados y alertas por WhatsApp",
+          "Excel + IA y asistente con IA",
+          "Ministerios con Google Drive"
+        ],
+        "publisher": { "@id": "https://churchsystem.com.ar/#organization" }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=bosco">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/main.css">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--primary:#B5CC7A;--primary-d:#527A4D;--primary-fill:#3E5A3F;--gradient:linear-gradient(135deg,#527A4D,#3E5A3F);--purple:#B5CC7A;--bg:#0F1F17;--bg2:#0C1A13;--surface:#1E3A2E;--border:rgba(255,255,255,0.08);--text:#E9EDDC;--text-2:#C9D2BC;--muted:#A9B8A4;--success:#3ECF9E;--r:16px}
+    html{scroll-behavior:smooth}
+    body{font-family:'Geist',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+    a,button,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    .orb{position:fixed;border-radius:50%;filter:blur(120px);opacity:.12;pointer-events:none;z-index:0}
+    .orb-1{width:600px;height:600px;background:var(--primary);top:-200px;right:-100px}
+        nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;background:rgba(10,14,26,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font-family:'Geist',sans-serif;font-weight:700;font-size:18px;white-space:nowrap}
+    .logo-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .nav-links{display:flex;gap:32px}
+    .nav-links a{color:var(--text-2);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+    .nav-links a:hover{color:var(--text)}
+    .nav-controls{display:flex;align-items:center;gap:8px}
+    .nav-select{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 10px;font:600 12px 'Geist',sans-serif;outline:none} .nav-select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+    .nav-select:disabled{opacity:1;cursor:not-allowed}
+    .nav-select option{background:#111827;color:#F1F5F9}
+    .nav-cta{background:var(--primary-fill);color:white;text-decoration:none;padding:9px 20px;border-radius:10px;font-size:14px;font-weight:600;transition:opacity .2s;white-space:nowrap}
+    .nav-cta:hover{opacity:.85}
+    .mobile-section-nav{display:none;position:sticky;top:72px;z-index:95;padding:10px 16px 2px;background:linear-gradient(180deg,rgba(10,14,26,.98),rgba(10,14,26,.86));backdrop-filter:blur(14px)}
+    .mobile-section-track{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:8px;scroll-snap-type:x proximity}
+    .mobile-section-track::-webkit-scrollbar{display:none}
+    .mobile-section-chip{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-2);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;scroll-snap-align:start;transition:background .2s,border-color .2s,color .2s}
+    .mobile-section-chip.active{background:rgba(139,124,255,.18);border-color:rgba(139,124,255,.4);color:#fff}
+    .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 24px 80px;text-align:center}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(139,124,255,.15);border:1px solid rgba(139,124,255,.3);border-radius:100px;padding:6px 16px;font-size:13px;font-weight:600;color:#B5CC7A;margin-bottom:28px;animation:fadeUp .6s ease both}
+    .hero-badge .badge-dot{width:6px;height:6px;border-radius:50%;background:#B5CC7A;display:inline-block;flex:0 0 6px}
+    .hero-title{font-family:'Geist',sans-serif;font-size:clamp(38px,6vw,70px);font-weight:800;line-height:1.1;letter-spacing:-2px;margin-bottom:24px;animation:fadeUp .6s .1s ease both}
+    .hero-title em{font-style:normal;background:linear-gradient(135deg,var(--primary),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-sub{font-size:clamp(16px,2vw,19px);color:var(--text-2);max-width:560px;margin:0 auto 40px;line-height:1.7;animation:fadeUp .6s .2s ease both}
+    .hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp .6s .3s ease both;margin-bottom:64px}
+    .btn-primary{background:var(--gradient);color:white;text-decoration:none;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:700;transition:all .2s}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(139,124,255,.4)}
+    .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);text-decoration:none;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid var(--border);transition:all .2s}
+    .btn-ghost:hover{background:rgba(255,255,255,.1)}
+    .hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;animation:fadeUp .6s .4s ease both}
+    .hero-stat-val{font-family:'Geist',sans-serif;font-size:28px;font-weight:800;color:var(--primary)}
+    .hero-stat-lbl{font-size:13px;color:var(--muted);margin-top:2px}
+    section{position:relative;z-index:1;padding:100px 24px;scroll-margin-top:110px;content-visibility:auto;contain-intrinsic-size:900px}
+    .hero{content-visibility:visible;contain-intrinsic-size:auto}
+    .container{max-width:1100px;margin:0 auto}
+    .section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--primary);margin-bottom:12px}
+    .section-title{font-family:'Geist',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-1px;margin-bottom:16px;line-height:1.2}
+    .section-sub{font-size:17px;color:var(--text-2);max-width:500px;line-height:1.7}
+    .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:56px}
+    .feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px;transition:all .2s;position:relative;overflow:hidden}
+    .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),transparent);opacity:0;transition:opacity .2s}
+    .feature-card:hover{border-color:rgba(139,124,255,.3);transform:translateY(-3px)}
+    .feature-card:hover::before{opacity:1}
+    .feature-icon{width:44px;height:44px;border-radius:12px;margin-bottom:16px;display:flex;align-items:center;justify-content:center}
+    .feature-title{font-family:'Geist',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+    .feature-desc{font-size:14px;color:var(--text-2);line-height:1.6}
+    .feature-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+    .tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;background:rgba(139,124,255,.12);color:#B5CC7A;border:1px solid rgba(139,124,255,.2)}
+    .modules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:48px}
+    .module-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:14px;font-weight:500;transition:all .15s}
+    .module-item:hover{border-color:rgba(139,124,255,.3)}
+    .mdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-top:56px}
+    .step{text-align:center}
+    .step-num{width:52px;height:52px;border-radius:50%;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-family:'Geist',sans-serif;font-size:20px;font-weight:800;margin:0 auto 20px}
+    .step-title{font-family:'Geist',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+    .step-desc{font-size:14px;color:var(--text-2);line-height:1.6}
+    .pricing-sub{font-size:17px;color:var(--text-2);max-width:760px;line-height:1.7;margin:18px auto 0}
+    .pricing-stack{display:flex;flex-direction:column;gap:28px;margin-top:56px}
+    .pricing-group{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:24px;padding:24px}
+    .pricing-group-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+    .pricing-group-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--primary);margin-bottom:8px}
+    .pricing-group-title{font-family:'Geist',sans-serif;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+    .pricing-group-sub{font-size:15px;color:var(--text-2);max-width:540px;line-height:1.7}
+    .pricing-group-meta{font-size:13px;color:var(--muted);padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+    .plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+    .plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 22px;position:relative;transition:all .2s}
+    .plan-card.featured{border-color:var(--primary);background:linear-gradient(135deg,rgba(139,124,255,.1),rgba(90,58,239,.05))}
+    .plan-card.featured::before{content:attr(data-popular);position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--primary-fill);color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:100px;white-space:nowrap}
+    .plan-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .plan-audience{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+    .plan-badge{padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text-2)}
+    .plan-name{font-family:'Geist',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px}
+    .plan-price{font-family:'Geist',sans-serif;font-size:30px;font-weight:800;color:var(--primary);margin-bottom:4px}
+    .plan-price span{font-size:14px;font-weight:500;color:var(--muted)}
+    .plan-desc{font-size:12px;color:var(--muted);margin-bottom:20px}
+    .plan-features{list-style:none;display:flex;flex-direction:column;gap:8px}
+    .plan-features li{font-size:13px;color:var(--text-2);display:flex;align-items:center;gap:8px}
+    .plan-features li::before{
+      content:'';
+      width:16px;
+      height:16px;
+      flex-shrink:0;
+      display:block;
+      background-repeat:no-repeat;
+      background-position:center;
+      background-size:16px 16px;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5.5 10.5L8.5 13.5L14.5 6.5' stroke='%2322c55e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    .plan-btn{display:block;text-align:center;text-decoration:none;padding:11px;border-radius:10px;font-size:14px;font-weight:700;margin-top:24px;transition:all .2s}
+    .plan-btn-primary{background:var(--primary-fill);color:white}
+    .plan-btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
+    .plan-btn:hover{opacity:.85}
+    .pricing-note{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--text-2)}
+    .pricing-note-chip{padding:8px 12px;border-radius:999px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:#86efac;font-weight:700}
+    .cta-section{background:linear-gradient(135deg,rgba(139,124,255,.15),rgba(90,58,239,.08));border:1px solid rgba(139,124,255,.2);border-radius:24px;padding:64px 40px;text-align:center;margin:0 24px 80px}
+    footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;z-index:1}
+    .footer-links{display:flex;gap:24px}
+    .footer-links a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s}
+    .footer-links a:hover{color:var(--text)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:1100px){nav{padding:14px 20px;backdrop-filter:none;background:rgba(10,14,26,.96)}.nav-links{display:none}.nav-controls{display:none}.mobile-section-nav{display:block}.hero{padding:136px 20px 60px}.hero-stats{gap:24px}section{padding:60px 20px;scroll-margin-top:138px}.pricing-group{padding:20px}.cta-section{padding:48px 24px;margin:0 16px 60px}footer{flex-direction:column;align-items:flex-start;padding:32px 20px}.orb{opacity:.08;filter:blur(80px)}}
+    @media(max-width:480px){.nav-cta{padding:8px 12px;font-size:13px}.nav-logo{font-size:16px}.hero-ctas{flex-direction:column}.btn-primary,.btn-ghost{width:100%;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}.hero-title{letter-spacing:-1.2px}.hero-sub{margin-bottom:30px}.mobile-section-nav{top:66px;padding:10px 12px 0}.mobile-section-chip{font-size:12px;padding:9px 12px}}
+  </style>
 </head>
 <body>
-  ...
+<div class="orb orb-1"></div>
+
+
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="logo-icon">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="14" fill="#3E5A3F"/><circle cx="24" cy="24" r="13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="63.5 18.2" stroke-dashoffset="-9.1"/><circle cx="24" cy="24" r="5" fill="#FFFFFF"/></svg>
+    </div>
+    Church System
+  </a>
+  <div class="nav-links">
+    <a href="#funciones" data-i18n="navFeatures">Funciones</a>
+    <a href="#modulos" data-i18n="navModules">Módulos</a>
+    <a href="#precios" data-i18n="navPricing">Precios</a>
+    <a href="#como-funciona" data-i18n="navHow">¿Cómo funciona?</a>
+    <a href="/descargar" data-i18n="navDownload">Descargar</a>
+  </div>
+  <div class="nav-controls">
+    <select id="countrySelect" class="nav-select" aria-label="Pais">
+      <option value="AR">Argentina · ARS</option>
+      <option value="BR">Brasil · BRL</option>
+      <option value="CL">Chile · CLP</option>
+      <option value="CO">Colombia · COP</option>
+      <option value="MX">Mexico · MXN</option>
+      <option value="PE">Peru · PEN</option>
+      <option value="UY">Uruguay · UYU</option>
+      <option value="US">United States · USD</option>
+    </select>
+    <select id="currencySelect" class="nav-select" aria-label="Divisa" disabled>
+      <option value="ARS">ARS</option>
+      <option value="BRL">BRL</option>
+      <option value="CLP">CLP</option>
+      <option value="COP">COP</option>
+      <option value="MXN">MXN</option>
+      <option value="PEN">PEN</option>
+      <option value="UYU">UYU</option>
+      <option value="USD">USD</option>
+    </select>
+    <select id="langSelect" class="nav-select" aria-label="Idioma">
+      <option value="es">ES</option>
+      <option value="pt">PT</option>
+      <option value="en">EN</option>
+    </select>
+  </div>
+  <a href="/app" class="nav-cta" data-i18n="login">Ingresar →</a>
+</nav>
+
+<div class="mobile-section-nav" aria-label="Navegacion movil">
+  <div class="mobile-section-track">
+    <a href="#funciones" class="mobile-section-chip" data-chip-for="funciones" data-i18n="navFeatures">Funciones</a>
+    <a href="#modulos" class="mobile-section-chip" data-chip-for="modulos" data-i18n="navModules">Módulos</a>
+    <a href="#como-funciona" class="mobile-section-chip" data-chip-for="como-funciona" data-i18n="navHow">¿Cómo funciona?</a>
+    <a href="#precios" class="mobile-section-chip" data-chip-for="precios" data-i18n="navPricing">Precios</a>
+    <a href="/descargar" class="mobile-section-chip" data-i18n="navDownload">Descargar</a>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-badge"><span class="badge-dot"></span> <span data-i18n="badge">Church System 2026 · onboarding, QR, IA y multi-iglesia</span></div>
+  <h1 class="hero-title"><span data-i18n="heroTitleA">Gestioná tu iglesia</span><br><em data-i18n="heroTitleB">de forma inteligente</em></h1>
+  <p class="hero-sub" data-i18n="heroSub">Plataforma SaaS multi-tenant para personas, cultos, seguimiento pastoral, ministerios con Google Drive, comunicaciones, onboarding guiado y acceso seguro por roles.</p>
+  <div class="hero-ctas">
+    <a href="/app/registro" class="btn-primary js-register-link" data-i18n="startFree">Empezar gratis →</a>
+    <a href="/app" class="btn-ghost" data-i18n="enterPlatform">Ingresar a la plataforma</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">22</div><div class="hero-stat-lbl">Módulos activos</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">7</div><div class="hero-stat-lbl">Planes activos</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">100%</div><div class="hero-stat-lbl">Multi-tenant</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">3</div><div class="hero-stat-lbl">Idiomas productivos</div></div>
+  </div>
+</section>
+
+<section id="funciones">
+  <div class="container">
+    <div class="section-label">Lo que podés hacer</div>
+    <h2 class="section-title">Todo lo que tu iglesia<br>necesita en un lugar</h2>
+    <p class="section-sub">Desde el primer visitante hasta la operación semanal, la comunicación y los archivos del equipo.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(139,124,255,.15);color:#B5CC7A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="feature-title">Gestión de personas</div>
+        <div class="feature-desc">Registrá miembros, visitantes y personas de interés con perfil completo, historial familiar y estado espiritual.</div>
+        <div class="feature-tags"><span class="tag">Búsqueda avanzada</span><span class="tag">Import Excel</span><span class="tag">Perfiles completos</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(34,197,94,.12);color:#22c55e"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <div class="feature-title">Asistencia y cultos</div>
+        <div class="feature-desc">Registrá cada culto y tomá asistencia manual o por QR. Estadísticas automáticas de participación.</div>
+        <div class="feature-tags"><span class="tag">Check-in QR</span><span class="tag">Sin app extra</span><span class="tag">Historial</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(59,130,246,.12);color:#3b82f6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="feature-title">Seguimiento pastoral</div>
+        <div class="feature-desc">Notas pastorales, próximos contactos y tipos de seguimiento. Nunca pierdas el hilo con ninguna persona.</div>
+        <div class="feature-tags"><span class="tag">Tipos de contacto</span><span class="tag">Alertas vencidas</span><span class="tag">Historial</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(245,158,11,.12);color:#f59e0b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="feature-title">Grupos y células</div>
+        <div class="feature-desc">Organizá la congregación en grupos. Asigná líderes, miembros y seguimiento por célula.</div>
+        <div class="feature-tags"><span class="tag">Múltiples grupos</span><span class="tag">Líderes</span><span class="tag">Estadísticas</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(236,72,153,.12);color:#ec4899"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div>
+        <div class="feature-title">Reportes y estadísticas</div>
+        <div class="feature-desc">Reportes semanales y mensuales con gráficos. Crecimiento, asistencia y consolidación de un vistazo.</div>
+        <div class="feature-tags"><span class="tag">Vista ejecutiva</span><span class="tag">Gráficos</span><span class="tag">Exportable</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,.12);color:#10b981"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <div class="feature-title">Asistente con IA</div>
+        <div class="feature-desc">Consultá datos de tu iglesia en lenguaje natural. Pedí informes, resúmenes y próximos pasos sin depender de planillas.</div>
+        <div class="feature-tags"><span class="tag">Lenguaje natural</span><span class="tag">Insights</span><span class="tag">Automatización</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(139,92,246,.12);color:#8b5cf6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div>
+        <div class="feature-title">Excel + IA</div>
+        <div class="feature-desc">Importá tu planilla existente. La IA mapea columnas automáticamente y carga todo sin error.</div>
+        <div class="feature-tags"><span class="tag">Mapeo automático</span><span class="tag">.xlsx / .xls</span><span class="tag">Sin plantilla</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(6,182,212,.12);color:#06b6d4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="feature-title">Comunicados y alertas</div>
+        <div class="feature-desc">Alertas automáticas, campañas, mensajería y una base lista para WhatsApp, pagos y automatizaciones por iglesia.</div>
+        <div class="feature-tags"><span class="tag">Alertas pastorales</span><span class="tag">Campañas</span><span class="tag">Broadcast</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(251,146,60,.12);color:#fb923c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="feature-title">Ministerios conectados</div>
+        <div class="feature-desc">Cada ministerio puede vincular Google Drive para partituras, lyrics, riders, cronogramas y checklists en el mismo panel.</div>
+        <div class="feature-tags"><span class="tag">Google Drive</span><span class="tag">Archivos vivos</span><span class="tag">Operación real</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="modulos" style="background:rgba(255,255,255,.01)">
+  <div class="container">
+    <div class="section-label">Módulos disponibles</div>
+    <h2 class="section-title">22 módulos listos<br>para usar</h2>
+    <p class="section-sub">Cada módulo pensado para el equipo pastoral. Sin capacitación técnica.</p>
+    <div class="modules-grid">
+      <div class="module-item"><div class="mdot" style="background:var(--primary)"></div>Dashboard principal</div>
+      <div class="module-item"><div class="mdot" style="background:var(--primary)"></div>Vista ejecutiva IA</div>
+      <div class="module-item"><div class="mdot" style="background:#22c55e"></div>Gestión de personas</div>
+      <div class="module-item"><div class="mdot" style="background:#22c55e"></div>Grupos y células</div>
+      <div class="module-item"><div class="mdot" style="background:#22c55e"></div>Control de asistencia</div>
+      <div class="module-item"><div class="mdot" style="background:#22c55e"></div>Check-in QR</div>
+      <div class="module-item"><div class="mdot" style="background:#22c55e"></div>Calendario de eventos</div>
+      <div class="module-item"><div class="mdot" style="background:#22c55e"></div>Discipulado</div>
+      <div class="module-item"><div class="mdot" style="background:#3b82f6"></div>Seguimiento pastoral</div>
+      <div class="module-item"><div class="mdot" style="background:#3b82f6"></div>Consolidación</div>
+      <div class="module-item"><div class="mdot" style="background:#3b82f6"></div>Alertas pastorales</div>
+      <div class="module-item"><div class="mdot" style="background:#3b82f6"></div>Mensajería interna</div>
+      <div class="module-item"><div class="mdot" style="background:#3b82f6"></div>Comunicados</div>
+      <div class="module-item"><div class="mdot" style="background:#f59e0b"></div>Reportes semanales</div>
+      <div class="module-item"><div class="mdot" style="background:#f59e0b"></div>Reportes mensuales</div>
+      <div class="module-item"><div class="mdot" style="background:#f59e0b"></div>Gestión de usuarios</div>
+      <div class="module-item"><div class="mdot" style="background:#f59e0b"></div>Permisos por rol</div>
+      <div class="module-item"><div class="mdot" style="background:#f59e0b"></div>Historial de auditoría</div>
+      <div class="module-item"><div class="mdot" style="background:#ec4899"></div>Excel + IA</div>
+      <div class="module-item"><div class="mdot" style="background:#ec4899"></div>Asistente IA</div>
+      <div class="module-item"><div class="mdot" style="background:#ec4899"></div>Tokens de iglesia</div>
+      <div class="module-item"><div class="mdot" style="background:#ec4899"></div>Multi-iglesia</div>
+    </div>
+  </div>
+</section>
+
+<section id="como-funciona">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:56px">
+      <div class="section-label" style="text-align:center">Simple desde el primer día</div>
+      <h2 class="section-title" style="text-align:center">¿Cómo empezás?</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-title">Creás tu cuenta</div><div class="step-desc">Registrate con tu email. Verificación en segundos. Sin tarjeta de crédito.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-title">Configurás tu iglesia</div><div class="step-desc">Nombre, pastor y un token único para compartir con tu equipo.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-title">Invitás a tu equipo</div><div class="step-desc">Compartís el token y cada rol accede solo a lo que necesita.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-title">Empezás a gestionar</div><div class="step-desc">Importá desde Excel o cargalos directo. En minutos estás operando.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="precios">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:56px">
+      <div class="section-label" style="text-align:center">Precios</div>
+      <h2 class="section-title" style="text-align:center">Dos líneas de planes<br>para crecer sin migraciones</h2>
+      <p class="pricing-sub" data-i18n="pricingSub">Liderazgo individual o congregaciones completas. Mismos datos, mismos permisos, misma plataforma; cambia la escala operativa y la capacidad de comunicación.</p>
+    </div>
+    <div class="pricing-stack">
+      <div class="pricing-group">
+        <div class="pricing-group-head">
+          <div>
+            <div class="pricing-group-label" data-i18n="pricingLeadershipLabel">Planes para líderes</div>
+            <div class="pricing-group-title" data-i18n="pricingLeadershipTitle">Free, Starter, Pro y Max</div>
+            <div class="pricing-group-sub" data-i18n="pricingLeadershipSub">Para pastores, líderes, discipuladores y equipos chicos que necesitan operación clara desde el primer día.</div>
+          </div>
+          <div class="pricing-group-meta" data-i18n="pricingLeadershipMeta">Desde 0 hasta 800 WhatsApp incluidos</div>
+        </div>
+        <div class="plans-grid">
+          <div class="plan-card" data-plan="FREE">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceLeadership">Liderazgo</div>
+              <div class="plan-badge" data-i18n="planBadgeTry">Probar</div>
+            </div>
+            <div class="plan-name">Free</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Para probar Church System sin riesgo</div>
+            <ul class="plan-features"><li>Hasta 50 personas</li><li>1 administrador</li><li>Check-in básico</li><li>Branding Church System</li></ul>
+            <a href="/app/registro?plan=free" class="plan-btn plan-btn-ghost js-register-link" data-plan-link="free" data-i18n="planStartFree">Empezar gratis</a>
+          </div>
+          <div class="plan-card" data-plan="STARTER">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceLeadership">Liderazgo</div>
+            </div>
+            <div class="plan-name">Starter</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Base operativa para equipos pastorales</div>
+            <ul class="plan-features"><li>Dashboard</li><li>Personas y perfiles</li><li>Grupos</li><li>Check-in QR</li><li>100 WhatsApp incluidos</li></ul>
+            <a href="/app/registro?plan=starter" class="plan-btn plan-btn-ghost js-register-link" data-plan-link="starter" data-i18n="planStartNow">Comenzar ahora</a>
+          </div>
+          <div class="plan-card featured" data-plan="PRO" data-popular="Más popular" data-popular-key="popular">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceLeadership">Liderazgo</div>
+              <div class="plan-badge" data-i18n="popular">Más popular</div>
+            </div>
+            <div class="plan-name">Pro</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Para operación completa semanal y mensual</div>
+            <ul class="plan-features"><li>Todo Starter</li><li>Asistencia y cultos</li><li>Mensajes y alertas</li><li>Reportes</li><li>400 WhatsApp incluidos</li></ul>
+            <a href="/app/registro?plan=pro" class="plan-btn plan-btn-primary js-register-link" data-plan-link="pro" data-i18n="planStartNow">Comenzar ahora</a>
+          </div>
+          <div class="plan-card" data-plan="MAX">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceLeadership">Liderazgo</div>
+            </div>
+            <div class="plan-name">Max</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Escala avanzada para liderazgo central</div>
+            <ul class="plan-features"><li>Todo Pro</li><li>Permisos avanzados</li><li>Excel + IA</li><li>Asistente IA</li><li>800 WhatsApp incluidos</li></ul>
+            <a href="/app/registro?plan=max" class="plan-btn plan-btn-ghost js-register-link" data-plan-link="max" data-i18n="talkSales">Hablar con ventas</a>
+          </div>
+        </div>
+      </div>
+      <div class="pricing-group">
+        <div class="pricing-group-head">
+          <div>
+            <div class="pricing-group-label" data-i18n="pricingChurchLabel">Planes para iglesias</div>
+            <div class="pricing-group-title" data-i18n="pricingChurchTitle">Church 100, 500 y 1000+</div>
+            <div class="pricing-group-sub" data-i18n="pricingChurchSub">Para congregaciones que necesitan operación completa, equipo extendido, automatización y comunicación con volumen real.</div>
+          </div>
+          <div class="pricing-group-meta" data-i18n="pricingChurchMeta">Incluyen WhatsApp + fallback SMS por capacidad</div>
+        </div>
+        <div class="plans-grid">
+          <div class="plan-card" data-plan="CHURCH_100">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceChurch">Iglesia</div>
+            </div>
+            <div class="plan-name">Church 100</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Iglesias pequeñas con operación y comunicación activa</div>
+            <ul class="plan-features"><li>Hasta 100 personas</li><li>Todo Pro</li><li>1.200 WhatsApp</li><li>100 SMS fallback</li></ul>
+            <a href="/app/registro?plan=church_100" class="plan-btn plan-btn-ghost js-register-link" data-plan-link="church_100" data-i18n="planStartNow">Comenzar ahora</a>
+          </div>
+          <div class="plan-card featured" data-plan="CHURCH_500" data-popular="Escala" data-popular-key="planBadgeScale">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceChurch">Iglesia</div>
+              <div class="plan-badge" data-i18n="planBadgeScale">Escala</div>
+            </div>
+            <div class="plan-name">Church 500</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Iglesias medianas con seguimiento, reportes y comunicación fuerte</div>
+            <ul class="plan-features"><li>Hasta 500 personas</li><li>Todo Max</li><li>4.000 WhatsApp</li><li>300 SMS fallback</li></ul>
+            <a href="/app/registro?plan=church_500" class="plan-btn plan-btn-primary js-register-link" data-plan-link="church_500" data-i18n="talkSales">Hablar con ventas</a>
+          </div>
+          <div class="plan-card" data-plan="CHURCH_1000">
+            <div class="plan-meta">
+              <div class="plan-audience" data-i18n="planAudienceChurch">Iglesia</div>
+            </div>
+            <div class="plan-name">Church 1000+</div>
+            <div class="plan-price"><span class="js-price"></span><span data-i18n="perMonth">/mes</span></div>
+            <div class="plan-desc">Iglesias grandes o multisede con operación integral</div>
+            <ul class="plan-features"><li>Hasta 1.000+ personas</li><li>Todo Max</li><li>8.000 WhatsApp</li><li>800 SMS fallback</li></ul>
+            <a href="/app/registro?plan=church_1000" class="plan-btn plan-btn-ghost js-register-link" data-plan-link="church_1000" data-i18n="talkSales">Hablar con ventas</a>
+          </div>
+        </div>
+      </div>
+      <div class="pricing-note">
+        <span class="pricing-note-chip" data-i18n="pricingNoteChip">Mercado Pago local · PayPal internacional</span>
+        <span data-i18n="pricingNoteText">Registro con contexto de país, divisa e idioma. La misma cuenta conserva su plan y su iglesia sin mezclar datos.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cta-section">
+  <div class="section-label" style="text-align:center">¿Listo para empezar?</div>
+  <h2 class="section-title" style="text-align:center">Pasá del caos operativo<br>a una iglesia ordenada</h2>
+  <p style="color:var(--text-2);font-size:16px;max-width:560px;margin:0 auto 32px;line-height:1.7">Elegí el plan que te corresponde hoy y crecé sin migrar de sistema, sin perder historial y sin mezclar información entre iglesias.</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <a href="/app/registro" class="btn-primary js-register-link" data-i18n="createFree">Crear cuenta gratis →</a>
+    <a href="/app" class="btn-ghost">Ya tengo cuenta</a>
+  </div>
+</div>
+
+<footer>
+  <a href="/" class="nav-logo">
+    <div class="logo-icon">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="14" fill="#3E5A3F"/><circle cx="24" cy="24" r="13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="63.5 18.2" stroke-dashoffset="-9.1"/><circle cx="24" cy="24" r="5" fill="#FFFFFF"/></svg>
+    </div>
+    Church System
+  </a>
+  <div class="footer-links">
+    <a href="/asistencia">Asistencia con QR</a>
+    <a href="/miembros">Miembros</a>
+    <a href="/whatsapp">WhatsApp</a>
+    <a href="/app/faq">FAQ</a>
+    <a href="/app/terminos">Términos</a>
+    <a href="/app/privacidad">Privacidad</a>
+    <a href="/app">Ingresar</a>
+  </div>
+  <div style="font-size:13px;color:var(--muted)">© 2026 Church System · Comercial 2026</div>
+</footer>
+<script>
+const COUNTRIES = {
+  AR:{currency:'ARS',locale:'es-AR',lang:'es'}, BR:{currency:'BRL',locale:'pt-BR',lang:'pt'},
+  CL:{currency:'CLP',locale:'es-CL',lang:'es'}, CO:{currency:'COP',locale:'es-CO',lang:'es'},
+  MX:{currency:'MXN',locale:'es-MX',lang:'es'}, PE:{currency:'PEN',locale:'es-PE',lang:'es'},
+  UY:{currency:'UYU',locale:'es-UY',lang:'es'}, US:{currency:'USD',locale:'en-US',lang:'en'}
+}
+const PRICES = {
+  FREE:{USD:0,ARS:0,BRL:0,CLP:0,COP:0,MXN:0,PEN:0,UYU:0},
+  STARTER:{USD:12,ARS:14400,BRL:60,CLP:11000,COP:49000,MXN:230,PEN:45,UYU:490},
+  PRO:{USD:24,ARS:28800,BRL:120,CLP:22000,COP:98000,MXN:460,PEN:90,UYU:980},
+  MAX:{USD:39,ARS:46800,BRL:195,CLP:35750,COP:159250,MXN:748,PEN:146,UYU:1593},
+  CHURCH_100:{USD:59,ARS:70800,BRL:295,CLP:54100,COP:241000,MXN:1131,PEN:221,UYU:2409},
+  CHURCH_500:{USD:149,ARS:178800,BRL:745,CLP:136600,COP:608400,MXN:2856,PEN:559,UYU:6084},
+  CHURCH_1000:{USD:299,ARS:358800,BRL:1495,CLP:274100,COP:1221000,MXN:5731,PEN:1121,UYU:12209}
+}
+const TEXT = {
+  es:{
+    metaTitle:'Software para iglesias evangélicas | Church System',
+    metaDescription:'Gestioná miembros, asistencia con QR, cultos, diezmos, WhatsApp y finanzas en una plataforma. Empezá gratis, sin tarjeta.',
+    navFeatures:'Funciones',navModules:'Módulos',navPricing:'Precios',navHow:'¿Cómo funciona?',navDownload:'Descargar',login:'Ingresar →',
+    badge:'Church System 2026 · onboarding, QR, IA y multi-iglesia',heroTitleA:'Gestioná tu iglesia',heroTitleB:'de forma inteligente',
+    heroSub:'Plataforma SaaS multi-tenant para personas, cultos, seguimiento pastoral, ministerios con Google Drive, comunicaciones, onboarding guiado y acceso seguro por roles.',
+    startFree:'Empezar gratis →',enterPlatform:'Ingresar a la plataforma',createFree:'Crear cuenta gratis →',perMonth:'/mes',
+    planStartFree:'Empezar gratis',planStartNow:'Comenzar ahora',talkSales:'Hablar con ventas',popular:'Más popular',
+    pricingSub:'Liderazgo individual o congregaciones completas. Mismos datos, mismos permisos, misma plataforma; cambia la escala operativa y la capacidad de comunicación.',
+    pricingLeadershipLabel:'Planes para líderes',pricingLeadershipTitle:'Free, Starter, Pro y Max',pricingLeadershipSub:'Para pastores, líderes, discipuladores y equipos chicos que necesitan operación clara desde el primer día.',pricingLeadershipMeta:'Desde 0 hasta 800 WhatsApp incluidos',
+    pricingChurchLabel:'Planes para iglesias',pricingChurchTitle:'Church 100, 500 y 1000+',pricingChurchSub:'Para congregaciones que necesitan operación completa, equipo extendido, automatización y comunicación con volumen real.',pricingChurchMeta:'Incluyen WhatsApp + fallback SMS por capacidad',
+    pricingNoteChip:'Mercado Pago local · PayPal internacional',pricingNoteText:'Registro con contexto de país, divisa e idioma. La misma cuenta conserva su plan y su iglesia sin mezclar datos.',
+    planAudienceLeadership:'Liderazgo',planAudienceChurch:'Iglesia',planBadgeTry:'Probar',planBadgeScale:'Escala',
+    heroStats:['Módulos activos','Planes activos','Multi-tenant','Idiomas productivos'],
+    sections:{featuresLabel:'Lo que podés hacer',featuresTitle:'Todo lo que tu iglesia\nnecesita en un lugar',featuresSub:'Desde el primer visitante hasta la operación semanal, la comunicación y los archivos del equipo.',modulesLabel:'Módulos disponibles',modulesTitle:'22 módulos listos\npara usar',modulesSub:'Cada módulo pensado para el equipo pastoral. Sin capacitación técnica.',howLabel:'Simple desde el primer día',howTitle:'¿Cómo empezás?',pricingLabel:'Precios',pricingTitle:'Dos líneas de planes\npara crecer sin migraciones',ctaLabel:'¿Listo para empezar?',ctaTitle:'Pasá del caos operativo\na una iglesia ordenada',ctaSub:'Elegí el plan que te corresponde hoy y crecé sin migrar de sistema, sin perder historial y sin mezclar información entre iglesias.',ctaHasAccount:'Ya tengo cuenta'},
+    footer:{terms:'Términos',privacy:'Privacidad',login:'Ingresar'},
+    features:[
+      ['Gestión de personas','Registrá miembros, visitantes y personas de interés con perfil completo, historial familiar y estado espiritual.',['Búsqueda avanzada','Import Excel','Perfiles completos']],
+      ['Asistencia y cultos','Registrá cada culto y tomá asistencia manual o por QR. Estadísticas automáticas de participación.',['Check-in QR','Sin app extra','Historial']],
+      ['Seguimiento pastoral','Notas pastorales, próximos contactos y tipos de seguimiento. Nunca pierdas el hilo con ninguna persona.',['Tipos de contacto','Alertas vencidas','Historial']],
+      ['Grupos y células','Organizá la congregación en grupos. Asigná líderes, miembros y seguimiento por célula.',['Múltiples grupos','Líderes','Estadísticas']],
+      ['Reportes y estadísticas','Reportes semanales y mensuales con gráficos. Crecimiento, asistencia y consolidación de un vistazo.',['Vista ejecutiva','Gráficos','Exportable']],
+      ['Asistente con IA','Consultá datos de tu iglesia en lenguaje natural. Pedí informes, resúmenes y próximos pasos sin depender de planillas.',['Lenguaje natural','Insights','Automatización']],
+      ['Excel + IA','Importá tu planilla existente. La IA mapea columnas automáticamente y carga todo sin error.',['Mapeo automático','.xlsx / .xls','Sin plantilla']],
+      ['Comunicados y alertas','Alertas automáticas, campañas, mensajería y una base lista para WhatsApp, pagos y automatizaciones por iglesia.',['Alertas pastorales','Campañas','Broadcast']],
+      ['Ministerios conectados','Cada ministerio puede vincular Google Drive para partituras, lyrics, riders, cronogramas y checklists en el mismo panel.',['Google Drive','Archivos vivos','Operación real']]
+    ],
+    modules:['Dashboard principal','Vista ejecutiva IA','Gestión de personas','Grupos y células','Control de asistencia','Check-in QR','Calendario de eventos','Discipulado','Seguimiento pastoral','Consolidación','Alertas pastorales','Mensajería interna','Comunicados','Reportes semanales','Reportes mensuales','Gestión de usuarios','Permisos por rol','Historial de auditoría','Excel + IA','Asistente IA','Tokens de iglesia','Multi-iglesia'],
+    steps:[['Creás tu cuenta','Registrate con tu email. Verificación en segundos. Sin tarjeta de crédito.'],['Configurás tu iglesia','Nombre, pastor y un token único para compartir con tu equipo.'],['Invitás a tu equipo','Compartís el token y cada rol accede solo a lo que necesita.'],['Empezás a gestionar','Importá desde Excel o cargalos directo. En minutos estás operando.']],
+    planNames:['Free','Starter','Pro','Max','Church 100','Church 500','Church 1000+'],
+    planDescs:['Para probar Church System sin riesgo','Base operativa para equipos pastorales','Para operación completa semanal y mensual','Escala avanzada para liderazgo central','Iglesias pequeñas con operación y comunicación activa','Iglesias medianas con seguimiento, reportes y comunicación fuerte','Iglesias grandes o multisede con operación integral'],
+    planFeatures:[['Hasta 50 personas','1 administrador','Check-in básico','Branding Church System'],['Dashboard','Personas y perfiles','Grupos','Check-in QR','100 WhatsApp incluidos'],['Todo Starter','Asistencia y cultos','Mensajes y alertas','Reportes','400 WhatsApp incluidos'],['Todo Pro','Permisos avanzados','Excel + IA','Asistente IA','800 WhatsApp incluidos'],['Hasta 100 personas','Todo Pro','1.200 WhatsApp','100 SMS fallback'],['Hasta 500 personas','Todo Max','4.000 WhatsApp','300 SMS fallback'],['Hasta 1.000+ personas','Todo Max','8.000 WhatsApp','800 SMS fallback']]
+  },
+  pt:{
+    metaTitle:'Software para igrejas evangélicas | Church System',
+    metaDescription:'Software para igrejas evangélicas: gerencie membros, presença com QR, finanças e acompanhamento pastoral em uma plataforma. Comece grátis, sem cartão de crédito.',
+    navFeatures:'Recursos',navModules:'Módulos',navPricing:'Preços',navHow:'Como funciona?',navDownload:'Baixar',login:'Entrar →',
+    badge:'Church System 2026 · onboarding, QR, IA e multi-igreja',heroTitleA:'Gerencie sua igreja',heroTitleB:'de forma inteligente',
+    heroSub:'Plataforma SaaS multi-tenant para pessoas, cultos, acompanhamento pastoral, ministérios com Google Drive, comunicações, onboarding guiado e acesso seguro por papéis.',
+    startFree:'Começar grátis →',enterPlatform:'Entrar na plataforma',createFree:'Criar conta grátis →',perMonth:'/mês',
+    planStartFree:'Começar grátis',planStartNow:'Começar agora',talkSales:'Falar com vendas',popular:'Mais popular',
+    pricingSub:'Liderança individual ou congregações completas. Mesmos dados, mesmas permissões, mesma plataforma; muda a escala operacional e a capacidade de comunicação.',
+    pricingLeadershipLabel:'Planos para líderes',pricingLeadershipTitle:'Free, Starter, Pro e Max',pricingLeadershipSub:'Para pastores, líderes, discipuladores e equipes pequenas que precisam de operação clara desde o primeiro dia.',pricingLeadershipMeta:'De 0 até 800 WhatsApp incluídos',
+    pricingChurchLabel:'Planos para igrejas',pricingChurchTitle:'Church 100, 500 e 1000+',pricingChurchSub:'Para congregações que precisam de operação completa, equipe ampliada, automação e comunicação com volume real.',pricingChurchMeta:'Incluem WhatsApp + fallback SMS por capacidade',
+    pricingNoteChip:'Mercado Pago local · PayPal internacional',pricingNoteText:'Cadastro com contexto de país, moeda e idioma. A mesma conta mantém seu plano e sua igreja sem misturar dados.',
+    planAudienceLeadership:'Liderança',planAudienceChurch:'Igreja',planBadgeTry:'Testar',planBadgeScale:'Escala',
+    heroStats:['Módulos ativos','Planos ativos','Multi-tenant','Idiomas produtivos'],
+    sections:{featuresLabel:'O que você pode fazer',featuresTitle:'Tudo que sua igreja\nprecisa em um só lugar',featuresSub:'Do primeiro visitante à operação semanal, comunicação e arquivos da equipe.',modulesLabel:'Módulos disponíveis',modulesTitle:'22 módulos prontos\npara usar',modulesSub:'Cada módulo pensado para a equipe pastoral. Sem treinamento técnico.',howLabel:'Simples desde o primeiro dia',howTitle:'Como começar?',pricingLabel:'Preços',pricingTitle:'Duas linhas de planos\npara crescer sem migrações',ctaLabel:'Pronto para começar?',ctaTitle:'Saia do caos operacional\ne entre em uma igreja organizada',ctaSub:'Escolha o plano certo para hoje e cresça sem migrar de sistema, sem perder histórico e sem misturar informações entre igrejas.',ctaHasAccount:'Já tenho conta'},
+    footer:{terms:'Termos',privacy:'Privacidade',login:'Entrar'},
+    features:[['Gestão de pessoas','Cadastre membros, visitantes e pessoas de interesse com perfil completo, histórico familiar e estado espiritual.',['Busca avançada','Importar Excel','Perfis completos']],['Presença e cultos','Registre cada culto e marque presença manualmente ou por QR. Estatísticas automáticas de participação.',['Check-in QR','Sem app extra','Histórico']],['Acompanhamento pastoral','Notas pastorais, próximos contatos e tipos de acompanhamento. Nunca perca o vínculo com ninguém.',['Tipos de contato','Alertas vencidos','Histórico']],['Grupos e células','Organize a congregação em grupos. Defina líderes, membros e acompanhamento por célula.',['Múltiplos grupos','Líderes','Estatísticas']],['Relatórios e métricas','Relatórios semanais e mensais com gráficos. Crescimento, presença e consolidação em um painel.',['Visão executiva','Gráficos','Exportável']],['Assistente com IA','Consulte os dados da sua igreja em linguagem natural. Peça relatórios, resumos e próximos passos sem depender de planilhas.',['Linguagem natural','Insights','Automação']],['Excel + IA','Importe sua planilha existente. A IA mapeia colunas automaticamente e carrega tudo sem erro.',['Mapeamento automático','.xlsx / .xls','Sem modelo']],['Comunicados e alertas','Alertas automáticos, campanhas, mensagens e uma base pronta para WhatsApp, pagamentos e automações por igreja.',['Alertas pastorais','Campanhas','Broadcast']],['Ministérios conectados','Cada ministério pode vincular Google Drive para partituras, letras, riders, cronogramas e checklists no mesmo painel.',['Google Drive','Arquivos vivos','Operação real']]],
+    modules:['Dashboard principal','Visão executiva IA','Gestão de pessoas','Grupos e células','Controle de presença','Check-in QR','Calendário de eventos','Discipulado','Acompanhamento pastoral','Consolidação','Alertas pastorais','Mensagens internas','Comunicados','Relatórios semanais','Relatórios mensais','Gestão de usuários','Permissões por papel','Histórico de auditoria','Excel + IA','Assistente IA','Tokens da igreja','Multi-igreja'],
+    steps:[['Você cria sua conta','Cadastre-se com seu email. Verificação em segundos. Sem cartão de crédito.'],['Você configura sua igreja','Nome, pastor e um token único para compartilhar com sua equipe.'],['Você convida sua equipe','Compartilhe o token e cada papel acessa apenas o que precisa.'],['Você começa a gerir','Importe do Excel ou cadastre direto. Em minutos você já opera.']],
+    planNames:['Free','Starter','Pro','Max','Church 100','Church 500','Church 1000+'],
+    planDescs:['Para testar o Church System sem risco','Base operacional para equipes pastorais','Para operação completa semanal e mensal','Escala avançada para liderança central','Igrejas pequenas com operação e comunicação ativa','Igrejas médias com acompanhamento, relatórios e comunicação forte','Igrejas grandes ou multisite com operação integral'],
+    planFeatures:[['Até 50 pessoas','1 administrador','Check-in básico','Branding Church System'],['Dashboard','Pessoas e perfis','Grupos','Check-in QR','100 WhatsApp incluídos'],['Tudo do Starter','Presença e cultos','Mensagens e alertas','Relatórios','400 WhatsApp incluídos'],['Tudo do Pro','Permissões avançadas','Excel + IA','Assistente IA','800 WhatsApp incluídos'],['Até 100 pessoas','Tudo do Pro','1.200 WhatsApp','100 SMS fallback'],['Até 500 pessoas','Tudo do Max','4.000 WhatsApp','300 SMS fallback'],['Até 1.000+ pessoas','Tudo do Max','8.000 WhatsApp','800 SMS fallback']]
+  },
+  en:{
+    metaTitle:'Church management software for evangelical churches | Church System',
+    metaDescription:'Church management software: members, QR attendance, giving and pastoral follow-up in one platform. Start free, no credit card required.',
+    navFeatures:'Features',navModules:'Modules',navPricing:'Pricing',navHow:'How it works',navDownload:'Download',login:'Sign in →',
+    badge:'Church System 2026 · onboarding, QR, AI, and multi-church',heroTitleA:'Manage your church',heroTitleB:'intelligently',
+    heroSub:'Multi-tenant SaaS for people, services, pastoral follow-up, ministries with Google Drive, communications, guided onboarding, and secure role-based access.',
+    startFree:'Start free →',enterPlatform:'Enter platform',createFree:'Create free account →',perMonth:'/mo',
+    planStartFree:'Start free',planStartNow:'Start now',talkSales:'Talk to sales',popular:'Most popular',
+    pricingSub:'Individual leadership or full congregations. Same data, same permissions, same platform; what changes is your operating scale and communication capacity.',
+    pricingLeadershipLabel:'Plans for leaders',pricingLeadershipTitle:'Free, Starter, Pro, and Max',pricingLeadershipSub:'For pastors, leaders, disciplers, and small teams that need clear operations from day one.',pricingLeadershipMeta:'From 0 to 800 included WhatsApp messages',
+    pricingChurchLabel:'Plans for churches',pricingChurchTitle:'Church 100, 500, and 1000+',pricingChurchSub:'For congregations that need full operations, extended teams, automation, and real communication volume.',pricingChurchMeta:'Include WhatsApp plus SMS fallback by capacity',
+    pricingNoteChip:'Local Mercado Pago · International PayPal',pricingNoteText:'Signup keeps country, currency, and language in sync. The same account keeps its plan and church without mixing data.',
+    planAudienceLeadership:'Leadership',planAudienceChurch:'Church',planBadgeTry:'Try',planBadgeScale:'Scale',
+    heroStats:['Active modules','Active plans','Multi-tenant','Production languages'],
+    sections:{featuresLabel:'What you can do',featuresTitle:'Everything your church\nneeds in one place',featuresSub:'From first-time visitors to weekly operations, communications, and team files.',modulesLabel:'Available modules',modulesTitle:'22 modules ready\nto use',modulesSub:'Every module designed for pastoral teams. No technical training required.',howLabel:'Simple from day one',howTitle:'How do you start?',pricingLabel:'Pricing',pricingTitle:'Two plan tracks\nto grow without migrations',ctaLabel:'Ready to start?',ctaTitle:'Move from operational chaos\nto an organized church',ctaSub:'Choose the right plan for today and grow without migrating systems, losing history, or mixing data between churches.',ctaHasAccount:'I already have an account'},
+    footer:{terms:'Terms',privacy:'Privacy',login:'Sign in'},
+    features:[['People management','Register members, visitors, and prospects with full profiles, family history, and spiritual status.',['Advanced search','Excel import','Complete profiles']],['Attendance and services','Track every service and take attendance manually or by QR. Automatic participation analytics.',['QR check-in','No extra app','History']],['Pastoral follow-up','Pastoral notes, next contacts, and follow-up types. Never lose track of a person again.',['Contact types','Overdue alerts','History']],['Groups and cells','Organize your congregation into groups. Assign leaders, members, and follow-up per cell.',['Multiple groups','Leaders','Analytics']],['Reports and analytics','Weekly and monthly reports with charts. Growth, attendance, and consolidation at a glance.',['Executive view','Charts','Exportable']],['AI assistant','Ask your church data in natural language. Get reports, summaries, and next steps without depending on spreadsheets.',['Natural language','Insights','Automation']],['Excel + AI','Import your existing spreadsheet. AI maps columns automatically and loads everything safely.',['Auto mapping','.xlsx / .xls','No template']],['Announcements and alerts','Automatic alerts, campaigns, messaging, and a base ready for WhatsApp, payments, and automations per church.',['Pastoral alerts','Campaigns','Broadcast']],['Connected ministries','Each ministry can link Google Drive for charts, lyrics, riders, schedules, and checklists in the same workspace.',['Google Drive','Live files','Real operations']]],
+    modules:['Main dashboard','AI executive view','People management','Groups and cells','Attendance control','QR check-in','Events calendar','Discipleship','Pastoral follow-up','Consolidation','Pastoral alerts','Internal messaging','Announcements','Weekly reports','Monthly reports','User management','Role permissions','Audit log','Excel + AI','AI assistant','Church tokens','Multi-church'],
+    steps:[['Create your account','Sign up with your email. Verified in seconds. No credit card required.'],['Set up your church','Name, pastor, and a unique token to share with your team.'],['Invite your team','Share the token and each role sees only what it needs.'],['Start managing','Import from Excel or add directly. You are operational in minutes.']],
+    planNames:['Free','Starter','Pro','Max','Church 100','Church 500','Church 1000+'],
+    planDescs:['To try Church System with no risk','Operational base for pastoral teams','For complete weekly and monthly operations','Advanced scale for central leadership','Small churches with active operations and communication','Medium churches with follow-up, reporting, and strong communication','Large or multi-campus churches with full operations'],
+    planFeatures:[['Up to 50 people','1 admin','Basic check-in','Church System branding'],['Dashboard','People profiles','Groups','QR check-in','100 included WhatsApp'],['Everything in Starter','Attendance and services','Messaging and alerts','Reports','400 included WhatsApp'],['Everything in Pro','Advanced permissions','Excel + AI','AI assistant','800 included WhatsApp'],['Up to 100 people','Everything in Pro','1,200 WhatsApp','100 SMS fallback'],['Up to 500 people','Everything in Max','4,000 WhatsApp','300 SMS fallback'],['Up to 1,000+ people','Everything in Max','8,000 WhatsApp','800 SMS fallback']]
+  }
+}
+const params = new URLSearchParams(location.search)
+const countrySelect = document.getElementById('countrySelect')
+const currencySelect = document.getElementById('currencySelect')
+const langSelect = document.getElementById('langSelect')
+function money(amount, currency, locale) {
+  return new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:['ARS','CLP','COP','UYU'].includes(currency)?0:2}).format(amount)
+}
+function context() {
+  const country = countrySelect.value
+  const cfg = COUNTRIES[country] || COUNTRIES.AR
+  currencySelect.value = cfg.currency || 'USD'
+  return { country, currency:currencySelect.value || 'USD', locale:cfg.locale, lang:langSelect.value || cfg.lang }
+}
+function applyContext() {
+  const ctx = context()
+  const copy = TEXT[ctx.lang] || TEXT.es
+  document.documentElement.lang = ctx.lang
+  document.title = copy.metaTitle || TEXT.es.metaTitle
+  const metaDescription = document.querySelector('meta[name="description"]')
+  if (metaDescription) metaDescription.setAttribute('content', copy.metaDescription || TEXT.es.metaDescription)
+  localStorage.setItem('church_country', ctx.country)
+  localStorage.setItem('church_currency', ctx.currency)
+  localStorage.setItem('church_lang', ctx.lang)
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n
+    if (TEXT[ctx.lang]?.[key]) el.textContent = TEXT[ctx.lang][key]
+  })
+  document.querySelectorAll('.plan-card.featured').forEach(card => {
+    const key = card.dataset.popularKey || 'popular'
+    card.dataset.popular = copy[key] || TEXT.es[key] || copy.popular || TEXT.es.popular
+  })
+  document.querySelectorAll('.hero-stat .hero-stat-lbl').forEach((el, i) => {
+    if (copy.heroStats?.[i]) el.textContent = copy.heroStats[i]
+  })
+  const setText = (selector, value) => {
+    const el = document.querySelector(selector)
+    if (!el || !value) return
+    if (value.includes('\n')) {
+      const [lineA, lineB] = value.split('\n')
+      el.innerHTML = `${lineA}<br>${lineB}`
+      return
+    }
+    el.textContent = value
+  }
+  setText('#funciones .section-label', copy.sections?.featuresLabel)
+  setText('#funciones .section-title', copy.sections?.featuresTitle)
+  setText('#funciones .section-sub', copy.sections?.featuresSub)
+  setText('#modulos .section-label', copy.sections?.modulesLabel)
+  setText('#modulos .section-title', copy.sections?.modulesTitle)
+  setText('#modulos .section-sub', copy.sections?.modulesSub)
+  setText('#como-funciona .section-label', copy.sections?.howLabel)
+  setText('#como-funciona .section-title', copy.sections?.howTitle)
+  setText('#precios .section-label', copy.sections?.pricingLabel)
+  setText('#precios .section-title', copy.sections?.pricingTitle)
+  setText('.cta-section .section-label', copy.sections?.ctaLabel)
+  setText('.cta-section .section-title', copy.sections?.ctaTitle)
+  setText('.cta-section p', copy.sections?.ctaSub)
+  setText('.cta-section .btn-ghost', copy.sections?.ctaHasAccount)
+  const featureCards = document.querySelectorAll('#funciones .feature-card')
+  featureCards.forEach((card, idx) => {
+    const data = copy.features?.[idx]
+    if (!data) return
+    const [title, desc, tags] = data
+    const titleEl = card.querySelector('.feature-title')
+    const descEl = card.querySelector('.feature-desc')
+    if (titleEl) titleEl.textContent = title
+    if (descEl) descEl.textContent = desc
+    card.querySelectorAll('.tag').forEach((tagEl, tagIdx) => {
+      if (tags?.[tagIdx]) tagEl.textContent = tags[tagIdx]
+    })
+  })
+  document.querySelectorAll('#modulos .module-item').forEach((item, idx) => {
+    const value = copy.modules?.[idx]
+    if (!value) return
+    const dot = item.querySelector('.mdot')
+    if (!dot) return
+    item.innerHTML = ''
+    item.appendChild(dot)
+    item.appendChild(document.createTextNode(value))
+  })
+  document.querySelectorAll('#como-funciona .step').forEach((step, idx) => {
+    const value = copy.steps?.[idx]
+    if (!value) return
+    const [title, desc] = value
+    const titleEl = step.querySelector('.step-title')
+    const descEl = step.querySelector('.step-desc')
+    if (titleEl) titleEl.textContent = title
+    if (descEl) descEl.textContent = desc
+  })
+  document.querySelectorAll('#precios .plan-card').forEach((card, idx) => {
+    const planName = card.querySelector('.plan-name')
+    const planDesc = card.querySelector('.plan-desc')
+    if (planName && copy.planNames?.[idx]) planName.textContent = copy.planNames[idx]
+    if (planDesc && copy.planDescs?.[idx]) planDesc.textContent = copy.planDescs[idx]
+    card.querySelectorAll('.plan-features li').forEach((li, liIdx) => {
+      if (copy.planFeatures?.[idx]?.[liIdx]) li.textContent = copy.planFeatures[idx][liIdx]
+    })
+  })
+  const footerLinks = document.querySelectorAll('footer .footer-links a')
+  if (footerLinks[1]) footerLinks[1].textContent = copy.footer?.terms || TEXT.es.footer.terms
+  if (footerLinks[2]) footerLinks[2].textContent = copy.footer?.privacy || TEXT.es.footer.privacy
+  if (footerLinks[3]) footerLinks[3].textContent = copy.footer?.login || TEXT.es.footer.login
+  document.querySelectorAll('.plan-card').forEach(card => {
+    const plan = card.dataset.plan
+    const value = PRICES[plan]?.[ctx.currency] || PRICES[plan]?.USD
+    const price = card.querySelector('.js-price')
+    if (price) price.textContent = money(value, ctx.currency, ctx.locale)
+  })
+  document.querySelectorAll('.js-register-link').forEach(link => {
+    const plan = link.dataset.planLink
+    const qp = new URLSearchParams({country:ctx.country,currency:ctx.currency,lang:ctx.lang})
+    if (plan) qp.set('plan', plan)
+    const promo = params.get('promo') || localStorage.getItem('church_promo')
+    if (promo) qp.set('promo', promo)
+    link.href = `/app/registro?${qp.toString()}`
+  })
+}
+const mobileChips = Array.from(document.querySelectorAll('.mobile-section-chip'))
+const sections = ['funciones','modulos','como-funciona','precios']
+function setActiveChip(id, { center = false } = {}) {
+  mobileChips.forEach(chip => {
+    const active = chip.dataset.chipFor === id
+    chip.classList.toggle('active', active)
+    if (active && center) chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+  })
+}
+function activeSectionFromScroll() {
+  const navHeight = window.innerWidth <= 480 ? 124 : 146
+  const probe = navHeight + 18
+  let current = sections[0]
+  sections.forEach(id => {
+    const section = document.getElementById(id)
+    if (!section) return
+    const top = section.getBoundingClientRect().top
+    if (top <= probe) current = id
+  })
+  return current
+}
+let scrollTicking = false
+function syncActiveSection() {
+  setActiveChip(activeSectionFromScroll())
+  scrollTicking = false
+}
+const sectionObserver = typeof IntersectionObserver !== 'undefined'
+  ? new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (visible?.target?.id) setActiveChip(visible.target.id)
+    }, { rootMargin: '-35% 0px -50% 0px', threshold: [0.15, 0.35, 0.6] })
+  : null
+sections.forEach(id => {
+  const section = document.getElementById(id)
+  if (sectionObserver && section) sectionObserver.observe(section)
+})
+mobileChips.forEach(chip => {
+  chip.addEventListener('click', () => setActiveChip(chip.dataset.chipFor, { center: true }))
+})
+window.addEventListener('scroll', () => {
+  if (scrollTicking) return
+  scrollTicking = true
+  window.requestAnimationFrame(syncActiveSection)
+}, { passive: true })
+window.addEventListener('resize', syncActiveSection, { passive: true })
+window.addEventListener('pageshow', syncActiveSection)
+const initialCountry = (params.get('country') || localStorage.getItem('church_country') || 'AR').toUpperCase()
+countrySelect.value = COUNTRIES[initialCountry] ? initialCountry : 'AR'
+langSelect.value = (params.get('lang') || localStorage.getItem('church_lang') || COUNTRIES[countrySelect.value].lang).slice(0,2)
+countrySelect.addEventListener('change', () => { langSelect.value = COUNTRIES[countrySelect.value].lang; applyContext() })
+currencySelect.addEventListener('change', applyContext)
+langSelect.addEventListener('change', applyContext)
+applyContext()
+syncActiveSection()
+</script>
+</body>
+</html>
