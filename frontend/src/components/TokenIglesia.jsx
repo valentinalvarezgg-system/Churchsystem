@@ -69,7 +69,7 @@ export function TokenIglesiaInput({ onSuccess, label='Código de iglesia' }) {
     <div>
       <label style={{display:'block',fontSize:13,fontWeight:600,marginBottom:8,color:'var(--text-2)'}}>{label}</label>
       <div style={{display:'flex',gap:8}}>
-        <input type="text" value={token} onChange={e=>validar(e.target.value)} placeholder="IGL-XXXX-XXXX" maxLength={12}
+        <input type="text" value={token} onChange={e=>validar(e.target.value)} placeholder="IGL-XXXX-XXXX" maxLength={14}
           style={{flex:1,padding:'12px 14px',fontFamily:'monospace',fontSize:16,fontWeight:700,letterSpacing:3,textTransform:'uppercase',border:`2px solid ${bc}`,borderRadius:12,background:'var(--bg)',color:'var(--text)',outline:'none'}}/>
         {estado==='valido'&&<button onClick={unirse} disabled={loading} className="btn btn-primary" style={{whiteSpace:'nowrap'}}>{loading?'Uniéndose...':'Unirse'}</button>}
       </div>

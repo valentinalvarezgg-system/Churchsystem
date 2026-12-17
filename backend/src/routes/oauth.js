@@ -151,7 +151,10 @@ function readOAuthState(raw = '') {
 }
 
 function randomIglesiaToken() {
-  return `IGL-${crypto.randomBytes(5).toString('hex').toUpperCase()}`
+  // Same format as routes/iglesia.js: IGL-XXXX-XXXX from an unambiguous alphabet.
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const seg = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('')
+  return `IGL-${seg()}-${seg()}`
 }
 
 async function requiresSetupForUser(user) {

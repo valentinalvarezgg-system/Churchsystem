@@ -22,7 +22,10 @@ function tenantSlug(value = '') {
 }
 
 function randomToken() {
-  return `IGL-${crypto.randomBytes(5).toString('hex').toUpperCase()}`
+  // Same format as routes/iglesia.js: IGL-XXXX-XXXX from an unambiguous alphabet.
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const seg = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('')
+  return `IGL-${seg()}-${seg()}`
 }
 
 async function ensureRoleId(codigo = 'PASTOR_GENERAL') {
@@ -114,8 +117,8 @@ export async function crearCuentaHandler(req, res) {
       rolNuevo = invitacionRow.rol || 'LIDER'
     } else if (iglesiaToken?.trim()) {
       const found = await pgOne(
-        'SELECT id, token FROM "Iglesia" WHERE "token"=$1 LIMIT 1',
-        [String(iglesiaToken).trim().toUpperCase()]
+        `SELECT id, token FROM "Iglesia" WHERE replace("token",'-','')=$1 LIMIT 1`,
+        [String(iglesiaToken).replace(/[\s-]/g, '').toUpperCase()]
       )
       if (!found) return res.status(400).json({ error: 'Token de iglesia inválido' })
       iglesiaId = found.id

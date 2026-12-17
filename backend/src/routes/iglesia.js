@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import crypto from 'node:crypto'
 import { requireAuth } from '../middlewares/auth.js'
 import { pgExec, pgOne } from '../lib/pg.js'
 import { sendNotificationEmail } from '../lib/email.js'
@@ -8,9 +9,13 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 
 function generarToken() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+  const seg = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('')
   return `IGL-${seg()}-${seg()}`
 }
+
+// Join tokens must match however they were typed (case, dashes, spaces).
+// DB side uses replace("token",'-','') so legacy formats keep working.
+const normalizeToken = t => String(t || '').replace(/[\s-]/g, '').toUpperCase()
 
 async function getCurrentUser(userId) {
   return pgOne(
@@ -77,8 +82,8 @@ router.post('/unirse', requireAuth, wrap(async (req, res) => {
   if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
 
   const iglesia = await pgOne(
-    'SELECT "id","nombre","token" FROM "Iglesia" WHERE "token"=$1 AND "deletedAt" IS NULL LIMIT 1',
-    [token.trim().toUpperCase()]
+    `SELECT "id","nombre","token" FROM "Iglesia" WHERE replace("token",'-','')=$1 AND "deletedAt" IS NULL LIMIT 1`,
+    [normalizeToken(token)]
   )
   if (!iglesia) return res.status(404).json({ error: 'Token inválido.' })
 
@@ -124,8 +129,8 @@ router.post('/validar-token', wrap(async (req, res) => {
   if (!token?.trim()) return res.status(400).json({ error: 'Token requerido' })
 
   const iglesia = await pgOne(
-    'SELECT "id","nombre" FROM "Iglesia" WHERE "token"=$1 AND "deletedAt" IS NULL LIMIT 1',
-    [token.trim().toUpperCase()]
+    `SELECT "id","nombre" FROM "Iglesia" WHERE replace("token",'-','')=$1 AND "deletedAt" IS NULL LIMIT 1`,
+    [normalizeToken(token)]
   )
   if (!iglesia) return res.status(404).json({ valido: false, error: 'Token no encontrado' })
 

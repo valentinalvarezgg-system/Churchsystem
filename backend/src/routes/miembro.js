@@ -38,7 +38,7 @@ router.post('/auth/login', wrap(async (req, res) => {
   // Resolver iglesia por token o dominio
   let iglesiaId = null
   if (iglesiaToken) {
-    const ig = await pgOne('SELECT "id" FROM "Iglesia" WHERE "token"=$1 AND "deletedAt" IS NULL LIMIT 1', [String(iglesiaToken).toUpperCase()])
+    const ig = await pgOne(`SELECT "id" FROM "Iglesia" WHERE replace("token",'-','')=$1 AND "deletedAt" IS NULL LIMIT 1`, [String(iglesiaToken).replace(/[\s-]/g, '').toUpperCase()])
     iglesiaId = ig?.id || null
   }
 

@@ -6,6 +6,14 @@
 
 
 
+## Church join token: root-cause fix (input truncated the token) — 2026-12-17
+
+**Estado actual:** el vínculo por token de iglesia fallaba siempre con `Token inválido.` Causa raíz: el token generado es `IGL-XXXX-XXXX` (**13 caracteres**) pero el input tenía `maxLength={12}` (`TokenIglesia.jsx`) — el código mostrado `IGL-JMT7-ETGA` se cortaba a `IGL-JMT7-ETG` al pegar y la comparación exacta no encontraba la iglesia. Además coexistían dos formatos (el generador de `iglesia.js` vs `IGL-`+10 hex de registro/auth/oauth) y la comparación era byte-exacta (minúsculas o sin guiones = inválido). Fix: comparación normalizada en los tres consumidores (`/iglesia/unirse`, `/iglesia/validar-token`, join en `registro.js`, login del portal en `miembro.js`): se quitan espacios/guiones y se pasa a mayúsculas en JS, y en SQL `replace("token",'-','')=$1` — los tokens viejos de ambos formatos siguen validando. Generadores unificados a `IGL-XXXX-XXXX` con `crypto.randomInt` (sale el `Math.random` de `iglesia.js`). Frontend: `maxLength` 12 → 14 (cubre el formato legacy de 14). SW `v109→v110`. Test nuevo `token-iglesia-http.test.js` (4 casos: formato actual sin guiones/minúsculas, formato legacy sin guiones, control exacto, rechazo de token inexistente) — reproducía 2 rojos antes del fix. Suite backend completa en Postgres efímero: **77/77**. Deploy a prod con backup `.pre-tokenfix.bak` (5 rutas + dist), restart, `/health` ok y `POST /iglesia/validar-token` respondiendo desde el server vivo.
+
+**Pendiente conocido:** `/validar-token` no tiene rate-limit (el espacio 32^8 hace inviable la fuerza bruta online, pero queda el oráculo de existencia de iglesia); se evaluará junto al límite global por IP ya documentado como no viable por Wi-Fi compartido.
+
+---
+
 ## Working agreement from 2026-12-17: English code, no Docker
 
 **How we work from now on**
