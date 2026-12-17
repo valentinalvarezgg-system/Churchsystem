@@ -46,14 +46,17 @@ const DATABASE_URL = process.env.DATABASE_URL || ''
 if (!DATABASE_URL) throw new Error('DATABASE_URL no configurado')
 
 const isLocalhost = /localhost|127\.0\.0\.1/.test(DATABASE_URL)
+// Opt-in explícito para redes privadas (Postgres de docker-compose sin TLS).
+// Fuera de eso sigue fail-closed: en producción sin CA verificada no conecta.
+const dbNoSsl = isLocalhost || process.env.PG_NO_SSL === 'true'
 // Fail-closed: en producción, sin CA verificada no se conecta (nada de
 // aceptar cualquier certificado). Localhost no usa SSL, no aplica.
-if (!isLocalhost && process.env.NODE_ENV === 'production' && !sslConfig.rejectUnauthorized) {
+if (!dbNoSsl && process.env.NODE_ENV === 'production' && !sslConfig.rejectUnauthorized) {
   throw new Error('DB SSL: sin CA local en producción — abortando (revisá /etc/ssl o el bundle en backend/ssl)')
 }
 const pool = new Pool({
   connectionString: cleanConnectionString(DATABASE_URL),
-  ssl: isLocalhost ? false : sslConfig,
+  ssl: dbNoSsl ? false : sslConfig,
   max: Number(process.env.PG_POOL_MAX || 12),
   idleTimeoutMillis: 20000,
   connectionTimeoutMillis: 10000,
