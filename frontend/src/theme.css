@@ -864,20 +864,36 @@ table,
   --nav-hover-bg: color-mix(in srgb, var(--p2) 42%, #000);
 }
 
-/* Palette picker (Menu.jsx, next to light/dark toggle) */
-.palette-circle { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-med); display: block; flex-shrink: 0; }
+/* Palette picker (Menu.jsx, next to light/dark toggle): color-wheel trigger
+   and a labelled palette list with preview strip, name and active check. */
+.palette-picker { position: relative; display: flex; flex-shrink: 0; }
+.palette-picker > button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .palette-panel {
-  position: absolute; top: calc(100% + 8px); right: 0; display: flex; flex-wrap: wrap; gap: 8px; width: 188px;
-  padding: 10px; background: var(--surface-raised); border: 1px solid var(--border);
-  border-radius: 14px; box-shadow: var(--shadow-lg); z-index: 60;
+  position: fixed; width: 236px; max-width: calc(100vw - 16px);
+  display: flex; flex-direction: column; gap: 2px; padding: 8px;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface-raised); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: var(--shadow-lg); z-index: 500;
 }
-.palette-swatch {
-  width: 36px; height: 36px; border-radius: 50%; border: 2px solid transparent; padding: 0;
-  background: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+.palette-panel-title {
+  padding: 4px 8px 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted);
 }
-.palette-swatch .palette-circle { width: 24px; height: 24px; }
-.palette-swatch[aria-pressed="true"] { border-color: var(--primary); }
-.palette-swatch:hover { border-color: var(--border-strong); }
+.palette-option {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px;
+  padding: 6px 8px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.palette-option:hover { background: var(--bg-2); }
+.palette-option[aria-pressed="true"] { background: var(--primary-soft); }
+.palette-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.palette-strip {
+  width: 40px; height: 16px; border-radius: 5px;
+  border: 1px solid var(--border-med); flex-shrink: 0;
+}
+.palette-name { flex: 1; font-size: 13px; font-weight: 500; }
+.palette-option[aria-pressed="true"] .palette-name { font-weight: 600; }
+.palette-check { color: var(--primary); opacity: 0; flex-shrink: 0; }
+.palette-option[aria-pressed="true"] .palette-check { opacity: 1; }
 
 /* ProfileSummaryCard (adapted Card9) — purpose: one-glance identity + church
    snapshot at the top of Dashboard. Full content width like the cards below

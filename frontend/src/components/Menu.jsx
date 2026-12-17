@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken, getRefreshToken } from '../services/api.js'
 import { syncNativeChrome, hapticTap } from '../lib/native.js'
@@ -6,7 +7,7 @@ import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
 import Icons from './Icons.jsx'
-import { Moon, Sun } from 'lucide-react'
+import { Check, Moon, Sun } from 'lucide-react'
 import { resolveAccessTier } from '../lib/commercialPlans.js'
 import { usePlan } from '../hooks/usePlan.js'
 
@@ -113,7 +114,7 @@ const I18N = {
   es: {
     smart:'Gestión Pastoral Inteligente', openMenu:'Abrir menú', search:'Buscar', notifications:'Notificaciones',
     activeNotifications:'Notificaciones activas', enableNotifications:'Activar notificaciones',
-    lightMode:'Modo claro', darkMode:'Modo oscuro', palette:'Color de la app', searchPlaceholder:'Buscar...', logout:'Cerrar sesión',
+    lightMode:'Modo claro', darkMode:'Modo oscuro', palette:'Paleta de color', searchPlaceholder:'Buscar...', logout:'Cerrar sesión',
     principal:'Principal', congregation:'Personas y actividades', management:'Comunicación', tools:'Informes y herramientas', admin:'Administración',
     home:'Inicio', dashboard:'Dashboard', communications:'Comunicados', oracion:'Oración', finanzas:'Finanzas',
     people:'Personas', groups:'Grupos', attendance:'Asistencia', checkin:'Check-in QR', calendar:'Calendario',
@@ -126,7 +127,7 @@ const I18N = {
   pt: {
     smart:'Gestão Pastoral Inteligente', openMenu:'Abrir menu', search:'Buscar', notifications:'Notificações',
     activeNotifications:'Notificações ativas', enableNotifications:'Ativar notificações',
-    lightMode:'Modo claro', darkMode:'Modo escuro', palette:'Cor do app', searchPlaceholder:'Buscar...', logout:'Sair',
+    lightMode:'Modo claro', darkMode:'Modo escuro', palette:'Paleta de cores', searchPlaceholder:'Buscar...', logout:'Sair',
     principal:'Principal', congregation:'Pessoas e atividades', management:'Comunicação', tools:'Relatórios e ferramentas', admin:'Administração',
     home:'Início', dashboard:'Dashboard', communications:'Comunicados', oracion:'Oração', finanzas:'Finanças',
     people:'Pessoas', groups:'Grupos', attendance:'Presença', checkin:'Check-in QR', calendar:'Calendário',
@@ -139,7 +140,7 @@ const I18N = {
   en: {
     smart:'Smart Pastoral Management', openMenu:'Open menu', search:'Search', notifications:'Notifications',
     activeNotifications:'Notifications active', enableNotifications:'Enable notifications',
-    lightMode:'Light mode', darkMode:'Dark mode', palette:'App color', searchPlaceholder:'Search...', logout:'Sign out',
+    lightMode:'Light mode', darkMode:'Dark mode', palette:'Color palette', searchPlaceholder:'Search...', logout:'Sign out',
     principal:'Main', congregation:'People and activities', management:'Communication', tools:'Reports and tools', admin:'Administration',
     home:'Home', dashboard:'Dashboard', communications:'Announcements', oracion:'Prayer', finanzas:'Finances',
     people:'People', groups:'Groups', attendance:'Attendance', checkin:'QR Check-in', calendar:'Calendar',
@@ -166,9 +167,32 @@ const storedPalette = () => {
   const stored = localStorage.getItem('palette')
   return PALETTES.some(p => p.id === stored) ? stored : DEFAULT_PALETTE
 }
-const paletteBg = p => `conic-gradient(${p.colors.map((c, i) =>
+const paletteStrip = p => `linear-gradient(90deg, ${p.colors.map((c, i) =>
   `${c} ${(i * 100 / p.colors.length).toFixed(2)}% ${((i + 1) * 100 / p.colors.length).toFixed(2)}%`
 ).join(', ')})`
+
+// Color-wheel trigger modeled on the reference icon: 12 hues in 3 rings,
+// lighter toward the center. Decorative only (the button carries the label).
+const WHEEL_HUES = [50, 32, 20, 8, 345, 325, 300, 275, 245, 215, 180, 140]
+const WHEEL_RADII = [0, 3.8, 7.6, 11.4]
+const WHEEL_LIGHT = [86, 72, 58]
+function PaletteWheel({ size = 18 }) {
+  const pt = (r, deg) => {
+    const a = (deg - 90) * Math.PI / 180
+    return `${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`
+  }
+  const wedge = (r0, r1, a0, a1) => r0 === 0
+    ? `M12 12L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}Z`
+    : `M${pt(r0, a0)}L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 0 0 ${pt(r0, a0)}Z`
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false" style={{ display: 'block', flexShrink: 0 }}>
+      {WHEEL_HUES.map((hue, i) => [0, 1, 2].map(ring => (
+        <path key={`${ring}-${i}`} fill={`hsl(${hue} 78% ${WHEEL_LIGHT[ring]}%)`}
+          d={wedge(WHEEL_RADII[ring], WHEEL_RADII[ring + 1], i * 30, (i + 1) * 30)} />
+      )))}
+    </svg>
+  )
+}
 
 export default function Menu() {
   const navigate   = useNavigate()
@@ -181,7 +205,7 @@ export default function Menu() {
   const [alertCount, setAlertCount] = useState(0)
   const [dark, setDark]           = useState(() => localStorage.getItem('theme') === 'dark')
   const [palette, setPalette]     = useState(storedPalette)
-  const [palOpen, setPalOpen]     = useState(false)
+  const [palOpen, setPalOpen]     = useState(null) // { id: 'mobile' | 'sidebar', top, left } | null
   const [expandedSections, setExpandedSections] = useState({})
   const [ctx, setCtx] = useState(getStoredContext())
   const lang = (ctx.lang || localStorage.getItem('church_lang') || user?.idioma || 'es').slice(0, 2)
@@ -198,8 +222,8 @@ export default function Menu() {
   ]
   const selectedCountry = COUNTRY_OPTIONS.find(c => c.code === String(ctx.country || 'AR').toUpperCase()) || COUNTRY_OPTIONS[0]
 
-  // Cerrar sidebar al cambiar de ruta
-  useEffect(() => { setOpen(false) }, [location.pathname])
+  // Cerrar sidebar y panel de paleta al cambiar de ruta
+  useEffect(() => { setOpen(false); setPalOpen(null) }, [location.pathname])
 
   // Tecla ⌘K
   useEffect(() => {
@@ -229,6 +253,29 @@ export default function Menu() {
     document.documentElement.setAttribute('data-palette', palette)
     localStorage.setItem('palette', palette)
   }, [palette])
+
+  // Cerrar el selector de paleta con Escape, click fuera o resize; devolver foco al botón.
+  useEffect(() => {
+    if (!palOpen) return
+    const picker = palOpen.id
+    const close = () => setPalOpen(null)
+    const onPointerDown = e => {
+      if (!e.target.closest('[data-palette-picker], [data-palette-panel]')) close()
+    }
+    const onKeyDown = e => {
+      if (e.key !== 'Escape') return
+      close()
+      document.querySelector(`[data-palette-trigger="${picker}"]`)?.focus()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', close)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', close)
+    }
+  }, [palOpen])
 
   // Bloquear scroll del body cuando sidebar está abierta
   useEffect(() => {
@@ -280,26 +327,54 @@ export default function Menu() {
     setExpandedSections(current => ({ ...current, [titleKey]: !currentlyExpanded }))
   }
 
-  // Botón de paleta (círculo multicolor) + panel con las 7 opciones.
+  // Abre el panel como popover fijo (portal a body): así no lo recorta el
+  // overflow/blur de la sidebar ni del header mobile.
+  function togglePalettePicker(id, btn) {
+    if (palOpen?.id === id) { setPalOpen(null); return }
+    const rect = btn.getBoundingClientRect()
+    const width = 236
+    let left = rect.right - width
+    const sidebar = btn.closest('.sidebar')?.getBoundingClientRect()
+    if (sidebar && sidebar.width >= width + 20) {
+      left = Math.min(Math.max(left, sidebar.left + 10), sidebar.right - width - 10)
+    }
+    left = Math.min(Math.max(left, 8), Math.max(8, window.innerWidth - width - 8))
+    setPalOpen({ id, top: rect.bottom + 8, left, maxHeight: window.innerHeight - rect.bottom - 16 })
+    hapticTap()
+  }
+
+  // Botón de paleta (rueda de color) + panel con las 6 opciones nombradas.
   // Se usa junto al toggle claro/oscuro en header mobile y en la sidebar.
-  const palettePicker = btnClass => (
-    <span style={{ position: 'relative', display: 'flex', flexShrink: 0 }}>
-      <button className={btnClass} onClick={() => { setPalOpen(o => !o); hapticTap() }}
-        aria-label={tt('palette')} aria-expanded={palOpen} title={tt('palette')}>
-        <span className="palette-circle" style={{ background: paletteBg(PALETTES.find(p => p.id === palette) || PALETTES[0]) }} />
-      </button>
-      {palOpen && (
-        <span className="palette-panel" role="group" aria-label={tt('palette')} style={{ position: 'absolute' }}>
+  const palettePicker = (btnClass, id) => (
+    <>
+      <div className="palette-picker" data-palette-picker>
+        <button type="button" className={btnClass} data-palette-trigger={id}
+          onClick={e => togglePalettePicker(id, e.currentTarget)}
+          aria-label={tt('palette')} aria-expanded={palOpen?.id === id} aria-controls="palette-panel" title={tt('palette')}>
+          <PaletteWheel size={20} />
+        </button>
+      </div>
+      {palOpen?.id === id && createPortal(
+        <div className="palette-panel" id="palette-panel" data-palette-panel role="group" aria-label={tt('palette')}
+          style={{ top: palOpen.top, left: palOpen.left, maxHeight: palOpen.maxHeight }}>
+          <span className="palette-panel-title">{tt('palette')}</span>
           {PALETTES.map(p => (
-            <button key={p.id} className="palette-swatch" aria-pressed={palette === p.id}
-              title={p.name} aria-label={p.name}
-              onClick={() => { setPalette(p.id); setPalOpen(false); hapticTap() }}>
-              <span className="palette-circle" style={{ background: paletteBg(p) }} />
+            <button key={p.id} type="button" className="palette-option" aria-pressed={palette === p.id}
+              onClick={() => {
+                setPalette(p.id)
+                setPalOpen(null)
+                hapticTap()
+                document.querySelector(`[data-palette-trigger="${id}"]`)?.focus()
+              }}>
+              <span className="palette-strip" style={{ background: paletteStrip(p) }} aria-hidden="true" />
+              <span className="palette-name">{p.name}</span>
+              <Check size={15} aria-hidden="true" className="palette-check" />
             </button>
           ))}
-        </span>
+        </div>,
+        document.body
       )}
-    </span>
+    </>
   )
 
   // Nombre de la página actual para el header mobile
@@ -341,7 +416,7 @@ export default function Menu() {
             <Icons.Comunicados />
           </button>
         )}
-        {palettePicker('mobile-menu-btn')}
+        {palettePicker('mobile-menu-btn', 'mobile')}
         <button className="mobile-menu-btn" onClick={() => { setDark(d => !d); hapticTap() }} aria-label={dark ? tt('lightMode') : tt('darkMode')}>
           <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
         </button>
@@ -359,7 +434,7 @@ export default function Menu() {
             <span>{tt('smart')}</span>
           </div>
           </a>
-          {palettePicker('sidebar-theme-btn')}
+          {palettePicker('sidebar-theme-btn', 'sidebar')}
           <button className="sidebar-theme-btn" onClick={() => { setDark(d => !d); hapticTap() }}
             title={dark ? tt('lightMode') : tt('darkMode')}>
             <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
