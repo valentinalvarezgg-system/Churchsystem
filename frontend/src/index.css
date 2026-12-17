@@ -803,10 +803,10 @@ tbody tr:last-child td { border-bottom: none; }
   text-transform: uppercase; font-family: var(--font);
 }
 .rol-PASTOR_GENERAL  { background:var(--c-purple-bg); color:var(--primary-hover); }
-.rol-PASTOR_CULTO    { background:#EAF2FF; color:#1D4ED8; }
+.rol-PASTOR_CULTO    { background:var(--c-info-bg);   color:var(--c-info); }
 .rol-CONSOLIDACION   { background:var(--c-success-bg); color:var(--c-success); }
 .rol-STAFF           { background:var(--c-warning-bg); color:var(--c-warning); }
-.rol-LIDER           { background:#F3F4F6; color:#6B7280; }
+.rol-LIDER           { background:var(--primary-soft); color:var(--text-muted); }
 
 /* ── Alerts — con botón × ───────────────────────────────────── */
 .alert {

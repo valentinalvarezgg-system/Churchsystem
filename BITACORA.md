@@ -221,6 +221,27 @@
 
 ---
 
+## Docker/Dokploy rimosso (policy AGENTS.md) — 2026-12-17
+
+**Causa**: il file `AGENTS.md` reclama esplicitamente *"No Docker"*: prod userà Mac + Cloudflare Tunnel; Render opzionale. Dockerfile, compose e guide Dokploy rimosse. Il backend non spedirà in Docker a meno che non si registri una decisione di design in BITACORA.
+
+---
+
+## Design System (fonte di verità) — 2026-12-18
+
+Creato `design.md` come documento unico di riferimento per stile, colori, token e componenti. Contiene:
+
+- **Palette Bosco** (rebrand 2026-12-15) con token light/dark.
+- **6 palette secondarie** (Glacier, Cherry, Aqua, Ruby, Desert, Peach) con `--pop` accent per notifiche nuovi.
+- **Token spaziatura** (`--space-1` → `--space-12`), **tipografia** (`--text-xs` → `--text-2xl`), **angoli** (`--r` → `--r-2xl`).
+- **Componenti documentati**: Card, stat-card, badge, btn, input, modal, toast.
+- **Glassmorphism limitato** a 2 elementi (sidebar + footer socials) come da R-10 antislop-ui.
+- **Decisioni di stile** con motivazione.
+
+**Correzione post-audit (R-01)**: colori hardcoded in `.rol-PASTOR_CULTO` (`#EAF2FF`/`#1D4ED8`) e `.rol-LIDER` (`#F3F4F6`/`#6B7280`) sostituiti con token `--c-info-bg/--c-info` e `--primary-soft/--text-muted`.
+
+---
+
 ## Fix crítico: React #130 por icono inexistente en el footer — 2026-12-17
 
 **Estado actual:** todas las páginas logueadas (y el login con sesión activa) caían en el ErrorBoundary “Algo salió mal”. Causa raíz: en `AppFooter.jsx` el social “Contacto” usaba `Icons.MessageSquare`, pero el mapa de `Icons.jsx` expone ese icono como `Icons.Messages` (el import de lucide se llama MessageSquare, la clave del mapa no). `Icon` quedaba `undefined` → React error #130 (“Element type is invalid… got: undefined”). Como `AppFooter` está importado eager en `App.jsx` y el footer se renderiza con sesión activa, el crash alcanzaba a todo el árbol; no era caché del SW.
