@@ -8,11 +8,11 @@ export default function NotFound() {
     }}>
       <div aria-hidden="true" style={{
         position: 'absolute', width: 560, height: 560, borderRadius: '50%', filter: 'blur(120px)',
-        opacity: 0.12, background: '#6B5CFF', top: -200, right: -100, pointerEvents: 'none',
+        opacity: 0.12, background: "color-mix(in srgb, var(--primary) 35%, transparent)", top: -200, right: -100, pointerEvents: 'none',
       }} />
       <div aria-hidden="true" style={{
         position: 'absolute', width: 560, height: 560, borderRadius: '50%', filter: 'blur(120px)',
-        opacity: 0.12, background: '#06B6D4', bottom: -220, left: -180, pointerEvents: 'none',
+        opacity: 0.12, background: "color-mix(in srgb, var(--primary) 35%, transparent)", bottom: -220, left: -180, pointerEvents: 'none',
       }} />
       <main style={{
         position: 'relative', zIndex: 1, textAlign: 'center', maxWidth: 480, width: '100%',
@@ -23,7 +23,7 @@ export default function NotFound() {
         </div>
         <div style={{
           fontFamily: 'var(--font-title)', fontSize: 88, fontWeight: 800, letterSpacing: '-0.04em',
-          lineHeight: 1, background: 'linear-gradient(135deg,#8C72FF,#4C66FF)',
+          lineHeight: 1, background: 'var(--gradient)',
           WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent',
           marginBottom: 14,
         }}>404</div>
@@ -37,7 +37,7 @@ export default function NotFound() {
           <a href="/app/" style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48,
             padding: '12px 22px', borderRadius: 12, fontSize: 15, fontWeight: 700, textDecoration: 'none',
-            background: 'linear-gradient(135deg,#6B5CFF,#4845D2)', color: '#fff',
+            background: 'var(--gradient)', color: '#fff',
           }}>Abrir la plataforma</a>
           <a href="/" style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48,

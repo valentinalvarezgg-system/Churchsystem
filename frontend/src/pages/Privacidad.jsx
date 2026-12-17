@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { EMAILS, SITIO, VERSION_LEGAL, FECHA_LEGAL } from '../utils/legal.js'
 
-const c = { bg:'#0A0E1A', surf:'rgba(30,41,59,0.85)', border:'rgba(255,255,255,0.08)',
-  text:'#F1F5F9', text2:'#CBD5E1', muted:'#64748B', pri:'#6B5CFF' }
+const c = { bg:'var(--bg)', surf:'var(--surface)', border:'var(--border)',
+  text:'var(--text)', text2:'var(--text-2)', muted:'var(--text-muted)', pri:'var(--primary)' }
 
 function Section({ title, children }) {
   return (
@@ -21,7 +21,7 @@ export default function Privacidad() {
   const navigate = useNavigate()
   return (
     <div style={{minHeight:'100vh', background:c.bg, padding:'0 0 60px', fontFamily:"'Geist',sans-serif"}}>
-      <div style={{background:'rgba(30,41,59,0.9)', borderBottom:`1px solid ${c.border}`,
+      <div style={{background:'var(--bg-2)', borderBottom:`1px solid ${c.border}`,
         padding:'16px 24px', display:'flex', alignItems:'center', gap:16,
         position:'sticky', top:0, zIndex:10, backdropFilter:'blur(12px)'}}>
         <button onClick={()=>navigate(-1)} style={{background:'none', border:'none',
@@ -37,7 +37,7 @@ export default function Privacidad() {
       </div>
 
       <div style={{maxWidth:780, margin:'0 auto', padding:'40px 24px'}}>
-        <div style={{background:'rgba(107,92,255,0.08)', border:'1px solid rgba(107,92,255,0.2)',
+        <div style={{background:'color-mix(in srgb, var(--primary) 8%, transparent)', border:'1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
           borderRadius:14, padding:'20px 24px', marginBottom:40}}>
           <div style={{fontSize:12, fontWeight:700, textTransform:'uppercase',
             letterSpacing:1.5, color:c.pri, marginBottom:6}}>Documento legal</div>
@@ -48,9 +48,9 @@ export default function Privacidad() {
           </p>
         </div>
 
-        <div style={{background:'rgba(34,197,94,0.06)', border:'1px solid rgba(34,197,94,0.15)',
+        <div style={{background:'var(--c-success-bg)', border:'1px solid var(--c-success-brd)',
           borderRadius:12, padding:'14px 18px', marginBottom:32, fontSize:14, color:c.text2}}>
-          <strong style={{color:'#22c55e'}}>Resumen:</strong>{' '}
+          <strong style={{color:'var(--c-success)'}}>Resumen:</strong>{' '}
           Respetamos la privacidad de organizaciones y personas. Church System no vende bases de datos
           y procesa la información para prestar el servicio, brindar soporte y mantener seguridad.
         </div>
@@ -139,7 +139,7 @@ export default function Privacidad() {
             color:c.text, margin:'0 0 16px'}}>Contacto de privacidad</h3>
           <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12}}>
             {[['Privacidad', EMAILS.privacidad],['Legal', EMAILS.legal],['Seguridad', EMAILS.seguridad]].map(([l,e])=>(
-              <div key={l} style={{padding:'12px 14px', background:'rgba(255,255,255,0.03)',
+              <div key={l} style={{padding:'12px 14px', background:'color-mix(in srgb, #fff 6%, transparent)',
                 borderRadius:10, border:`1px solid ${c.border}`}}>
                 <div style={{fontSize:11, fontWeight:700, color:c.muted, textTransform:'uppercase',
                   letterSpacing:1, marginBottom:4}}>{l}</div>

@@ -61,20 +61,20 @@ export default function EmailVerificacion({ email, nombre, onVerificado, initial
   return (
     <div style={{textAlign:'center'}}>
       <h2 style={{fontSize:20,fontWeight:800,color:'#F1F5F9',margin:'0 0 8px'}}>Verificá tu email</h2>
-      <p style={{fontSize:13,color:'#94A3B8',margin:'0 0 28px'}}>Código de 6 dígitos enviado a <strong style={{color:'#CBD5E1'}}>{email}</strong></p>
+      <p style={{fontSize:13,color:'var(--text-muted)',margin:'0 0 28px'}}>Código de 6 dígitos enviado a <strong style={{color:'var(--text-2)'}}>{email}</strong></p>
       <form onSubmit={e=>{e.preventDefault();if(completo)verificar(codigos.join(''))}}>
         <div style={{display:'flex',gap:10,justifyContent:'center',marginBottom:24}}>
           {codigos.map((d,i)=><input key={i} ref={el=>inputs.current[i]=el} type="text" inputMode="numeric" pattern="[0-9]*" autoComplete={i===0?'one-time-code':'off'} enterKeyHint={i===5?'done':'next'} maxLength={1} value={d}
             onChange={e=>handleDigit(i,e.target.value)} onKeyDown={e=>handleKeyDown(i,e)} onPaste={i===0?handlePaste:undefined} disabled={loading}
-            style={{width:48,height:56,textAlign:'center',fontSize:24,fontWeight:800,fontFamily:'monospace',background:d?'#6B5CFF18':'rgba(15,23,42,0.6)',border:`2px solid ${d?'#6B5CFF':error?'#ef4444':'rgba(255,255,255,0.1)'}`,borderRadius:12,color:'#F1F5F9',outline:'none'}}/>)}
+            style={{width:48,height:56,textAlign:'center',fontSize:24,fontWeight:800,fontFamily:'monospace',background:d?'color-mix(in srgb, var(--primary) 18%, transparent)':'var(--bg-2)',border:`2px solid ${d?'var(--primary)':error?'var(--c-danger)':'color-mix(in srgb, #fff 10%, transparent)'}`,borderRadius:12,color:'var(--text)',outline:'none'}}/>)}
         </div>
-        {error&&<p style={{fontSize:13,color:'#ef4444',marginBottom:16}}>{error}</p>}
-        <button type="submit" disabled={loading||!completo} style={{width:'100%',padding:'14px',fontSize:15,fontWeight:700,background:completo?'linear-gradient(135deg,#6B5CFF,#4845D2)':'rgba(107,92,255,0.3)',color:'white',border:'none',borderRadius:12,cursor:completo?'pointer':'not-allowed',marginBottom:20}}>
+        {error&&<p style={{fontSize:13,color:'var(--c-danger)',marginBottom:16}}>{error}</p>}
+        <button type="submit" disabled={loading||!completo} style={{width:'100%',padding:'14px',fontSize:15,fontWeight:700,background:completo?'var(--gradient)':'color-mix(in srgb, var(--primary) 30%, transparent)',color:'var(--surface-raised)',border:'none',borderRadius:12,cursor:completo?'pointer':'not-allowed',marginBottom:20}}>
           {loading?'Verificando...':'Verificar cuenta'}</button>
       </form>
-      <div style={{borderTop:'1px solid rgba(255,255,255,0.06)',paddingTop:20}}>
-        {timer>0?<p style={{fontSize:13,color:'#64748B'}}>Reenviar en <strong>{timer}s</strong></p>:
-        <button onClick={() => enviarCodigo({ mode: 'reenviar' })} style={{background:'none',border:'none',cursor:'pointer',fontSize:13,color:'#6B5CFF',fontWeight:600,textDecoration:'underline'}}>Reenviar código</button>}
+      <div style={{borderTop:'1px solid color-mix(in srgb, #fff 6%, transparent)',paddingTop:20}}>
+        {timer>0?<p style={{fontSize:13,color:'var(--text-muted)'}}>Reenviar en <strong>{timer}s</strong></p>:
+        <button onClick={() => enviarCodigo({ mode: 'reenviar' })} style={{background:'none',border:'none',cursor:'pointer',fontSize:13,color:'var(--primary)',fontWeight:600,textDecoration:'underline'}}>Reenviar código</button>}
       </div>
     </div>
   )

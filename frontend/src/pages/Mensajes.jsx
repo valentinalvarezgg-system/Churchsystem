@@ -739,7 +739,7 @@ function MensajesHistorialPhone({ historial, t, badgeColor }) {
           <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
             <span style={{ ...badgeColor(m.tipo), padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>{m.tipo}</span>
             {m.direccion === 'ENTRANTE'
-              ? <span style={{padding:'2px 8px',borderRadius:10,fontSize:11,fontWeight:600,background:'#EDE9FE',color:'#7C3AED'}}>{t('incomingLabel')}</span>
+              ? <span style={{padding:'2px 8px',borderRadius:10,fontSize:11,fontWeight:600,background:'var(--c-purple-bg)',color:'var(--c-purple)'}}>{t('incomingLabel')}</span>
               : null}
             {m.enviado
               ? <span className="badge badge-activo">{t('sent')}</span>
@@ -765,7 +765,7 @@ function MensajesHistorialDesktop({ historial, t, badgeColor }) {
               <td>
                 <span style={{ ...badgeColor(m.tipo), padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>{m.tipo}</span>
                 {m.direccion === 'ENTRANTE' &&
-                  <span style={{marginLeft:4,padding:'2px 6px',borderRadius:10,fontSize:11,fontWeight:600,background:'#EDE9FE',color:'#7C3AED'}}>{t('incomingLabel')}</span>}
+                  <span style={{marginLeft:4,padding:'2px 6px',borderRadius:10,fontSize:11,fontWeight:600,background:'var(--c-purple-bg)',color:'var(--c-purple)'}}>{t('incomingLabel')}</span>}
               </td>
               <td style={{ fontSize: 13 }}>{m.personaNombre ? `${m.personaNombre} ${m.personaApellido || ''}` : t('noPerson')}</td>
               <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.destino}</td>

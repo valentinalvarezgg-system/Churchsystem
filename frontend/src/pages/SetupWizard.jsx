@@ -308,11 +308,11 @@ export default function SetupWizard({ onCompleto }) {
                   background: 'color-mix(in srgb, var(--primary) 14%, transparent)',
                   border: '1px solid color-mix(in srgb, var(--primary) 30%, transparent)',
                 }}>
-                  <div style={{ color: '#93C5FD', fontWeight: 800, fontSize: 14, marginBottom: 4 }}>
+                  <div style={{ color: 'var(--c-info)', fontWeight: 800, fontSize: 14, marginBottom: 4 }}>
                     Trial activo por {billing?.diasTrial ?? 30} días
                   </div>
                   <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, lineHeight: 1.5 }}>
-                    Plan efectivo: <strong style={{ color: 'white' }}>{billing?.efectivePlan || user?.plan || 'PRO'}</strong>.
+                    Plan efectivo: <strong style={{ color: 'var(--surface-raised)' }}>{billing?.efectivePlan || user?.plan || 'PRO'}</strong>.
                     No hace falta cargar tarjeta para empezar; podés configurar el cobro cuando valides el plan.
                   </div>
                 </div>
@@ -327,21 +327,21 @@ export default function SetupWizard({ onCompleto }) {
                           textAlign: 'left',
                           padding: '14px',
                           borderRadius: 12,
-                          background: selected ? 'rgba(124,58,237,0.20)' : 'rgba(255,255,255,0.04)',
-                          border: selected ? '1px solid rgba(167,139,250,0.75)' : '1px solid rgba(255,255,255,0.08)',
-                          color: 'white',
+                          background: selected ? 'color-mix(in srgb, var(--primary) 20%, transparent)' : 'color-mix(in srgb, #fff 4%, transparent)',
+                          border: selected ? '1px solid color-mix(in srgb, var(--c-purple) 75%, transparent)' : '1px solid color-mix(in srgb, #fff 8%, transparent)',
+                          color: 'var(--surface-raised)',
                           cursor: 'pointer',
                         }}>
-                        <div style={{ fontSize: 12, color: selected ? '#C4B5FD' : 'rgba(255,255,255,0.45)', fontWeight: 800 }}>
+                        <div style={{ fontSize: 12, color: selected ? 'var(--c-info)' : 'color-mix(in srgb, #fff 45%, transparent)', fontWeight: 800 }}>
                           {plan.label}
                         </div>
                         <div style={{ fontSize: 18, fontWeight: 900, marginTop: 6 }}>
                           {plan.free ? 'Gratis' : `${plan.currency} ${plan.precio}`}
                         </div>
-                        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', marginTop: 6, lineHeight: 1.4 }}>
+                        <div style={{ fontSize: 11, color: 'color-mix(in srgb, #fff 45%, transparent)', marginTop: 6, lineHeight: 1.4 }}>
                           {plan.personas} personas · {plan.includedWhatsApp || 0} WhatsApp incluidos
                         </div>
-                        <div style={{ fontSize: 11, color: selected ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.42)', marginTop: 8, lineHeight: 1.5 }}>
+                        <div style={{ fontSize: 11, color: selected ? 'color-mix(in srgb, #fff 72%, transparent)' : 'color-mix(in srgb, #fff 42%, transparent)', marginTop: 8, lineHeight: 1.5 }}>
                           {plan.description}
                         </div>
                       </button>
@@ -371,11 +371,11 @@ export default function SetupWizard({ onCompleto }) {
                     padding: '14px',
                     borderRadius: 12,
                     background: String(config.onboarding_billing_confirmed || '0') === '1'
-                      ? 'rgba(22,163,74,0.12)'
-                      : 'rgba(255,255,255,0.04)',
+                      ? 'var(--c-success-bg)'
+                      : 'color-mix(in srgb, #fff 4%, transparent)',
                     border: String(config.onboarding_billing_confirmed || '0') === '1'
-                      ? '1px solid rgba(22,163,74,0.3)'
-                      : '1px solid rgba(255,255,255,0.08)',
+                      ? '1px solid var(--c-success-brd)'
+                      : '1px solid color-mix(in srgb, #fff 8%, transparent)',
                     cursor: 'pointer',
                   }}>
                     <input
@@ -385,10 +385,10 @@ export default function SetupWizard({ onCompleto }) {
                       style={{ marginTop: 3 }}
                     />
                     <div>
-                      <div style={{ color: 'white', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>
+                      <div style={{ color: 'var(--surface-raised)', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>
                         Confirmo el plan objetivo del onboarding
                       </div>
-                      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, lineHeight: 1.5 }}>
+                      <div style={{ color: 'color-mix(in srgb, #fff 50%, transparent)', fontSize: 12, lineHeight: 1.5 }}>
                         Entiendo que el trial queda activo ahora y que la configuración comercial final se completa después desde Facturación.
                       </div>
                     </div>
@@ -397,9 +397,9 @@ export default function SetupWizard({ onCompleto }) {
                   <div style={{
                     padding: '14px',
                     borderRadius: 12,
-                    background: 'rgba(22,163,74,0.12)',
-                    border: '1px solid rgba(22,163,74,0.3)',
-                    color: 'rgba(255,255,255,0.78)',
+                    background: 'var(--c-success-bg)',
+                    border: '1px solid var(--c-success-brd)',
+                    color: 'color-mix(in srgb, #fff 78%, transparent)',
                     fontSize: 12,
                     lineHeight: 1.6,
                   }}>
@@ -468,10 +468,10 @@ export default function SetupWizard({ onCompleto }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
                   padding: '12px 14px', borderRadius: 10,
-                  background: 'rgba(22,163,74,0.12)',
-                  border: '1px solid rgba(22,163,74,0.2)',
+                  background: 'var(--c-success-bg)',
+                  border: '1px solid var(--c-success-brd)',
                 }}>
-                  <div style={{ color: '#4ADE80', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
+                  <div style={{ color: 'var(--c-success)', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
                     Email con Resend configurado
                   </div>
                   <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>
@@ -481,10 +481,10 @@ export default function SetupWizard({ onCompleto }) {
 
                 <div style={{
                   padding: '12px 14px', borderRadius: 10,
-                  background: 'rgba(22,163,74,0.12)',
-                  border: '1px solid rgba(22,163,74,0.2)',
+                  background: 'var(--c-success-bg)',
+                  border: '1px solid var(--c-success-brd)',
                 }}>
-                  <div style={{ color: '#4ADE80', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
+                  <div style={{ color: 'var(--c-success)', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
                     WhatsApp con Twilio configurado
                   </div>
                   <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>
@@ -497,7 +497,7 @@ export default function SetupWizard({ onCompleto }) {
                   background: 'color-mix(in srgb, var(--primary) 14%, transparent)',
                   border: '1px solid color-mix(in srgb, var(--primary) 28%, transparent)',
                 }}>
-                  <div style={{ color: '#60A5FA', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
+                  <div style={{ color: 'var(--c-info)', fontWeight: 700, fontSize: 13, marginBottom: 3 }}>
                     <Icons.AI /> IA pastoral con Groq activa
                   </div>
                   <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>
@@ -569,9 +569,9 @@ export default function SetupWizard({ onCompleto }) {
                         color: 'white', fontSize: 13, cursor: 'pointer',
                         transition: 'background 0.15s',
                       }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
-                      <span style={{ display: 'inline-flex', flexShrink: 0 }}><Icon size={18} color="#fff" /></span> {label}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'color-mix(in srgb, #fff 10%, transparent)' }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'color-mix(in srgb, #fff 5%, transparent)' }}>
+                      <span style={{ display: 'inline-flex', flexShrink: 0 }}><Icon size={18} color="var(--surface-raised)" /></span> {label}
                     </button>
                   ))}
                 </div>

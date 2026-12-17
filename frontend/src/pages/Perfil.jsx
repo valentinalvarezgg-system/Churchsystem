@@ -48,7 +48,7 @@ function Avatar({ nombre, apellido, fotoUrl, size = 56 }) {
   )
   return (
     <div style={{ width:size, height:size, borderRadius:'50%', flexShrink:0,
-      background:'linear-gradient(135deg,#527A4D,#3E5A3F)',
+      background:'var(--gradient)',
       display:'flex', alignItems:'center', justifyContent:'center',
       color:'var(--surface)', fontSize:size*0.35, fontWeight:700 }}>
       {ini}
@@ -738,7 +738,7 @@ export default function Perfil() {
                 asistencias.length === 0 ? <div className="empty"><div className="empty-icon"></div><p>Sin registros de asistencia</p></div>
                 : <>
                     <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:10, marginBottom:16 }}>
-                      {[[stats.presencias,'#DCFCE7','#15803D','Presencias'],[stats.totalCultos-stats.presencias,'#FEE2E2','#DC2626','Ausencias'],[`${asistPct}%`,'#DBEAFE','#1D4ED8','Asistencia']].map(([v,bg,c,l])=>(
+                      {[[stats.presencias,'var(--c-success-bg)','var(--c-success)','Presencias'],[stats.totalCultos-stats.presencias,'var(--c-danger-bg)','var(--c-danger)','Ausencias'],[`${asistPct}%`,'var(--c-info-bg)','var(--c-info)','Asistencia']].map(([v,bg,c,l])=>(
                         <div key={l} style={{ background:bg, borderRadius:'var(--r)', padding:'10px 14px', textAlign:'center' }}>
                           <div style={{ fontSize:22, fontWeight:800, color:c }}>{v}</div>
                           <div style={{ fontSize:11, color:c }}>{l}</div>
@@ -857,7 +857,7 @@ export default function Perfil() {
                 : mensajes.map((m,i)=>(
                   <div key={i} style={{ padding:'10px 0', borderBottom:'1px solid var(--border)' }}>
                     <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:4 }}>
-                      <span style={{ fontSize:11, padding:'1px 6px', borderRadius:10, fontWeight:600, background:m.tipo==='WHATSAPP'?'#DCFCE7':'#DBEAFE', color:m.tipo==='WHATSAPP'?'#15803D':'#1D4ED8' }}>{m.tipo}</span>
+                      <span style={{ fontSize:11, padding:'1px 6px', borderRadius:10, fontWeight:600, background:m.tipo==='WHATSAPP'?'var(--c-success-bg)':'var(--c-info-bg)', color:m.tipo==='WHATSAPP'?'var(--c-success)':'var(--c-info)' }}>{m.tipo}</span>
                       <span style={{ fontSize:12, color:'var(--text-muted)' }}>{m.createdAt?.slice(0,16).replace('T',' ')}</span>
                       <span className={`badge ${m.enviado?'badge-activo':'badge-inactivo'}`}>{m.enviado?'Enviado':'Error'}</span>
                     </div>

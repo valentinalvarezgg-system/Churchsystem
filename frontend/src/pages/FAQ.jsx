@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CONTACT_CHANNELS, EMAILS } from '../utils/legal.js'
 
-const c = { bg:'#0A0E1A', surf:'rgba(30,41,59,0.85)', border:'rgba(255,255,255,0.08)',
-  text:'#F1F5F9', text2:'#CBD5E1', muted:'#64748B', pri:'#6B5CFF' }
+const c = { bg:'var(--bg)', surf:'var(--surface)', border:'var(--border)',
+  text:'var(--text)', text2:'var(--text-2)', muted:'var(--text-muted)', pri:'var(--primary)' }
 
 const FAQS = [
   {
@@ -61,7 +61,7 @@ function FaqItem({ q, a }) {
         style={{width:'100%', textAlign:'left', padding:'16px 0', background:'none',
           border:'none', cursor:'pointer', display:'flex', justifyContent:'space-between',
           alignItems:'center', gap:12, fontFamily:'inherit'}}>
-        <span style={{fontSize:14, fontWeight:600, color:open?'#A78BFA':c.text, lineHeight:1.4}}>{q}</span>
+        <span style={{fontSize:14, fontWeight:600, color:open?'var(--primary)':c.text, lineHeight:1.4}}>{q}</span>
         <span style={{color:c.muted, fontSize:18, flexShrink:0, transition:'transform .2s',
           transform: open?'rotate(45deg)':'rotate(0)'}}>+</span>
       </button>
@@ -78,7 +78,7 @@ export default function FAQ() {
   const navigate = useNavigate()
   return (
     <div style={{minHeight:'100vh', background:c.bg, padding:'0 0 60px', fontFamily:"'Geist',sans-serif"}}>
-      <div style={{background:'rgba(30,41,59,0.9)', borderBottom:`1px solid ${c.border}`,
+      <div style={{background:'var(--bg-2)', borderBottom:`1px solid ${c.border}`,
         padding:'16px 24px', display:'flex', alignItems:'center', gap:16,
         position:'sticky', top:0, zIndex:10, backdropFilter:'blur(12px)'}}>
         <button onClick={()=>navigate(-1)} style={{background:'none', border:'none',
@@ -123,10 +123,10 @@ export default function FAQ() {
           <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))', gap:10}}>
             {CONTACT_CHANNELS.filter(item => item.key !== 'contacto').map(item => (
               <a key={item.label} href={`mailto:${item.email}`}
-                style={{padding:'14px', background:'rgba(107,92,255,0.06)',
-                  border:'1px solid rgba(107,92,255,0.15)', borderRadius:12,
+                style={{padding:'14px', background:'color-mix(in srgb, var(--primary) 8%, transparent)',
+                  border:'1px solid color-mix(in srgb, var(--primary) 20%, transparent)', borderRadius:12,
                   textDecoration:'none', transition:'all .2s'}}
-                onMouseEnter={e=>e.currentTarget.style.background='rgba(107,92,255,0.12)'}
+                onMouseEnter={e=>e.currentTarget.style.background='color-mix(in srgb, var(--primary) 12%, transparent)'}
                 onMouseLeave={e=>e.currentTarget.style.background='rgba(107,92,255,0.06)'}>
                 <div style={{fontSize:13, fontWeight:700, color:c.text, marginBottom:2}}>{item.label}</div>
                 <div style={{fontSize:11, color:c.muted, marginBottom:6}}>{item.desc}</div>

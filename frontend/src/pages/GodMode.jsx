@@ -320,7 +320,7 @@ export default function GodMode() {
                 {(recap.alertas || []).length ? (
                   <ul style={{ margin: '0 0 12px', paddingLeft: 18, display: 'grid', gap: 4 }}>
                     {recap.alertas.map((a, i) => (
-                      <li key={i} style={{ fontSize: 13, color: 'var(--text)' }}><span style={{ color: a.tipo === 'error' ? '#DC2626' : '#D97706', fontWeight: 700 }}>●</span> {a.texto}</li>
+                      <li key={i} style={{ fontSize: 13, color: 'var(--text)' }}><span style={{ color: a.tipo === 'error' ? 'var(--c-danger)' : 'var(--c-warning)', fontWeight: 700 }}>●</span> {a.texto}</li>
                     ))}
                   </ul>
                 ) : <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>Sin alertas importantes.</p>}

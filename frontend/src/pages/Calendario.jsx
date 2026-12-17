@@ -89,7 +89,7 @@ const CAL_I18N = {
 }
 
 const TIPOS  = ['CULTO','REUNION','EVENTO','CAPACITACION','RETIRO','OTRO']
-const TCOLOR = { CULTO:'#2563EB', REUNION:'#7C3AED', EVENTO:'#059669', CAPACITACION:'#D97706', RETIRO:'#DB2777', OTRO:'#64748B' }
+const TCOLOR = { CULTO:'var(--c-info)', REUNION:'var(--c-purple)', EVENTO:'var(--c-success)', CAPACITACION:'var(--c-warning)', RETIRO:'var(--c-danger)', OTRO:'var(--text-muted)' }
 const EMPTY  = { titulo:'', tipo:'CULTO', fecha: new Date().toISOString().slice(0,10), hora:'', lugar:'', descripcion:'', todoElDia:false, recurrencia:'NONE', recurrenciaFin:'' }
 
 function diasRestantes(fecha, t) {
@@ -98,9 +98,9 @@ function diasRestantes(fecha, t) {
   const diff = Math.round((ev - hoy0) / 86400000)
   if (isNaN(diff)) return { label: '', color: 'var(--text-muted)' }
   if (diff < 0) return { label: t('finished'), color: 'var(--text-muted)' }
-  if (diff === 0) return { label: t('today'), color: '#DC2626' }
-  if (diff === 1) return { label: t('tomorrow'), color: '#D97706' }
-  return { label: t('inDays').replace('{d}', diff), color: '#16A34A' }
+  if (diff === 0) return { label: t('today'), color: 'var(--c-danger)' }
+  if (diff === 1) return { label: t('tomorrow'), color: 'var(--c-warning)' }
+  return { label: t('inDays').replace('{d}', diff), color: 'var(--c-success)' }
 }
 
 // ── Modal RSVP (confirmaciones) — portado de la ex página Eventos ───
@@ -385,7 +385,7 @@ export default function Calendario() {
                   style={{
                     padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
                     background: view===k ? 'var(--primary-fill)' : 'transparent',
-                    color: view===k ? '#fff' : 'var(--text-muted)',
+                    color: view===k ? 'var(--surface-raised)' : 'var(--text-muted)',
                     transition:'all .15s',
                   }}>
                   {ic}
@@ -496,9 +496,9 @@ export default function Calendario() {
                                 style={{
                                   fontSize:11, fontWeight:600, padding:'2px 5px', borderRadius:3,
                                   marginBottom:2, whiteSpace:'nowrap', overflowX:'auto', textOverflow:'ellipsis',
-                                  background: (TCOLOR[ev.tipo]||'#64748B')+'20',
-                                  color: TCOLOR[ev.tipo]||'#64748B',
-                                  borderLeft:`2px solid ${TCOLOR[ev.tipo]||'#64748B'}`,
+                                  background: `color-mix(in srgb, ${TCOLOR[ev.tipo]||'var(--text-muted)'} 20%, transparent)`,
+                                  color: TCOLOR[ev.tipo]||'var(--text-muted)',
+                                  borderLeft:`2px solid ${TCOLOR[ev.tipo]||'var(--text-muted)'}`,
                                 }}>
                                 {ev.hora && <span style={{ marginRight:3 }}>{ev.hora.slice(0,5)}</span>}
                                 {ev.titulo}
@@ -553,20 +553,20 @@ export default function Calendario() {
                               return (
                                 <div key={`${ev.id}-${ev.fecha}`} className="card"
                                   onClick={() => setSelEv(ev)}
-                                  style={{padding:'14px 18px',borderLeft:`3px solid ${TCOLOR[ev.tipo]||'#2563EB'}`,display:'flex',gap:14,alignItems:'flex-start',cursor:'pointer'}}>
+                                  style={{padding:'14px 18px',borderLeft:`3px solid ${TCOLOR[ev.tipo]||'var(--c-info)'}`,display:'flex',gap:14,alignItems:'flex-start',cursor:'pointer'}}>
                                   <div style={{
                                     width:44, height:44, borderRadius:'var(--r)', flexShrink:0,
-                                    background: (TCOLOR[ev.tipo]||'#64748B')+'15',
-                                    border:`1px solid ${(TCOLOR[ev.tipo]||'#64748B')}30`,
+                                    background: `color-mix(in srgb, ${TCOLOR[ev.tipo]||'var(--text-muted)'} 15%, transparent)`,
+                                    border:`1px solid color-mix(in srgb, ${TCOLOR[ev.tipo]||'var(--text-muted)'} 30%, transparent)`,
                                     display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
-                                    color: TCOLOR[ev.tipo]||'#64748B',
+                                    color: TCOLOR[ev.tipo]||'var(--text-muted)',
                                   }}>
                                     <div style={{fontSize:13,fontWeight:800}}>{String(ev.fecha).slice(8,10)}</div>
                                     <div style={{fontSize:11}}>{cap(MESES[Number(String(ev.fecha).slice(5,7))-1] || '').slice(0,3)}</div>
                                   </div>
                                   <div style={{flex:1,minWidth:0}}>
                                     <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginBottom:4}}>
-                                      <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:(TCOLOR[ev.tipo]||'#64748B')+'15',color:TCOLOR[ev.tipo]||'#64748B'}}>{ev.tipo}</span>
+                                      <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:`color-mix(in srgb, ${TCOLOR[ev.tipo]||'var(--text-muted)'} 15%, transparent)`,color:TCOLOR[ev.tipo]||'var(--text-muted)'}}>{ev.tipo}</span>
                                       {ev.recurrencia && ev.recurrencia !== 'NONE' && (
                                         <span style={{padding:'2px 8px',borderRadius:3,fontSize:11,fontWeight:600,background:'var(--c-purple-bg)',color:'var(--c-purple)'}}>
                                           {ev.recurrencia === 'DAILY' ? t('recDaily') : ev.recurrencia === 'WEEKLY' ? t('recWeekly') : ev.recurrencia === 'MONTHLY' ? t('recMonthly') : t('recYearly')}
@@ -626,10 +626,10 @@ export default function Calendario() {
                         }}>
                         <div style={{
                           width:36, height:36, borderRadius:'var(--r)', flexShrink:0,
-                          background: (TCOLOR[ev.tipo]||'#64748B')+'15',
+                          background: `color-mix(in srgb, ${TCOLOR[ev.tipo]||'var(--text-muted)'} 15%, transparent)`,
                           display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
                         }}>
-                          <div style={{ fontSize:11, fontWeight:800, color:TCOLOR[ev.tipo]||'#64748B', lineHeight:1 }}>
+                          <div style={{ fontSize:11, fontWeight:800, color:TCOLOR[ev.tipo]||'var(--text-muted)', lineHeight:1 }}>
                             {String(ev.fecha.slice(8)).padStart(2,'0')}
                           </div>
                           <div style={{ fontSize:11, color:'var(--text-muted)', lineHeight:1 }}>
@@ -674,9 +674,9 @@ export default function Calendario() {
         {selEv && (
           <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setSelEv(null)}>
             <div className="modal" style={{ maxWidth:440 }}>
-              <div className="modal-header" style={{ borderLeft:`4px solid ${TCOLOR[selEv.tipo]||'#64748B'}` }}>
+              <div className="modal-header" style={{ borderLeft:`4px solid ${TCOLOR[selEv.tipo]||'var(--text-muted)'}` }}>
                 <div>
-                  <span style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, color:TCOLOR[selEv.tipo]||'#64748B' }}>
+                  <span style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, color:TCOLOR[selEv.tipo]||'var(--text-muted)' }}>
                     {selEv.tipo}
                   </span>
                   <h3 className="modal-title" style={{ marginTop:2 }}>{selEv.titulo}</h3>

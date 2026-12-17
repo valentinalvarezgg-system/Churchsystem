@@ -6,23 +6,23 @@ import BrandLogo from '../components/BrandLogo.jsx'
 
 const S = {
   bg: { minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center',
-    background:'#0A0E1A', padding:'20px', fontFamily:"'Geist','Geist',sans-serif" },
-  card: { width:'100%', maxWidth:420, background:'#0F1629', border:'1px solid #1E293B',
+    background:'var(--bg)', padding:'20px', fontFamily:"'Geist','Geist',sans-serif" },
+  card: { width:'100%', maxWidth:420, background:'var(--surface)', border:'1px solid var(--border-med)',
     borderRadius:20, padding:'36px 32px' },
-  h1: { fontSize:22, fontWeight:800, color:'#F1F5F9', textAlign:'center', margin:'0 0 6px' },
-  sub: { fontSize:14, color:'#94A3B8', textAlign:'center', margin:'0 0 24px', lineHeight:1.5 },
-  label: { fontSize:12, fontWeight:600, color:'#94A3B8', textTransform:'uppercase',
+  h1: { fontSize:22, fontWeight:800, color:'var(--text)', textAlign:'center', margin:'0 0 6px' },
+  sub: { fontSize:14, color:'var(--text-muted)', textAlign:'center', margin:'0 0 24px', lineHeight:1.5 },
+  label: { fontSize:12, fontWeight:600, color:'var(--text-muted)', textTransform:'uppercase',
     letterSpacing:'.04em', display:'block', marginBottom:6 },
-  input: { width:'100%', padding:'12px 14px', fontSize:15, background:'#0A0E1A',
-    border:'1px solid #1E293B', borderRadius:10, color:'#F1F5F9', outline:'none',
+  input: { width:'100%', padding:'12px 14px', fontSize:15, background:'var(--surface)',
+    border:'1px solid var(--border-med)', borderRadius:10, color:'var(--text)', outline:'none',
     boxSizing:'border-box', marginBottom:16 },
   inputCode: { width:'100%', padding:'14px', fontSize:24, letterSpacing:'8px',
-    textAlign:'center', background:'#0A0E1A', border:'1px solid #1E293B', borderRadius:10,
-    color:'#F1F5F9', outline:'none', boxSizing:'border-box', marginBottom:16, fontWeight:700 },
+    textAlign:'center', background:'var(--surface)', border:'1px solid var(--border-med)', borderRadius:10,
+    color:'var(--text)', outline:'none', boxSizing:'border-box', marginBottom:16, fontWeight:700 },
   btn: { width:'100%', padding:'14px', fontSize:15, fontWeight:700, border:'none',
-    borderRadius:12, cursor:'pointer', background:'linear-gradient(135deg,#6B5CFF,#4845D2)',
-    color:'#fff', marginBottom:12 },
-  link: { color:'#A78BFA', textDecoration:'none', fontSize:14, cursor:'pointer' },
+    borderRadius:12, cursor:'pointer', background:'var(--gradient)',
+    color:'var(--text)', marginBottom:12 },
+  link: { color:'var(--primary)', textDecoration:'none', fontSize:14, cursor:'pointer' },
   back: { textAlign:'center', marginTop:8 },
 }
 
@@ -120,7 +120,7 @@ export default function RecuperarPassword() {
         ) : (
           <>
             <h1 style={S.h1}>Ingresá el código</h1>
-            <p style={S.sub}>Revisá tu email <strong style={{color:'#CBD5E1'}}>{email}</strong> y pegá el código. Expira en 15 minutos.</p>
+            <p style={S.sub}>Revisá tu email <strong style={{color:'var(--text-2)'}}>{email}</strong> y pegá el código. Expira en 15 minutos.</p>
             <form onSubmit={resetear} autoComplete="on">
               <label style={S.label}>Código de 6 dígitos</label>
               <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" enterKeyHint="next" maxLength={6} value={codigo}

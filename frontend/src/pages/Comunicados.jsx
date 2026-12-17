@@ -6,8 +6,8 @@ import { ConfirmModal } from '../components/Modal.jsx'
 import { toast } from '../components/Toast.jsx'
 
 const TIPOS = ['GENERAL','URGENTE','PASTORAL','MINISTERIO','EVENTO','OTRO']
-const TCOLOR = {GENERAL:'#2563EB',URGENTE:'#DC2626',PASTORAL:'#16A34A',MINISTERIO:'#7C3AED',EVENTO:'#D97706',OTRO:'#64748B'}
-const TBG    = {GENERAL:'#DBEAFE',URGENTE:'#FEE2E2',PASTORAL:'#DCFCE7',MINISTERIO:'#EDE9FE',EVENTO:'#FEF3C7',OTRO:'#F3F4F6'}
+const TCOLOR = {GENERAL:'var(--c-info)',URGENTE:'var(--c-danger)',PASTORAL:'var(--c-success)',MINISTERIO:'var(--c-purple)',EVENTO:'var(--c-warning)',OTRO:'var(--text-muted)'}
+const TBG    = {GENERAL:'var(--c-info-bg)',URGENTE:'var(--c-danger-bg)',PASTORAL:'var(--c-success-bg)',MINISTERIO:'var(--c-purple-bg)',EVENTO:'var(--c-warning-bg)',OTRO:'var(--bg-2)'}
 const DEST_LABEL = {TODOS:'Todos',PASTOR_GENERAL:'Pastores',PASTOR_CULTO:'Pastor culto',CONSOLIDACION:'Consolidación',STAFF:'Staff',LIDER:'Líderes'}
 const TIPO_LABEL = {GENERAL:'General',URGENTE:'Urgente',PASTORAL:'Pastoral',MINISTERIO:'Ministerio',EVENTO:'Evento',OTRO:'Otro'}
 
@@ -36,7 +36,7 @@ function ScheduledBadge({ scheduledAt }) {
   if (!scheduledAt) return null
   const d = new Date(scheduledAt)
   return (
-    <span style={{fontSize:11,padding:'2px 8px',borderRadius:20,background:'#FEF3C7',color:'#92400E',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}>
+    <span style={{fontSize:11,padding:'2px 8px',borderRadius:20,background:'var(--c-warning-bg)',color:'var(--c-warning-fill)',fontWeight:600,display:'inline-flex',alignItems:'center',gap:4}}>
       Programado: {d.toLocaleDateString('es-AR',{day:'numeric',month:'short'})} {d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
     </span>
   )
@@ -147,8 +147,8 @@ export default function Comunicados() {
 
         {/* Panel de programados */}
         {showProgramados && canCreate && (
-          <div className="card" style={{marginBottom:16,border:'1px solid var(--c-warning-bg)',background:'#FFFBEB'}}>
-            <div style={{fontWeight:700,fontSize:13,marginBottom:10,color:'#92400E'}}>Comunicados programados ({programados.length})</div>
+          <div className="card" style={{marginBottom:16,border:'1px solid var(--c-warning-bg)',background:'var(--c-warning-bg)'}}>
+            <div style={{fontWeight:700,fontSize:13,marginBottom:10,color:'var(--c-warning-fill)'}}>Comunicados programados ({programados.length})</div>
             {programados.map(c => (
               <div key={c.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid rgba(0,0,0,.05)',fontSize:13}}>
                 <div>
@@ -169,7 +169,7 @@ export default function Comunicados() {
           ? <div className="empty"><div className="empty-icon"><Icons.Comunicados /></div><p>Sin comunicados publicados</p></div>
           : <div style={{display:'flex',flexDirection:'column',gap:10}}>
               {data.map(c => (
-                <div key={c.id} className="card" style={{padding:'16px',borderLeft:`3px solid ${TCOLOR[c.tipo]||'#2563EB'}`}}>
+                <div key={c.id} className="card" style={{padding:'16px',borderLeft:`3px solid ${TCOLOR[c.tipo]||'var(--c-info)'}`}}>
                   <div style={{display:'flex',gap:12,alignItems:'flex-start',justifyContent:'space-between'}}>
                     <div style={{flex:1}}>
                       <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:6,flexWrap:'wrap'}}>

@@ -66,6 +66,24 @@
 
 ---
 
+## Modern Neutral Luxury palette set as default — 2026-12-18
+
+**Estado actual:** el tema principal se actualizó a "Modern Neutral Luxury" como paleta por defecto. Los 6 colores principales son: `#111827` (gris oscuro), `#374151` (gris medio), `#6B7280` (gris claro), `#D1D5DB` (gris suave), `#E5E7EB` (gris muy claro), `#F9FAFB` (blanco cálido). El picker de paleta ahora expone 7 opciones: Modern Neutral Luxury (default), Glacier Blue, Cherry Cola, Tropical Aqua, Ruby Red, Desert Sand y Peach Sorbet. Los archivos modificados son:
+
+- `theme.css`: agregada regla `:root[data-palette="modern-neutral"]` con los 6 tokens de color `--p1`–`--p6` y acentos `--pop` rojo para notificaciones; agregada a las listas de modos light/dark; tokens `--primary`, `--primary-soft`, `--bg`, `--surface`, `--text`, etc. remapean correctamente según la paleta seleccionada.
+
+- `Menu.jsx`: actualizado el array `PALETTES` para incluir `modern-neutral` como primera entrada con nombre "Modern Neutral Luxury"; `DEFAULT_PALETTE` ahora apunta a `'modern-neutral'`.
+
+- `main.jsx`: actualizada la lista de paletas válidas para incluir `'modern-neutral'` antes que `'glacier'`; el fallback por defecto es ahora `'modern-neutral'`.
+
+- `index.html`: `data-palette` cambiado de `"glacier"` a `"modern-neutral"`.
+
+El fondo glass grain y todos los componentes con superficies sólidas permanecen sin cambios. Build pass: `pnpm build` OK (4.12s, 1692 módulos transformados).
+
+SW `v118→v119` (cambio de paleta por defecto).
+
+---
+
 ## Paletas de color (7) junto al toggle claro/oscuro — 2026-12-17
 
 **Estado actual:** selector de paleta en `Menu.jsx`, al lado del toggle sol/luna (header mobile y logo de la sidebar): botón círculo multicolor tipo Photoshop (`conic-gradient`) que abre panel con 7 swatches — Bosco (default, sin reglas), Violeta, Cherry Cola `#2B010B…#FFE7EA`, Glacier Blue `#0A1F44…#EAF6FF`, Tropical Aqua `#004D4D…#E8FFFB`, Desert Sand `#3E2A1F…#FFF6E8`, Peach Sorbet `#7A2E1E…#FFF4EF` (hex exactos de las fotos de Valentín). La modalidad sigue siendo `data-theme="light|dark"` (mecanismo existente intacto); la paleta es `data-palette` con persistencia `localStorage.palette`, aplicada pre-render en `main.jsx`. En `theme.css` cada paleta define `--p1…--p6` + acentos y dos reglas generadas (light/dark) remapean los tokens reales (`--primary`, `--surface`, `--bg`, `--text`, sidebar, nav, borders) con `color-mix` — los componentes no cambiaron. Reemplaza el intento anterior (selectores V1–V14 dentro de la pantalla de error de `App.jsx` + variables `--color-*` sin uso, retirados). SW `v108→v109`. Verificado: `pnpm build` OK y hex/reglas presentes en el CSS compilado.
@@ -659,3 +677,24 @@ Versión vigente: v3.2.1-beta
 ## Glass grain background rafforzato (2026-12-18)
 
 **Stato attuale:** lo sfondo `body::after` è stato riscritto con due layer di grain SVG a frequenze diverse (uno "grosso" a baseFrequency `0.35` 1 ottava, uno "fine" a baseFrequency `1.2` 3 ottave) sopra un `color-mix` della palette attiva. L'opacità è portata da `.45`/.3 a `.55`/.42 su light e da `.35`/.22 a `.62`/.35 su mobile max-width 767px. **Rimosso** il `backdrop-filter` che prima soffocava il grain; ora la texture è percepibile perché la superficie di base è colorata ma trasparente. Le card/.mc-card restano solide (stesse regole di prima). SW v118. Deployed `frontend/dist` a `~/.local/church-system/frontend/dist` (backup `pre-grain-v118-20261218`), `/health` ok, `/sw.js` serve v118, `/app/` serve `data-palette="glacier"`. Verificato con `pnpm build`, conteggio `feTurbulence`=1 nel CSS compilato e screenshot headless (Glacier light, Ruby dark) che mostrano grain più visibile su pagina intera.
+
+---
+
+## Errori/NotFound: rimossi i gradienti violeta hardcode (incoerenza di colore P1) — 2026-12-17
+
+**Stato attuale:** l'ErrorBoundary di `App.jsx` (errore 500) e `NotFound.jsx` (404) usavano gradienti e orb violette hardcodeate (`#6B5CFF`, `#4845D2`, `#8C72FF`, `#4C66FF`, orb cian `#06B6D4`) che non seguono la paleta selezionata né il tema chiaro/scuro. Sostituiti con i token del tema: le orb decorative usano `color-mix(in srgb, var(--primary) 35%, transparent)` e i testi "500"/"404" e i pulsanti primari usano `var(--gradient)`. Ora rispettano la paletta attiva (`data-palette`) e il tema (`data-theme`). Risolve il residuo P1 segnalato nelle bitácora precedenti ("gradientes violeta hardcodeados in ErrorBoundary/NotFound"). Verificato con `pnpm build` OK.
+
+---
+
+## Pulizia estesa: colori hardcoded UI/tema → variabili CSS (2026-12-17)
+
+**Stato attuale:** estesa la rimozione dei colori hardcoded che non seguono la paletta selezionata (`data-palette`) né il tema chiaro/scuro (`data-theme`). Sostituiti con i token del tema (`--primary`, `--gradient`, `--text`, `--text-2`, `--text-muted`, `--surface`, `--bg`, `--bg-2`, `--border`, `--border-med`, `--c-success`, `--c-danger`, `--c-warning`, `--c-info`, `--c-purple`, `--surface-raised`) in:
+- `frontend/src/pages/Registro.jsx`: mappa `c` (text/text2/muted/pri/priL/ok → variabili tema dark), singolo `#374151`, `#475569`, `#ef4444` (×3), gradiente successo, `#f59e0b`.
+- `frontend/src/pages/Login.jsx`: h1/sub/label/input/oauthBtn/helpTitle (`#E9EDDC`→`--text`), muted (`#A9B8A4`→`--text-muted`, ×6), link (`#B5CC7A`→`--primary`), helpLink (`#C9DE9B`→`--primary-hover`).
+- `frontend/src/pages/Perfil.jsx`: gradiente avatar (`--gradient`), stats stati (`--c-success-bg/-danger-bg/-info-bg`, `--c-success/-danger/-info`).
+- `frontend/src/pages/Analytics.jsx`: `C` chart colors (`--primary`, `--c-success`, `--c-warning`, `--c-danger`, `--c-info`, `--c-purple`, `--text-muted`) e grid/legend/delta bg.
+- `frontend/src/pages/Comunicados.jsx`, `Calendario.jsx`: TCOLOR/TBG tipo evento/comunicato → variabili tema; pattern `(colore)+'20'` rimpiazzato con `color-mix(in srgb, <var> N%, transparent)`.
+- `frontend/src/components/EmailVerificacion.jsx`, `BannerNotificaciones.jsx`, `CamaraFoto.jsx`, `Mensajes.jsx`, `GestionPermisos.jsx`, `GodMode.jsx`, `SetupWizard.jsx`: gradienti/box/testi/pulsanti → variabili tema.
+- `frontend/src/pages/Privacidad.jsx`, `Terminos.jsx`, `FAQ.jsx`, `RecuperarPassword.jsx`, `LoginMiembro.jsx`: testi/sfondi/bordi/bottoni → variabili tema.
+
+**Lasciati hardcoded per decisione dell'utente:** mappe colore di dominio categorico (etapa `Liderazgo`/`Grupos`/`Documentos`, ministeri `Ministerios`, tipi documento `Documentos`, tipi evento `Calendario` già parzialmente mappati), swatches del selettore palette (`SetupWizard`), colori brand (SVG icone Google, WhatsApp `#25D366`), sfondi scuri dedicati delle pagine pubbliche login/registro/wizard, e qualche colore di dettaglio residuo. `pnpm build` OK.

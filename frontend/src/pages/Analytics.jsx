@@ -17,14 +17,14 @@ ChartJS.register(
 )
 
 const C = {
-  primary:  '#6B5CFF',
-  success:  '#22c55e',
-  warning:  '#f59e0b',
-  danger:   '#ef4444',
-  info:     '#3b82f6',
-  purple:   '#a855f7',
+  primary:  'var(--primary)',
+  success:  'var(--c-success)',
+  warning:  'var(--c-warning)',
+  danger:   'var(--c-danger)',
+  info:     'var(--c-info)',
+  purple:   'var(--c-purple)',
   teal:     '#14b8a6',
-  muted:    '#94a3b8',
+  muted:    'var(--text-muted)',
 }
 
 const CHART_OPTS = {
@@ -32,14 +32,14 @@ const CHART_OPTS = {
   maintainAspectRatio: false,
   plugins: { legend: { display: false } },
   scales: {
-    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
-    y: { grid: { color: '#ffffff0a' }, ticks: { color: '#94a3b8', font: { size: 11 } }, beginAtZero: true },
+    x: { grid: { display: false }, ticks: { color: 'var(--text-muted)', font: { size: 11 } } },
+    y: { grid: { color: 'color-mix(in srgb, #fff 10%, transparent)' }, ticks: { color: 'var(--text-muted)', font: { size: 11 } }, beginAtZero: true },
   },
 }
 const CHART_OPTS_NO_SCALE = {
   responsive: true,
   maintainAspectRatio: false,
-  plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 12 } } },
+  plugins: { legend: { position: 'bottom', labels: { color: 'var(--text-muted)', font: { size: 11 }, padding: 12 } } },
 }
 
 function KPI({ icon, label, value, sub, color = C.primary, delta }) {
@@ -60,7 +60,7 @@ function KPI({ icon, label, value, sub, color = C.primary, delta }) {
           <span style={{
             fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap',
             color: delta > 0 ? C.success : delta < 0 ? C.danger : C.muted,
-            background: delta > 0 ? '#22c55e14' : delta < 0 ? '#ef444414' : '#94a3b814',
+            background: delta > 0 ? 'var(--c-success-bg)' : delta < 0 ? 'var(--c-danger-bg)' : 'color-mix(in srgb, var(--text-muted) 14%, transparent)',
             padding: '3px 8px', borderRadius: 20,
           }}>
             {delta > 0 ? '↑' : delta < 0 ? '↓' : '→'} {Math.abs(delta)}%
@@ -260,7 +260,7 @@ export function AnalyticsContenido() {
 
   const lineOpts = {
     ...CHART_OPTS,
-    plugins: { ...CHART_OPTS.plugins, legend: { display: true, labels: { color: '#94a3b8', font: { size: 11 } } } },
+    plugins: { ...CHART_OPTS.plugins, legend: { display: true, labels: { color: 'var(--text-muted)', font: { size: 11 } } } },
   }
 
   const tasaRetencion = asisData.length > 0
