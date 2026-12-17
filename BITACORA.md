@@ -165,6 +165,21 @@
 
 ---
 
+## Footer de onda con sociales y links en toda la app logueada — 2026-12-17
+
+**Estado actual:** nuevo `AppFooter` al final del contenido de las páginas logueadas (no en login/registro/check-in ni en GodMode), adaptado del footer del reference de frontendjoe a tokens de paleta: onda SVG decorativa en dos capas subiendo desde el borde inferior, sociales circulares de vidrio con tooltip al hover, fila de links con atenuación de hermanos (`.links:has(a:hover)`) y línea legal con versión.
+
+### Cambios aplicados
+- `components/AppFooter.jsx`: sociales solo con destinos reales (`mailto:` a soporte/seguridad/contacto de `utils/legal.js` y sitio web), links internos vía `navigate` (Dashboard, Personas, Grupos, Calendario, Configuración, Términos, Privacidad) y legal con `APP_VERSION_LABEL`. Sin redes inventadas.
+- `App.jsx`: se renderiza tras las rutas solo si hay sesión, sin wizard y fuera de `/godmode`/`/vault-login`.
+- `index.css`: `.app-footer*` con onda escalada desde abajo (`transform-origin: bottom`, `pointer-events:none`), sociales 40px con `backdrop-filter` y tooltip `::after` con `attr(data-tooltip)`, hover con escala y atenuación `.35` en links no hoverados vía `:has()`, margen desktop 292px alineado al contenido, aire extra en mobile para la bottom-nav, oculto en print y transiciones desactivadas con `prefers-reduced-motion`.
+
+### Verificación
+- Build limpio vía worktree; `app-footer` presente en el JS y CSS publicados del mirror; la onda usa `color-mix(var(--primary) …)` así que sigue a la paleta activa (Bosco/Glacier/etc.) en light y dark.
+- CI verde en run `49953570961`. El footer se ve al bajar hasta el final de cualquier página interna (es in-flow, no fijo como en la demo del reference, para no tapar contenido ni la bottom-nav mobile).
+
+---
+
 ## Sidebar flotante de cristal con accordion animado (adaptación del reference) — 2026-12-17
 
 **Estado actual:** la sidebar adoptó el patrón del post de frontendjoe (sidebar fija flotante con blur y accordion CSS puro), adaptado a tokens/palettes y a la estructura existencial de `Menu.jsx`: en desktop es una ventana flotante de vidrio (260px, inset 16px, radio 28px, blur+saturate, highlight superior inset); en mobile sigue siendo drawer deslizable, ahora también flotante con radio 24px. Las secciones se expanden/colapsan con animación `grid-template-rows 0fr→1fr` sin montar/desmontar, y el chevron rota vía CSS según `aria-expanded`.
@@ -342,7 +357,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49950160267` y `49951634241` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49951634241` y `49953570961` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
