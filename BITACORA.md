@@ -698,3 +698,9 @@ Versión vigente: v3.2.1-beta
 - `frontend/src/pages/Privacidad.jsx`, `Terminos.jsx`, `FAQ.jsx`, `RecuperarPassword.jsx`, `LoginMiembro.jsx`: testi/sfondi/bordi/bottoni → variabili tema.
 
 **Lasciati hardcoded per decisione dell'utente:** mappe colore di dominio categorico (etapa `Liderazgo`/`Grupos`/`Documentos`, ministeri `Ministerios`, tipi documento `Documentos`, tipi evento `Calendario` già parzialmente mappati), swatches del selettore palette (`SetupWizard`), colori brand (SVG icone Google, WhatsApp `#25D366`), sfondi scuri dedicati delle pagine pubbliche login/registro/wizard, e qualche colore di dettaglio residuo. `pnpm build` OK.
+
+---
+
+## Registrazione: revert pagine pubbliche + rideploy dist (2026-12-18)
+
+**Stato attuale:** dopo il deploy del `dist` aggiornato, la pagina `/app/registro` mostrava colori errati (verde, blu, footer grigio e mal posizionato). Causa: le variabili tema CSS (`--text`, `--primary`, `--gradient`, ecc.) definite in `index.css`/`theme.css` sono tarate sul design Bosco dell'app interna e rompono il design scuro dedicato delle pagine pubbliche (Registro, Login, Privacy, Termini, FAQ, RecuperaPassword, LoginMiembro), che hanno la propria palette hardcoded. Revertito quei 7 file alla versione precedente al mio commit (`76de604`) e rideployato `frontend/dist` su produzione (`~/.local/church-system/frontend/dist`). `pnpm build` OK. Produzione servita con dist aggiornato; le modifiche interne (App.jsx ErrorBoundary, NotFound.jsx, Analytics, Calendario, Comunicados, EmailVerificacion, BannerNotificaciones, CamaraFoto, Mensajes, GestionPermisos, GodMode, Perfil, SetupWizard) restano: usano correttamente i token tema e sono limitate a pagine interne. Commit `0e69873`, push su `main`.
