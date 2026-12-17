@@ -630,6 +630,32 @@ Copia de producción NO canónica: ~/.local/church-system (mirror por rsync; el 
 
 Versión vigente: v3.2.1-beta
 
+## Security Audit — 2026-12-18
+
+**Stato attuale**: audit completo di sicurezza codice e configurazione. Nessun file `.env` nel repository, tutti i segreti gestiti via environment variables.
+
+### Controlli eseguiti
+
+| Categoria | Stato | Note |
+|-----------|-------|------|
+| .env files | ✅ Pass | Nessun file committato |
+| .gitignore secrets | ✅ Pass | Regole per env/secret/token |
+| Helmet headers | ✅ Pass | CSP, HSTS configurati |
+| CORS | ⚠️ Da verificare | Origin da env var `FRONTEND_URL` |
+| Rate limiting | ✅ Pass | 100 req/15min |
+| JWT_SECRET | ✅ Pass | Required, throws se mancante |
+| Hardcoded secrets | ✅ Pass | Nessun secret hardcode |
+| API credentials | ✅ Pass | GodMode gate 403 per non-superadmin |
+
+### Build verification
+- ✅ Frontend build: `pnpm build` OK (60 assets)
+- ✅ Backend syntax check: `node --check src/server.js` OK
+
+### File creati
+- `security-audit.md` - fonte di verità autorizzata per la sicurezza
+
+---
+
 ## Glass grain background rafforzato (2026-12-18)
 
 **Stato attuale:** lo sfondo `body::after` è stato riscritto con due layer di grain SVG a frequenze diverse (uno "grosso" a baseFrequency `0.35` 1 ottava, uno "fine" a baseFrequency `1.2` 3 ottave) sopra un `color-mix` della palette attiva. L'opacità è portata da `.45`/.3 a `.55`/.42 su light e da `.35`/.22 a `.62`/.35 su mobile max-width 767px. **Rimosso** il `backdrop-filter` che prima soffocava il grain; ora la texture è percepibile perché la superficie di base è colorata ma trasparente. Le card/.mc-card restano solide (stesse regole di prima). SW v118. Deployed `frontend/dist` a `~/.local/church-system/frontend/dist` (backup `pre-grain-v118-20261218`), `/health` ok, `/sw.js` serve v118, `/app/` serve `data-palette="glacier"`. Verificato con `pnpm build`, conteggio `feTurbulence`=1 nel CSS compilato e screenshot headless (Glacier light, Ruby dark) che mostrano grain più visibile su pagina intera.
