@@ -6,6 +6,14 @@
 
 
 
+## Dashboard gains the adapted Card9 profile card — 2026-12-17
+
+**Estado actual:** added frontendjoe's "React Cards Part 09" card (Card9, from Valentín's screenshots) to the Dashboard, fixed and adapted instead of pasted: `frontend/src/components/ProfileSummaryCard.jsx` + scoped `.mc-*` CSS in `theme.css`. Adaptations: every selector scoped under `.mc-card` (the app already owns `.card`; the original CSS also set global `h2…h5`/`em` rules that would have wrecked the app); Google hex colors replaced by palette tokens (`--primary`, `--primary-soft`, `--surface`, `--border`, `--text-muted`, `--shadow-card`) so the card follows light/dark and all 7 palettes; `media (width >= 430px)` rewritten as `min-width: 430px`; Material icon fonts replaced by the existing lucide `Icons` (`Copy`, `Star`) — no new dependency. Semantics adapted to real data only: the job fields become the signed-in user (name, plan, role label, today's date), the details row shows real `overview.totales` (new people this month, attendance %), and the footer badge shows the real onboarding completion % (same five steps as the checklist instead of an invented "profile match"). Both footer buttons work: share uses `navigator.share` with clipboard fallback, star toggles a saved state in `localStorage`. antislop mode `during` (session choice) applied: purpose stated here, no dead controls. SW `v111→v112` (v111 was already taken by a parallel session). Verified with `pnpm build` and bundle greps (`.mc-card` CSS, `church_dash_card_saved` in the Dashboard chunk, SW v112 in dist).
+
+**Pendiente conocido:** role labels on the card are Spanish literals (Dashboard i18n covers its own keys; a pt/en role-label map is a later polish, not a blocker).
+
+---
+
 ## Church join token: root-cause fix (input truncated the token) — 2026-12-17
 
 **Estado actual:** el vínculo por token de iglesia fallaba siempre con `Token inválido.` Causa raíz: el token generado es `IGL-XXXX-XXXX` (**13 caracteres**) pero el input tenía `maxLength={12}` (`TokenIglesia.jsx`) — el código mostrado `IGL-JMT7-ETGA` se cortaba a `IGL-JMT7-ETG` al pegar y la comparación exacta no encontraba la iglesia. Además coexistían dos formatos (el generador de `iglesia.js` vs `IGL-`+10 hex de registro/auth/oauth) y la comparación era byte-exacta (minúsculas o sin guiones = inválido). Fix: comparación normalizada en los tres consumidores (`/iglesia/unirse`, `/iglesia/validar-token`, join en `registro.js`, login del portal en `miembro.js`): se quitan espacios/guiones y se pasa a mayúsculas en JS, y en SQL `replace("token",'-','')=$1` — los tokens viejos de ambos formatos siguen validando. Generadores unificados a `IGL-XXXX-XXXX` con `crypto.randomInt` (sale el `Math.random` de `iglesia.js`). Frontend: `maxLength` 12 → 14 (cubre el formato legacy de 14). SW `v109→v110`. Test nuevo `token-iglesia-http.test.js` (4 casos: formato actual sin guiones/minúsculas, formato legacy sin guiones, control exacto, rechazo de token inexistente) — reproducía 2 rojos antes del fix. Suite backend completa en Postgres efímero: **77/77**. Deploy a prod con backup `.pre-tokenfix.bak` (5 rutas + dist), restart, `/health` ok y `POST /iglesia/validar-token` respondiendo desde el server vivo.
@@ -162,6 +170,22 @@
 **Catálogo:** el detalle carpeta por carpeta (para qué sirve, qué no tocar y por qué) vive en `README-organizzazione.md` del workspace (raíz, fuera del repo), reescrito el 2026-12-15 con la estructura por categorías. Incluye los restos de la limpieza previa: eliminados `local-edition-outputs` (6,6 GB), worktree `church-system-render-release` (commit ya en ambos remotes + prune), `Worktrees/` huérfanos, copia muerta `church-system-alpha 2` y `files.zip` (−7,2 GB total); conservados a propósito `Copie-precedenti/church-system-global` (lineage v4.0.0 única, con `.env` reales) y el vault Obsidian (44 notas).
 
 **Pendiente consciente:** `local-edition/android-signing/` contiene claves de firma Android — sensibles, no compartir ni respaldar en claro fuera de la Mac.
+
+---
+
+## Fix crítico: React #130 por icono inexistente en el footer — 2026-12-17
+
+**Estado actual:** todas las páginas logueadas (y el login con sesión activa) caían en el ErrorBoundary “Algo salió mal”. Causa raíz: en `AppFooter.jsx` el social “Contacto” usaba `Icons.MessageSquare`, pero el mapa de `Icons.jsx` expone ese icono como `Icons.Messages` (el import de lucide se llama MessageSquare, la clave del mapa no). `Icon` quedaba `undefined` → React error #130 (“Element type is invalid… got: undefined”). Como `AppFooter` está importado eager en `App.jsx` y el footer se renderiza con sesión activa, el crash alcanzaba a todo el árbol; no era caché del SW.
+
+### Cambios aplicados
+- `components/AppFooter.jsx`: `Icons.MessageSquare` → `Icons.Messages`.
+- `public/sw.js`: `CACHE_NAME` v110 → v111.
+- Rebuild limpio vía worktree + `dist` espejado.
+
+### Verificación
+- Reproducido en navegador real con sesión: consola mostraba `Minified React error #130 … args[]=undefined`; tras el fix, `/app/personas` carga (`err:false`, sin errores de consola), footer presente con 4 sociales, 7 links y línea legal; captura a fondo de página confirma onda y textos en paleta activa (Glacier).
+- Cuenta de diagnóstico (`diagpers…@test.local`, iglesia 143) borrada de DB tras la prueba (1 user + 1 iglesia).
+- CI verde en run `50028958515`.
 
 ---
 
@@ -357,7 +381,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49951634241` y `49953570961` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49953570961` y `50028958515` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
