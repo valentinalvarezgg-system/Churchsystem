@@ -187,6 +187,22 @@
 
 ---
 
+## Docker/Dokploy listo: Dockerfile multi-stage + docker-compose (aún sin VPS) — 2026-12-17
+
+**Estado actual:** el repo queda listo para desplegar en Dokploy (self-hosted, software gratis; requiere VPS paga ~4 GB RAM). No se contrató servidor ni se tocó la producción: sigue en el Mac con tunnel. Archivos nuevos: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `DEPLOY-DOKPLOY.md` (pasos de VPS, env, dominio, migración de DB y uploads).
+
+### Cambios aplicados
+- `Dockerfile`: build stage `node:20-bookworm-slim` con pnpm 9.15.5 (corepack) que instala y buildea el frontend; runtime slim con `ca-certificates`, instala backend `--prod`, copia `backend/src|public|ssl|migrations`, `frontend/dist`, `landing`; layout `/app/{backend,frontend,landing}` con cwd `/app/backend`; usuario `node` no-root; `HEALTHCHECK` a `/health` vía fetch; `CMD node src/server.js`.
+- `docker-compose.yml`: servicios `app` (puerto 4000 expuesto a Traefik) + `postgres:16-alpine` con healthcheck y volúmenes `pgdata` y `uploads` (`/app/backend/uploads`); todas las claves de `render.yaml` como `${VAR:-}` para la pestaña Environment de Dokploy; `JWT_SECRET` obligatorio (`:?`); `LEGAL_HIDE_FINANZAS_ORACION=true` por defecto; `PAYPAL_ENV=sandbox` por defecto.
+- `backend/src/lib/pg.js`: nuevo opt-in `PG_NO_SSL=true` para el Postgres interno de compose (red privada sin TLS). El fail-closed de producción sin CA sigue igual para todo lo demás.
+- `.dockerignore`: excluye node_modules, `.env*`, `frontend/dist`, uploads/backups/logs, desktop, descargas, docs.
+
+### Verificación
+- Sin Docker en el Mac: no se pudo buildear la imagen real. Se simuló la fase de build/instalación en `/tmp` (pnpm frozen-lockfile frontend + backend prod sin devDeps + `vite build` OK, 60 assets), YAML de compose parseado con PyYAML (2 servicios, 63 env en app), `node --check` de `pg.js`.
+- CI verde en run `50070501813` (suite completa backend).
+
+---
+
 ## Fix crítico: React #130 por icono inexistente en el footer — 2026-12-17
 
 **Estado actual:** todas las páginas logueadas (y el login con sesión activa) caían en el ErrorBoundary “Algo salió mal”. Causa raíz: en `AppFooter.jsx` el social “Contacto” usaba `Icons.MessageSquare`, pero el mapa de `Icons.jsx` expone ese icono como `Icons.Messages` (el import de lucide se llama MessageSquare, la clave del mapa no). `Icon` quedaba `undefined` → React error #130 (“Element type is invalid… got: undefined”). Como `AppFooter` está importado eager en `App.jsx` y el footer se renderiza con sesión activa, el crash alcanzaba a todo el árbol; no era caché del SW.
@@ -395,7 +411,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49953570961` y `50028958515` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `50028958515` y `50070501813` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
