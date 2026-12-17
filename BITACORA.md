@@ -170,6 +170,7 @@
 ### Verificación
 - Build pnpm limpio vía worktree (sin WIP de otras sesiones en el `dist`); CSS publicado contiene `backdrop-filter:blur(22px) saturate(1.35)` y `.nav-submenu`; chunk de `Menu` con la clase nueva confirmado en el mirror.
 - Suite backend sin cambios de comportamiento (solo CSS/JSX de presentación). CI verde en run `49950160267`.
+- Ajuste tras screenshot de Valentín: el wordmark quedaba aplastado en 5 líneas (marchio 40px + dos botones laterales en 260px de ancho). Marchio a 32px, título a 13px, subtítulo a 9.5px con `min-width:0`, padding/gap de cabecera reducidos; de paso, badge “1 miembro/miembros” en singular/plural y fondo del badge desde `--primary-soft` (antes hardcodeado violet). CI verde en run `49951634241`.
 
 ---
 
@@ -333,7 +334,7 @@
 - **Wizard de registro vigente:** Plan → Cuenta → Verificar email → Listo, probado E2E en producción. La vieja pantalla «2 Facturación» de un video de Iván era caché de navegador con bundle anterior (ya no existe en código).
 - **Módulos ocultos por decisión legal:** Finanzas y Oración están construidos pero **ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`), con gate de términos versionados v1.0 aceptables solo por PASTOR_GENERAL. No habilitar sin revisión legal.
 - **SEO/landing:** publicadas `/`, `/descargar`, `/asistencia`, `/miembros` (plantilla CSV real) y `/whatsapp`; `/finanzas` escrita pero **no publicada** (bloqueo legal). Sitemap/canonical/OG/JSON-LD y redirect www→apex activos.
-- **CI:** verde en Postgres efímero (últimos runs `49945668747` y `49950160267` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
+- **CI:** verde en Postgres efímero (últimos runs `49950160267` y `49951634241` success) tras eliminar todo el patrón `ON CONFLICT (iglesiaId,clave)` del runtime (update-first vía `upsertTenantConfig`), hacer auto-reparable el schema de `suscripciones`, cerrar los hallazgos de seguridad de pagos/auth y sumar el job de reversión de promo MP (ver entradas 2026-12-15). CSP en enforce.
 - **Mobile:** Capacitor sobre la misma SPA; Android con firma release estable en CI y push FCM activo; iOS con Personal Team gratuito (firma ~7 días). Falta aceptación en dispositivos reales (login Google/deeplink, scanner QR, push).
 - **Backups:** dump diario local + copia automática a R2 (`churchsystem-backups`). Sin regla de lifecycle (crecimiento trivial, decisión consciente).
 - **IA:** único proveedor visible Groq (gratis, `openai/gpt-oss-20b`) con clave en DB de la iglesia 2. Rotación de esa clave pendiente (pasó por chat en su momento).
