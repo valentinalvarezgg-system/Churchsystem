@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'crypto'
 import os from 'os'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
+import { countPersonas, getPersonaLimit, personaLimitError } from '../lib/quotas.js'
 
 const router = Router()
 // En producción el secreto es obligatorio: sin él, cada reinicio rota
@@ -229,6 +230,13 @@ router.post('/registrar/:cultoId/:tok', async (req, res) => {
   // Sin match por email/teléfono: abajo se crea un visitante nuevo.
   }
   if (!persona) {
+    const quota = await getPersonaLimit(iglesiaId)
+    if (await countPersonas(iglesiaId) >= quota.limit) {
+      return res.status(403).json({
+        ...personaLimitError(quota),
+        error: 'La iglesia alcanzó el límite de personas de su plan. Avisá al equipo de la iglesia.',
+      })
+    }
     const row = await pgOne(
       `INSERT INTO "Persona" ("iglesiaId","nombre","apellido","email","telefono","estado","createdAt","updatedAt")
        VALUES ($1,$2,$3,$4,$5,'VISITANTE',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP) RETURNING *`,

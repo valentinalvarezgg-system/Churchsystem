@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { pgExec, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
+import { countPersonas, getPersonaLimit, personaLimitError } from '../lib/quotas.js'
 import XLSX from '../lib/xlsx-safe.js'
 
 const router = Router()
@@ -52,12 +53,18 @@ router.post('/personas', requireAuth, async (req, res) => {
     if (!wb?.SheetNames?.length) return res.status(400).json({ error: 'Excel sin hojas' })
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' })
     if (rows.length > MAX_IMPORT_ROWS) return res.status(413).json({ error: `Demasiadas filas (máx ${MAX_IMPORT_ROWS})` })
+
+    const quota = await getPersonaLimit(iglesiaId, req.user.plan)
+    let remaining = quota.limit - await countPersonas(iglesiaId)
+    if (remaining <= 0) return res.status(403).json(personaLimitError(quota))
+
     let importados = 0
     const errores = []
 
     for (const [i, row] of rows.entries()) {
       const nombre = String(row[m.nombre] || '').trim()
       if (!nombre) { errores.push(`Fila ${i + 2}: sin nombre`); continue }
+      if (remaining <= 0) { errores.push(`Fila ${i + 2}: ${personaLimitError(quota).error}`); continue }
       try {
         await pgExec(
           `INSERT INTO "Persona"
@@ -76,6 +83,7 @@ router.post('/personas', requireAuth, async (req, res) => {
           ]
         )
         importados++
+        remaining--
       } catch (e) { errores.push(`Fila ${i + 2}: ${e.message}`) }
     }
 

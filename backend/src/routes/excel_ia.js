@@ -5,6 +5,7 @@ import { Router } from 'express'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
+import { countPersonas, getPersonaLimit, personaLimitError } from '../lib/quotas.js'
 import XLSX from '../lib/xlsx-safe.js'
 
 const router = Router()
@@ -307,6 +308,9 @@ router.post('/importar', requireAuth, async (req, res) => {
       })
     }
 
+    const quota = await getPersonaLimit(iglesiaId, req.user.plan)
+    let remaining = quota.limit - await countPersonas(iglesiaId)
+
     let importados = 0, actualizados = 0, saltados = 0
     const errores = [], detalles = []
 
@@ -392,6 +396,12 @@ router.post('/importar', requireAuth, async (req, res) => {
         }
       }
 
+      if (remaining <= 0) {
+        errores.push(`Fila ${idx + headerIdx + 2}: ${personaLimitError(quota).error}`)
+        saltados++
+        continue
+      }
+
       try {
         const { _area, ...campos } = persona
         const creada = await pgOne(
@@ -418,6 +428,7 @@ router.post('/importar', requireAuth, async (req, res) => {
         )
         await linkGrupoPorNombre(iglesiaId, creada?.id, persona._area)
         importados++
+        remaining--
         detalles.push({ accion: 'creado', nombre: `${persona.nombre} ${persona.apellido}` })
       } catch (e) {
         errores.push(`Fila ${idx + headerIdx + 2}: ${e.message}`)

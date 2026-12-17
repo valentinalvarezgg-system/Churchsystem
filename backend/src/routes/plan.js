@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { requireAuth } from '../middlewares/auth.js'
 import { PLANES, effectivePlanDetail } from '../middlewares/plan.js'
 import { pgOne } from '../lib/pg.js'
-import { getCommercialPlan, getPlanCatalog, normalizePlan } from '../lib/billing.js'
+import { getCommercialPlan, getPlanCatalog } from '../lib/billing.js'
 
 const router = Router()
 
@@ -13,7 +13,7 @@ router.get('/me', requireAuth, async (req, res) => {
   // front bloquea módulos PRO durante el trial aunque el banner diga PRO.
   const detail = await effectivePlanDetail(req.user?.iglesiaId, rawPlan)
   const plan = detail.plan
-  const commercialPlan = normalizePlan(detail.source === 'jwt' ? rawPlan : plan)
+  const commercialPlan = detail.commercialPlan
   const p = PLANES[plan] || PLANES.STARTER
   const commercial = getCommercialPlan(commercialPlan)
 

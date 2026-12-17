@@ -1,5 +1,7 @@
 import logger from '../lib/logger.js'
 import { pgExec, pgMany, pgOne } from '../lib/pg.js'
+import { getCommercialPlan } from '../lib/billing.js'
+import { effectivePlanDetail } from '../middlewares/plan.js'
 import { sendPushToAdmins } from '../routes/notificaciones.js'
 
 const GRAPH_VERSION = process.env.META_API_VERSION || process.env.META_GRAPH_VERSION || 'v23.0'
@@ -231,8 +233,35 @@ function buildTemplateComponents(components = {}) {
   return output
 }
 
+// Límite mensual de mensajes salientes por plan (solo enchufe Meta de iglesia;
+// el scope plataforma/churchsystem con iglesiaId null no tiene cupo).
+async function assertWhatsAppQuota(iglesiaId) {
+  if (!iglesiaId) return
+  const { commercialPlan } = await effectivePlanDetail(Number(iglesiaId))
+  const plan = getCommercialPlan(commercialPlan)
+  const limit = Number(plan?.includedWhatsApp || 0)
+  const row = await pgOne(
+    `SELECT COUNT(*)::int AS n FROM "WhatsAppLog"
+      WHERE "iglesiaId"=$1 AND "direction"='outbound'
+        AND "createdAt" >= date_trunc('month', CURRENT_TIMESTAMP)`,
+    [Number(iglesiaId)]
+  )
+  if (Number(row?.n || 0) < limit) return
+  const err = new Error(
+    limit > 0
+      ? `Alcanzaste el límite mensual de WhatsApp de tu plan (${limit} mensajes). Mejorá tu plan para seguir enviando.`
+      : 'Tu plan no incluye envíos de WhatsApp. Mejorá tu plan para seguir enviando.'
+  )
+  err.code = 'WHATSAPP_QUOTA'
+  err.status = 403
+  err.limit = limit
+  err.plan = commercialPlan
+  throw err
+}
+
 export async function sendWhatsAppText({ iglesiaId, personaId = null, userId = null, to, text }) {
   await ensureWhatsAppSchema()
+  await assertWhatsAppQuota(iglesiaId)
   const connection = await resolveWhatsAppConnection(iglesiaId)
   if (!connection?.phoneNumberId || !connection?.accessToken) {
     throw new Error('WhatsApp Cloud API no configurado para esta iglesia.')
@@ -265,6 +294,7 @@ export async function sendWhatsAppText({ iglesiaId, personaId = null, userId = n
 
 export async function sendWhatsAppTemplate({ iglesiaId, personaId = null, userId = null, to, templateName, languageCode = 'es', components = {} }) {
   await ensureWhatsAppSchema()
+  await assertWhatsAppQuota(iglesiaId)
   const connection = await resolveWhatsAppConnection(iglesiaId)
   if (!connection?.phoneNumberId || !connection?.accessToken) {
     throw new Error('WhatsApp Cloud API no configurado para esta iglesia.')

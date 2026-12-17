@@ -1,4 +1,4 @@
-import { resolveAccessTier } from '../lib/billing.js'
+import { COMMERCIAL_PLANS, LEGACY_PLAN_MAP, resolveAccessTier } from '../lib/billing.js'
 import { pgMany } from '../lib/pg.js'
 
 export const PLANES = {
@@ -35,16 +35,37 @@ export function resolvePlan(raw = 'STARTER') {
   return resolveAccessTier(raw)
 }
 
+// Plan comercial guardado en DB: desconocido o vacío cae al piso indicado
+// (normalizePlan por defecto regala PRO, no sirve para valores persistidos).
+function storedCommercialPlan(value, fallback = 'STARTER') {
+  const raw = String(value || '').trim()
+  if (!raw) return fallback
+  const key = LEGACY_PLAN_MAP[raw.toLowerCase()] || raw.toUpperCase()
+  return COMMERCIAL_PLANS[key] ? key : fallback
+}
+
 /**
  * Calcula el plan efectivo de una iglesia considerando:
  *   1. Trial activo  → PRO
- *   2. Suscripción authorized con gracia activa → mantiene el plan suscripto
- *   3. Suscripción authorized sin gracia → plan suscripto
- *   4. Sin nada activo → plan del usuario (JWT)
+ *   2. Suscripción paga vigente → plan suscripto
+ *   3. Gracia vigente → plan suscripto
+ *   4. Baja explícita a FREE → FREE
+ *   5. Sin nada activo → piso STARTER (nunca el plan crudo del signup)
+ *
+ * Devuelve `plan` (tier de acceso: STARTER/PRO/MAX) y `commercialPlan`
+ * (clave comercial: FREE/STARTER/PRO/MAX/CHURCH_*) para cuotas y asientos.
  */
 export async function effectivePlanDetail(iglesiaId, userPlan) {
-  const fallback = resolvePlan(userPlan || 'STARTER')
-  if (!iglesiaId) return { plan: fallback, enTrial: false, trialFin: null, source: 'jwt' }
+  if (!iglesiaId) {
+    const commercialPlan = storedCommercialPlan(userPlan, 'STARTER')
+    return {
+      plan: resolveAccessTier(commercialPlan),
+      commercialPlan,
+      enTrial: false,
+      trialFin: null,
+      source: 'jwt',
+    }
+  }
   try {
     const rows = await pgMany(
       `SELECT "clave","valor" FROM "Configuracion"
@@ -57,12 +78,19 @@ export async function effectivePlanDetail(iglesiaId, userPlan) {
 
     // Trial activo → acceso PRO completo
     if (cfg.trial_fin && hoy <= cfg.trial_fin) {
-      return { plan: 'PRO', enTrial: true, trialFin: cfg.trial_fin, source: 'trial' }
+      return { plan: 'PRO', commercialPlan: 'PRO', enTrial: true, trialFin: cfg.trial_fin, source: 'trial' }
     }
 
     // Suscripción paga vigente
     if (cfg.suscripcion_activa === '1' && cfg.suscripcion_vence && hoy <= cfg.suscripcion_vence) {
-      return { plan: resolvePlan(cfg.plan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'suscripcion' }
+      const commercialPlan = storedCommercialPlan(cfg.plan, 'STARTER')
+      return {
+        plan: resolveAccessTier(commercialPlan),
+        commercialPlan,
+        enTrial: false,
+        trialFin: cfg.trial_fin || null,
+        source: 'suscripcion',
+      }
     }
 
     // Gracia: buscar en tabla suscripciones
@@ -74,15 +102,30 @@ export async function effectivePlanDetail(iglesiaId, userPlan) {
         [iglesiaId]
       )
       if (sus.length > 0) {
-        return { plan: resolvePlan(sus[0].plan || 'STARTER'), enTrial: false, trialFin: cfg.trial_fin || null, source: 'gracia' }
+        const commercialPlan = storedCommercialPlan(sus[0].plan, 'STARTER')
+        return {
+          plan: resolveAccessTier(commercialPlan),
+          commercialPlan,
+          enTrial: false,
+          trialFin: cfg.trial_fin || null,
+          source: 'gracia',
+        }
       }
     } catch { /* tabla puede no existir aún */ }
 
     // Con iglesia y sin trial/suscripción/gracia: NUNCA el plan elegido en el
     // signup (User.plan se guarda antes de pagar; usarlo regala ese plan para siempre).
-    return { plan: 'STARTER', enTrial: false, trialFin: cfg.trial_fin || null, source: 'jwt' }
+    // La baja explícita a Free (plan='FREE' escrito por degradarAFree) sí se respeta.
+    const commercialPlan = storedCommercialPlan(cfg.plan, '') === 'FREE' ? 'FREE' : 'STARTER'
+    return {
+      plan: resolveAccessTier(commercialPlan),
+      commercialPlan,
+      enTrial: false,
+      trialFin: cfg.trial_fin || null,
+      source: 'jwt',
+    }
   } catch {
-    return { plan: 'STARTER', enTrial: false, trialFin: null, source: 'jwt' }
+    return { plan: 'STARTER', commercialPlan: 'STARTER', enTrial: false, trialFin: null, source: 'jwt' }
   }
 }
 

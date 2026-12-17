@@ -13,6 +13,7 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 export function mensajeErrorProveedor(e, tipo) {
   const raw = String(e?.message || e || '')
   logger.warn({ tipo, err: raw.slice(0, 500) }, 'Mensajes: error de proveedor')
+  if (e?.code === 'WHATSAPP_QUOTA') return raw
   if (/no configurado|not configured|missing/i.test(raw)) {
     return tipo === 'EMAIL'
       ? 'El email no está configurado. Revisalo en Configuración.'
