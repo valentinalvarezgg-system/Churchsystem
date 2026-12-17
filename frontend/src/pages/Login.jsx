@@ -23,14 +23,14 @@ const S = {
     border:'1px solid rgba(255,255,255,.12)',
     boxShadow:'0 28px 80px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07)' },
   logoWrap: { textAlign:'center', marginBottom:32 },
-  h1: { fontSize:25, fontWeight:700, color:'var(--text)', margin:'0 0 5px',
+  h1: { fontSize:25, fontWeight:700, color:'#E9EDDC', margin:'0 0 5px',
     fontFamily:"-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif", letterSpacing:'-.55px' },
-  sub: { fontSize:13, color:'var(--text-muted)', lineHeight:1.45 },
-  label: { display:'block', fontSize:12, fontWeight:600, color:'var(--text-muted)',
+  sub: { fontSize:13, color:'#A9B8A4', lineHeight:1.45 },
+  label: { display:'block', fontSize:12, fontWeight:600, color:'#A9B8A4',
     marginBottom:7, letterSpacing:'-.05px' },
   input: { width:'100%', minHeight:48, padding:'12px 14px', fontSize:16,
     background:'rgba(30,58,46,.60)', border:'1px solid rgba(255,255,255,.105)',
-    borderRadius:14, color:'var(--text)', outline:'none', transition:'border-color .18s, background .18s, box-shadow .18s',
+    borderRadius:14, color:'#E9EDDC', outline:'none', transition:'border-color .18s, background .18s, box-shadow .18s',
     boxSizing:'border-box', fontFamily:'inherit', boxShadow:'inset 0 1px 2px rgba(0,0,0,.16)' },
   btnPrimary: { width:'100%', minHeight:48, padding:'13px', fontSize:15, fontWeight:700,
     background:'var(--gradient)',
@@ -45,24 +45,24 @@ const S = {
   },
   divider: { display:'flex', alignItems:'center', gap:12, margin:'20px 0' },
   divLine: { flex:1, height:1, background:'rgba(255,255,255,0.07)' },
-  divText: { fontSize:12, color:'var(--text-muted)', fontWeight:500 },
+  divText: { fontSize:12, color:'#A9B8A4', fontWeight:500 },
   oauthGrid: { display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:28 },
   oauthBtn: { minHeight:46, padding:'11px 10px',
     background:'rgba(15,31,23,.055)', border:'1px solid rgba(255,255,255,.105)',
-    borderRadius:14, color:'var(--text)', fontSize:14, fontWeight:600,
+    borderRadius:14, color:'#E9EDDC', fontSize:14, fontWeight:600,
     cursor:'pointer', transition:'all .2s', display:'flex',
     alignItems:'center', justifyContent:'center', gap:8, fontFamily:'inherit' },
-  link: { color:'var(--primary)', fontWeight:600, textDecoration:'none' },
+  link: { color:'#B5CC7A', fontWeight:600, textDecoration:'none' },
   footerLinks: { display:'flex', justifyContent:'center', gap:16,
     paddingTop:16, borderTop:'1px solid rgba(255,255,255,0.05)' },
-  footerLink: { fontSize:12, color:'var(--text-muted)', textDecoration:'none' },
+  footerLink: { fontSize:12, color:'#A9B8A4', textDecoration:'none' },
   helpCard: {
     marginTop:14, padding:'12px 14px', borderRadius:12,
     background:'rgba(181,204,122,.08)', border:'1px solid rgba(181,204,122,.22)',
   },
-  helpTitle: { fontSize:13, fontWeight:700, color:'var(--text)', margin:'0 0 4px' },
-  helpText: { fontSize:12, color:'var(--text-muted)', margin:0, lineHeight:1.5 },
-  helpLink: { fontSize:12, color:'var(--primary-hover)', fontWeight:700, textDecoration:'none' },
+  helpTitle: { fontSize:13, fontWeight:700, color:'#E9EDDC', margin:'0 0 4px' },
+  helpText: { fontSize:12, color:'#A9B8A4', margin:0, lineHeight:1.5 },
+  helpLink: { fontSize:12, color:'#C9DE9B', fontWeight:700, textDecoration:'none' },
 }
 
 const API_BASE = getApiUrl()
@@ -334,7 +334,7 @@ export default function Login() {
               </button>
             </div>
           </div>
-          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'var(--text-muted)',cursor:'pointer'}}>
+          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A9B8A4',cursor:'pointer'}}>
             <input type="checkbox" checked={rememberMe} disabled={loading}
               onChange={e=>setRememberMe(e.target.checked)}
               style={{width:17,height:17,accentColor:'#B5CC7A',cursor:'pointer'}} />

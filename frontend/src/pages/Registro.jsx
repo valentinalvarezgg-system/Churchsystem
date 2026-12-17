@@ -119,12 +119,12 @@ const c = {
   surf:   'linear-gradient(145deg, rgba(30,58,46,.85), rgba(15,31,23,.88))',
   border: 'rgba(255,255,255,.105)',
   input:  'rgba(12,26,19,.60)',
-  text:   'var(--text)',
-  text2:  'var(--text-2)',
-  muted:  'var(--text-muted)',
-  pri:    'var(--primary)',
-  priL:   'var(--primary-hover)',
-  ok:     'var(--c-success)',
+  text:   '#E9EDDC',
+  text2:  '#C9D2BC',
+  muted:  '#A9B8A4',
+  pri:    '#B5CC7A',
+  priL:   '#C9DE9B',
+  ok:     '#3ECF9E',
 }
 
 const inp = {
@@ -141,7 +141,7 @@ const btnPri = {
   cursor:'pointer', transition:'all .2s', letterSpacing:.3,
 }
 const label = {
-  display:'block', fontSize:11, fontWeight:700, color:'var(--text-muted)',
+  display:'block', fontSize:11, fontWeight:700, color:'#A9B8A4',
   marginBottom:6, textTransform:'uppercase', letterSpacing:'0.8px',
 }
 
@@ -585,7 +585,7 @@ export default function Registro() {
                           {planFeatures(plan).map(f => (
                             <li key={f} style={{fontSize:12, color: sel ? c.text2 : c.muted,
                               display:'flex', alignItems:'flex-start', gap:6}}>
-                              <span style={{color: sel ? c.ok : 'var(--text-muted)', flexShrink:0, fontSize:11, marginTop:1}}>OK</span>
+                              <span style={{color: sel ? c.ok : '#374151', flexShrink:0, fontSize:11, marginTop:1}}>OK</span>
                               {f}
                             </li>
                           ))}
@@ -676,7 +676,7 @@ export default function Registro() {
             {/* Divider */}
             <div style={{display:'flex', alignItems:'center', gap:12, margin:'20px 0'}}>
               <div style={{flex:1, height:1, background:'rgba(255,255,255,.07)'}}/>
-              <span style={{fontSize:12, color:'var(--text-muted)'}}>{t('emailOption')}</span>
+              <span style={{fontSize:12, color:'#475569'}}>{t('emailOption')}</span>
               <div style={{flex:1, height:1, background:'rgba(255,255,255,.07)'}}/>
             </div>
 
@@ -774,10 +774,10 @@ export default function Registro() {
                     type={showPass2?'text':'password'} required
                     value={form.confirmar} placeholder="••••••••"
                     style={{...inp, paddingRight:40,
-                      borderColor: form.confirmar && form.confirmar!==form.password ? 'var(--c-danger)' : c.border}}
+                      borderColor: form.confirmar && form.confirmar!==form.password ? '#ef4444' : c.border}}
                     onChange={e=>f('confirmar',e.target.value)}
                     onFocus={e=>e.target.style.borderColor=c.pri}
-                    onBlur={e=>e.target.style.borderColor= form.confirmar&&form.confirmar!==form.password?'var(--c-danger)':c.border}/>
+                    onBlur={e=>e.target.style.borderColor= form.confirmar&&form.confirmar!==form.password?'#ef4444':c.border}/>
                   <button type="button" onClick={()=>setShowPass2(!showPass2)}
                     style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',
                       background:'none',border:'none',cursor:'pointer',color:c.muted,display:'flex',padding:4}}>
@@ -787,7 +787,7 @@ export default function Registro() {
                   </button>
                 </div>
                 {form.confirmar && form.confirmar!==form.password &&
-                  <p style={{fontSize:11,color:'var(--c-danger)',marginTop:4}}>{t('passwordMismatch')}</p>}
+                  <p style={{fontSize:11,color:'#ef4444',marginTop:4}}>{t('passwordMismatch')}</p>}
               </div>
 
               {/* Token iglesia */}
@@ -891,7 +891,7 @@ export default function Registro() {
           <div style={{textAlign:'center', padding:'12px 0'}}>
             <div style={{
               width:80, height:80, borderRadius:24, margin:'0 auto 24px',
-              background:'var(--gradient)',
+              background:'linear-gradient(135deg,#3ECF9E,#16a34a)',
               display:'flex', alignItems:'center', justifyContent:'center',
               fontSize:40,
             }}>OK</div>
@@ -909,7 +909,7 @@ export default function Registro() {
             }}>
               {[
                 { icon:'OK', text:t('planActivated').replace('{plan}', planName(planActual)), color:c.ok },
-                { icon:'', text:t('trialActivated'), color:'var(--c-warning)' },
+                { icon:'', text:t('trialActivated'), color:'#f59e0b' },
                 iglesiaJoin && { icon:'OK', text:t('connected').replace('{church}', iglesiaJoin.iglesia?.nombre||iglesiaJoin.nombre||t('yourChurch')), color:c.ok },
               ].filter(Boolean).map((item,i) => (
                 <div key={i} style={{display:'flex', alignItems:'center', gap:10,
