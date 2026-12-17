@@ -704,3 +704,11 @@ Versión vigente: v3.2.1-beta
 ## Registrazione: revert pagine pubbliche + rideploy dist (2026-12-18)
 
 **Stato attuale:** dopo il deploy del `dist` aggiornato, la pagina `/app/registro` mostrava colori errati (verde, blu, footer grigio e mal posizionato). Causa: le variabili tema CSS (`--text`, `--primary`, `--gradient`, ecc.) definite in `index.css`/`theme.css` sono tarate sul design Bosco dell'app interna e rompono il design scuro dedicato delle pagine pubbliche (Registro, Login, Privacy, Termini, FAQ, RecuperaPassword, LoginMiembro), che hanno la propria palette hardcoded. Revertito quei 7 file alla versione precedente al mio commit (`76de604`) e rideployato `frontend/dist` su produzione (`~/.local/church-system/frontend/dist`). `pnpm build` OK. Produzione servita con dist aggiornato; le modifiche interne (App.jsx ErrorBoundary, NotFound.jsx, Analytics, Calendario, Comunicados, EmailVerificacion, BannerNotificaciones, CamaraFoto, Mensajes, GestionPermisos, GodMode, Perfil, SetupWizard) restano: usano correttamente i token tema e sono limitate a pagine interne. Commit `0e69873`, push su `main`.
+
+---
+
+## Service worker v119 + footer nascosto su /app/* (2026-12-18)
+
+**Stato attuale:** il service worker era fermo a `CACHE_NAME = 'church-system-v118'` e continuava a servire il vecchio `dist` dalla cache, quindi il fix del footer (nascosto sulle rotte interne `/app/*`) non raggiungeva il browser. Incrementato a `v119` in `frontend/public/sw.js` e rideployato `frontend/dist`. Il browser installerà il nuovo SW alla prossima navigazione e servirà il dist aggiornato: `AppFooter` non viene più renderizzato sulle rotte interne dell'app (`App.jsx`, condizione `!location.pathname.startsWith('/app')`). `pnpm build` OK. Commit `8bcea09`, push su `main`.
+
+**Nota per l'utente:** se il footercompare ancora su `/app/`, fare un hard refresh della pagina (Ctrl+Shift+R / Cmd+Shift+R) per forzare l'installazione del nuovo service worker.
