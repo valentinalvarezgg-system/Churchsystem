@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import BannerNotificaciones from './components/BannerNotificaciones.jsx'
 import BannerTrial from './components/BannerTrial.jsx'
+import AppFooter from './components/AppFooter.jsx'
 import { apiFetch, getUser, syncContextFromUser, bootSession } from './services/api.js'
 import { hideNativeSplash } from './lib/native.js'
 import SetupWizard from './pages/SetupWizard.jsx'
@@ -225,6 +226,7 @@ export default function App() {
           <Route path="/app/planes"   element={<Navigate to="/billing" replace />} />
           <Route path="*"              element={<NotFound />} />
         </Routes>
+        {isLoggedIn && !wizardVisible && !location.pathname.includes('godmode') && !location.pathname.includes('vault-login') && <AppFooter />}
       </Suspense>
 
       <ToastContainer />
