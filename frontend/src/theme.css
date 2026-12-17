@@ -895,6 +895,75 @@ table,
 .palette-check { color: var(--primary); opacity: 0; flex-shrink: 0; }
 .palette-option[aria-pressed="true"] .palette-check { opacity: 1; }
 
+/* ── Palettes: data-palette on <html> (Menu.jsx). data-theme light|dark unchanged.
+    Each palette = 6 hex (--p1 darkest … --p6 lightest) + accent picks
+    (--pa primary light, --pf fill light, --pah hover, --pad primary dark,
+    --pfd fill dark). Modern Neutral Luxury is default. ── */
+:root[data-palette="modern-neutral"] { --p1:#111827; --p2:#374151; --p3:#6B7280; --p4:#D1D5DB; --p5:#E5E7EB; --p6:#F9FAFB; --pa:#374151; --pf:#374151; --pah:#111827; --pad:#D1D5DB; --pfd:#374151; --pop:#EF4444; --popl:#DC2626; }
+:root[data-palette="glacier"] { --p1:#0A1F44; --p2:#0D3E7C; --p3:#1579E6; --p4:#5BAFF9; --p5:#B9DEFF; --p6:#EAF6FF; --pa:#0D3E7C; --pf:#1579E6; --pah:#0A1F44; --pad:#5BAFF9; --pfd:#1579E6; --pop:#FF9E6B; --popl:#C75B21; }
+:root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; --pop:#2DD4BF; --popl:#0E7C6F; }
+:root[data-palette="aqua"]    { --p1:#004D4D; --p2:#007E7A; --p3:#00B3A6; --p4:#34DCC7; --p5:#A6F4EA; --p6:#E8FFFB; --pa:#007E7A; --pf:#007E7A; --pah:#004D4D; --pad:#34DCC7; --pfd:#00B3A6; --pop:#FF7A59; --popl:#D94F2B; }
+:root[data-palette="ruby"]    { --p1:#5B0A14; --p2:#8F0417; --p3:#E11D3A; --p4:#FF4757; --p5:#FFA3AE; --p6:#FFE8EB; --pa:#8F0417; --pf:#8F0417; --pah:#5B0A14; --pad:#FF4757; --pfd:#8F0417; --pop:#2DD4BF; --popl:#0E7C6F; }
+:root[data-palette="desert"]  { --p1:#3E2A1F; --p2:#6B4426; --p3:#A0673A; --p4:#D9A870; --p5:#F4D9B6; --p6:#FFF6E8; --pa:#6B4426; --pf:#A0673A; --pah:#3E2A1F; --pad:#D9A870; --pfd:#A0673A; --pop:#2F7E79; --popl:#256A64; }
+:root[data-palette="peach"]   { --p1:#7A2E1E; --p2:#C24D33; --p3:#FF7A59; --p4:#FFA98A; --p5:#FFD6C2; --p6:#FFF4EF; --pa:#C24D33; --pf:#C24D33; --pah:#7A2E1E; --pad:#FFA98A; --pfd:#C24D33; --pop:#1F8A80; --popl:#177A71; }
+
+/* Light mode tokens per palette */
+:root[data-palette="modern-neutral"]:not([data-theme="dark"]),
+:root[data-palette="glacier"]:not([data-theme="dark"]),
+:root[data-palette="cherry"]:not([data-theme="dark"]),
+:root[data-palette="aqua"]:not([data-theme="dark"]),
+:root[data-palette="ruby"]:not([data-theme="dark"]),
+:root[data-palette="desert"]:not([data-theme="dark"]),
+:root[data-palette="peach"]:not([data-theme="dark"]) {
+  --primary: var(--pa); --primary-hover: var(--pah); --primary-dark: var(--pa);
+  --primary-fill: var(--pf); --primary-soft: color-mix(in srgb, var(--p5) 55%, var(--p6));
+  --primary-glow: color-mix(in srgb, var(--pa) 22%, transparent);
+  --gradient: linear-gradient(135deg, var(--pf), var(--pah));
+  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pa) 28%, transparent);
+  --sidebar-bg: var(--p5); --sidebar-border: color-mix(in srgb, var(--pa) 22%, var(--p6));
+  --bg: var(--p6); --bg-2: color-mix(in srgb, var(--p5) 45%, var(--p6));
+  --surface: color-mix(in srgb, #fff 82%, var(--p6)); --surface-raised: #fff;
+  --border: color-mix(in srgb, var(--pa) 20%, var(--p6));
+  --border-med: color-mix(in srgb, var(--pa) 34%, var(--p6));
+  --border-strong: color-mix(in srgb, var(--pa) 65%, var(--p6));
+  --text: var(--p1); --text-2: color-mix(in srgb, var(--p1) 78%, var(--pa));
+  --text-muted: color-mix(in srgb, var(--p1) 58%, var(--p6));
+  --text-faint: color-mix(in srgb, var(--p1) 38%, var(--p6));
+  --c-purple: var(--pa); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --c-info: var(--pa); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --pop: var(--popl);
+  --nav-active-bg: var(--primary-soft); --nav-active-text: var(--pah); --nav-active-icon: var(--pa);
+  --nav-hover-bg: color-mix(in srgb, var(--p5) 35%, var(--p6));
+}
+
+/* Dark mode tokens per palette */
+:root[data-theme="dark"][data-palette="modern-neutral"],
+:root[data-theme="dark"][data-palette="glacier"],
+:root[data-theme="dark"][data-palette="cherry"],
+:root[data-theme="dark"][data-palette="aqua"],
+:root[data-theme="dark"][data-palette="ruby"],
+:root[data-theme="dark"][data-palette="desert"],
+:root[data-theme="dark"][data-palette="peach"] {
+  --primary: var(--pad); --primary-hover: color-mix(in srgb, var(--pad) 80%, #fff); --primary-dark: var(--pad);
+  --primary-fill: var(--pfd); --primary-soft: color-mix(in srgb, var(--p2) 70%, #000);
+  --primary-glow: color-mix(in srgb, var(--pad) 25%, transparent);
+  --gradient: linear-gradient(135deg, var(--pfd), var(--p2));
+  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pfd) 45%, transparent);
+  --sidebar-bg: color-mix(in srgb, var(--p1) 82%, #000); --sidebar-border: color-mix(in srgb, var(--pad) 22%, transparent);
+  --bg: color-mix(in srgb, var(--p1) 88%, #000); --bg-2: color-mix(in srgb, var(--p1) 76%, #000);
+  --surface: color-mix(in srgb, var(--p2) 58%, #0B0B0B); --surface-raised: color-mix(in srgb, var(--p2) 74%, #111111);
+  --border: color-mix(in srgb, var(--pad) 16%, transparent);
+  --border-med: color-mix(in srgb, var(--pad) 28%, transparent);
+  --border-strong: color-mix(in srgb, var(--pad) 55%, transparent);
+  --text: var(--p6); --text-2: color-mix(in srgb, var(--p6) 82%, var(--pad));
+  --text-muted: color-mix(in srgb, var(--p6) 62%, var(--p1));
+  --text-faint: color-mix(in srgb, var(--p6) 42%, var(--p1));
+  --c-purple: var(--pad); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pad) 25%, transparent);
+  --c-info: var(--pad); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pad) 25%, transparent);
+  --nav-active-bg: color-mix(in srgb, var(--p2) 65%, #000); --nav-active-text: var(--p6); --nav-active-icon: var(--pad);
+  --nav-hover-bg: color-mix(in srgb, var(--p2) 42%, #000);
+}
+
 /* ProfileSummaryCard (adapted Card9) — purpose: one-glance identity + church
    snapshot at the top of Dashboard. Full content width like the cards below
    it; colors from palette tokens so it follows light/dark and all 6 palettes.

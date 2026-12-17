@@ -152,9 +152,10 @@ const I18N = {
   },
 }
 
-// 6 palettes (Glacier Blue default). Light/dark stays data-theme;
+// 6 palettes (Modern Neutral Luxury default). Light/dark stays data-theme;
 // palette is data-palette (theme.css remaps tokens) and persists in localStorage.
 const PALETTES = [
+  { id: 'modern-neutral', name: 'Modern Neutral Luxury', colors: ['#111827', '#374151', '#6B7280', '#D1D5DB', '#E5E7EB', '#F9FAFB'] },
   { id: 'glacier', name: 'Glacier Blue',  colors: ['#0A1F44', '#0D3E7C', '#1579E6', '#5BAFF9', '#B9DEFF', '#EAF6FF'] },
   { id: 'cherry',  name: 'Cherry Cola',   colors: ['#2B010B', '#540012', '#8F001A', '#D4193C', '#FF6B7A', '#FFE7EA'] },
   { id: 'aqua',    name: 'Tropical Aqua', colors: ['#004D4D', '#007E7A', '#00B3A6', '#34DCC7', '#A6F4EA', '#E8FFFB'] },
@@ -162,7 +163,7 @@ const PALETTES = [
   { id: 'desert',  name: 'Desert Sand',   colors: ['#3E2A1F', '#6B4426', '#A0673A', '#D9A870', '#F4D9B6', '#FFF6E8'] },
   { id: 'peach',   name: 'Peach Sorbet',  colors: ['#7A2E1E', '#C24D33', '#FF7A59', '#FFA98A', '#FFD6C2', '#FFF4EF'] },
 ]
-const DEFAULT_PALETTE = PALETTES[0].id
+const DEFAULT_PALETTE = PALETTES[0].id // Modern Neutral Luxury
 const storedPalette = () => {
   const stored = localStorage.getItem('palette')
   return PALETTES.some(p => p.id === stored) ? stored : DEFAULT_PALETTE

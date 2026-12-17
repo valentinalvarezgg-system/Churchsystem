@@ -25,9 +25,9 @@ initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
 // Paleta guardada: aplicar antes del primer render (sin flash de otra paleta).
 {
-  const P = ['glacier', 'cherry', 'aqua', 'ruby', 'desert', 'peach']
+  const P = ['modern-neutral', 'glacier', 'cherry', 'aqua', 'ruby', 'desert', 'peach']
   const saved = localStorage.getItem('palette')
-  document.documentElement.dataset.palette = P.includes(saved) ? saved : 'glacier'
+  document.documentElement.dataset.palette = P.includes(saved) ? saved : 'modern-neutral'
 }
 
 // Retorno OAuth nativo: churchsystem://auth?code=<bridge monouso>.
