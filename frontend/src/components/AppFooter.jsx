@@ -7,7 +7,7 @@ const SOCIALS = [
   { label: 'Soporte', Icon: Icons.Mail, href: `mailto:${EMAILS.soporte}` },
   { label: 'Sitio web', Icon: Icons.Globe, href: 'https://churchsystem.com.ar' },
   { label: 'Seguridad', Icon: Icons.Shield, href: `mailto:${EMAILS.seguridad}` },
-  { label: 'Contacto', Icon: Icons.MessageSquare, href: `mailto:${EMAILS.contacto}` },
+  { label: 'Contacto', Icon: Icons.Messages, href: `mailto:${EMAILS.contacto}` },
 ]
 
 const LINKS = [
