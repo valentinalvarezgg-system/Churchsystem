@@ -7,14 +7,16 @@ import { toast } from '../components/Toast.jsx'
 import { EMAILS } from '../utils/legal.js'
 import { COMMERCIAL_PLAN_ORDER, getCommercialPlanUi, normalizeCommercialPlan } from '../lib/commercialPlans.js'
 import { EditorMateriales, MATERIALES_DEFAULT, materialesDesdeConfig } from './Discipulado.jsx'
+import { ENFOQUES, ENFOQUE_LABELS, getEnfoque, setEnfoque } from '../lib/enfoque.js'
 
 const PASOS = [
   { id: 'iglesia',      icon: '1', titulo: 'Tu iglesia',          sub: 'Nombre, dirección y pastor' },
-  { id: 'facturacion',  icon: '2', titulo: 'Facturación',         sub: 'Plan, trial y próximo paso comercial' },
-  { id: 'apariencia',   icon: '3', titulo: 'Apariencia',          sub: 'Color y logo (opcional)' },
-  { id: 'integraciones',icon: '4', titulo: 'Integraciones',       sub: 'WhatsApp y email' },
-  { id: 'discipulado',  icon: '5', titulo: 'Requisitos de discipulado', sub: 'Materiales del camino de formación' },
-  { id: 'listo',        icon: '6', titulo: 'Todo listo',          sub: 'Empezá a usar Church System' },
+  { id: 'enfoque',      icon: '2', titulo: 'Tu rol',              sub: 'Para mostrarte lo que más usás' },
+  { id: 'facturacion',  icon: '3', titulo: 'Facturación',         sub: 'Plan, trial y próximo paso comercial' },
+  { id: 'apariencia',   icon: '4', titulo: 'Apariencia',          sub: 'Color y logo (opcional)' },
+  { id: 'integraciones',icon: '5', titulo: 'Integraciones',       sub: 'WhatsApp y email' },
+  { id: 'discipulado',  icon: '6', titulo: 'Requisitos de discipulado', sub: 'Materiales del camino de formación' },
+  { id: 'listo',        icon: '7', titulo: 'Todo listo',          sub: 'Empezá a usar Church System' },
 ]
 
 const COLORES = [
@@ -37,6 +39,7 @@ export default function SetupWizard({ onCompleto }) {
   const [materiales, setMateriales] = useState(MATERIALES_DEFAULT)
   const [billing, setBilling] = useState(null)
   const [plans, setPlans] = useState([])
+  const [enfoque, setEnfoqueState] = useState(() => getEnfoque(user))
   const [config, setConfig] = useState({
     nombre_iglesia:  '',
     pastor_nombre:   user?.nombre || '',
@@ -153,7 +156,7 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', {
         method: 'PUT',
-        body: JSON.stringify({ ...config, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) }),
+        body: JSON.stringify({ ...config, enfoque_app: enfoque, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) }),
       })
     } catch { /* al saltar no bloqueamos la salida */ }
   }
@@ -169,8 +172,9 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', {
         method: 'PUT',
-        body: JSON.stringify({ ...config, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) })
+        body: JSON.stringify({ ...config, enfoque_app: enfoque, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) })
       })
+      setEnfoque(enfoque)
       toast.success('Configuración inicial guardada.')
       onCompleto?.()
       navigate(shouldRouteToBilling ? '/billing?onboarding=1' : '/')
@@ -300,8 +304,39 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 2: Facturación ─────────────────────────── */}
+            {/* ── PASO 2: Tu rol ──────────────────────────────── */}
             {paso === 1 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+                  Elegí tu rol para mostrarte primero lo que más usás. Podés cambiarlo después en Configuración.
+                </p>
+                {[
+                  { id: 'SECRETARIA', icon: '📋', titulo: 'Secretaría / Administración', desc: 'Personas, asistencia, seguimiento y comunicación del día a día.' },
+                  { id: 'PASTOR',     icon: '🕊️', titulo: 'Pastor',                      desc: 'Panorama de la iglesia, quién necesita cuidado y reportes.' },
+                  { id: 'LIDER',      icon: '👥', titulo: 'Líder de área o ministerio',  desc: 'Tu grupo o ministerio: miembros, asistencia y mensajes.' },
+                ].map(opt => {
+                  const selected = enfoque === opt.id
+                  return (
+                    <button key={opt.id} onClick={() => setEnfoqueState(opt.id)} style={{
+                      textAlign: 'left', padding: '14px 16px', borderRadius: 12, cursor: 'pointer',
+                      display: 'flex', gap: 12, alignItems: 'flex-start',
+                      background: selected ? 'color-mix(in srgb, var(--primary) 20%, transparent)' : 'color-mix(in srgb, #fff 4%, transparent)',
+                      border: selected ? '1px solid color-mix(in srgb, var(--primary) 75%, transparent)' : '1px solid color-mix(in srgb, #fff 8%, transparent)',
+                      color: 'white',
+                    }}>
+                      <span style={{ fontSize: 22, lineHeight: 1 }}>{opt.icon}</span>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 3, color: selected ? '#fff' : 'rgba(255,255,255,0.9)' }}>{opt.titulo}</div>
+                        <div style={{ fontSize: 12, color: selected ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>{opt.desc}</div>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* ── PASO 2: Facturación ─────────────────────────── */}
+            {paso === 2 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
                   padding: '14px 16px', borderRadius: 12,
@@ -410,7 +445,7 @@ export default function SetupWizard({ onCompleto }) {
             )}
 
             {/* ── PASO 3: Apariencia ──────────────────────────── */}
-            {paso === 2 && (
+            {paso === 3 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <Field label="Color principal">
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
@@ -464,7 +499,7 @@ export default function SetupWizard({ onCompleto }) {
             )}
 
             {/* ── PASO 4: Integraciones ───────────────────────── */}
-            {paso === 3 && (
+            {paso === 4 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
                   padding: '12px 14px', borderRadius: 10,
@@ -512,7 +547,7 @@ export default function SetupWizard({ onCompleto }) {
             )}
 
             {/* ── PASO 5: Requisitos de discipulado ───────────── */}
-            {paso === 4 && (
+            {paso === 5 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
                   Estos son los requisitos que verás en el progreso de discipulado de cada persona.
@@ -525,7 +560,7 @@ export default function SetupWizard({ onCompleto }) {
             )}
 
             {/* ── PASO 6: Listo ───────────────────────────────── */}
-            {paso === 5 && (
+            {paso === 6 && (
               <div style={{ textAlign: 'center', padding: '8px 0' }}>
                 <div style={{ fontSize: 64, marginBottom: 16 }}><Icons.Premium /></div>
                 <h3 style={{ color: 'white', fontSize: 20, fontWeight: 800, marginBottom: 10 }}>

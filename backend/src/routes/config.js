@@ -24,7 +24,7 @@ const ALLOWED = [
   'materiales_discipulado',
   'color_primario', 'logo_url', 'modo_oscuro_default',
   'resend_key', 'email_from', 'email_nombre',
-  'setup_completado', 'onboarding_plan', 'onboarding_billing_confirmed',
+  'setup_completado', 'onboarding_plan', 'onboarding_billing_confirmed', 'enfoque_app',
   'sesion_horas', 'max_intentos',
 ]
 

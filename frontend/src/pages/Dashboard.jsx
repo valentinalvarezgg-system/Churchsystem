@@ -10,6 +10,7 @@ import { AnalyticsContenido } from './Analytics.jsx'
 import { hapticTap } from '../lib/native.js'
 import ProfileSummaryCard from '../components/ProfileSummaryCard.jsx'
 import { toast } from '../components/Toast.jsx'
+import { getEnfoque } from '../lib/enfoque.js'
 
 const DASH_I18N = {
   es: {
@@ -293,7 +294,86 @@ export default function Dashboard({ initialTab }) {
           ))}
         </div>
 
-        {tabHub==='resumen' && (<>
+        {tabHub==='resumen' && enfoque === 'SECRETARIA' && (<>
+        {/* HOME SECRETARÍA: qué hacer hoy */}
+        <div className="card" style={{marginBottom:20}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}>
+            <div>
+              <h2 style={{fontSize:18,fontWeight:800,margin:0,fontFamily:'var(--font-title)'}}>Hoy</h2>
+              <p style={{fontSize:13,color:'var(--text-muted)',margin:'4px 0 0'}}>Lo que necesita atención ahora.</p>
+            </div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+              <button className="btn btn-primary btn-sm" onClick={()=>navigate('/personas')}>+ Persona</button>
+              <button className="btn btn-ghost btn-sm" onClick={()=>navigate('/asistencia')}>Tomar asistencia</button>
+            </div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
+            {[
+              { icon:<Icons.AlertTriangle size={18} color="var(--c-danger)"/>, label:'Seguimientos vencidos', val:t.seguimientosVencidos||0, action:'Ver alertas', to:'/alertas', urgent:(t.seguimientosVencidos||0)>0 },
+              { icon:<Icons.Users size={18} color="var(--c-warning)"/>, label:'Visitantes sin consolidar', val:t.visitantesSinConsolidar||0, action:'Ver personas', to:'/personas?filtro=visitantes', urgent:(t.visitantesSinConsolidar||0)>0 },
+              { icon:<Icons.UserPlus size={18} color="var(--primary)"/>, label:'Nuevas este mes', val:t.nuevosMes||0, action:'Ver personas', to:'/personas' },
+              { icon:<Icons.Heart size={18} color="var(--c-purple)"/>, label:'Sin seguimiento', val:t.sinSeguimiento||0, action:'Ver alertas', to:'/alertas', urgent:(t.sinSeguimiento||0)>0 },
+            ].map(item => (
+              <button key={item.label} onClick={()=>navigate(item.to)} style={{textAlign:'left',padding:'14px 14px',borderRadius:'var(--r)',border:`1px solid ${item.urgent?'var(--c-danger-brd)':'var(--border)'}`,background:item.urgent?'var(--c-danger-bg)':'var(--bg)',cursor:'pointer'}}>
+                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>{item.icon}<span style={{fontSize:12,color:'var(--text-2)',fontWeight:600}}>{item.label}</span></div>
+                <div style={{fontSize:26,fontWeight:800,color:item.urgent?'var(--c-danger)':'var(--text)',lineHeight:1}}>{item.val}</div>
+                <div style={{fontSize:12,color:'var(--primary)',marginTop:8,fontWeight:600}}>{item.action} →</div>
+              </button>
+            ))}
+          </div>
+          {cumpleanos.length > 0 && (
+            <div style={{marginTop:14,padding:'12px 14px',borderRadius:'var(--r)',background:'var(--bg)',border:'1px solid var(--border)'}}>
+              <div style={{fontSize:12,fontWeight:700,color:'var(--text-2)',marginBottom:8,display:'flex',alignItems:'center',gap:6}}><Icons.Birthday size={14} color="var(--c-warning)"/>Cumpleaños próximos (30 días)</div>
+              <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+                {cumpleanos.slice(0,6).map(p=>(
+                  <button key={p.id} onClick={()=>navigate(`/personas/${p.id}`)} style={{padding:'6px 10px',borderRadius:999,border:'1px solid var(--border)',background:'var(--surface)',cursor:'pointer',fontSize:12,color:'var(--text)'}}>
+                    {p.nombre} {p.apellido} · {p.dias===0?'hoy':`en ${p.dias} d`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        </>)}
+
+        {tabHub==='resumen' && enfoque === 'PASTOR' && (<>
+        <div className="card" style={{marginBottom:20}}>
+          <div style={{marginBottom:14}}>
+            <h2 style={{fontSize:18,fontWeight:800,margin:0,fontFamily:'var(--font-title)'}}>Resumen pastoral</h2>
+            <p style={{fontSize:13,color:'var(--text-muted)',margin:'4px 0 0'}}>Panorama y personas que necesitan cuidado.</p>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:14}}>
+            {[
+              {label:'Nuevas este mes', val:t.nuevosMes||0, to:'/personas'},
+              {label:'Asistencia promedio', val:`${t.pctAsistencia||0}%`, to:'/asistencia'},
+              {label:'Para cuidar', val:(t.seguimientosVencidos||0)+(t.visitantesSinConsolidar||0), to:'/alertas', danger:((t.seguimientosVencidos||0)+(t.visitantesSinConsolidar||0))>0},
+              {label:'Seguimientos pendientes', val:t.sinSeguimiento||0, to:'/alertas'},
+            ].map(s=>(
+              <button key={s.label} onClick={()=>navigate(s.to)} style={{textAlign:'left',padding:'14px',borderRadius:'var(--r)',border:'1px solid var(--border)',background:'var(--bg)',cursor:'pointer'}}>
+                <div style={{fontSize:12,color:'var(--text-2)',fontWeight:600,marginBottom:6}}>{s.label}</div>
+                <div style={{fontSize:28,fontWeight:800,color:s.danger?'var(--c-danger)':'var(--text)',lineHeight:1}}>{s.val}</div>
+              </button>
+            ))}
+          </div>
+          {(proximosContactos||[]).length>0 && (
+            <div>
+              <div style={{fontSize:12,fontWeight:700,color:'var(--text-2)',marginBottom:8}}>Personas para contactar</div>
+              <div style={{display:'flex',flexDirection:'column',gap:6}}>
+                {(proximosContactos||[]).slice(0,6).map((c,i)=>(
+                  <button key={i} onClick={()=>navigate('/consolidacion')} style={{display:'flex',justifyContent:'space-between',gap:10,padding:'10px 12px',borderRadius:8,border:'1px solid var(--border)',background:'var(--surface)',cursor:'pointer',textAlign:'left'}}>
+                    <span style={{fontSize:13,fontWeight:600,color:'var(--text)'}}>{c.nombre} {c.apellido}</span>
+                    <span style={{fontSize:12,color:'var(--text-muted)'}}>{c.proximoContacto||''}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        </>)}
+
+        {tabHub==='resumen' && enfoque === 'LIDER' && <MiAreaHome navigate={navigate} />}
+
+        {tabHub==='resumen' && enfoque !== 'SECRETARIA' && enfoque !== 'PASTOR' && enfoque !== 'LIDER' && (<>
         <div className="dashboard-welcome" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:24, flexWrap:'wrap', gap:12 }}>
           <div>
             <h1 style={{ fontSize:28, fontWeight:800, letterSpacing:'-0.6px', margin:'0 0 4px', fontFamily:'var(--font-title)' }}>
@@ -593,6 +673,49 @@ export default function Dashboard({ initialTab }) {
 
         {tabHub==='analytics' && tieneModulo('analytics') && <AnalyticsContenido />}
       </main>
+    </div>
+  )
+}
+
+function MiAreaHome({ navigate }) {
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    let alive = true
+    apiFetch('/stats/mi-area').then(d => { if (alive) setData(d) }).catch(() => {}).finally(() => { if (alive) setLoading(false) })
+    return () => { alive = false }
+  }, [])
+  if (loading) return <div className="card"><p style={{color:'var(--text-muted)',margin:0}}>Cargando tu área…</p></div>
+  const grupo = data?.grupo
+  if (!grupo) return (
+    <div className="card" style={{marginBottom:20}}>
+      <h2 style={{fontSize:18,fontWeight:800,margin:'0 0 6px',fontFamily:'var(--font-title)'}}>Mi área</h2>
+      <p style={{fontSize:13,color:'var(--text-muted)',margin:0}}>Todavía no tenés un grupo o ministerio asignado. Pedile a un administrador que te asigne como líder de un grupo.</p>
+    </div>
+  )
+  const miembros = data?.miembros || []
+  return (
+    <div className="card" style={{marginBottom:20}}>
+      <div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:14}}>
+        <div>
+          <div style={{fontSize:12,color:'var(--text-muted)',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em'}}>Mi área</div>
+          <h2 style={{fontSize:20,fontWeight:800,margin:'4px 0 0',fontFamily:'var(--font-title)'}}>{grupo.nombre}</h2>
+          <p style={{fontSize:13,color:'var(--text-muted)',margin:'4px 0 0'}}>{miembros.length} personas{grupo.cultoDia ? ` · ${grupo.cultoDia}` : ''}</p>
+        </div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <button className="btn btn-primary btn-sm" onClick={()=>navigate('/asistencia')}>Tomar asistencia</button>
+          <button className="btn btn-ghost btn-sm" onClick={()=>navigate('/mensajes')}>Mensaje</button>
+        </div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:8}}>
+        {miembros.slice(0,12).map(p => (
+          <div key={p.id} style={{display:'flex',justifyContent:'space-between',gap:8,padding:'10px 12px',borderRadius:8,border:'1px solid var(--border)',background:'var(--bg)'}}>
+            <span style={{fontSize:13,fontWeight:600,color:'var(--text)'}}>{p.nombre} {p.apellido}</span>
+            <span style={{fontSize:11,color:'var(--text-muted)'}}>{p.estado||''}</span>
+          </div>
+        ))}
+        {miembros.length===0 && <p style={{fontSize:13,color:'var(--text-muted)',margin:0}}>Este grupo todavía no tiene miembros cargados.</p>}
+      </div>
     </div>
   )
 }

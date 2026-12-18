@@ -11,6 +11,7 @@ import { CONTACT_CHANNELS, EMAILS } from '../utils/legal.js'
 import { APP_VERSION } from '../version.js'
 import { makeI18n } from '../lib/i18n.js'
 import { EditorMateriales, MATERIALES_DEFAULT, materialesDesdeConfig } from './Discipulado.jsx'
+import { ENFOQUES, ENFOQUE_LABELS, getEnfoque, setEnfoque } from '../lib/enfoque.js'
 
 const I18N = {
   es: {
@@ -1221,8 +1222,10 @@ export default function Configuracion() {
       if (!lista.length) { setMsg({ type: 'error', text: t('requisitoRequerido') }); setSaving(false); return }
       payload.materiales_discipulado = JSON.stringify(lista)
     }
+    if (sec === 'general') payload.enfoque_app = enfoque
     try {
       await apiFetch('/config', { method: 'PUT', body: JSON.stringify(payload) })
+      if (sec === 'general') setEnfoque(enfoque)
       setMsg({ type: 'success', text: t('guardado') })
       const c = await apiFetch('/config').catch(() => config)
       setConfig(c || config)
@@ -1368,7 +1371,24 @@ export default function Configuracion() {
               {msg && <div className={`alert alert-${msg.type}`} style={{marginBottom:20}}>{msg.text}</div>}
 
               {/* GENERAL */}
-              {sec==='general' && (
+              {sec==='general' && (<>
+                <div className="form-group" style={{marginBottom:20}}>
+                  <label>Tu rol en la app</label>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:8,marginTop:6}}>
+                    {ENFOQUES.map(key => {
+                      const selected = enfoque === key
+                      return (
+                        <button key={key} type="button" onClick={()=>setEnfoqueState(key)} style={{
+                          textAlign:'left',padding:'10px 12px',borderRadius:10,cursor:'pointer',
+                          background:selected?'var(--primary-soft)':'var(--bg)',
+                          border:`1px solid ${selected?'var(--primary)':'var(--border)'}`,
+                          color:'var(--text)',fontSize:13,fontWeight:selected?700:500
+                        }}>{ENFOQUE_LABELS[key]}</button>
+                      )
+                    })}
+                  </div>
+                  <p style={{fontSize:12,color:'var(--text-muted)',marginTop:8}}>Cambia qué ves primero al entrar. El resto sigue en “Más”.</p>
+                </div>
                 <div className="form-grid">
                   <div className="form-group full"><label>{t('nombreIglesia')}</label><input name="nombre_iglesia" className="form-input" value={form.nombre_iglesia} onChange={e=>f('nombre_iglesia',e.target.value)} placeholder={t('placeholderIglesia')}/></div>
                   <div className="form-group full"><label>{t('direccion')}</label><input name="direccion" className="form-input" value={form.direccion} onChange={e=>f('direccion',e.target.value)}/></div>
@@ -1377,7 +1397,7 @@ export default function Configuracion() {
                   <div className="form-group"><label>{t('pastorPrincipal')}</label><input name="pastor_nombre" className="form-input" value={form.pastor_nombre} onChange={e=>f('pastor_nombre',e.target.value)} placeholder={t('placeholderPastor')}/></div>
                   <div className="form-group"><label>{t('sitioWeb')}</label><input name="sitio_web" className="form-input" value={form.sitio_web} onChange={e=>f('sitio_web',e.target.value)} placeholder={t('placeholderSitioWeb')}/></div>
                 </div>
-              )}
+              </>)}
 
               {/* CULTOS */}
               {sec==='cultos' && <>

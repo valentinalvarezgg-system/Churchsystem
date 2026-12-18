@@ -10,13 +10,20 @@ import Icons from './Icons.jsx'
 import { Check, Moon, Sun } from 'lucide-react'
 import { resolveAccessTier } from '../lib/commercialPlans.js'
 import { usePlan } from '../hooks/usePlan.js'
+import { getEnfoque } from '../lib/enfoque.js'
 
-const BOTTOM_LINKS_BY_ROLE = {
+const BOTTOM_LINKS_BY_ENFOQUE = {
   LIDER: [
     { to: '/', icon: 'Dashboard', key: 'home', exact: true },
-    { to: '/personas', icon: 'Users', key: 'people', exact: false },
-    { to: '/grupos', icon: 'Groups', key: 'groups', exact: false },
+    { to: '/asistencia', icon: 'Attendance', key: 'attendance', exact: false },
     { to: '/mensajes', icon: 'Messages', key: 'messages', exact: false },
+    { to: '/menu', icon: 'Settings', key: 'menu', exact: false, isMenu: true },
+  ],
+  PASTOR: [
+    { to: '/', icon: 'Dashboard', key: 'home', exact: true },
+    { to: '/personas', icon: 'Users', key: 'people', exact: false },
+    { to: '/alertas', icon: 'Comunicados', key: 'alerts', exact: false },
+    { to: '/reportes', icon: 'Reports', key: 'reports', exact: false },
     { to: '/menu', icon: 'Settings', key: 'menu', exact: false, isMenu: true },
   ],
   DEFAULT: [
@@ -28,11 +35,17 @@ const BOTTOM_LINKS_BY_ROLE = {
   ],
 }
 
-const RAIL_LINKS_BY_ROLE = {
+const RAIL_LINKS_BY_ENFOQUE = {
   LIDER: [
     { to: '/', icon: <Icons.Dashboard />, exact: true },
+    { to: '/asistencia', icon: <Icons.Attendance />, exact: false },
+    { to: '/mensajes', icon: <Icons.Messages />, exact: false },
+  ],
+  PASTOR: [
+    { to: '/', icon: <Icons.Dashboard />, exact: true },
     { to: '/personas', icon: <Icons.Users />, exact: false },
-    { to: '/grupos', icon: <Icons.Groups />, exact: false },
+    { to: '/alertas', icon: <Icons.Comunicados />, exact: false, badgeKey: 'alerts' },
+    { to: '/reportes', icon: <Icons.Reports />, exact: false },
     { to: '/mensajes', icon: <Icons.Messages />, exact: false },
   ],
   DEFAULT: [
@@ -318,9 +331,10 @@ export default function Menu() {
   const isMax = planKey === 'MAX' || rol === 'PASTOR_GENERAL' || rol === 'GODMODE'
   const navTier = isMax ? 'MAX' : planKey === 'PRO' ? 'PRO' : 'STARTER'
   const initials = (user?.nombre || user?.email || '?').slice(0,1).toUpperCase()
-  const isLider = navTier === 'STARTER'
-  const bottomLinks = isLider ? BOTTOM_LINKS_BY_ROLE.LIDER : BOTTOM_LINKS_BY_ROLE.DEFAULT
-  const railLinks = isLider ? RAIL_LINKS_BY_ROLE.LIDER : RAIL_LINKS_BY_ROLE.DEFAULT
+  const enfoque = getEnfoque(user)
+  const navKey = enfoque === 'LIDER' ? 'LIDER' : enfoque === 'PASTOR' ? 'PASTOR' : 'DEFAULT'
+  const bottomLinks = BOTTOM_LINKS_BY_ENFOQUE[navKey] || BOTTOM_LINKS_BY_ENFOQUE.DEFAULT
+  const railLinks = RAIL_LINKS_BY_ENFOQUE[navKey] || RAIL_LINKS_BY_ENFOQUE.DEFAULT
   const isSectionExpanded = section => expandedSections[section.titleKey]
     ?? section.links.some(link => location.pathname === link.to || location.pathname.startsWith(`${link.to}/`))
 

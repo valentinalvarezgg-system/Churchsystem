@@ -15,26 +15,27 @@
 
 ---
 
-## 2. Palette “Bosco” (rebrand 2026-12-15)
+## 2. Palette “Bosco” (rebrand 2026-12-15) y “Modern Neutral Luxury” (default)
 
-Palette principale, usata come default per nuovi utenti.
+Paletas principales. **Modern Neutral Luxury** es el default para nuevos usuarios.
 
-| Token | Light | Dark |
-|-------|-------|------|
-| `--primary` | `#3E5A3F` | `#B5CC7A` |
-| `--primary-hover` | `#2F4A34` | `#C9DE9B` |
-| `--primary-soft` | `#E4EAD3` | `#24382D` |
-| `--primary-dark` | `#527A4D` | `#8FB573` |
-| `--primary-fill` | `#3E5A3F` | `#3E5A3F` |
-| `--primary-glow` | `rgba(62,90,63,0.2)` | `rgba(181,204,122,0.25)` |
-| `--gradient` | `linear-gradient(135deg, #527A4D 0%, #3E5A3F 100%)` | same |
-| `--pop` (nuovi/attività) | `#9A6B14` (oro) | `#E8B54D` (giallo chiaro) |
-| `--sidebar-bg` | `#E9EDE0` | `#0C1A13` |
-| `--bg` | `#F2F3EA` | `#0F1F17` |
-| `--surface` | `#F7F8F0` | `#1E3A2E` |
+| Token | Light (Modern Neutral) | Dark (Modern Neutral) |
+|-------|------------------------|----------------------|
+| `--primary` | `#374151` | `#D1D5DB` |
+| `--primary-hover` | `#111827` | `#F9FAFB` |
+| `--primary-soft` | `#E5E7EB` | `#24382D` |
+| `--primary-fill` | `#374151` | `#374151` |
+| `--primary-glow` | `rgba(55,65,81,0.2)` | `rgba(209,213,219,0.25)` |
+| `--gradient` | `linear-gradient(135deg, #374151, #111827)` | same |
+| `--pop` (nuovi/attività) | `#EF4444` (rosso) | `#DC2626` (rosso chiaro) |
+| `--sidebar-bg` | `#E5E7EB` | `#0C1A13` |
+| `--bg` | `#F9FAFB` | `#0F1F17` |
+| `--surface` | `#FFFFFF` | `#1E3A2E` |
 | `--surface-raised` | `#FFFFFF` | `#24382D` |
-| `--text` | `#1E3A2E` | `#E9EDDC` |
-| `--text-muted` | `#5F705F` | `#A9B8A4` |
+| `--text` | `#111827` | `#E9EDDC` |
+| `--text-muted` | `#6B7280` | `#A9B8A4` |
+
+**Palette secundarie disponibili:** Glacier Blue, Cherry Cola, Tropical Aqua, Ruby Red, Desert Sand, Peach Sorbet. Attive via `data-palette` su `<html>` (vedi `Menu.jsx` PalettePicker). Ogni palette ha token `--p1`–`--p6` (da più scuro a più chiaro) più accent `--pa/--pa-light, --pf-fill, --pop (notifiche nuovi/attività)`.
 
 ---
 
@@ -282,7 +283,7 @@ Due elementi usano effetto glass (blur + saturate) come *accent*, non come tratt
 
 ## 11. Coerenza con le Altre Pagine
 
-- **Login/Registro**: palette bespo, card con blur.
+- **Login/Registro**: palette Modern Neutral Luxury (default), card con blur.
 - **Landing**: CSS inline + variabili.
 - **Check-in pubblico**: massima semplicità UI, nessuno sidebar.
 

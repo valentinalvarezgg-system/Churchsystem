@@ -185,11 +185,11 @@ export default function App() {
           <Route path="/ministerios"       element={<ProtectedRoute roles={APP_ROLES}   element={<Ministerios />} />} />
           <Route path="/ministerios/:id"   element={<ProtectedRoute roles={APP_ROLES}   element={<MinisterioDetalle />} />} />
 
-          <Route path="/asistencia"    element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="asistencia"><Asistencia /></UpgradeGate>} />} />
+          <Route path="/asistencia"    element={<ProtectedRoute roles={APP_ROLES}          element={<UpgradeGate modulo="asistencia"><Asistencia /></UpgradeGate>} />} />
           <Route path="/calendario"    element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="calendario"><Calendario /></UpgradeGate>} />} />
           <Route path="/eventos"       element={<Navigate to="/calendario?vista=lista" replace />} />
           <Route path="/app/eventos"   element={<Navigate to="/calendario?vista=lista" replace />} />
-          <Route path="/mensajes"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="mensajes"><Mensajes /></UpgradeGate>} />} />
+          <Route path="/mensajes"      element={<ProtectedRoute roles={APP_ROLES}          element={<UpgradeGate modulo="mensajes"><Mensajes /></UpgradeGate>} />} />
           <Route path="/alertas"       element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="alertas"><Alertas /></UpgradeGate>} />} />
           <Route path="/reportes"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="reportes"><Reportes /></UpgradeGate>} />} />
           <Route path="/discipulado"   element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
