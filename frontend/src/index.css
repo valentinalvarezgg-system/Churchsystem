@@ -596,7 +596,7 @@ body::after {
 .btn-primary:hover {
   opacity: 0.92;
   transform: translateY(-1px);
-  box-shadow: 0 8px 28px rgba(62,90,63,0.35);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary-fill) 35%, transparent);
 }
 .btn-ghost {
   background: transparent;
@@ -1010,7 +1010,7 @@ tbody tr:last-child td { border-bottom: none; }
   color: var(--primary);
 }
 .bottom-nav-item.active .nav-icon {
-  filter: drop-shadow(0 0 6px rgba(62,90,63,0.45));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary) 45%, transparent));
 }
 .bottom-nav-item:active { transform: scale(0.9); }
 .bottom-nav-badge {
@@ -1358,7 +1358,7 @@ tbody tr:last-child td { border-bottom: none; }
     position: relative;
     transition: background .12s;
   }
-  .landscape-rail-item.active  { background: rgba(139,124,255,.16); color: var(--primary); }
+  .landscape-rail-item.active  { background: var(--nav-active-bg); color: var(--nav-active-icon); }
   .landscape-rail-item:active  { background: rgba(255,255,255,.1); }
   .landscape-rail-badge {
     position: absolute; top: 2px; right: 5px;

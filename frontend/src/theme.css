@@ -821,24 +821,25 @@ table,
 :root[data-palette="ruby"]:not([data-theme="dark"]),
 :root[data-palette="desert"]:not([data-theme="dark"]),
 :root[data-palette="peach"]:not([data-theme="dark"]) {
-  --primary: var(--pa); --primary-hover: var(--pah); --primary-dark: var(--pa);
-  --primary-fill: var(--pf); --primary-soft: color-mix(in srgb, var(--p5) 55%, var(--p6));
-  --primary-glow: color-mix(in srgb, var(--pa) 22%, transparent);
-  --gradient: linear-gradient(135deg, var(--pf), var(--pah));
-  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pa) 28%, transparent);
-  --sidebar-bg: var(--p5); --sidebar-border: color-mix(in srgb, var(--pa) 22%, var(--p6));
-  --bg: var(--p6); --bg-2: color-mix(in srgb, var(--p5) 45%, var(--p6));
-  --surface: color-mix(in srgb, #fff 82%, var(--p6)); --surface-raised: #fff;
-  --border: color-mix(in srgb, var(--pa) 20%, var(--p6));
-  --border-med: color-mix(in srgb, var(--pa) 34%, var(--p6));
-  --border-strong: color-mix(in srgb, var(--pa) 65%, var(--p6));
-  --text: var(--p1); --text-2: color-mix(in srgb, var(--p1) 78%, var(--pa));
-  --text-muted: color-mix(in srgb, var(--p1) 58%, var(--p6));
-  --text-faint: color-mix(in srgb, var(--p1) 38%, var(--p6));
-  --c-purple: var(--pa); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pa) 25%, transparent);
-  --c-info: var(--pa); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pa) 25%, transparent);
-  --nav-active-bg: var(--primary-soft); --nav-active-text: var(--pah); --nav-active-icon: var(--pa);
-  --nav-hover-bg: color-mix(in srgb, var(--p5) 35%, var(--p6));
+  --primary: color-mix(in srgb, var(--pa) 72%, var(--p1));
+  --primary-hover: var(--pah); --primary-dark: color-mix(in srgb, var(--pa) 72%, var(--p1));
+  --primary-fill: color-mix(in srgb, var(--pf) 88%, var(--p1)); --primary-soft: color-mix(in srgb, var(--p5) 30%, var(--p6));
+  --primary-glow: color-mix(in srgb, var(--pa) 18%, transparent);
+  --gradient: linear-gradient(135deg, color-mix(in srgb, var(--pf) 88%, var(--p1)), var(--pah));
+  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pa) 22%, transparent);
+  --sidebar-bg: color-mix(in srgb, var(--p5) 24%, var(--p6)); --sidebar-border: color-mix(in srgb, var(--pa) 16%, var(--p6));
+  --bg: var(--p6); --bg-2: color-mix(in srgb, var(--p5) 20%, var(--p6));
+  --surface: color-mix(in srgb, #fff 88%, var(--p6)); --surface-raised: #fff;
+  --border: color-mix(in srgb, var(--pa) 18%, var(--p6));
+  --border-med: color-mix(in srgb, var(--pa) 30%, var(--p6));
+  --border-strong: color-mix(in srgb, var(--pa) 52%, var(--p6));
+  --text: var(--p1); --text-2: color-mix(in srgb, var(--p1) 88%, var(--pa));
+  --text-muted: color-mix(in srgb, var(--p1) 80%, var(--p6));
+  --text-faint: color-mix(in srgb, var(--p1) 72%, var(--p6));
+  --c-purple: color-mix(in srgb, var(--pa) 72%, var(--p1)); --c-purple-bg: var(--primary-soft); --c-purple-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --c-info: color-mix(in srgb, var(--pa) 72%, var(--p1)); --c-info-bg: var(--primary-soft); --c-info-brd: color-mix(in srgb, var(--pa) 25%, transparent);
+  --nav-active-bg: color-mix(in srgb, var(--pa) 13%, var(--p6)); --nav-active-text: color-mix(in srgb, var(--pah) 88%, var(--p1)); --nav-active-icon: var(--primary);
+  --nav-hover-bg: color-mix(in srgb, var(--pa) 7%, var(--p6));
 }
 
 /* Dark mode tokens per palette */

@@ -4,6 +4,22 @@
 
 ---
 
+## Modo light suavizado + contraste de textos en paletas — 2026-12-20
+
+**Estado actual:** en modo claro (todas las paletas con remapeo; Palette Verde/Bosco ya era suave) los fondos de sidebar y tintes se mezclan con `--p6` en vez de usar `--p5` puro: sidebar 24%, `primary-soft` 30%, `bg-2` 20%, `surface` 88% blanco. Textos más oscuros y legibles: `--primary` = `pa` 72% + `p1`, `--primary-fill`/gradiente = `pf` 88% + `p1`, `--text-muted` = `p1` 80% + `p6`, `--text-faint` = `p1` 72% + `p6`, `--nav-active-bg` 13% `pa` + `p6`, `--nav-hover-bg` 7%. Contrastes verificados por cálculo WCAG para las 9 paletas: texto/fondo ≥ 8.7, texto atenuado sobre sidebar ≥ 4.9, primary sobre surface ≥ 5.7, primary sobre primary-soft ≥ 4.6, texto activo sobre nav ≥ 6.1, blanco sobre fill ≥ 5.0.
+
+### Cambios aplicados
+- `theme.css`: bloque light compartido de las 9 paletas con las mezclas nuevas (dark intacto).
+- `index.css`: sombra hover de `.btn-primary` y drop-shadow de `.bottom-nav-item.active` con `--primary-fill`/`--primary` (eran verde Bosco); activo de `.landscape-rail-item` con `--nav-active-bg`/`--nav-active-icon` (era violeta fijo).
+- `styles/device-mobile.css`: header landscape usaba `--sidebar-bg` con texto blanco fijo; ahora surface/y `--text`/`--border` como el header portrait, legible en claro.
+- `sw.js` → `v124`.
+
+### Verificación
+- `pnpm build` OK (`index-D4F5kwde.js`). Deploy a `~/.local/church-system/frontend/dist` (respaldo `dist.bak-v123`).
+- Producción: `data-palette="viola"`, `index-D4F5kwde.js`, CSS `index-BZp2zs9m.css` con las mezclas nuevas, SW v124.
+
+---
+
 ## Paletas de palette_colori.txt + selector en lista con degradado y nombres — 2026-12-20
 
 **Estado actual:** la app suma las 9 paletas del archivo `palette_colori.txt` manteniendo Viola (marca) como default y primera opción de la lista. Nuevas: Modern Neutral Luxury (`neutral`), Champagne Gold (`champagne`), Ruby Red (`ruby`); Palette Verde (`bosco`) actualiza sus hex en el swatch; Cherry Cola, Glacier Blue, Tropical Aqua, Desert Sand y Peach Sorbet ya coincidían con el archivo. Total: 10 paletas. El selector (círculo multicolor junto a sol/luna) ahora abre una lista vertical con barra de degradado de los 6 colores y el nombre de cada paleta; el círculo del botón usa los 6 colores en conic-gradient.

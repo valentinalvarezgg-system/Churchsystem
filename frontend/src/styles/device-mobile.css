@@ -228,8 +228,8 @@
   padding-left:   max(10px, var(--safe-left,  0px)) !important;
   padding-right:  10px !important;
   align-items:    center !important;
-  background:     var(--sidebar-bg) !important;
-  border-bottom:  1px solid rgba(255,255,255,.07) !important;
+  background:     color-mix(in srgb, var(--surface) 92%, transparent) !important;
+  border-bottom:  1px solid var(--border) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -238,7 +238,7 @@
   flex:         1;
   font-size:    13px !important;
   font-weight:  700;
-  color:        white !important;
+  color:        var(--text) !important;
   min-width:    0;
   white-space:  nowrap;
   overflow:     hidden;
@@ -252,6 +252,9 @@
   width:         30px !important;
   height:        30px !important;
   font-size:     14px !important;
+  background:    var(--bg) !important;
+  border:        1px solid var(--border) !important;
+  color:         var(--text-2) !important;
 }
 
 /* Sin bottom-nav en landscape */
