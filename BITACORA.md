@@ -4,6 +4,23 @@
 
 ---
 
+## GitHub Actions actualizadas a runtime Node 24 — 2026-12-20
+
+**Estado actual:** los workflows de GitHub Actions ya no usan acciones basadas en Node.js 20 (que GitHub marcaba como deprecadas y forzaba a Node 24). Se actualizaron a las versiones actuales que corren nativamente sobre Node 24 y se eliminó `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` de `deploy.yml`, que ya no hace falta. También se unificó `node-version` a 24 en los workflows de release Desktop y Android (antes 20 y 22).
+
+### Cambios aplicados
+- `.github/workflows/deploy.yml`: `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`; sin `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`.
+- `.github/workflows/desktop-release.yml`: `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `softprops/action-gh-release@v3`; `node-version: 24`.
+- `.github/workflows/android-release.yml`: `actions/checkout@v7`, `actions/setup-java@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`; `node-version: 24`.
+- `.github/workflows/db-backup.yml`: `actions/upload-artifact@v7`.
+- `.github/workflows/deploy-fly.yml`: `actions/checkout@v7`.
+
+### Verificación
+- Sintaxis YAML validada en los 5 workflows; `actions/checkout@v7.0.1`, `setup-node@v7.2.0`, `upload-artifact@v7.0.2`, `setup-java@v6.3.0`, `pnpm/action-setup@v6.1.1` y `action-gh-release@v3.1.0` declaran `using: node24`.
+- El fallo de `Check backend` (tests con Postgres efímero) es previo a este cambio y no se tocó en esta entrada.
+
+---
+
 ## Foto de perfil de usuario con hover lápiz + blur — 2026-12-20
 
 **Estado actual:** en la tarjeta personal de `/mi-perfil` (nombre + rol) el círculo con la inicial ahora es un botón de 72px que abre el selector de imagen. Al pasar el mouse (o con foco de teclado) aparece un overlay con blur de 3px, tinte oscuro al 46% y un icono de lápiz; en táctil se muestra un badge de lápiz siempre visible. La imagen se recorta a cuadrado 400x400 JPEG en el cliente (máx. 4 MB) y se sube a `POST /mi-perfil/foto`; la URL incluye `?v=<timestamp>` para evitar caché. Si el usuario tiene foto, también se muestra en el avatar de la barra lateral (`.sidebar-user-avatar`), que antes solo mostraba la inicial.

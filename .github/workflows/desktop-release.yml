@@ -15,16 +15,16 @@ jobs:
   desktop:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Activar pnpm 9 (corepack)
         run: |
           corepack enable
           corepack prepare pnpm@9.15.5 --activate
           pnpm --version
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Instalar dependencias y compilar frontend
         run: |
@@ -56,14 +56,14 @@ jobs:
           (cd .desktop-stage/payload/windows && zip -qr "$GITHUB_WORKSPACE/artifacts/Church-System-Trial-Windows-x64.zip" Church-System-Trial -x "*.DS_Store")
           cd artifacts && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt && ls -lh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: church-system-desktop
           path: artifacts/
 
       - name: Publicar en la Release del tag
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: artifacts/*
           generate_release_notes: true
