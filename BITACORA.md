@@ -16,6 +16,10 @@
 - `theme.css`: regla `[data-palette="viola"]` con hex de marca.
 - `sw.js`: `CACHE_NAME` → `church-system-v121` (main estaba en v109; lo vivo en v120).
 
+### Reset único de paleta guardada a violeta — 2026-12-20 (mismo día)
+- `main.jsx`: migración una sola vez (`localStorage.palette_violet_default`) que borra `localStorage.palette` previo; así quien había probado Peach/otras paletas vuelve a violeta por defecto. El selector sigue guardando la elección nueva normalmente.
+- `sw.js` → `v122`. Verificado en producción: `index-CpQTNN3M.js`, SW v122.
+
 ### Verificación
 - `pnpm build` OK (`index-CAPRqYT5.js`). Deploy a `~/.local/church-system/frontend/dist` (respaldo `dist.bak-v120`).
 - Producción `https://churchsystem.com.ar/app/`: sirve `data-palette="viola"`, `index-CAPRqYT5.js`, `/sw.js` v121; CSS contiene la regla viola con `#6B5CFF` y el chunk de Login contiene `rgba(139,124,255)`.

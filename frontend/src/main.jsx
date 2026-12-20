@@ -23,8 +23,13 @@ import { isNativeApp, syncNativeChrome } from './lib/native.js'
 import { apiFetch, syncContextFromUser, setAuthToken, setRefreshToken } from './services/api.js'
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
-// Paleta guardada: aplicar antes del primer render (sin flash Bosco).
-{ const p = localStorage.getItem('palette') || 'viola'
+// Paleta guardada: aplicar antes del primer render. Reset único a violeta
+// (2026-12-20): descarta elecciones guardadas antes del nuevo default.
+{ if (!localStorage.getItem('palette_violet_default')) {
+    localStorage.removeItem('palette')
+    localStorage.setItem('palette_violet_default', '1')
+  }
+  const p = localStorage.getItem('palette') || 'viola'
   if (p === 'bosco') document.documentElement.removeAttribute('data-palette')
   else document.documentElement.dataset.palette = p }
 
