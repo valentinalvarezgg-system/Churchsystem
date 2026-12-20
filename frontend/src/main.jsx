@@ -24,7 +24,9 @@ import { apiFetch, syncContextFromUser, setAuthToken, setRefreshToken } from './
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
 // Paleta guardada: aplicar antes del primer render (sin flash Bosco).
-{ const p = localStorage.getItem('palette'); if (p && p !== 'bosco') document.documentElement.dataset.palette = p }
+{ const p = localStorage.getItem('palette') || 'viola'
+  if (p === 'bosco') document.documentElement.removeAttribute('data-palette')
+  else document.documentElement.dataset.palette = p }
 
 // Retorno OAuth nativo: churchsystem://auth?code=<bridge monouso>.
 // Se canjea por la sesión y se guarda igual que el login web.

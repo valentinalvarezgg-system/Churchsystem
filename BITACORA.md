@@ -4,7 +4,24 @@
 
 ---
 
+## Toda la app de vuelta en violeta (paleta por defecto + páginas públicas) — 2026-12-20
 
+**Estado actual:** la app vuelve al violeta de marca (`#6B5CFF` / `#4845D2` / `#8C72FF`), revirtiendo el branding Bosco como default. La paleta `viola` en `theme.css` ahora usa los hex de marca originales (antes `#6D28D9`/`#8B5CF6`, que era otra gama) y su swatch en `Menu.jsx` refleja esos colores. Default sin `localStorage`: `index.html` lleva `data-palette="viola"`, `main.jsx` aplica `'viola'` si no hay preferencia guardada y `Menu.jsx` inicializa en `'viola'`; quien haya elegido explícitamente otra paleta la conserva.
+
+### Cambios aplicados
+- `Login.jsx` y `Registro.jsx`: revertidos a `181b897` (versión violeta pre-Bosco; el diff era solo de color).
+- `CheckIn.jsx`: gradientes, orbes y acentos de vuelta a violeta conservando los fixes funcionales posteriores (`url_publica`).
+- `SetupWizard.jsx`: fondo `#0A0E1A → #0F1E3C` y fallback `#6B5CFF` (se conservan `persistirCompletado` y limpieza de `--primary`).
+- `Grupos.jsx`, `Perfil.jsx`, `index.css`: fallbacks y acentos Bosco (`#527A4D`/`#3E5A3F`/`rgba(82,122,77,…)`/`rgba(181,204,122,…)`) reemplazados por violeta (`#6D4AFF`/`#6B5CFF`/`#4845D2`/`rgba(109,74,255,…)`/`rgba(139,124,255,…)`).
+- `theme.css`: regla `[data-palette="viola"]` con hex de marca.
+- `sw.js`: `CACHE_NAME` → `church-system-v121` (main estaba en v109; lo vivo en v120).
+
+### Verificación
+- `pnpm build` OK (`index-CAPRqYT5.js`). Deploy a `~/.local/church-system/frontend/dist` (respaldo `dist.bak-v120`).
+- Producción `https://churchsystem.com.ar/app/`: sirve `data-palette="viola"`, `index-CAPRqYT5.js`, `/sw.js` v121; CSS contiene la regla viola con `#6B5CFF` y el chunk de Login contiene `rgba(139,124,255)`.
+- Nota: el fix de los puntos grises de `#modulos` en `landing/index.html` sigue solo en producción (se perdió en el reset de `main` a `84940d9`); el repo conserva la landing previa.
+
+---
 
 ## Paletas de color (7) junto al toggle claro/oscuro — 2026-12-17
 

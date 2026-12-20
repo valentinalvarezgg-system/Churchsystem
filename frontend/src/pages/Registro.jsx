@@ -115,16 +115,16 @@ const DEFAULT_PLAN_KEYS = COMMERCIAL_PLAN_ORDER
 
 // ── Estilos base ──────────────────────────────────────────────────────────────
 const c = {
-  bg:     'radial-gradient(circle at 50% -20%, rgba(181,204,122,.18), transparent 36%), radial-gradient(circle at 12% 82%, rgba(82,122,77,.16), transparent 28%), linear-gradient(145deg, #0F1F17 0%, #1E3A2E 58%, #0F1F17 100%)',
-  surf:   'linear-gradient(145deg, rgba(30,58,46,.85), rgba(15,31,23,.88))',
+  bg:     'radial-gradient(circle at 50% -20%, rgba(139,124,255,.22), transparent 36%), radial-gradient(circle at 12% 82%, rgba(59,130,246,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)',
+  surf:   'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))',
   border: 'rgba(255,255,255,.105)',
-  input:  'rgba(12,26,19,.60)',
-  text:   '#E9EDDC',
-  text2:  '#C9D2BC',
-  muted:  '#A9B8A4',
-  pri:    '#B5CC7A',
-  priL:   '#C9DE9B',
-  ok:     '#3ECF9E',
+  input:  'rgba(8,11,20,.56)',
+  text:   '#F9FAFB',
+  text2:  '#D5D9E3',
+  muted:  '#A6AFBF',
+  pri:    '#8B7CFF',
+  priL:   '#A78BFA',
+  ok:     '#22c55e',
 }
 
 const inp = {
@@ -141,7 +141,7 @@ const btnPri = {
   cursor:'pointer', transition:'all .2s', letterSpacing:.3,
 }
 const label = {
-  display:'block', fontSize:11, fontWeight:700, color:'#A9B8A4',
+  display:'block', fontSize:11, fontWeight:700, color:'#94A3B8',
   marginBottom:6, textTransform:'uppercase', letterSpacing:'0.8px',
 }
 
@@ -551,9 +551,9 @@ export default function Registro() {
                       <div key={plan.key}
                         onClick={()=>setPlanSel(plan.key)}
                         style={{
-                          border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(181,204,122,.3)' : c.border}`,
+                          border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(139,124,255,.3)' : c.border}`,
                           borderRadius:16, padding:'20px 16px', cursor:'pointer',
-                          background: sel ? `rgba(181,204,122,.12)` : planIsPopular(plan) ? 'rgba(181,204,122,.05)' : 'rgba(255,255,255,.02)',
+                          background: sel ? `rgba(139,124,255,.12)` : planIsPopular(plan) ? 'rgba(139,124,255,.05)' : 'rgba(255,255,255,.02)',
                           position:'relative', transition:'all .2s',
                         }}>
                         {planIsPopular(plan) && !sel && (
@@ -599,7 +599,7 @@ export default function Registro() {
 
             {/* Info 30 días */}
             <div style={{
-              background: isFreePlan ? 'rgba(82,122,77,.16)' : 'rgba(34,197,94,.08)',
+              background: isFreePlan ? 'rgba(59,130,246,.10)' : 'rgba(34,197,94,.08)',
               border: isFreePlan ? '1px solid rgba(59,130,246,.25)' : '1px solid rgba(34,197,94,.2)',
               borderRadius:12, padding:'12px 16px', marginBottom:24,
               display:'flex', alignItems:'center', gap:10, fontSize:13,
@@ -647,7 +647,7 @@ export default function Registro() {
             {/* Plan badge */}
             <div style={{
               display:'flex', alignItems:'center', justifyContent:'space-between',
-              background:'rgba(181,204,122,.1)', border:'1px solid rgba(181,204,122,.2)',
+              background:'rgba(139,124,255,.1)', border:'1px solid rgba(139,124,255,.2)',
               borderRadius:12, padding:'10px 14px', marginBottom:24,
             }}>
               <div>
@@ -792,8 +792,8 @@ export default function Registro() {
 
               {/* Token iglesia */}
               <div style={{
-                background:'rgba(181,204,122,.06)',
-                border:`1px solid rgba(181,204,122,.15)`,
+                background:'rgba(139,124,255,.06)',
+                border:`1px solid rgba(139,124,255,.15)`,
                 borderRadius:12, padding:'14px 16px',
               }}>
                 <TokenIglesiaInput
@@ -812,7 +812,7 @@ export default function Registro() {
                 display:'flex', gap:12, alignItems:'flex-start',
               }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                  stroke="#3ECF9E" strokeWidth="2" style={{flexShrink:0, marginTop:1}}>
+                  stroke="#22c55e" strokeWidth="2" style={{flexShrink:0, marginTop:1}}>
                   <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
                   <line x1="1" y1="10" x2="23" y2="10"/>
                 </svg>
@@ -891,7 +891,7 @@ export default function Registro() {
           <div style={{textAlign:'center', padding:'12px 0'}}>
             <div style={{
               width:80, height:80, borderRadius:24, margin:'0 auto 24px',
-              background:'linear-gradient(135deg,#3ECF9E,#16a34a)',
+              background:'linear-gradient(135deg,#22c55e,#16a34a)',
               display:'flex', alignItems:'center', justifyContent:'center',
               fontSize:40,
             }}>OK</div>

@@ -155,7 +155,7 @@ const I18N = {
 // Light/dark stays data-theme; palette is data-palette (theme.css remaps tokens).
 const PALETTES = [
   { id: 'bosco',   name: 'Bosco',         colors: ['#527A4D', '#B5CC7A', '#E9EDE0'] },
-  { id: 'viola',   name: 'Violeta',       colors: ['#4C1D95', '#8B5CF6', '#C4B5FD'] },
+  { id: 'viola',   name: 'Violeta',       colors: ['#4845D2', '#6B5CFF', '#8C72FF'] },
   { id: 'cherry',  name: 'Cherry Cola',   colors: ['#540012', '#D4193C', '#FF6B7A'] },
   { id: 'glacier', name: 'Glacier Blue',  colors: ['#0D3E7C', '#1579E6', '#B9DEFF'] },
   { id: 'aqua',    name: 'Tropical Aqua', colors: ['#007E7A', '#00B3A6', '#A6F4EA'] },
@@ -174,7 +174,7 @@ export default function Menu() {
   const { suscrito, suscribir, permiso, soportado } = useNotificaciones()
   const [alertCount, setAlertCount] = useState(0)
   const [dark, setDark]           = useState(() => localStorage.getItem('theme') === 'dark')
-  const [palette, setPalette]     = useState(() => localStorage.getItem('palette') || 'bosco')
+  const [palette, setPalette]     = useState(() => localStorage.getItem('palette') || 'viola')
   const [palOpen, setPalOpen]     = useState(false)
   const [expandedSections, setExpandedSections] = useState({})
   const [ctx, setCtx] = useState(getStoredContext())

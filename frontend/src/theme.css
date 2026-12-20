@@ -802,7 +802,7 @@ table,
    Each palette = 6 hex from the reference photo (--p1 darkest … --p6 lightest)
    + accent picks (--pa primary light, --pf fill light, --pah hover,
    --pad primary dark, --pfd fill dark). Bosco = defaults, no rules needed. ── */
-:root[data-palette="viola"]   { --p1:#1E1B4B; --p2:#4C1D95; --p3:#6D28D9; --p4:#8B5CF6; --p5:#C4B5FD; --p6:#F5F3FF; --pa:#6D28D9; --pf:#6D28D9; --pah:#4C1D95; --pad:#A78BFA; --pfd:#6D28D9; }
+:root[data-palette="viola"]   { --p1:#0B0D18; --p2:#161A2E; --p3:#4845D2; --p4:#6B5CFF; --p5:#8C72FF; --p6:#F2F3FA; --pa:#6B5CFF; --pf:#4845D2; --pah:#4845D2; --pad:#8C72FF; --pfd:#6B5CFF; }
 :root[data-palette="cherry"]  { --p1:#2B010B; --p2:#540012; --p3:#8F001A; --p4:#D4193C; --p5:#FF6B7A; --p6:#FFE7EA; --pa:#8F001A; --pf:#8F001A; --pah:#540012; --pad:#FF6B7A; --pfd:#8F001A; }
 :root[data-palette="glacier"] { --p1:#0A1F44; --p2:#0D3E7C; --p3:#1579E6; --p4:#5BAFF9; --p5:#B9DEFF; --p6:#EAF6FF; --pa:#0D3E7C; --pf:#1579E6; --pah:#0A1F44; --pad:#5BAFF9; --pfd:#1579E6; }
 :root[data-palette="aqua"]    { --p1:#004D4D; --p2:#007E7A; --p3:#00B3A6; --p4:#34DCC7; --p5:#A6F4EA; --p6:#E8FFFB; --pa:#007E7A; --pf:#007E7A; --pah:#004D4D; --pad:#34DCC7; --pfd:#007E7A; }

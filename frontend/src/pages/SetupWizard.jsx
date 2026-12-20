@@ -44,7 +44,7 @@ export default function SetupWizard({ onCompleto }) {
     telefono_iglesia:'',
     email_iglesia:   '',
     sitio_web:       '',
-    color_primario:  getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#3E5A3F',
+    color_primario:  getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#6B5CFF',
     logo_url:        '',
     onboarding_plan: user?.plan || 'FREE',
     onboarding_billing_confirmed: '0',
@@ -186,7 +186,7 @@ export default function SetupWizard({ onCompleto }) {
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 9000,
-      background: 'linear-gradient(135deg, #0C1A13 0%, #122B1C 50%, #0C1A13 100%)',
+      background: 'linear-gradient(135deg, #0A0E1A 0%, #0F1E3C 50%, #0A0E1A 100%)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: 20, fontFamily: '-apple-system, sans-serif',
     }}>

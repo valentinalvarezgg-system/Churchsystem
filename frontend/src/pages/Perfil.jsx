@@ -48,7 +48,7 @@ function Avatar({ nombre, apellido, fotoUrl, size = 56 }) {
   )
   return (
     <div style={{ width:size, height:size, borderRadius:'50%', flexShrink:0,
-      background:'linear-gradient(135deg,#527A4D,#3E5A3F)',
+      background:'linear-gradient(135deg,#6B5CFF,#4845D2)',
       display:'flex', alignItems:'center', justifyContent:'center',
       color:'var(--surface)', fontSize:size*0.35, fontWeight:700 }}>
       {ini}
