@@ -4,6 +4,21 @@
 
 ---
 
+## Paletas de palette_colori.txt + selector en lista con degradado y nombres — 2026-12-20
+
+**Estado actual:** la app suma las 9 paletas del archivo `palette_colori.txt` manteniendo Viola (marca) como default y primera opción de la lista. Nuevas: Modern Neutral Luxury (`neutral`), Champagne Gold (`champagne`), Ruby Red (`ruby`); Palette Verde (`bosco`) actualiza sus hex en el swatch; Cherry Cola, Glacier Blue, Tropical Aqua, Desert Sand y Peach Sorbet ya coincidían con el archivo. Total: 10 paletas. El selector (círculo multicolor junto a sol/luna) ahora abre una lista vertical con barra de degradado de los 6 colores y el nombre de cada paleta; el círculo del botón usa los 6 colores en conic-gradient.
+
+### Cambios aplicados
+- `Menu.jsx`: `PALETTES` con 10 entradas (id, nombre, 6 hex), `paletteBar()` para el degradado y panel con `.palette-item` (nombre + barra) en lugar de swatches circulares.
+- `theme.css`: variables `--p1…--p6` + acentos para `neutral`, `champagne`, `ruby` y reglas light/dark espejo de las existentes; estilos `.palette-panel` (lista 204px, scroll si no entra) y `.palette-item`/`.palette-bar`; `.sidebar-logo .palette-panel { right: -38px }` para que la lista quede dentro de la sidebar (overflow hidden).
+- `sw.js` → `v123`.
+
+### Verificación
+- `pnpm build` OK (`index-Ba98b2o4.js`). Deploy a `~/.local/church-system/frontend/dist` (respaldo `dist.bak-v122`).
+- Producción: `data-palette="viola"`, `index-Ba98b2o4.js`, SW v123; CSS sirve reglas `neutral`/`champagne`/`ruby` y `.palette-item`; el bundle contiene las 10 paletas con sus nombres.
+
+---
+
 ## Toda la app de vuelta en violeta (paleta por defecto + páginas públicas) — 2026-12-20
 
 **Estado actual:** la app vuelve al violeta de marca (`#6B5CFF` / `#4845D2` / `#8C72FF`), revirtiendo el branding Bosco como default. La paleta `viola` en `theme.css` ahora usa los hex de marca originales (antes `#6D28D9`/`#8B5CF6`, que era otra gama) y su swatch en `Menu.jsx` refleja esos colores. Default sin `localStorage`: `index.html` lleva `data-palette="viola"`, `main.jsx` aplica `'viola'` si no hay preferencia guardada y `Menu.jsx` inicializa en `'viola'`; quien haya elegido explícitamente otra paleta la conserva.

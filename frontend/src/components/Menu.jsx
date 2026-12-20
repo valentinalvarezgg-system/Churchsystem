@@ -151,18 +151,22 @@ const I18N = {
   },
 }
 
-// 7 palettes: Bosco (default tokens in index.css) + Viola + 5 reference photos.
+// 10 palettes: Violeta (default) + 9 from palette_colori.txt.
 // Light/dark stays data-theme; palette is data-palette (theme.css remaps tokens).
 const PALETTES = [
-  { id: 'bosco',   name: 'Bosco',         colors: ['#527A4D', '#B5CC7A', '#E9EDE0'] },
-  { id: 'viola',   name: 'Violeta',       colors: ['#4845D2', '#6B5CFF', '#8C72FF'] },
-  { id: 'cherry',  name: 'Cherry Cola',   colors: ['#540012', '#D4193C', '#FF6B7A'] },
-  { id: 'glacier', name: 'Glacier Blue',  colors: ['#0D3E7C', '#1579E6', '#B9DEFF'] },
-  { id: 'aqua',    name: 'Tropical Aqua', colors: ['#007E7A', '#00B3A6', '#A6F4EA'] },
-  { id: 'desert',  name: 'Desert Sand',   colors: ['#6B4426', '#A0673A', '#F4D9B6'] },
-  { id: 'peach',   name: 'Peach Sorbet',  colors: ['#C24D33', '#FF7A59', '#FFD6C2'] },
+  { id: 'viola',    name: 'Violeta',              colors: ['#0B0D18', '#161A2E', '#4845D2', '#6B5CFF', '#8C72FF', '#F2F3FA'] },
+  { id: 'neutral',  name: 'Modern Neutral Luxury', colors: ['#111827', '#374151', '#6B7280', '#D1D5DB', '#E5E7EB', '#F9FAFB'] },
+  { id: 'bosco',    name: 'Palette Verde',         colors: ['#0F1F17', '#1E3A2E', '#3E5A3F', '#6B7F67', '#C7CBB8', '#3D4337'] },
+  { id: 'champagne',name: 'Champagne Gold',        colors: ['#2E1A05', '#5C3311', '#A66B2E', '#D1A450', '#F2D7A4', '#FFF5E1'] },
+  { id: 'cherry',   name: 'Cherry Cola',          colors: ['#2B010B', '#540012', '#8F001A', '#D4193C', '#FF6B7A', '#FFE7EA'] },
+  { id: 'glacier',  name: 'Glacier Blue',         colors: ['#0A1F44', '#0D3E7C', '#1579E6', '#5BAFF9', '#B9DEFF', '#EAF6FF'] },
+  { id: 'aqua',     name: 'Tropical Aqua',        colors: ['#004D4D', '#007E7A', '#00B3A6', '#34DCC7', '#A6F4EA', '#E8FFFB'] },
+  { id: 'ruby',     name: 'Ruby Red',             colors: ['#5B0A14', '#8F0417', '#E11D3A', '#FF4757', '#FFA3AE', '#FFE8EB'] },
+  { id: 'desert',   name: 'Desert Sand',          colors: ['#3E2A1F', '#6B4426', '#A0673A', '#D9A870', '#F4D9B6', '#FFF6E8'] },
+  { id: 'peach',    name: 'Peach Sorbet',         colors: ['#7A2E1E', '#C24D33', '#FF7A59', '#FFA98A', '#FFD6C2', '#FFF4EF'] },
 ]
-const paletteBg = p => `conic-gradient(${p.colors[0]} 0 33%, ${p.colors[1]} 33% 66%, ${p.colors[2]} 66% 100%)`
+const paletteBg = p => `conic-gradient(${p.colors.map((c, i) => `${c} ${i * 100 / p.colors.length}% ${(i + 1) * 100 / p.colors.length}%`).join(', ')})`
+const paletteBar = p => `linear-gradient(90deg, ${p.colors.join(', ')})`
 
 export default function Menu() {
   const navigate   = useNavigate()
@@ -275,7 +279,7 @@ export default function Menu() {
     setExpandedSections(current => ({ ...current, [titleKey]: !currentlyExpanded }))
   }
 
-  // Botón de paleta (círculo multicolor) + panel con las 7 opciones.
+  // Botón de paleta (círculo multicolor) + panel lista con las 10 opciones.
   // Se usa junto al toggle claro/oscuro en header mobile y en la sidebar.
   const palettePicker = btnClass => (
     <span style={{ position: 'relative', display: 'flex', flexShrink: 0 }}>
@@ -286,10 +290,10 @@ export default function Menu() {
       {palOpen && (
         <span className="palette-panel" role="group" aria-label={tt('palette')} style={{ position: 'absolute' }}>
           {PALETTES.map(p => (
-            <button key={p.id} className="palette-swatch" aria-pressed={palette === p.id}
-              title={p.name} aria-label={p.name}
+            <button key={p.id} className="palette-item" aria-pressed={palette === p.id}
               onClick={() => { setPalette(p.id); setPalOpen(false); hapticTap() }}>
-              <span className="palette-circle" style={{ background: paletteBg(p) }} />
+              <span className="palette-bar" style={{ background: paletteBar(p) }} />
+              <span className="palette-name">{p.name}</span>
             </button>
           ))}
         </span>
