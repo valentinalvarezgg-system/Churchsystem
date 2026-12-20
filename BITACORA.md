@@ -4,6 +4,16 @@
 
 ---
 
+## Fix de `Check backend` en CI: strings en italiano en `config.js` — 2026-12-20
+
+**Estado actual:** `Check backend` fallaba desde el cambio que introdujo `backend/src/routes/config.js` con dos mensajes de usuario en italiano (`Scrivi il nome della chiesa (tra 2 e 80 caratteri).` y `Le credenziali di IA e email si configurano solo da GodMode`). El test `config-sync-http.test.js` exige `/entre 2 y 80 caracteres/`, por lo que fallaba `PUT /config valida largo 2–80 antes de escribir`. Se restauraron los mensajes en español (misma redacción que `registro.js`/`setup.js`) y se tradujo un comentario. Sin cambios de lógica.
+
+### Verificación
+- `node --test --test-concurrency=1 backend/tests/*.test.js` contra un Postgres 19 desechable local (initdb en temp dir, puerto 55432, eliminado al terminar): **73/73 tests pasan**. Antes del fix: 72/73, 1 fallo (`Backend tests config-sync-http`).
+- Cambio solo backend; sin build frontend (CI construye desde checkout limpio de todos modos).
+
+---
+
 ## GitHub Actions actualizadas a runtime Node 24 — 2026-12-20
 
 **Estado actual:** los workflows de GitHub Actions ya no usan acciones basadas en Node.js 20 (que GitHub marcaba como deprecadas y forzaba a Node 24). Se actualizaron a las versiones actuales que corren nativamente sobre Node 24 y se eliminó `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` de `deploy.yml`, que ya no hace falta. También se unificó `node-version` a 24 en los workflows de release Desktop y Android (antes 20 y 22).

@@ -308,7 +308,7 @@ router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res)
   if (intentoCred.length) {
     const usr = await pgOne(`SELECT es_superadmin FROM "User" WHERE id=$1 LIMIT 1`, [req.user.id]).catch(() => null)
     const esSup = usr?.es_superadmin === true || usr?.es_superadmin === 1 || usr?.es_superadmin === '1'
-    if (!esSup) return res.status(403).json({ error: 'Le credenziali di IA e email si configurano solo da GodMode' })
+    if (!esSup) return res.status(403).json({ error: 'Las credenciales de IA y email se configuran solo desde GodMode' })
   }
   // Church name: source of truth is Configuracion; Iglesia.nombre is mirror
   // (GodMode and listings read Iglesia.nombre). Empty/spaces: ignore, never overwrite.
@@ -318,14 +318,14 @@ router.put('/', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res)
     if (raw !== '' && raw !== null && raw !== undefined) {
       const trimmed = String(raw).trim()
       if (trimmed.length === 1 || trimmed.length > 80) {
-        return res.status(400).json({ error: 'Scrivi il nome della chiesa (tra 2 e 80 caratteri).' })
+        return res.status(400).json({ error: 'Escribí el nombre de la iglesia (entre 2 y 80 caracteres).' })
       }
       if (trimmed.length >= 2) nombreIglesiaSync = trimmed
     }
   }
   for (const [key, val] of Object.entries(req.body || {})) {
     if (!ALLOWED.includes(key) || val === '' || val === null || val === undefined) continue
-    if (CRED_PLATAFORMA.includes(key) && String(val).includes('••')) continue // placeholder enmascarato: non cambiare
+    if (CRED_PLATAFORMA.includes(key) && String(val).includes('••')) continue // placeholder enmascarado: no cambiar
     if (key === 'nombre_iglesia' && nombreIglesiaSync === null) continue
     const valorGuardar = key === 'nombre_iglesia' ? nombreIglesiaSync : String(val)
     // UPDATE first: don't depend on UNIQUE(iglesiaId,clave) (absent in fresh DBs/CI)
