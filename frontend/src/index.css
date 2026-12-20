@@ -475,7 +475,9 @@ body::after {
   font-size: 13px; font-weight: 700; color: white;
   flex-shrink: 0; text-transform: uppercase;
   font-family: var(--font-title);
+  overflow: hidden; padding: 0;
 }
+.sidebar-user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sidebar-user-info { flex: 1; min-width: 0; }
 .sidebar-user-name {
   font-size: 13px; font-weight: 600;
@@ -668,6 +670,45 @@ tbody tr:last-child td { border-bottom: none; }
 
 /* ── Forms ──────────────────────────────────────────────────── */
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.perfil-avatar-btn {
+  position: relative; width: 72px; height: 72px; padding: 0; margin: 0 auto 12px;
+  border: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
+  background: var(--gradient); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-title); font-size: 28px; font-weight: 800; line-height: 1;
+}
+.perfil-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.perfil-avatar-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--p1) 46%, transparent);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  color: #fff; opacity: 0; transition: opacity .18s ease;
+}
+.perfil-avatar-btn:hover .perfil-avatar-overlay,
+.perfil-avatar-btn:focus-visible .perfil-avatar-overlay,
+.perfil-avatar-btn:disabled .perfil-avatar-overlay { opacity: 1; }
+.perfil-avatar-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.perfil-avatar-btn:disabled { cursor: progress; }
+.perfil-avatar-spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.45); border-top-color: #fff;
+  animation: perfil-avatar-spin .7s linear infinite;
+}
+@keyframes perfil-avatar-spin { to { transform: rotate(360deg); } }
+@media (hover: none) {
+  .perfil-avatar-overlay {
+    opacity: 1; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+    align-items: flex-end; justify-content: flex-end; padding: 3px;
+  }
+  .perfil-avatar-overlay svg {
+    width: 13px; height: 13px; padding: 4px; box-sizing: content-box;
+    border-radius: 50%; background: var(--primary-fill); color: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perfil-avatar-overlay { transition: none; }
+  .perfil-avatar-spinner { animation-duration: 2s; }
+}
 .miperfil-grid { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 16px; align-items: start; }
 @media (max-width: 900px) { .miperfil-grid { grid-template-columns: 1fr; } }
 .form-group { display: flex; flex-direction: column; gap: 6px; }

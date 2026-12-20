@@ -4,6 +4,26 @@
 
 ---
 
+## Foto de perfil de usuario con hover lápiz + blur — 2026-12-20
+
+**Estado actual:** en la tarjeta personal de `/mi-perfil` (nombre + rol) el círculo con la inicial ahora es un botón de 72px que abre el selector de imagen. Al pasar el mouse (o con foco de teclado) aparece un overlay con blur de 3px, tinte oscuro al 46% y un icono de lápiz; en táctil se muestra un badge de lápiz siempre visible. La imagen se recorta a cuadrado 400x400 JPEG en el cliente (máx. 4 MB) y se sube a `POST /mi-perfil/foto`; la URL incluye `?v=<timestamp>` para evitar caché. Si el usuario tiene foto, también se muestra en el avatar de la barra lateral (`.sidebar-user-avatar`), que antes solo mostraba la inicial.
+
+### Cambios aplicados
+- `backend/src/routes/perfil_usuario.js`: columna `"User"."fotoUrl"` (ALTER lazy `ensureFotoUrlColumn`), `GET /mi-perfil` la devuelve, `POST /mi-perfil/foto` valida JPEG data-URL/base64 y tamaño, guarda `uploads/fotos/user-<id>.jpg` y actualiza la URL con versión.
+- `backend/src/lib/sessions.js`: `userPayload` incluye `fotoUrl` (login, refresh, `/auth/me`).
+- `frontend/src/pages/MiPerfil.jsx`: botón avatar con input file oculto, recorte/compresión con canvas, spinner mientras sube, toast de éxito/error y actualización de `localStorage.user` + estado.
+- `frontend/src/components/Menu.jsx`: avatar lateral muestra la foto si existe (si no, inicial).
+- `frontend/src/index.css`: estilos `.perfil-avatar-btn`, `.perfil-avatar-overlay`, spinner, fallback táctil y `prefers-reduced-motion`; avatar lateral con `overflow:hidden` e imagen `object-fit:cover`.
+- `sw.js` → `v126`.
+
+### Verificación
+- `pnpm build` OK (`index-Dl7kjGYL.js`, CSS `index-CigS3fu2.css`). Deploy frontend a `~/.local/church-system/frontend/dist` (respaldo `dist.bak-v125`).
+- Backend: copiados `perfil_usuario.js` y `sessions.js` a `~/.local/church-system/backend/src`, respaldo `.bak-pre-avatar`; columna `fotoUrl` verificada en DB; backend reiniciado con `launchctl kickstart` y `/health` 200.
+- Producción: `index-Dl7kjGYL.js`, CSS con `.perfil-avatar-btn`/`.perfil-avatar-overlay` y tinte 46%, chunk `MiPerfil-pww1PrrP.js` con `Cambiar foto de perfil`/`/mi-perfil/foto`, SW v126; `POST /mi-perfil/foto` sin auth responde 401.
+- No se hizo click-through con una cuenta real (sin credenciales de prueba): la subida autenticada y el hover no se probaron en navegador.
+
+---
+
 ## Modo light suavizado + contraste de textos en paletas — 2026-12-20
 
 **Estado actual:** en modo claro (todas las paletas con remapeo; Palette Verde/Bosco ya era suave) los fondos de sidebar y tintes se mezclan con `--p6` en vez de usar `--p5` puro: sidebar 24%, `primary-soft` 30%, `bg-2` 20%, `surface` 88% blanco. Textos más oscuros y legibles: `--primary` = `pa` 72% + `p1`, `--primary-fill`/gradiente = `pf` 88% + `p1`, `--text-muted` = `p1` 80% + `p6`, `--text-faint` = `p1` 72% + `p6`, `--nav-active-bg` 13% `pa` + `p6`, `--nav-hover-bg` 7%. Contrastes verificados por cálculo WCAG para las 9 paletas: texto/fondo ≥ 8.7, texto atenuado sobre sidebar ≥ 4.9, primary sobre surface ≥ 5.7, primary sobre primary-soft ≥ 4.6, texto activo sobre nav ≥ 6.1, blanco sobre fill ≥ 5.0.

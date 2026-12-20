@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import fs from 'fs'
+import path from 'path'
 import bcrypt from 'bcryptjs'
 import { pgExec, pgOne } from '../lib/pg.js'
 import { getPublicContactEmail } from '../lib/contact-mail.js'
@@ -7,6 +9,10 @@ import { sendNotificationEmail } from '../lib/email.js'
 
 const router = Router()
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
+
+async function ensureFotoUrlColumn() {
+  await pgExec(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "fotoUrl" TEXT`).catch(() => {})
+}
 
 function genCodigo() {
   return Math.floor(100000 + Math.random() * 900000).toString()
@@ -22,8 +28,9 @@ async function countMaybe(query, params = []) {
 }
 
 router.get('/', requireAuth, wrap(async (req, res) => {
+  await ensureFotoUrlColumn()
   const user = await pgOne(
-    'SELECT "id","email","nombre","rol","cultoDia","cultoTurno","createdAt" FROM "User" WHERE "id"=$1 AND "deletedAt" IS NULL LIMIT 1',
+    'SELECT "id","email","nombre","rol","cultoDia","cultoTurno","fotoUrl","createdAt" FROM "User" WHERE "id"=$1 AND "deletedAt" IS NULL LIMIT 1',
     [req.user.id]
   )
   if (!user) return res.status(404).json({ error: 'No encontrado' })
@@ -111,6 +118,29 @@ router.put('/', requireAuth, wrap(async (req, res) => {
     [nombre || user.nombre, req.user.id]
   )
   return res.json({ ok: true })
+}))
+
+router.post('/foto', requireAuth, wrap(async (req, res) => {
+  await ensureFotoUrlColumn()
+  const { base64 } = req.body || {}
+  if (typeof base64 !== 'string') return res.status(400).json({ error: 'Imagen requerida' })
+  const match = base64.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=\s]+)$/)
+  if (!match) return res.status(400).json({ error: 'Formato de imagen no válido (usá JPG)' })
+  const buffer = Buffer.from(match[1].replace(/\s+/g, ''), 'base64')
+  if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+    return res.status(400).json({ error: 'La imagen debe pesar menos de 4 MB' })
+  }
+
+  const dir = path.join(process.cwd(), 'uploads', 'fotos')
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+  const file = `user-${req.user.id}.jpg`
+  fs.writeFileSync(path.join(dir, file), buffer)
+  const fotoUrl = `/fotos/${file}?v=${Date.now()}`
+  await pgExec(
+    'UPDATE "User" SET "fotoUrl"=$1,"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=$2 AND "deletedAt" IS NULL',
+    [fotoUrl, req.user.id]
+  )
+  return res.json({ ok: true, fotoUrl })
 }))
 
 // Apple App Store guideline 5.1.1 — account deletion required in-app

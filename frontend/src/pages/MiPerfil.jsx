@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icons from '../components/Icons.jsx'
 import { useNavigate } from 'react-router-dom'
 import Menu from '../components/Menu.jsx'
@@ -19,9 +19,36 @@ const PLAN_LABELS = {
   CHURCH_100: 'Church 100', CHURCH_500: 'Church 500', CHURCH_1000: 'Church 1000+',
 }
 
+function fileToAvatarJpeg(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject(new Error('Seleccioná una imagen'))
+    const objectUrl = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const SIZE = 400
+      const side = Math.min(img.naturalWidth, img.naturalHeight)
+      if (!side) { URL.revokeObjectURL(objectUrl); return reject(new Error('Imagen inválida')) }
+      const canvas = document.createElement('canvas')
+      canvas.width = SIZE
+      canvas.height = SIZE
+      canvas.getContext('2d').drawImage(
+        img,
+        (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+        0, 0, SIZE, SIZE
+      )
+      URL.revokeObjectURL(objectUrl)
+      resolve(canvas.toDataURL('image/jpeg', 0.9))
+    }
+    img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('No se pudo leer la imagen')) }
+    img.src = objectUrl
+  })
+}
+
 export default function MiPerfil() {
   const navigate = useNavigate()
+  const fotoInputRef = useRef(null)
   const [perfil, setPerfil]   = useState(null)
+  const [subiendoFoto, setSubiendoFoto] = useState(false)
   const [form, setForm]       = useState({nombre:'',passwordActual:'',passwordNuevo:'',passwordConf:'',codigo:''})
   const [msg, setMsg]         = useState(null)
   const [tab, setTab]         = useState('datos')
@@ -39,6 +66,25 @@ export default function MiPerfil() {
     apiFetch('/subscriptions/billing-estado').then(setSuscripcion).catch(()=>{})
     apiFetch('/subscriptions/historial').then(h=>setUltimoPago(h?.historial?.[0] || null)).catch(()=>{})
   },[])
+
+  async function handleFotoChange(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setSubiendoFoto(true)
+    try {
+      const base64 = await fileToAvatarJpeg(file)
+      const r = await apiFetch('/mi-perfil/foto', { method: 'POST', body: JSON.stringify({ base64 }) })
+      setPerfil(p => ({ ...p, fotoUrl: r.fotoUrl }))
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      localStorage.setItem('user', JSON.stringify({ ...user, fotoUrl: r.fotoUrl }))
+      toast.success('Foto de perfil actualizada')
+    } catch (err) {
+      toast.error(err.message || 'No se pudo actualizar la foto')
+    } finally {
+      setSubiendoFoto(false)
+    }
+  }
 
   async function handleSave(e) {
     e.preventDefault(); setMsg(null)
@@ -83,9 +129,22 @@ export default function MiPerfil() {
         <div className="miperfil-grid">
           <div style={{display:'flex',flexDirection:'column',gap:12}}>
             <div className="card" style={{textAlign:'center'}}>
-              <div style={{width:72,height:72,borderRadius:'50%',background:'linear-gradient(135deg,#3B6CF4,#7c3aed)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:28,fontWeight:800,color:'var(--surface)',margin:'0 auto 12px'}}>
-                {(perfil.nombre||perfil.email).slice(0,1).toUpperCase()}
-              </div>
+              <input ref={fotoInputRef} type="file" accept="image/*" onChange={handleFotoChange} style={{display:'none'}} />
+              <button
+                type="button"
+                className="perfil-avatar-btn"
+                onClick={()=>fotoInputRef.current?.click()}
+                disabled={subiendoFoto}
+                aria-label="Cambiar foto de perfil"
+                title="Cambiar foto de perfil"
+              >
+                {perfil.fotoUrl
+                  ? <img src={perfil.fotoUrl} alt="" className="perfil-avatar-img" width={72} height={72} />
+                  : <span>{(perfil.nombre||perfil.email).slice(0,1).toUpperCase()}</span>}
+                <span className="perfil-avatar-overlay" aria-hidden="true">
+                  {subiendoFoto ? <span className="perfil-avatar-spinner" /> : <Icons.Edit size={20} />}
+                </span>
+              </button>
               <h2 style={{fontSize:16,fontWeight:700,margin:'0 0 4px'}}>{perfil.nombre||'Sin nombre'}</h2>
               <p style={{fontSize:12,color:'var(--text-muted)',margin:'0 0 8px'}}>{perfil.email}</p>
               <span className={`rol-badge rol-${perfil.rol}`}>{ROL_LABELS[perfil.rol] || perfil.rol}</span>

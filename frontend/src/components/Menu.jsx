@@ -427,7 +427,11 @@ export default function Menu() {
             </div>
           </div>
           <a href="/mi-perfil" onClick={e => { e.preventDefault(); navigate('/mi-perfil') }} className="sidebar-user" style={{ display: 'flex', textDecoration: 'none', color: 'inherit' }}>
-            <div className="sidebar-user-avatar">{initials}</div>
+            <div className="sidebar-user-avatar">
+              {user?.fotoUrl
+                ? <img src={user.fotoUrl} alt="" width={32} height={32} />
+                : initials}
+            </div>
             <div className="sidebar-user-info">
               <div className="sidebar-user-name">{user?.nombre || user?.email}</div>
               <div className="sidebar-user-rol">{rol?.replace(/_/g,' ')}</div>

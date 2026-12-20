@@ -91,6 +91,7 @@ export function userPayload(user) {
     apellido: user.apellido || '',
     cultoDia: user.cultoDia || '',
     cultoTurno: Number(user.cultoTurno || 0),
+    fotoUrl: user.fotoUrl || '',
     plan: user.plan || 'STARTER',
     iglesiaId: user.iglesiaId || null,
     pais: user.pais || 'AR',
