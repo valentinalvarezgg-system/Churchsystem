@@ -4,6 +4,16 @@
 
 ---
 
+## Landing: brand palette reverted from Bosco green to pre-rebrand violet — 2026-12-22
+
+**Estado actual:** Valentín reported the landing pages still green after the Bosco rebrand (`7f86a34`). Reverted the brand colors in all 7 landing pages (`index`, `asistencia`, `descargar`, `finanzas`, `miembros`, `registro`, `whatsapp`) to the exact pre-rebrand violet tokens: `--primary:#8B7CFF`, `--primary-d:#5A3AEF`, `--primary-fill:#6D4AFF`, gradient `#6D4AFF→#5A3AEF`, `--purple:#A78BFA`, dark bgs `#0E0A1A`/`#171127`, surface `#251E3B`/`#1B152B`. Also restored the subpage hero `em` gradient (`#8C72FF→#4C66FF`, changed to green by `6b81325`) and the green-tinted borders/radials (`rgba(199,203,184,.14)`→`rgba(255,255,255,.08)`, `rgba(181,204,122,.14)`→`rgba(139,124,255,.14)`). The frontend app was left untouched (stays Bosco green, per user's explicit choice — landing only).
+
+**Deploy:** copied the 7 HTML files to `~/.local/church-system/landing/` (prod serves landing from there, HTML is `no-cache`). Verified on port 4000: `/`, `/descargar`, `/asistencia`, `/miembros`, `/whatsapp` serve violet; zero green brand hexes remain in `landing/*.html`; `index.html` `:root` is byte-identical to `7f86a34~1`. `/registro` still 301s to `/app/registro` (app stays green).
+
+**Note:** the shared `favicon.svg` (frontend asset) is still green — not touched since the app stays green. If the old green persists in a browser, hard-refresh (Cmd+Shift+R); HTML is served `no-store`.
+
+---
+
 ## Seguridad: CSRF, JWT_SECRET siempre fuerte, graceful shutdown y upload seguro — 2026-12-21
 
 **Estado actual:** se aplicaron refuerzos de seguridad y fiabilidad sobre la rama `develop` (previa a PR a `main`):
