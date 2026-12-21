@@ -15,15 +15,41 @@ const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads', 'documentos')
 try { if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true }) } catch {}
 
+const ALLOWED_MIME = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'text/plain',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+])
+const ALLOWED_EXT = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.txt', '.doc', '.docx', '.xls', '.xlsx'])
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOAD_DIR),
   filename: (req, file, cb) => {
     const ts = Date.now()
-    const ext = path.extname(file.originalname)
+    const ext = path.extname(file.originalname).toLowerCase()
     cb(null, `${ts}-${Math.random().toString(36).slice(2,8)}${ext}`)
   }
 })
-const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } }) // 20MB
+const upload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase()
+    if (!ALLOWED_EXT.has(ext)) {
+      return cb(new Error('Tipo de archivo no permitido'), false)
+    }
+    if (!ALLOWED_MIME.has(file.mimetype)) {
+      return cb(new Error('Tipo de contenido no permitido'), false)
+    }
+    cb(null, true)
+  },
+})
 
 // Auto-crear tabla
 const initTabla = async () => {

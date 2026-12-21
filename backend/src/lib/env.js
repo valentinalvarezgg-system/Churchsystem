@@ -34,14 +34,14 @@ export function assertLaunchEnvironment() {
   const warnings = []
 
   if (valueLooksUnsafe(process.env.JWT_SECRET)) {
-    // En production el servidor no debe arrancar con un secret débil:
-    // un JWT corto o conocido permite forjar sesiones de cualquier usuario.
-    // En development queda como warning para no bloquear el trabajo local.
-    if (isProduction()) {
-      errors.push('JWT_SECRET no configurado o inseguro (< 32 chars) en production. Configurar un secreto fuerte antes de arrancar.')
-    } else {
-      warnings.push('JWT_SECRET no configurado o inseguro (< 32 chars). Actualizar antes de producción.')
-    }
+    // Un JWT corto o conocido permite forjar sesiones de cualquier usuario.
+    // El servidor nunca debe arrancar con un secret débil, en ningún entorno:
+    // un deploy con .env de development lo expondría inmediatamente.
+    errors.push('JWT_SECRET no configurado o inseguro (< 32 chars). Configurar un secreto fuerte antes de arrancar.')
+  }
+
+  if (valueLooksUnsafe(process.env.CSRF_SECRET)) {
+    errors.push('CSRF_SECRET no configurado o inseguro (< 32 chars). Configurar un secreto fuerte antes de arrancar.')
   }
 
   if (databaseLooksUnsafe(process.env.DATABASE_URL)) {

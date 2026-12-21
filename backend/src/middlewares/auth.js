@@ -110,3 +110,17 @@ export function requireRol(...roles) {
     next()
   }
 }
+
+// enforceTenant: impone che ogni richiesta autenticata su una route mutante
+// (POST/PUT/PATCH/DELETE) appartenga a un tenant valido. Blocca accessi
+// cross-tenant accidentali su route che dimenticano il filtro iglesiaId.
+// Le route di sola lettura e GODMODE sono esenti (il tenant è opzionale).
+export function enforceTenant(req, res, next) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next()
+  if (!req.user) return next() // Route pubblica (senza requireAuth): non applicare
+  if (req.user.rol === 'GODMODE') return next()
+  if (!req.user.iglesiaId) {
+    return res.status(403).json({ error: 'Usuario sin tenant asignado' })
+  }
+  next()
+}

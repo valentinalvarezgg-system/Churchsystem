@@ -13,6 +13,8 @@ import {
   consumeOAuthBridge,
 } from '../lib/sessions.js'
 import { crearCuentaHandler } from './registro.js'
+import { requireAuth } from '../middlewares/auth.js'
+import { generateCsrfToken } from '../middlewares/security.js'
 
 const router = Router()
 const failed = new Map()
@@ -191,6 +193,17 @@ router.get('/me', async (req, res) => {
     return res.json(userPayload(user))
   } catch {
     return res.status(401).json({ error: 'Token inválido' })
+  }
+})
+
+// ── GET /auth/csrf-token ────────────────────────────────────────────────────
+// Restituisce il token CSRF legato alla sessione corrente. Il frontend lo
+// legge dopo il login e lo invia in X-CSRF-Token su POST/PUT/PATCH/DELETE.
+router.get('/csrf-token', requireAuth, (_req, res) => {
+  try {
+    return res.json({ csrfToken: generateCsrfToken(_req) })
+  } catch {
+    return res.status(500).json({ error: 'Configuración de seguridad inválida' })
   }
 })
 

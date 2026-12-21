@@ -9,11 +9,12 @@ import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
 import bcrypt from 'bcryptjs'
 import logger, { httpLogger } from './lib/logger.js'
-import { pgOne } from './lib/pg.js'
+import { pgOne, pool } from './lib/pg.js'
 import { isLocalRequest } from './lib/local-network.js'
 import { sendBrandedError } from './lib/error-page.js'
 import { requireLaunchEnvironment } from './lib/env.js'
-import { sanitizeBody, securityLogger, errorHandler } from './middlewares/security.js'
+import { sanitizeBody, securityLogger, csrfProtection, errorHandler } from './middlewares/security.js'
+import { enforceTenant } from './middlewares/auth.js'
 import authRouter from './routes/auth.js'
 import personasRouter from './routes/personas.js'
 import gruposRouter from './routes/grupos.js'
@@ -192,6 +193,10 @@ app.disable('x-powered-by')
 app.use(httpLogger())
 app.use(sanitizeBody)
 app.use(securityLogger)
+// CSRF protection su POST/PUT/PATCH/DELETE (webhook e route pubbliche di auth esenti).
+app.use(csrfProtection)
+// enforceTenant: ogni richiesta mutante autenticata deve appartenere a un tenant.
+app.use(enforceTenant)
 
 if (isLocalEdition) {
   // El primer administrador solo puede crearse desde la computadora principal.
@@ -692,8 +697,10 @@ try {
   logger.warn({ err: err.message }, 'Ministerio tables init skipped')
 }
 
+let httpServer = null
+
 function startListening() {
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer = app.listen(PORT, '0.0.0.0', () => {
     const localIP = Object.values(os.networkInterfaces()).flat()
       .find(n => n.family === 'IPv4' && !n.internal)?.address || '??'
     logger.info({ port: PORT }, 'Church System iniciado')
@@ -739,15 +746,27 @@ loadLocalUsageMode()
   .catch(err => logger.error({ err: err.message }, 'Seed error (non-fatal) — arrancando igual'))
   .finally(() => startListening())
 
-process.on('SIGINT', () => {
-  logger.info('Shutting down gracefully')
+async function shutdown(signal) {
+  logger.info({ signal }, 'Shutting down gracefully')
+  try {
+    if (httpServer) {
+      await new Promise(resolve => httpServer.close(resolve))
+      logger.info('HTTP server closed')
+    }
+  } catch (err) {
+    logger.error({ err: err.message }, 'Error closing HTTP server')
+  }
+  try {
+    await pool.end()
+    logger.info('PostgreSQL pool closed')
+  } catch (err) {
+    logger.error({ err: err.message }, 'Error closing DB pool')
+  }
   process.exit(0)
-})
+}
 
-process.on('SIGTERM', () => {
-  logger.info('Shutting down SIGTERM')
-  process.exit(0)
-})
+process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => shutdown('SIGTERM'))
 
 // Red de seguridad: un error async no manejado NO debe tumbar el proceso.
 // Se loguea y el servidor sigue vivo (launchd igual lo reiniciaría, pero esto evita el downtime).

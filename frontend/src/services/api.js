@@ -42,7 +42,14 @@ export function setAuthToken(t) {
     localStorage.removeItem('token')
   }
 }
-export function clearAuthToken() { setAuthToken(null) }
+export function clearAuthToken() { setAuthToken(null); clearCsrfToken() }
+
+// CSRF token: legado alla sessione, restituito da GET /auth/csrf-token dopo
+// il login. Inviato in X-CSRF-Token su POST/PUT/PATCH/DELETE.
+let csrfTokenMemoria = null
+export function getCsrfToken() { return csrfTokenMemoria }
+export function setCsrfToken(t) { csrfTokenMemoria = t || null }
+export function clearCsrfToken() { csrfTokenMemoria = null }
 
 // Refresh token: en web la cookie httpOnly alcanza; en nativo se guarda
 // junto al access (mismo nivel de exposición actual) para renovar sin
@@ -85,6 +92,7 @@ export function bootSession() {
   return bootPromise
 }
 
+const SAFE_METHOD = new Set(['GET', 'HEAD', 'OPTIONS'])
 const DATA_EVENT = 'church:data-changed'
 const channel = typeof BroadcastChannel !== 'undefined'
   ? new BroadcastChannel('church-system-sync')
@@ -165,7 +173,8 @@ export async function apiFetch(path, options = {}) {
         ...(lang ? { 'Accept-Language': lang } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         'x-session-id': sessionId,
-        ...(options.headers || {})
+        ...(options.headers || {}),
+        ...(csrfTokenMemoria && !SAFE_METHOD.has(method) ? { 'X-CSRF-Token': csrfTokenMemoria } : {}),
       }
     })
   } catch {

@@ -1,3 +1,4 @@
+import crypto from 'crypto'
 import logger from '../lib/logger.js'
 import { sendBrandedError, wantsHtml } from '../lib/error-page.js'
 
@@ -46,6 +47,82 @@ export function securityLogger(req, res, next) {
     }
   })
   next()
+}
+
+// ── CSRF protection ─────────────────────────────────────────────────────────
+// Il token CSRF si lega all'identità della sessione (user id quando
+// autenticato, IP altrimenti) e si rinnova a ogni login/refresh.
+// Il frontend lo legge da GET /auth/csrf-token e lo invia nell'header
+// X-CSRF-Token su POST/PUT/PATCH/DELETE. Webhook e route pubbliche di auth
+// sono esenti (non possono conoscere il token).
+const CSRF_SECRET = () => {
+  const secret = process.env.CSRF_SECRET
+  if (!secret || secret.length < 32) {
+    throw new Error('CSRF_SECRET non configurato o insicuro (< 32 chars)')
+  }
+  return secret
+}
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+const CSRF_EXEMPT_PREFIXES = [
+  '/stripe/webhook',
+  '/webhooks',
+  '/whatsapp',
+  '/api/whatsapp',
+  '/auth/login',
+  '/auth/registro',
+  '/auth/refresh',
+  '/auth/oauth-bridge',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/me',
+  '/auth/csrf-token',
+  '/health',
+  '/csp-report',
+]
+
+function csrfSubject(req) {
+  return String(req.user?.id || req.ip || 'anon')
+}
+
+function readCsrfToken(req) {
+  const header =
+    req.headers['x-csrf-token'] || req.headers['x-xsrf-token'] || ''
+  if (header) return header
+  const cookie = req.headers.cookie || ''
+  const match = cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/)
+  return match ? match[1] : null
+}
+
+export function generateCsrfToken(req) {
+  return crypto
+    .createHmac('sha256', CSRF_SECRET())
+    .update(csrfSubject(req))
+    .digest('hex')
+}
+
+export function csrfProtection(req, res, next) {
+  if (SAFE_METHODS.has(req.method)) return next()
+  if (CSRF_EXEMPT_PREFIXES.some(p => req.path.startsWith(p))) return next()
+
+  const token = readCsrfToken(req)
+  if (!token) {
+    return res.status(403).json({ error: 'CSRF token requerido' })
+  }
+  try {
+    const expected = generateCsrfToken(req)
+    if (!crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))) {
+      logger.warn(
+        { path: req.path, ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress },
+        'CSRF token inválido'
+      )
+      return res.status(403).json({ error: 'CSRF token inválido' })
+    }
+    return next()
+  } catch (err) {
+    logger.warn({ err: err.message }, 'CSRF configuración inválida')
+    return res.status(500).json({ error: 'Configuración de seguridad inválida' })
+  }
 }
 
 export function errorHandler(err, req, res, _next) {

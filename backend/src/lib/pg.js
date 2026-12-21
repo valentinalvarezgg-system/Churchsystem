@@ -67,6 +67,8 @@ pool.on('error', err => {
   logger.error({ err: err?.message }, 'PostgreSQL pool error')
 })
 
+export { pool }
+
 export async function pgOne(text, params = []) {
   const result = await pool.query(text, params)
   return result.rows[0] || null

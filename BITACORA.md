@@ -4,6 +4,24 @@
 
 ---
 
+## Seguridad: CSRF, JWT_SECRET siempre fuerte, graceful shutdown y upload seguro — 2026-12-21
+
+**Estado actual:** se aplicaron refuerzos de seguridad y fiabilidad sobre la rama `develop` (previa a PR a `main`):
+- `backend/src/lib/env.js`: `JWT_SECRET` débil ahora es **error** en todos los entornos (no solo production), y se agregó validación de `CSRF_SECRET` (≥ 32 chars).
+- `backend/src/middlewares/security.js`: nueva protección CSRF (`generateCsrfToken` + `csrfProtection`) con token HMAC-SHA256 ligado a userId/IP, enviado en header `X-CSRF-Token` en POST/PUT/PATCH/DELETE. Webhooks y route públicas de auth exentas.
+- `backend/src/middlewares/auth.js`: nuevo middleware `enforceTenant` que bloquea requests mutantes autenticadas sin `iglesiaId` (excepto GODMODE y rutas públicas sin `req.user`).
+- `backend/src/routes/auth.js`: nuevo endpoint `GET /auth/csrf-token` (protegido por `requireAuth`) que devuelve el token CSRF de sesión.
+- `backend/src/server.js`: `csrfProtection` y `enforceTenant` aplicados globalmente; graceful shutdown que cierra `httpServer` y `pool` de PostgreSQL en SIGINT/SIGTERM.
+- `backend/src/routes/documentos.js`: upload con whitelist de MIME-type y extensión (PDF, imágenes, texto, Office) para evitar archivos ejecutables.
+- `frontend/src/services/api.js`: envío automático de `X-CSRF-Token` en requests mutantes y funciones `getCsrfToken`/`setCsrfToken`/`clearCsrfToken`.
+
+**Verificación:**
+- `node --check` OK en 8 archivos modificados.
+- Suite backend completa en Postgres efímero: **86/86 green**.
+- `cd frontend && pnpm build`: OK (3.56s).
+
+---
+
 ## Palettes refreshed (6 presets, Ruby Red) + palette-tinted glass grain backdrop — 2026-12-17
 
 **Estado actual:** palette picker now exposes the six requested presets: Glacier Blue (default), Cherry Cola, Tropical Aqua, Ruby Red, Desert Sand and Peach Sorbet, each with its full 6-colour ramp. Bosco and Violeta were removed; Ruby Red (`#5B0A14… #FFE8EB`) was added to `theme.css` light/dark token maps and `Menu.jsx` swatches now render all 6 colours. Default palette is Glacier Blue (`index.html` + `main.jsx`), stored legacy `bosco`/`viola` values fall back to it cleanly, and the palette stays in `localStorage`. The page backdrop (`body::before`/`body::after` in `index.css`) is now a palette-driven frosted glass field: radial colour washes from `--p3/--p4/--p5/--pop`, a diagonal sheen from `--p6`, existing SVG grain and backdrop blur. Cards, modals, sidebar and all boxes were left untouched (solid surfaces). SW `v115→v116`. Verified with `pnpm build`, a CSS parity check (6 palettes × 6 hex present, no `viola`), and headless Chrome screenshots (Glacier light, Ruby dark) showing the glass grain backdrop with unchanged solid cards; deployed `frontend/dist` to `~/.local/church-system/frontend/dist` (backup `pre-palettes-ruby-20261217`), `/health` ok, `/sw.js` serves v116 and `/app/` serves `data-palette="glacier"` plus the Ruby CSS rule.
