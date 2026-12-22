@@ -37,24 +37,30 @@ const REG_I18N = {
     passwordMismatch:'Las contraseñas no coinciden', passwordMin:'Mínimo 8 caracteres',
     createError:'Error al crear la cuenta', choosePlanToast:'Elegí un plan para continuar',
     stepCounter:'Paso 1 de 4', choosePlan:'Elegí tu plan',
-    chooseSub:'Podés cambiarlo cuando quieras · Todos incluyen 30 días de prueba gratis',
+    chooseSub:'Compará los precios y elegí con qué plan empezar. Free cuesta 0; los planes pagos incluyen 30 días de prueba. Antes de cobrarte vas a ver el monto y las condiciones.',
+    loadingPrices:'Cargando precios actuales…', pricesUnavailable:'No pudimos cargar los precios actuales. No continúes hasta poder revisar el costo del plan.',
+    retryPrices:'Reintentar', loadingPrice:'Cargando…', priceUnavailable:'No disponible',
     country:'País', currency:'Divisa', language:'Idioma', invitation:'Invitación',
     popular:'Más popular', selected:'OK Seleccionado', perMonth:'/mes',
     free14:'30 días gratis', free14Copy:'No se cobra nada hasta que termine el período de prueba. Cancelá cuando quieras.',
     continueWith:'Continuar con', aPlan:'un plan', already:'¿Ya tenés cuenta?', signIn:'Ingresar',
     selectedPlan:'Plan seleccionado', change:'Cambiar', quickSignup:'Registrate rápido con', emailOption:'o con email',
-    firstName:'Nombre *', lastName:'Apellido', email:'Email *', password:'Contraseña * (mín. 8)',
+    firstName:'Nombre *', lastName:'Apellido', email:'Email *', confirmEmail:'Confirmá tu email *',
+    confirmEmailPlaceholder:'Repetí tu email',
+    confirmEmailHint:'Escribilo otra vez para comprobar que el código llegue a la dirección correcta.',
+    emailMismatch:'Los emails no coinciden. Revisá ambas direcciones.',
+    password:'Contraseña * (mín. 8)',
     churchName:'Nombre de la iglesia *', churchNamePh:'Ej.: Iglesia Bautista Central', churchNameLen:'El nombre de la iglesia debe tener entre 2 y 80 caracteres.',
     confirmPassword:'Confirmar contraseña *', churchCode:'Código de iglesia (opcional)',
-    churchHelp:'Pedíselo al pastor. Lo podés agregar después desde Mi Perfil.',
+    churchHelp:'Es opcional. Pegá el código que te compartió el pastor; si no lo tenés, podés unirte después desde Mi Perfil.',
     noCharge:'Sin cobro durante 30 días', afterTrial:'Después del período de prueba se cobra',
     invitationApplied:'Invitación aplicada', cancelBefore:'Cancelá antes si no querés continuar.',
     paymentBy:'El pago se gestiona por MercadoPago.', back:'← Volver', creating:'Creando...',
-    createFree:'Crear cuenta gratis →', acceptA:'Acepto los', terms:'Términos y Condiciones', privacyJoin:'la',
+    createFree:'Crear cuenta gratis', acceptA:'Acepto los', terms:'Términos y Condiciones', privacyJoin:'la',
     privacy:'Política de Privacidad', cookies:'y la Política de Cookies de Church System.',
     orgNotice:'Church System es una herramienta tecnológica de gestión. La organización es responsable por los datos que carga, los permisos que asigna y las comunicaciones que envía.',
     accountCreated:'¡Cuenta creada!', verificationOk:'Verificación exitosa para', planActivated:'Plan {plan} activado',
-    trialActivated:'30 días de prueba gratis', connected:'Conectado a {church}', yourChurch:'tu iglesia', enter:'Ingresar a Church System →',
+    trialActivated:'30 días de prueba gratis', connected:'Conectado a {church}', yourChurch:'tu iglesia', enter:'Ingresar a Church System',
     footerTerms:'Términos', footerPrivacy:'Privacidad',
   },
   pt: {
@@ -63,24 +69,30 @@ const REG_I18N = {
     passwordMismatch:'As senhas não coincidem', passwordMin:'Mínimo de 8 caracteres',
     createError:'Erro ao criar a conta', choosePlanToast:'Escolha um plano para continuar',
     stepCounter:'Passo 1 de 4', choosePlan:'Escolha seu plano',
-    chooseSub:'Você pode mudar quando quiser · Todos incluem 30 dias de teste grátis',
+    chooseSub:'Compare os preços e escolha com qual plano começar. Free custa 0; os planos pagos incluem 30 dias de teste. Você verá o valor e as condições antes de qualquer cobrança.',
+    loadingPrices:'Carregando preços atuais…', pricesUnavailable:'Não foi possível carregar os preços atuais. Aguarde para conferir o custo do plano antes de continuar.',
+    retryPrices:'Tentar novamente', loadingPrice:'Carregando…', priceUnavailable:'Indisponível',
     country:'País', currency:'Moeda', language:'Idioma', invitation:'Convite',
     popular:'Mais popular', selected:'OK Selecionado', perMonth:'/mês',
     free14:'30 dias grátis', free14Copy:'Nada será cobrado até o fim do período de teste. Cancele quando quiser.',
     continueWith:'Continuar com', aPlan:'um plano', already:'Já tem conta?', signIn:'Entrar',
     selectedPlan:'Plano selecionado', change:'Alterar', quickSignup:'Cadastre-se rápido com', emailOption:'ou com email',
-    firstName:'Nome *', lastName:'Sobrenome', email:'Email *', password:'Senha * (mín. 8)',
+    firstName:'Nome *', lastName:'Sobrenome', email:'Email *', confirmEmail:'Confirme seu email *',
+    confirmEmailPlaceholder:'Digite seu email novamente',
+    confirmEmailHint:'Digite novamente para garantir que o código chegue ao endereço correto.',
+    emailMismatch:'Os emails não coincidem. Confira os dois endereços.',
+    password:'Senha * (mín. 8)',
     churchName:'Nome da igreja *', churchNamePh:'Ex.: Igreja Batista Central', churchNameLen:'O nome da igreja deve ter entre 2 e 80 caracteres.',
     confirmPassword:'Confirmar senha *', churchCode:'Código da igreja (opcional)',
-    churchHelp:'Peça ao pastor. Você também pode adicionar depois em Meu Perfil.',
+    churchHelp:'Opcional. Cole o código enviado pelo pastor; se não tiver, você poderá se unir depois em Meu Perfil.',
     noCharge:'Sem cobrança por 30 dias', afterTrial:'Depois do período de teste será cobrado',
     invitationApplied:'Convite aplicado', cancelBefore:'Cancele antes se não quiser continuar.',
     paymentBy:'O pagamento é gerenciado pelo MercadoPago.', back:'← Voltar', creating:'Criando...',
-    createFree:'Criar conta grátis →', acceptA:'Aceito os', terms:'Termos e Condições', privacyJoin:'a',
+    createFree:'Criar conta grátis', acceptA:'Aceito os', terms:'Termos e Condições', privacyJoin:'a',
     privacy:'Política de Privacidade', cookies:'e a Política de Cookies do Church System.',
     orgNotice:'Church System é uma ferramenta tecnológica de gestão. A organização é responsável pelos dados que carrega, pelas permissões que atribui e pelas comunicações que envia.',
     accountCreated:'Conta criada!', verificationOk:'Verificação bem-sucedida para', planActivated:'Plano {plan} ativado',
-    trialActivated:'30 dias de teste grátis', connected:'Conectado a {church}', yourChurch:'sua igreja', enter:'Entrar no Church System →',
+    trialActivated:'30 dias de teste grátis', connected:'Conectado a {church}', yourChurch:'sua igreja', enter:'Entrar no Church System',
     footerTerms:'Termos', footerPrivacy:'Privacidade',
   },
   en: {
@@ -89,41 +101,49 @@ const REG_I18N = {
     passwordMismatch:'Passwords do not match', passwordMin:'Minimum 8 characters',
     createError:'Error creating account', choosePlanToast:'Choose a plan to continue',
     stepCounter:'Step 1 of 4', choosePlan:'Choose your plan',
-    chooseSub:'You can change it anytime · All plans include a 30-day free trial',
+    chooseSub:'Compare prices and choose a starting plan. Free costs 0; paid plans include a 30-day trial. You will see the amount and terms before any charge.',
+    loadingPrices:'Loading current prices…', pricesUnavailable:'We could not load current prices. Please wait until you can review the plan cost before continuing.',
+    retryPrices:'Try again', loadingPrice:'Loading…', priceUnavailable:'Unavailable',
     country:'Country', currency:'Currency', language:'Language', invitation:'Invitation',
     popular:'Most popular', selected:'OK Selected', perMonth:'/mo',
     free14:'30 days free', free14Copy:'Nothing is charged until the trial period ends. Cancel anytime.',
     continueWith:'Continue with', aPlan:'a plan', already:'Already have an account?', signIn:'Sign in',
     selectedPlan:'Selected plan', change:'Change', quickSignup:'Sign up quickly with', emailOption:'or with email',
-    firstName:'First name *', lastName:'Last name', email:'Email *', password:'Password * (min. 8)',
+    firstName:'First name *', lastName:'Last name', email:'Email *', confirmEmail:'Confirm your email *',
+    confirmEmailPlaceholder:'Enter your email again',
+    confirmEmailHint:'Enter it again so the verification code is sent to the right address.',
+    emailMismatch:'The email addresses do not match. Check both entries.',
+    password:'Password * (min. 8)',
     churchName:'Church name *', churchNamePh:'E.g.: Central Baptist Church', churchNameLen:'Church name must be between 2 and 80 characters.',
     confirmPassword:'Confirm password *', churchCode:'Church code (optional)',
-    churchHelp:'Ask your pastor. You can also add it later from My Profile.',
+    churchHelp:'Optional. Paste the code shared by your pastor; if you do not have it, you can join later from My Profile.',
     noCharge:'No charge for 30 days', afterTrial:'After the trial period you will be charged',
     invitationApplied:'Invitation applied', cancelBefore:'Cancel before then if you do not want to continue.',
     paymentBy:'Payment is handled by MercadoPago.', back:'← Back', creating:'Creating...',
-    createFree:'Create free account →', acceptA:'I accept the', terms:'Terms and Conditions', privacyJoin:'the',
+    createFree:'Create free account', acceptA:'I accept the', terms:'Terms and Conditions', privacyJoin:'the',
     privacy:'Privacy Policy', cookies:'and Church System Cookie Policy.',
     orgNotice:'Church System is a technology management tool. The organization is responsible for the data it uploads, the permissions it assigns, and the communications it sends.',
     accountCreated:'Account created!', verificationOk:'Successful verification for', planActivated:'Plan {plan} activated',
-    trialActivated:'30-day free trial', connected:'Connected to {church}', yourChurch:'your church', enter:'Enter Church System →',
+    trialActivated:'30-day free trial', connected:'Connected to {church}', yourChurch:'your church', enter:'Enter Church System',
     footerTerms:'Terms', footerPrivacy:'Privacy',
   },
 }
 
 const DEFAULT_PLAN_KEYS = COMMERCIAL_PLAN_ORDER
 
-// ── Estilos base ──────────────────────────────────────────────────────────────
+// ── Estilos base (paleta viola, la misma que la landing) ─────────────────────
 const c = {
-  bg:     'radial-gradient(circle at 50% -20%, rgba(139,124,255,.22), transparent 36%), radial-gradient(circle at 12% 82%, rgba(59,130,246,.10), transparent 28%), linear-gradient(145deg, #090B12 0%, #111422 58%, #090B12 100%)',
-  surf:   'linear-gradient(145deg, rgba(31,35,50,.82), rgba(18,21,33,.76))',
-  border: 'rgba(255,255,255,.105)',
-  input:  'rgba(8,11,20,.56)',
+  bg:     'radial-gradient(circle at 50% -20%, rgba(139,124,255,.15), transparent 38%), radial-gradient(circle at 12% 82%, rgba(90,58,239,.13), transparent 30%), linear-gradient(145deg, #0E0A1A 0%, #171127 55%, #0E0A1A 100%)',
+  surf:   'linear-gradient(145deg, rgba(37,30,59,.85), rgba(14,10,26,.90))',
+  border: 'rgba(255,255,255,.10)',
+  input:  'rgba(23,17,39,.60)',
   text:   '#F9FAFB',
   text2:  '#D5D9E3',
   muted:  '#A6AFBF',
   pri:    '#8B7CFF',
   priL:   '#A78BFA',
+  fill:   '#6D4AFF',
+  grad:   'linear-gradient(135deg,#6D4AFF,#5A3AEF)',
   ok:     '#22c55e',
 }
 
@@ -131,19 +151,24 @@ const inp = {
   width:'100%', minHeight:48, padding:'12px 14px', fontSize:16,
   background:c.input, border:`1px solid ${c.border}`,
   borderRadius:14, color:c.text, outline:'none',
-  transition:'border-color .2s', boxSizing:'border-box',
+  transition:'border-color .2s, box-shadow .2s', boxSizing:'border-box',
   fontFamily:'inherit',
 }
 const btnPri = {
   width:'100%', padding:'14px', fontSize:15, fontWeight:700,
-  background:'var(--gradient)',
+  background:c.grad,
   color:'white', border:'none', borderRadius:12,
   cursor:'pointer', transition:'all .2s', letterSpacing:.3,
 }
 const label = {
-  display:'block', fontSize:11, fontWeight:700, color:'#94A3B8',
-  marginBottom:6, textTransform:'uppercase', letterSpacing:'0.8px',
+  display:'block', fontSize:12, fontWeight:600, color:c.muted,
+  marginBottom:6, letterSpacing:0,
 }
+
+// ── Check icon (sustituye a la scritta "OK") ─────────────────────────────────
+const Check = ({ size = 14, color = 'currentColor', stroke = 3 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0}}><path d="M20 6L9 17l-5-5"/></svg>
+)
 
 // ── Stepper ───────────────────────────────────────────────────────────────────
 const STEPS = ['Plan', 'Cuenta', 'Verificar', 'Listo']
@@ -159,20 +184,21 @@ function Stepper({ paso, labels=STEPS }) {
               <div style={{
                 width:28, height:28, borderRadius:'50%', fontSize:12, fontWeight:700,
                 display:'flex', alignItems:'center', justifyContent:'center',
-                background: done?'var(--c-success-fill)' : active?'var(--primary-fill)' : 'rgba(255,255,255,0.07)',
+                background: done||active ? c.fill : 'rgba(255,255,255,0.07)',
                 color: done||active ? '#fff' : c.muted,
+                boxShadow: active ? '0 0 0 4px rgba(139,124,255,.18)' : 'none',
                 transition:'all .3s',
-              }}>{done ? 'OK' : i+1}</div>
+              }}>{done ? <Check size={13} color="#fff" stroke={3.5}/> : i+1}</div>
               <span style={{
-                fontSize:12, fontWeight: active?700:400,
-                color: done?c.ok : active?c.text : c.muted,
+                fontSize:12, fontWeight: active?700:500,
+                color: done||active ? c.text : c.muted,
                 whiteSpace:'nowrap',
                 display: isNarrow ? 'none' : 'inline',
               }}>{l}</span>
             </div>
             {i < 3 && (
               <div style={{flex:1, height:2, borderRadius:2, minWidth:8,
-                background: done ? c.ok : 'rgba(255,255,255,0.07)',
+                background: done ? c.fill : 'rgba(255,255,255,0.07)',
                 transition:'background .3s',
               }}/>
             )}
@@ -186,7 +212,7 @@ function Stepper({ paso, labels=STEPS }) {
 // ── Logo ──────────────────────────────────────────────────────────────────────
 function Logo() {
   return (
-    <div style={{display:'flex', alignItems:'center', gap:10, justifyContent:'center', marginBottom:8}}>
+    <div style={{display:'flex', alignItems:'center', gap:10, justifyContent:'center', marginBottom:8, '--primary-fill': c.fill}}>
       <BrandLogo size={40} textColor={c.text} subtitleColor={c.text2} />
     </div>
   )
@@ -205,14 +231,14 @@ function OAuthButtons({ context = {} }) {
     <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10}}>
       <button onClick={()=>{ window.location.href=`${API_BASE}/oauth/google?${query}` }}
         style={{
-          padding:'12px 10px', background:'rgba(66,133,244,.10)',
-          border:'1.5px solid rgba(66,133,244,.3)', borderRadius:12,
+          padding:'12px 10px', background:'rgba(255,255,255,.05)',
+          border:`1.5px solid ${c.border}`, borderRadius:12,
           color:c.text, fontSize:14, fontWeight:600, cursor:'pointer',
           display:'flex', alignItems:'center', justifyContent:'center', gap:8,
           fontFamily:'inherit', transition:'all .2s',
         }}
-        onMouseEnter={e=>e.currentTarget.style.background='rgba(66,133,244,.18)'}
-        onMouseLeave={e=>e.currentTarget.style.background='rgba(66,133,244,.10)'}>
+        onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.1)'}
+        onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.05)'}>
         <svg width="17" height="17" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -256,16 +282,22 @@ export default function Registro() {
   const [promo, setPromo]         = useState((searchParams.get('promo') || storedContext.promo || '').toUpperCase())
   const [planPrices, setPlanPrices] = useState({})
   const [planCatalog, setPlanCatalog] = useState([])
+  const [pricesLoading, setPricesLoading] = useState(true)
+  const [pricesError, setPricesError] = useState('')
+  const [pricesAttempt, setPricesAttempt] = useState(0)
   const [loading, setLoading]     = useState(false)
   const [emailReg, setEmailReg]   = useState('')
   const [nombreReg, setNombreReg] = useState('')
   const [codigoVerificacionDev, setCodigoVerificacionDev] = useState('')
+  const [emailDeliveryFailed, setEmailDeliveryFailed] = useState(false)
   const [iglesiaJoin, setIglesiaJoin] = useState(null)
   const [showPass, setShowPass]   = useState(false)
   const [showPass2, setShowPass2] = useState(false)
   const [aceptoTerminos, setAceptoTerminos] = useState(false)
-  const [form, setForm]           = useState({ nombre:'', apellido:'', email:'', password:'', confirmar:'', iglesiaToken:'', nombreIglesia:'' })
+  const [form, setForm]           = useState({ nombre:'', apellido:'', email:'', confirmarEmail:'', password:'', confirmar:'', iglesiaToken:'', nombreIglesia:'' })
   const f = (k,v) => setForm(p=>({...p,[k]:v}))
+  const emailDoesNotMatch = Boolean(form.confirmarEmail) &&
+    form.email.trim().toLowerCase() !== form.confirmarEmail.trim().toLowerCase()
   const inviteTokenParam = searchParams.get('invite') || ''
   const [inviteInfo, setInviteInfo] = useState(null)
   useEffect(() => {
@@ -354,21 +386,72 @@ export default function Registro() {
     localStorage.setItem('church_lang', lang)
     localStorage.setItem('church_currency', currency)
     if (promo) localStorage.setItem('church_promo', promo)
-    apiFetch(`/mp/planes?country=${country}&lang=${lang}`, { skipAuthRedirect: true })
-      .then(list => {
-        const normalizedList = Array.isArray(list) ? list : []
-        const prices = Object.fromEntries(normalizedList.map(p => [String(p.id || '').toUpperCase(), p]))
-        setPlanPrices(prices)
-        setPlanCatalog(normalizedList)
-      })
-      .catch(() => {})
-  }, [country, currency, lang, promo])
+  }, [lang, currency, promo])
+
+  useEffect(() => {
+    let active = true
+    let retryTimer = null
+    setPricesLoading(true)
+    setPricesError('')
+    setPlanPrices({})
+    setPlanCatalog([])
+    const loadPrices = async () => {
+      // Reintentos automáticos: 304/caché o red intermitente no deben bloquear el registro.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (!active) return
+        if (attempt > 0) {
+          await new Promise(resolve => { retryTimer = setTimeout(resolve, 400 * 2 ** (attempt - 1)) })
+          if (!active) return
+        }
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 10000)
+        try {
+          const list = await apiFetch(`/mp/planes?country=${country}&lang=${lang}&_=${Date.now()}`, {
+            skipAuthRedirect: true,
+            cache: 'no-store',
+            signal: controller.signal,
+          })
+          if (!Array.isArray(list) || list.length === 0) throw new Error('Empty plan catalog')
+          if (list.some(plan => !plan.free && (
+            plan.precio == null || !Number.isFinite(Number(plan.precio)) || Number(plan.precio) <= 0
+          ))) {
+            throw new Error('Plan catalog contains a paid plan without a price')
+          }
+          const prices = Object.fromEntries(list.map(p => [String(p.id || '').toUpperCase(), p]))
+          if (!active) return
+          setPlanPrices(prices)
+          setPlanCatalog(list)
+          setPricesLoading(false)
+          return
+        } catch {
+          // siguiente intento
+        } finally {
+          clearTimeout(timeoutId)
+        }
+      }
+      if (!active) return
+      setPlanPrices({})
+      setPlanCatalog([])
+      setPricesError((REG_I18N[lang] || REG_I18N.es).pricesUnavailable)
+      setPricesLoading(false)
+    }
+    loadPrices()
+    return () => {
+      active = false
+      clearTimeout(retryTimer)
+    }
+  }, [country, lang, pricesAttempt])
 
   async function handleRegistro(e) {
     e.preventDefault()
     const msg = REG_I18N[lang] || REG_I18N.es
     if (form.password !== form.confirmar) { toast.error(msg.passwordMismatch); return }
     if (form.password.length < 8) { toast.error(msg.passwordMin); return }
+    const email = form.email.trim().toLowerCase()
+    if (email !== form.confirmarEmail.trim().toLowerCase()) {
+      toast.error(msg.emailMismatch)
+      return
+    }
     if (!form.iglesiaToken && !inviteTokenParam) {
       const n = form.nombreIglesia.trim()
       if (n.length < 2 || n.length > 80) { toast.error(msg.churchNameLen); return }
@@ -378,7 +461,7 @@ export default function Registro() {
       const res = await apiFetch('/registro/crear', { method:'POST', body:JSON.stringify({
         nombre: form.nombre,
         apellido: form.apellido,
-        email: form.email.toLowerCase(),
+        email,
         password: form.password,
         plan: planSel || 'PRO',
         country,
@@ -394,9 +477,10 @@ export default function Registro() {
         localStorage.setItem('user', JSON.stringify(res.user))
         if (res.user) syncContextFromUser(res.user)
       }
-      setEmailReg(form.email.toLowerCase())
+      setEmailReg(email)
       setNombreReg(form.nombre)
       setCodigoVerificacionDev(String(res?.codigoVerificacionDev || ''))
+      setEmailDeliveryFailed(res?.verificationEmailSent === false)
       setPaso(2)
     } catch(e) { toast.error(e.message || msg.createError) }
     finally { setLoading(false) }
@@ -409,13 +493,13 @@ export default function Registro() {
       return {
         key,
         featured: !!server.featured || ui.badge === 'Más popular',
-        free: !!server.free,
+        free: server.free === undefined ? key === 'FREE' : !!server.free,
         audience: server.audience || ui.group,
         personas: Number(server.personas || 0),
         includedWhatsApp: Number(server.includedWhatsApp || 0),
         includedSms: Number(server.includedSms || 0),
         currency: server.currency || currency,
-        price: Number(server.precio ?? 0),
+        price: server.precio == null ? null : Number(server.precio),
         label: server.label || ui.name,
         description: server.description || ui.description,
         badge: ui.badge || '',
@@ -448,10 +532,8 @@ export default function Registro() {
       fontFamily:"'Geist','Geist',sans-serif",
     }}>
       {/* Orbs */}
-      <div style={{position:'fixed', width:500, height:500, borderRadius:'50%',
-        background:c.pri, filter:'blur(120px)', opacity:.09, top:-150, right:-100, pointerEvents:'none'}}/>
-      <div style={{position:'fixed', width:350, height:350, borderRadius:'50%',
-        background:'#06B6D4', filter:'blur(120px)', opacity:.07, bottom:'10%', left:-80, pointerEvents:'none'}}/>
+      <div style={{position:'fixed', width:520, height:520, borderRadius:'50%',
+        background:c.pri, filter:'blur(130px)', opacity:.10, top:-160, right:-110, pointerEvents:'none'}}/>
 
       {/* Logo top */}
       <div style={{marginBottom:20}}><Logo/></div>
@@ -476,21 +558,36 @@ export default function Registro() {
                 letterSpacing:2, color:c.pri, marginBottom:8}}>{t('stepCounter')}</div>
               <h2 style={{fontFamily:"'Geist',sans-serif", fontSize:26, fontWeight:800,
                 color:c.text, margin:'0 0 6px'}}>{t('choosePlan')}</h2>
-              <p style={{fontSize:14, color:c.muted}}>
-                {lang === 'pt'
-                  ? 'Escolha entre liderança individual ou operação completa da igreja.'
-                  : lang === 'en'
-                    ? 'Choose between individual leadership or full church operations.'
-                    : 'Elegí entre liderazgo individual u operación completa para tu iglesia.'}
-              </p>
+              <p style={{fontSize:14, color:c.muted, lineHeight:1.6}}>{t('chooseSub')}</p>
             </div>
+
+            {(pricesLoading || pricesError) && (
+              <div
+                role={pricesError ? 'alert' : 'status'}
+                style={{
+                  display:'flex', alignItems:'center', justifyContent:'space-between', gap:12,
+                  flexWrap:'wrap', background:'rgba(255,255,255,.04)',
+                  border:`1px solid ${pricesError ? 'rgba(248,113,113,.45)' : c.border}`,
+                  borderRadius:12, padding:'12px 14px', marginBottom:18,
+                  color:pricesError ? '#FCA5A5' : c.text2, fontSize:13,
+                }}>
+                <span>{pricesError || t('loadingPrices')}</span>
+                {pricesError && (
+                  <button type="button" onClick={()=>setPricesAttempt(value=>value+1)}
+                    style={{minHeight:40,padding:'8px 12px',border:`1px solid ${c.border}`,borderRadius:10,
+                      background:'rgba(255,255,255,.06)',color:c.text,fontWeight:700,cursor:'pointer'}}>
+                    {t('retryPrices')}
+                  </button>
+                )}
+              </div>
+            )}
 
             <div style={{
               display:'grid',
               gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))',
               gap:12,
               marginBottom:22,
-              background:'rgba(15,23,42,.55)',
+              background:'rgba(23,17,39,.55)',
               border:`1px solid ${c.border}`,
               borderRadius:14,
               padding:14,
@@ -551,15 +648,15 @@ export default function Registro() {
                       <div key={plan.key}
                         onClick={()=>setPlanSel(plan.key)}
                         style={{
-                          border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(139,124,255,.3)' : c.border}`,
+                          border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(139,124,255,.35)' : c.border}`,
                           borderRadius:16, padding:'20px 16px', cursor:'pointer',
-                          background: sel ? `rgba(139,124,255,.12)` : planIsPopular(plan) ? 'rgba(139,124,255,.05)' : 'rgba(255,255,255,.02)',
+                          background: sel ? 'rgba(139,124,255,.13)' : planIsPopular(plan) ? 'rgba(139,124,255,.06)' : 'rgba(255,255,255,.02)',
                           position:'relative', transition:'all .2s',
                         }}>
                         {planIsPopular(plan) && !sel && (
                           <div style={{
                             position:'absolute', top:-11, left:'50%', transform:'translateX(-50%)',
-                            background:'var(--gradient)',
+                            background:c.grad,
                             color:'white', fontSize:11, fontWeight:700,
                             padding:'2px 10px', borderRadius:100, whiteSpace:'nowrap',
                           }}>{planBadge(plan) || t('popular')}</div>
@@ -567,7 +664,7 @@ export default function Registro() {
                         {sel && (
                           <div style={{
                             position:'absolute', top:-11, left:'50%', transform:'translateX(-50%)',
-                            background:'var(--gradient)',
+                            background:c.grad,
                             color:'white', fontSize:11, fontWeight:700,
                             padding:'2px 10px', borderRadius:100,
                           }}>{t('selected')}</div>
@@ -578,14 +675,19 @@ export default function Registro() {
                           fontFamily:"'Geist',sans-serif", fontSize:26, fontWeight:800,
                           color: sel ? c.pri : c.text2, marginBottom:4,
                         }}>
-                          {plan.free ? '0' : `${currencyFor(plan)} ${priceFor(plan)}`}<span style={{fontSize:12, fontWeight:400, color:c.muted}}>{plan.free ? '' : t('perMonth')}</span>
+                          {plan.free
+                            ? '0'
+                            : plan.price === null
+                              ? (pricesLoading ? t('loadingPrice') : t('priceUnavailable'))
+                              : `${currencyFor(plan)} ${priceFor(plan)}`}
+                          <span style={{fontSize:12, fontWeight:400, color:c.muted}}>{plan.free || plan.price === null ? '' : t('perMonth')}</span>
                         </div>
                         <div style={{fontSize:11, color:c.muted, marginBottom:12}}>{planDescription(plan)}</div>
                         <ul style={{listStyle:'none', padding:0, margin:0, display:'flex', flexDirection:'column', gap:5}}>
                           {planFeatures(plan).map(f => (
                             <li key={f} style={{fontSize:12, color: sel ? c.text2 : c.muted,
                               display:'flex', alignItems:'flex-start', gap:6}}>
-                              <span style={{color: sel ? c.ok : '#374151', flexShrink:0, fontSize:11, marginTop:1}}>OK</span>
+                              <span style={{marginTop:2, display:'inline-flex'}}><Check size={12} color={sel ? c.priL : 'rgba(255,255,255,.30)'} stroke={3}/></span>
                               {f}
                             </li>
                           ))}
@@ -597,36 +699,45 @@ export default function Registro() {
               </div>
             ))}
 
-            {/* Info 30 días */}
-            <div style={{
-              background: isFreePlan ? 'rgba(59,130,246,.10)' : 'rgba(34,197,94,.08)',
-              border: isFreePlan ? '1px solid rgba(59,130,246,.25)' : '1px solid rgba(34,197,94,.2)',
-              borderRadius:12, padding:'12px 16px', marginBottom:24,
-              display:'flex', alignItems:'center', gap:10, fontSize:13,
-            }}>
-              <span style={{fontSize:20}}>{isFreePlan ? 'Gratis' : ''}</span>
-              <div>
-                <strong style={{color:isFreePlan ? '#60A5FA' : c.ok}}>
-                  {isFreePlan
-                    ? (lang === 'pt' ? 'Sem cobrança inicial' : lang === 'en' ? 'No upfront charge' : 'Sin cobro inicial')
-                    : t('free14')}
-                </strong>
-                <span style={{color:c.muted}}>
-                  {' '}— {isFreePlan
-                    ? (lang === 'pt'
-                        ? 'Perfeito para experimentar o sistema, com branding Church System e limites claros para fazer upgrade.'
-                        : lang === 'en'
-                          ? 'Perfect to try the system, with Church System branding and clear upgrade limits.'
-                          : 'Perfecto para probar el sistema, con branding Church System y límites claros para subir de plan.')
-                    : t('free14Copy')}
-                </span>
-              </div>
-            </div>
+            {!pricesLoading && !pricesError && (
+              <>
+                {/* Info 30 días */}
+                <div style={{
+                  background:'rgba(139,124,255,.08)',
+                  border:'1px solid rgba(139,124,255,.22)',
+                  borderRadius:12, padding:'12px 16px', marginBottom:24,
+                  display:'flex', alignItems:'flex-start', gap:10, fontSize:13,
+                }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={c.priL} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0, marginTop:1}}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <div>
+                    <strong style={{color:c.priL}}>
+                      {isFreePlan
+                        ? (lang === 'pt' ? 'Sem cobrança inicial' : lang === 'en' ? 'No upfront charge' : 'Sin cobro inicial')
+                        : t('free14')}
+                    </strong>
+                    <span style={{color:c.muted}}>
+                      {'. '}{isFreePlan
+                        ? (lang === 'pt'
+                            ? 'Perfeito para experimentar o sistema, com branding Church System e limites claros para fazer upgrade.'
+                            : lang === 'en'
+                              ? 'Perfect to try the system, with Church System branding and clear upgrade limits.'
+                              : 'Perfecto para probar el sistema, con branding Church System y límites claros para subir de plan.')
+                        : t('free14Copy')}
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
 
             <button
-              onClick={()=>{ if(!planSel) { toast.error(t('choosePlanToast')); return } setPaso(1) }}
-              style={{...btnPri, opacity: planSel ? 1 : .5}}>
-              {t('continueWith')} {planSel ? planName(planActual) : t('aPlan')} →
+              onClick={()=>{
+                if (!planSel) { toast.error(t('choosePlanToast')); return }
+                if (pricesLoading || pricesError) return
+                setPaso(1)
+              }}
+              disabled={!planSel || pricesLoading || !!pricesError}
+              style={{...btnPri, opacity: planSel && !pricesLoading && !pricesError ? 1 : .5}}>
+              {t('continueWith')} {planSel ? planName(planActual) : t('aPlan')}
             </button>
 
             <p style={{textAlign:'center', fontSize:13, color:c.muted, marginTop:16}}>
@@ -640,14 +751,14 @@ export default function Registro() {
         {paso === 1 && (
           <>
             {inviteInfo && (
-              <div style={{ background:'rgba(34,197,94,.12)', border:'1px solid rgba(34,197,94,.35)', borderRadius:12, padding:'10px 14px', marginBottom:16, fontSize:13 }}>
+              <div style={{ background:'rgba(139,124,255,.10)', border:'1px solid rgba(139,124,255,.28)', borderRadius:12, padding:'10px 14px', marginBottom:16, fontSize:13 }}>
                 {lang === 'pt' ? `Você foi convidado para ${inviteInfo.iglesiaNombre}. Sua conta será vinculada a essa igreja.` : lang === 'en' ? `You were invited to ${inviteInfo.iglesiaNombre}. Your account will be linked to that church.` : `Fuiste invitado a ${inviteInfo.iglesiaNombre}. Tu cuenta se vinculará a esa iglesia.`}
               </div>
             )}
             {/* Plan badge */}
             <div style={{
               display:'flex', alignItems:'center', justifyContent:'space-between',
-              background:'rgba(139,124,255,.1)', border:'1px solid rgba(139,124,255,.2)',
+              background:'rgba(139,124,255,.10)', border:'1px solid rgba(139,124,255,.22)',
               borderRadius:12, padding:'10px 14px', marginBottom:24,
             }}>
               <div>
@@ -676,7 +787,7 @@ export default function Registro() {
             {/* Divider */}
             <div style={{display:'flex', alignItems:'center', gap:12, margin:'20px 0'}}>
               <div style={{flex:1, height:1, background:'rgba(255,255,255,.07)'}}/>
-              <span style={{fontSize:12, color:'#475569'}}>{t('emailOption')}</span>
+              <span style={{fontSize:12, color:c.muted}}>{t('emailOption')}</span>
               <div style={{flex:1, height:1, background:'rgba(255,255,255,.07)'}}/>
             </div>
 
@@ -723,10 +834,11 @@ export default function Registro() {
                 </div>
               )}
               <div>
-                <label style={label}>{t('email')}</label>
+                <label htmlFor="registro-email" style={label}>{t('email')}</label>
                 <input
+                  id="registro-email"
                   name="email"
-                  autoComplete="username"
+                  autoComplete="email"
                   autoCorrect="off"
                   inputMode="email"
                   autoCapitalize="none"
@@ -736,6 +848,26 @@ export default function Registro() {
                   style={inp} onChange={e=>f('email',e.target.value)}
                   onFocus={e=>e.target.style.borderColor=c.pri}
                   onBlur={e=>e.target.style.borderColor=c.border}/>
+              </div>
+              <div>
+                <label htmlFor="registro-confirm-email" style={label}>{t('confirmEmail')}</label>
+                <input
+                  id="registro-confirm-email"
+                  name="confirmEmail"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  type="email" required value={form.confirmarEmail} placeholder={t('confirmEmailPlaceholder')}
+                  style={{...inp, borderColor:emailDoesNotMatch?'#ef4444':c.border}}
+                  onChange={e=>f('confirmarEmail',e.target.value)}
+                  onFocus={e=>e.target.style.borderColor=c.pri}
+                  onBlur={e=>e.target.style.borderColor=emailDoesNotMatch?'#ef4444':c.border}/>
+                <p style={{fontSize:11,color:c.muted,margin:'5px 0 0'}}>{t('confirmEmailHint')}</p>
+                {emailDoesNotMatch &&
+                  <p style={{fontSize:11,color:'#ef4444',margin:'4px 0 0'}}>{t('emailMismatch')}</p>}
               </div>
               <div>
                 <label style={label}>{t('password')}</label>
@@ -792,8 +924,8 @@ export default function Registro() {
 
               {/* Token iglesia */}
               <div style={{
-                background:'rgba(139,124,255,.06)',
-                border:`1px solid rgba(139,124,255,.15)`,
+                background:'rgba(139,124,255,.07)',
+                border:`1px solid rgba(139,124,255,.16)`,
                 borderRadius:12, padding:'14px 16px',
               }}>
                 <TokenIglesiaInput
@@ -807,12 +939,12 @@ export default function Registro() {
 
               {/* Info pago */}
               <div style={{
-                background:'rgba(15,23,42,.6)', border:`1px solid ${c.border}`,
+                background:'rgba(23,17,39,.6)', border:`1px solid ${c.border}`,
                 borderRadius:12, padding:'14px 16px',
                 display:'flex', gap:12, alignItems:'flex-start',
               }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                  stroke="#22c55e" strokeWidth="2" style={{flexShrink:0, marginTop:1}}>
+                  stroke={c.priL} strokeWidth="2" style={{flexShrink:0, marginTop:1}}>
                   <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
                   <line x1="1" y1="10" x2="23" y2="10"/>
                 </svg>
@@ -842,9 +974,9 @@ export default function Registro() {
                   style={{marginTop:2, accentColor:c.pri, flexShrink:0, width:16, height:16}}/>
                 <span style={{fontSize:12, color:c.muted, lineHeight:1.5}}>
                   {t('acceptA')}{' '}
-                  <a href="terminos" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('terms')}</a>,
+                  <a href="terminos" style={{color:c.pri, textDecoration:'none'}} target="_blank" rel="noopener noreferrer">{t('terms')}</a>,
                   {' '}{t('privacyJoin')}{' '}
-                  <a href="privacidad" style={{color:c.pri, textDecoration:'none'}} target="_blank">{t('privacy')}</a>
+                  <a href="privacidad" style={{color:c.pri, textDecoration:'none'}} target="_blank" rel="noopener noreferrer">{t('privacy')}</a>
                   {' '}{t('cookies')}
                 </span>
               </label>
@@ -856,12 +988,12 @@ export default function Registro() {
                     border:`1px solid ${c.border}`, borderRadius:12, cursor:'pointer'}}>
                   {t('back')}
                 </button>
-                <button type="submit" disabled={loading||(form.confirmar&&form.confirmar!==form.password)||!aceptoTerminos}
-                  style={{...btnPri, flex:2, opacity:(loading||!aceptoTerminos)?0.5:1}}>
+                <button type="submit" disabled={loading||emailDoesNotMatch||(form.confirmar&&form.confirmar!==form.password)||!aceptoTerminos}
+                  style={{...btnPri, flex:2, opacity:(loading||emailDoesNotMatch||!aceptoTerminos)?0.5:1}}>
                   {loading
                     ? t('creating')
                     : isFreePlan
-                      ? (lang === 'pt' ? 'Criar conta Free →' : lang === 'en' ? 'Create Free account →' : 'Crear cuenta Free →')
+                      ? (lang === 'pt' ? 'Criar conta Free' : lang === 'en' ? 'Create Free account' : 'Crear cuenta Free')
                       : t('createFree')}
                 </button>
               </div>
@@ -880,8 +1012,20 @@ export default function Registro() {
           <EmailVerificacion
             email={emailReg}
             nombre={nombreReg}
+            lang={lang}
+            theme={{
+              text:c.text,
+              textSecondary:c.text2,
+              muted:c.muted,
+              primary:c.pri,
+              primaryFill:c.fill,
+              gradient:c.grad,
+              background:'#171127',
+              border:c.border,
+            }}
             initialDevCode={codigoVerificacionDev}
             initialRequestAlreadySent
+            initialDeliveryFailed={emailDeliveryFailed}
             onVerificado={()=>setPaso(3)}
           />
         )}
@@ -891,10 +1035,10 @@ export default function Registro() {
           <div style={{textAlign:'center', padding:'12px 0'}}>
             <div style={{
               width:80, height:80, borderRadius:24, margin:'0 auto 24px',
-              background:'linear-gradient(135deg,#22c55e,#16a34a)',
+              background:c.grad,
               display:'flex', alignItems:'center', justifyContent:'center',
-              fontSize:40,
-            }}>OK</div>
+              boxShadow:'0 12px 30px rgba(109,74,255,.35)',
+            }}><Check size={40} color="#fff" stroke={3}/></div>
             <h2 style={{fontFamily:"'Geist',sans-serif", fontSize:24, fontWeight:800,
               color:c.text, margin:'0 0 8px'}}>
               {t('accountCreated')}
@@ -908,13 +1052,13 @@ export default function Registro() {
               background:'rgba(255,255,255,.03)', borderRadius:14, padding:'16px',
             }}>
               {[
-                { icon:'OK', text:t('planActivated').replace('{plan}', planName(planActual)), color:c.ok },
-                { icon:'', text:t('trialActivated'), color:'#f59e0b' },
-                iglesiaJoin && { icon:'OK', text:t('connected').replace('{church}', iglesiaJoin.iglesia?.nombre||iglesiaJoin.nombre||t('yourChurch')), color:c.ok },
+                { text:t('planActivated').replace('{plan}', planName(planActual)), color:c.ok },
+                { text:t('trialActivated'), color:c.priL },
+                iglesiaJoin && { text:t('connected').replace('{church}', iglesiaJoin.iglesia?.nombre||iglesiaJoin.nombre||t('yourChurch')), color:c.ok },
               ].filter(Boolean).map((item,i) => (
                 <div key={i} style={{display:'flex', alignItems:'center', gap:10,
-                  fontSize:13, color:item.color, fontWeight:600}}>
-                  <span style={{fontSize:16}}>{item.icon}</span>
+                  fontSize:13, color:c.text2, fontWeight:600}}>
+                  <Check size={15} color={item.color} stroke={3}/>
                   {item.text}
                 </div>
               ))}
@@ -934,7 +1078,7 @@ export default function Registro() {
       <div style={{display:'flex', gap:16, marginTop:20}}>
         {[`FAQ:/app/faq`,`${t('footerTerms')}:/app/terminos`,`${t('footerPrivacy')}:/app/privacidad`].map(x => {
           const [label, href] = x.split(':')
-          return <a key={label} href={href}
+          return <a key={label} href={href} target="_blank" rel="noopener noreferrer"
             style={{fontSize:12, color:c.muted, textDecoration:'none'}}>{label}</a>
         })}
       </div>

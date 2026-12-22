@@ -78,7 +78,7 @@ export default function Privacidad() {
               'Datos cargados por la org.: contactos, grupos, asistencia, notas',
               'Datos técnicos: IP, navegador, dispositivo, logs de seguridad',
               'Datos de soporte: mensajes, reportes, historial de contacto',
-              'Datos de pago: información necesaria para facturación (procesado por MercadoPago)',
+              'Datos de pago: información necesaria para facturación (procesado por MercadoPago, PayPal o Stripe)',
             ].map(f=><Li key={f}>{f}</Li>)}
           </ul>
         </Section>
@@ -128,7 +128,18 @@ export default function Privacidad() {
           acceso a personas habilitadas.</p>
         </Section>
 
-        <Section title="10. Cambios en esta política">
+        <Section title="10. Conservación y eliminación">
+          <p style={{marginBottom:10}}>Los datos de la cuenta se conservan mientras la cuenta esté
+          activa. Bajar al plan Free o dejar de pagar no elimina los datos: solo se desactivan las
+          funcionalidades pagas.</p>
+          <p style={{marginBottom:10}}>Al eliminar la cuenta desde Mi Perfil → Eliminar mi cuenta (o
+          solicitarlo a <a href={`mailto:${EMAILS.privacidad}`} style={{color:c.pri}}>{EMAILS.privacidad}</a>),
+          la cuenta se desactiva de inmediato y los datos se eliminan dentro de los 30 días. Los
+          respaldos técnicos locales se conservan 14 días y luego se borran; algunos registros pueden
+          conservarse por obligaciones legales.</p>
+        </Section>
+
+        <Section title="11. Cambios en esta política">
           <p>Church System puede modificar esta Política para reflejar cambios legales, técnicos
           u operativos. Los cambios sustanciales serán comunicados por medios razonables.</p>
         </Section>

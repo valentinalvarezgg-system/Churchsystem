@@ -1,9 +1,9 @@
-# Church System — v3.2.1-beta
+# Church System — v3.3.0
 
 Sistema integral de gestión pastoral para iglesias evangélicas.  
 Multi-tenant · SaaS · Mobile-first · Productivo en `churchsystem.com.ar`
 
-> **v3.2.1-beta:** endurecimiento post-audit completo (sesiones, pagos, rate limits, backup verificado con copia a R2), token en memoria con refresh silencioso, CSP en enforce y app nativa iOS/Android con chrome del sistema (status bar, splash, iconos, háptics). Detalle en [Novedades v3.2.1-beta](#novedades-v321-beta).
+> **v3.3.0:** correcciones de QA del registro (precios que no cargaban por respuestas 304, botón «?» superpuesto en móvil, verificación de email con reintento y confirmación), textos legales y de facturación alineados con el comportamiento real (trial, baja a Free y eliminación de cuenta), y cuentas QA masivas documentadas. Detalle en [Novedades v3.3.0](#novedades-v330).
 
 ---
 
@@ -506,6 +506,16 @@ El servidor programa automáticamente `enviarAlertas()` a las 8:30 AM. Notifica:
 
 ---
 
+## Novedades v3.3.0
+
+Correcciones de QA previas al lanzamiento:
+
+- **Precios del registro siempre visibles**: `/mp/planes`, `/mp/catalogo` y `/plan/lista` salen con `Cache-Control: no-store` y las APIs ya no generan ETag (Express devolvía `304 Not Modified` y el fetch lo trataba como error). El registro pide sin caché, con timeout y 3 intentos automáticos, y mantiene el botón manual «Reintentar».
+- **Registro**: campo de confirmación de email, código de verificación con aviso de fallo de envío y reintento, mensaje de error de precios con CTA deshabilitado hasta tener catálogo válido, ocultamiento del wizard y del botón «?» en rutas públicas (sin superposición a 375px).
+- **Legales y facturación claros**: trial de 30 días y qué pasa al terminar sin pago (pasa a Free sin borrar datos), precios mensuales por país, pagos por MercadoPago/PayPal/Stripe/transferencia, baja a Free inmediata desde Configuración, cancelación de cobros recurrentes por soporte y eliminación de cuenta (desactivación inmediata, datos en 30 días, backups locales 14 días). Se corrigió la afirmación de «90 días» de Billing.
+
+---
+
 ## Novedades v3.2.1-beta
 
 Endurecimiento post-audit completo (Fases 0–3), sesión renovada y app nativa real en iOS/Android:
@@ -558,7 +568,7 @@ Endurecimiento post-audit completo (Fases 0–3), sesión renovada y app nativa 
 
 ## Estado
 
-**Versión:** 3.2.1-beta  
+**Versión:** 3.3.0
 **Rama activa:** `master`  
 **Producción:** `https://churchsystem.com.ar` vía Cloudflare Tunnel local (`MODO_CLOUDFLARE_LOCAL`)  
 **Fuente de verdad del estado:** `/BITACORA.md`

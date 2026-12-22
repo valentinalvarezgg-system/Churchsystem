@@ -66,6 +66,7 @@ router.get('/me', requireAuth, async (req, res) => {
 
 // GET /plan/lista — lista pública de planes con precios (sin auth)
 router.get('/lista', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate')
   res.json(getPlanCatalog({
     country: req.query.country || 'AR',
     language: req.query.lang || req.headers['accept-language'] || 'es',

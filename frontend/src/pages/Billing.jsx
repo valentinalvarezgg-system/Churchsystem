@@ -291,9 +291,10 @@ export default function Billing() {
           <div className="card">
             <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 14 }}>Preguntas frecuentes</h3>
             {[
-              ['¿Pierdo mis datos si cancelo?', 'No. Tus datos se conservan durante 90 días después de la cancelación.'],
-              ['¿Puedo cambiar de plan en cualquier momento?', 'Sí. Iniciá el checkout del plan objetivo y se activará automáticamente cuando el proveedor confirme la suscripción.'],
-              ['¿Cómo se realiza el cobro?', 'Church System deriva al checkout real del proveedor configurado para tu país.'],
+              ['¿Pierdo mis datos si cancelo o paso a Free?', 'No. Bajar a Free o dejar de pagar no borra tus datos: la cuenta queda en el plan Free con funciones y límites reducidos. Solo se eliminan si pedís borrar tu cuenta desde Mi Perfil (se desactiva al instante y los datos se eliminan dentro de 30 días; los respaldos locales se conservan 14 días).'],
+              ['¿Qué pasa cuando termina la prueba de 30 días?', 'Si no contratás un plan pago, se desactivan las funcionalidades pagas y la cuenta pasa al plan Free. Podés suscribirte cuando quieras.'],
+              ['¿Puedo cambiar de plan en cualquier momento?', 'Sí. Iniciá el checkout del plan objetivo y se activará automáticamente cuando el proveedor confirme la suscripción. Para bajar, usá «Bajar a Free» en Configuración → Facturación (es inmediato).'],
+              ['¿Cómo se realiza el cobro?', 'Church System deriva al checkout real del proveedor configurado para tu país (Mercado Pago, PayPal, Stripe o transferencia).'],
               ['¿Esto impacta el onboarding?', 'Sí. Cuando el proveedor confirma la suscripción, la iglesia queda marcada con facturación confirmada en el onboarding.'],
             ].map(([q, a]) => (
               <div key={q} style={{ paddingBottom: 12, marginBottom: 12, borderBottom: '1px solid var(--border)' }}>

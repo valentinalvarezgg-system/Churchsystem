@@ -4,7 +4,7 @@
 > qué vendemos, a quién, a qué precio y en qué estado está todo.
 > **Fuentes canónicas:** `backend/src/lib/billing.js` (precios y límites — manda sobre cualquier
 > otro documento), `BITACORA.md` (estado y pendientes), `landing/` (copy público).
-> Actualizado: 2026-12-15. Versión del producto: **3.2.1-beta**.
+> Actualizado: 2026-12-22. Versión del producto: **3.3.0**.
 
 ---
 

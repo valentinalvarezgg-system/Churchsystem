@@ -103,6 +103,9 @@ _Layer.prototype.handle_request = function asyncCatch(req, res, next) {
 }
 
 const app = express()
+// Las APIs son JSON dinámico: sin ETag no hay 304 que un fetch con If-None-Match
+// pueda convertir en error (el catálogo de precios se revalida en cada carga).
+app.set('etag', false)
 const PORT = process.env.PORT || 4000
 const isLocalEdition = process.env.CHURCH_LOCAL_EDITION === '1'
 const isMaintenance = process.env.CHURCH_MAINTENANCE === '1'

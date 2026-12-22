@@ -105,10 +105,18 @@ export default function Terminos() {
         </Section>
 
         <Section title="7. Planes, precios y pagos">
-          <p>Church System ofrece planes con distintas funcionalidades. Los precios, medios de pago y
-          condiciones se informan en el sitio web o panel de contratación. El acceso a funcionalidades
-          pagas puede suspenderse ante falta de pago o incumplimiento. Se ofrecen 30 días de prueba
-          gratuita sin cargo.</p>
+          <p style={{marginBottom:10}}>Church System ofrece un plan Free y planes pagos con distintas
+          funcionalidades. Los precios mensuales vigentes, la moneda y los medios de pago se informan
+          en el registro y en el panel de facturación según el país. Las iglesias nuevas cuentan con
+          30 días de prueba gratuita sin tarjeta de crédito.</p>
+          <p style={{marginBottom:10}}>Al finalizar el período de prueba sin un pago confirmado, o al
+          vencer una suscripción impaga, se desactivan las funcionalidades pagas y la cuenta pasa al
+          plan Free con sus límites, sin eliminar los datos cargados. Los pagos se procesan mediante
+          MercadoPago, PayPal, Stripe o transferencia; Church System no almacena datos de tarjetas.</p>
+          <p style={{marginBottom:10}}>El titular puede bajar al plan Free en cualquier momento desde
+          Configuración → Facturación («Bajar a Free»); la baja se aplica de inmediato en la
+          plataforma. Si existía un cobro recurrente activo en MercadoPago o PayPal, la cancelación
+          de la renovación debe solicitarse a {EMAILS.soporte}.</p>
         </Section>
 
         <Section title="8. Disponibilidad y mantenimiento">
@@ -134,10 +142,13 @@ export default function Terminos() {
         </Section>
 
         <Section title="11. Baja y eliminación">
-          <p>La organización puede solicitar baja, exportación o eliminación de datos. Contactar:
-          <a href={`mailto:${EMAILS.legal}`} style={{color:c.pri}}> {EMAILS.legal}</a>. La eliminación
-          puede no ser inmediata respecto de backups o registros técnicos necesarios por obligaciones
-          legales.</p>
+          <p style={{marginBottom:10}}>Bajar al plan Free desde Configuración → Facturación no elimina
+          los datos: solo limita las funcionalidades y los límites de la cuenta.</p>
+          <p style={{marginBottom:10}}>La cuenta puede eliminarse desde Mi Perfil → Eliminar mi cuenta
+          (con confirmación de contraseña) o escribiendo a <a href={`mailto:${EMAILS.legal}`}
+          style={{color:c.pri}}>{EMAILS.legal}</a>. La cuenta se desactiva de inmediato y los datos se
+          eliminan dentro de los 30 días. Los respaldos técnicos locales se conservan 14 días y luego
+          se borran; algunos registros pueden conservarse por obligaciones legales.</p>
         </Section>
 
         <Section title="12. Ley aplicable">

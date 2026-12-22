@@ -64,3 +64,6 @@ pnpm-debug.log*
 tmp/
 temp/
 logs/
+
+# Credenciales QA locales (el remoto es público — nunca commitear)
+docs/qa-cuentas-prueba-masiva.md

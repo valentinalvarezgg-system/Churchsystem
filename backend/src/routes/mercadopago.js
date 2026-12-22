@@ -299,11 +299,13 @@ router.get('/estado', requireAuth, async (req, res) => {
 
 // ── GET /mp/planes — info de planes disponibles ───────────────
 router.get('/planes', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate')
   res.json(getPlanCatalog({ country:req.query.country, language:req.query.lang }))
 })
 
 router.get('/catalogo', (req, res) => {
   const country = normalizeCountry(req.query.country || 'AR')
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate')
   res.json({
     country,
     plans: getPlanCatalog({ country:country.code, language:req.query.lang }),

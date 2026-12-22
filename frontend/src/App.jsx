@@ -56,6 +56,14 @@ const Finanzas         = lazy(() => import('./pages/Finanzas.jsx'))
 const Oracion          = lazy(() => import('./pages/Oracion.jsx'))
 const NotFound         = lazy(() => import('./pages/NotFound.jsx'))
 
+function isPublicRoute(pathname) {
+  return /^\/(?:app\/)?(?:login|registro|recuperar|terminos|privacidad|faq)(?:\/|$)/.test(pathname)
+    || pathname.startsWith('/checkin/')
+    || pathname === '/portal'
+    || pathname.startsWith('/portal/')
+    || pathname === '/vault-login'
+}
+
 function PageSpinner() {
   return (
     <div style={{ minHeight:'100vh', display:'flex', alignItems:'center',
@@ -131,7 +139,9 @@ export default function App() {
   const isLoggedIn = !!user
   const location = useLocation()
   // El wizard no tapa /billing: desde ahí se confirma la facturación que el wizard pide.
-  const wizardVisible = mostrarWizard && !location.pathname.includes('/billing')
+  const wizardVisible = mostrarWizard
+    && !location.pathname.includes('/billing')
+    && !isPublicRoute(location.pathname)
 
   useEffect(() => {
     if (user) syncContextFromUser(user)
@@ -228,7 +238,7 @@ export default function App() {
       </Suspense>
 
       <ToastContainer />
-      <BugReporter />
+      {!isPublicRoute(location.pathname) && <BugReporter />}
       <OfflineBadge />
     </ErrorBoundary>
   )

@@ -4,6 +4,36 @@
 
 ---
 
+## Precios en registro, botón «?» móvil, legales claros y versión 3.3.0 — 2026-12-22
+
+**Estado actual:** corregidos los tres bloqueantes del informe de QA. (1) **Precios intermitentes en `/app/registro`:** `GET /mp/planes` devolvía ETag sin `Cache-Control`; el navegador revalidaba con `If-None-Match`, Express respondía `304 Not Modified` y `apiFetch` lo tomaba como error. Backend: `app.set('etag', false)` en `server.js` y `Cache-Control: no-store, no-cache, must-revalidate` en `/mp/planes`, `/mp/catalogo` y `/plan/lista`. Frontend (`Registro.jsx`): pedido con `cache: 'no-store'` y cache-bust `_`, timeout de 10 s, 3 intentos automáticos con backoff (400/800 ms), preferencias de idioma/moneda en effect separado y botón manual «Reintentar» conservado; si el catálogo falla o trae un plan pago sin precio no se permite continuar. (2) **Botón «?» superpuesto a 375 px:** `isPublicRoute()` en `App.jsx` oculta `BugReporter` y el wizard de setup en registro, login, recuperación, términos, privacidad, FAQ, check-in público, portal y vault-login. (3) **Costo post-trial y baja/eliminación:** FAQ, Términos (7 y 11), Privacidad (3 y 10/11) y la FAQ de Billing ahora dicen: prueba de 30 días, al terminar sin pago pasa a Free sin borrar datos; pagos por MercadoPago/PayPal/Stripe/transferencia; «Bajar a Free» en Configuración → Facturación es inmediato y no cancela por sí solo un cobro recurrente de MercadoPago/PayPal (se pide a soporte); eliminar cuenta desde Mi Perfil desactiva al instante, los datos se eliminan en 30 días y los respaldos locales se conservan 14 días. Se eliminó la afirmación sin respaldo de «90 días» en Billing. `VERSION_LEGAL` → `0.2-beta` (fecha 2026-12-22).
+
+**Otros cambios:** `backend/src/routes/registro.js` devuelve `verificationEmailSent` (para que la verificación ofrezca reintentar si falló el envío inicial). Versión del producto → **3.3.0** en `package.json` (raíz, frontend, backend, desktop), `frontend/src/version.js`, `README.md`, `COMPANY-BRAIN.md`, `landing/descargar.html` y assets version de iOS/Android; SW `v126 → v127`; `frontend/dist` reconstruido.
+
+**Verificación:** `node --test backend/tests/mp-planes-cache.test.js` (nuevo) **2/2** — `/mp/planes` responde 200 con precios válidos y `no-store`; `If-None-Match` no produce 304 en `/mp/planes` ni `/plan/lista`. `node --check` OK en los archivos backend tocados. `pnpm build` OK. En Chrome a 375 px contra build local y backend de producción con proxy que simula 304: 2 respuestas 304 + reintento automático → 200 y precios ARS visibles; 3 respuestas 304 → alerta «No pudimos cargar los precios…» y el botón «Reintentar» carga los precios; sin botón «?» en `/app/registro` y sin desborde horizontal.
+
+**Pendiente:** confirmar en producción tras el deploy (el botón «?» y el wizard siguen visibles dentro de la app autenticada; no se hizo click-through con cuenta real en esta tanda).
+
+---
+
+## Cuentas de prueba masiva y casilla de códigos — 2026-12-22
+
+**Estado actual:** se crearon 5 cuentas reales en la producción local (`POST /registro/crear`, backend `127.0.0.1:4000`, DB `church`), cada una con su propia iglesia «QA Massimo 1–5», rol PASTOR_GENERAL y plan PRO con trial de 30 días: `qa1@churchsystem.com.ar` … `qa5@churchsystem.com.ar`. Los códigos de verificación salen por Resend hacia `@churchsystem.com.ar`, que por el catch-all de Cloudflare Email Routing llega a la misma Gmail del dominio (donde ya caen `soporte@`, `legal@`, etc.): una sola casilla para las 5 y para cualquier dirección nueva `*@churchsystem.com.ar`. Verificado: las 5 crean iglesia (tokens `IGL-…` en el doc), login HTTP 200 en las 5 y `POST /verificacion/enviar` respondió «Codigo enviado a qa1@churchsystem.com.ar». Las cuentas quedan con `emailVerificado=false` para poder completar la verificación con un código real. Credenciales, tokens, estado y fallback admin: [docs/qa-cuentas-prueba-masiva.md](docs/qa-cuentas-prueba-masiva.md) (archivo local ignorado por git: el remoto es público, no se versionan contraseñas).
+
+**Pendiente:** confirmar la recepción efectiva en Gmail desde un cliente con acceso a esa casilla; eliminar las 5 iglesias/usuarios QA al terminar el test masivo (no usar el reset global).
+
+---
+
+## Registro: aclaraciones del alta y verificación de email — 2026-12-22
+
+**Estado actual:** se mejoró el flujo público de registro sin tocar datos ni cuentas existentes. El formulario ahora evita confundir emails autocompletados al pedir confirmación de la dirección y usa `autocomplete="email"`; los planes explican el costo de Free y la prueba de los planes pagos. Si el catálogo de precios falla o devuelve un plan pago sin precio, se muestra un error explícito y no se permite continuar con importes falsos. El token de iglesia explica formato y uso opcional. La verificación muestra el destinatario con alto contraste, pasos para encontrar el código, estados de envío/reintento y evita reenvíos dobles. El backend informa si falló el envío inicial para que la pantalla ofrezca reintentar. El wizard de setup ya no cubre registro ni páginas legales públicas.
+
+**Verificación:** build frontend OK (`pnpm build`) con los componentes copiados a `main`; `node --check backend/src/routes/registro.js` y `git diff --check` OK. En navegador local, a 375 px, se comprobó el orden Email → Confirmación, el bloqueo al no coincidir y la llegada a la pantalla de verificación sin desbordamiento horizontal. La petición de registro fue interceptada y simulada: no se creó una cuenta ni se envió un email real.
+
+**Pendiente antes del lanzamiento:** repetir el flujo con una casilla de prueba real y sesiones aisladas para confirmar la entrega del código. No se desplegó.
+
+---
+
 ## Fix de `Check backend` en CI: strings en italiano en `config.js` — 2026-12-20
 
 **Estado actual:** `Check backend` fallaba desde el cambio que introdujo `backend/src/routes/config.js` con dos mensajes de usuario en italiano (`Scrivi il nome della chiesa (tra 2 e 80 caratteri).` y `Le credenziali di IA e email si configurano solo da GodMode`). El test `config-sync-http.test.js` exige `/entre 2 y 80 caracteres/`, por lo que fallaba `PUT /config valida largo 2–80 antes de escribir`. Se restauraron los mensajes en español (misma redacción que `registro.js`/`setup.js`) y se tradujo un comentario. Sin cambios de lógica.
@@ -558,4 +588,4 @@ Copia de producción NO canónica: ~/.local/church-system (mirror por rsync; el 
 - `v3.0.0` (2026-06-10): offline-first + background sync (cola en IndexedDB, replay al recuperar conexión).
 - Deploy: la recuperación 2026-12-11 confirmó acceso al account original de Cloudflare (`Valentin.alvarez.gg@icloud.com`), zona activa y registro Tunnel para `@`/`*`; la saga completa quedó en el historial git (migraciones de deploy `MODO_CLOUDFLARE_LOCAL` → Render, túnel local como origen, 502 recuperado). Hoy la evidencia de logs muestra producción servida desde la Mac vía túnel; el servicio de Render deploya desde el repo en paralelo — canónico público: pendiente de confirmación explícita (ver Pendientes).
 
-Versión vigente: v3.2.1-beta
+Versión vigente: v3.3.0

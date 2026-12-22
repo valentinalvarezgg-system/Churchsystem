@@ -20,8 +20,8 @@ export const CONTACT_CHANNELS = [
   { key: 'seguridad', label: 'Seguridad', email: EMAILS.seguridad, desc: 'Vulnerabilidades e incidentes' },
 ]
 export const SITIO = 'https://churchsystem.com.ar'
-export const VERSION_LEGAL = '0.1-beta'
-export const FECHA_LEGAL = '28 de mayo de 2026'
+export const VERSION_LEGAL = '0.2-beta'
+export const FECHA_LEGAL = '22 de diciembre de 2026'
 export const TEXTOS = {
   checkboxRegistro: 'Acepto los Términos y Condiciones, la Política de Privacidad y la Política de Cookies de Church System.',
   aviso: 'Church System es una herramienta tecnológica de gestión. La organización usuaria es responsable por los datos que carga, los permisos que asigna y las comunicaciones que envía.',

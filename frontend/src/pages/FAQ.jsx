@@ -11,7 +11,7 @@ const FAQS = [
     items: [
       { q:'¿Qué es Church System?', a:'Church System es una plataforma tecnológica para ayudar a iglesias, comunidades cristianas y ministerios a gestionar personas, grupos, asistencia, reportes y comunicaciones.' },
       { q:'¿Church System es una iglesia?', a:'No. Church System es un proveedor tecnológico. Las decisiones pastorales, administrativas e institucionales corresponden exclusivamente a cada organización usuaria.' },
-      { q:'¿Puedo probarla gratis?', a:'Sí. Todos los planes incluyen 30 días de prueba gratuita. No se requiere tarjeta de crédito para empezar.' },
+      { q:'¿Puedo probarla gratis?', a:'Sí. Los planes pagos incluyen 30 días de prueba gratuita desde que creás la iglesia, sin tarjeta de crédito. Si al terminar la prueba no contratás un plan pago, la cuenta pasa automáticamente al plan Free (con funciones y límites reducidos) y tus datos se conservan.' },
       { q:'¿En qué etapa está la plataforma?', a:'La plataforma está en beta. Algunas funciones pueden cambiar o fallar. No uses Church System como único respaldo de información crítica.' },
     ]
   },
@@ -23,7 +23,7 @@ const FAQS = [
       { q:'¿Puedo cargar datos de miembros?', a:'Sí, siempre que la organización tenga base legal o consentimiento suficiente y los datos sean necesarios para la gestión comunitaria.' },
       { q:'¿Puedo cargar datos de menores?', a:'Solo si la organización cuenta con autorización de padres, tutores o representantes legales, y si la carga es estrictamente necesaria.' },
       { q:'¿Puedo exportar mis datos?', a:'Sí. La organización puede solicitar exportación de su información desde el panel o contactando a soporte.' },
-      { q:'¿Puedo eliminar mi cuenta?', a:`Sí. Escribí a ${EMAILS.legal}. Algunos datos pueden conservarse temporalmente por obligaciones legales o backups técnicos.` },
+      { q:'¿Puedo eliminar mi cuenta?', a:`Sí. Podés eliminarla desde Mi Perfil → Eliminar mi cuenta (te pide la contraseña) o escribiendo a ${EMAILS.legal}. La cuenta se desactiva de inmediato y los datos se eliminan dentro de los 30 días; los respaldos técnicos locales se conservan 14 días y luego se borran.` },
     ]
   },
   {
@@ -37,10 +37,12 @@ const FAQS = [
   {
     cat: 'Planes y pagos',
     items: [
-      { q:'¿Qué planes están disponibles?', a:'Hay planes Free, Pro, Max y planes Church para iglesias. Todos los planes pagos incluyen 30 días de prueba gratis.' },
-      { q:'¿Cómo se procesa el pago?', a:'Los pagos se gestionan a través de MercadoPago. Church System no almacena datos de tarjetas.' },
-      { q:'¿Puedo cambiar de plan?', a:`Sí. Podés solicitar cambio de plan desde Configuración o escribiendo a ${EMAILS.ventas}.` },
-      { q:'¿Qué pasa si no pago?', a:'El acceso a funcionalidades pagas puede suspenderse. La información se conserva durante un período razonable.' },
+      { q:'¿Qué planes están disponibles?', a:'Hay planes Free, Starter, Pro, Max y planes Church para iglesias. Todos los planes pagos incluyen 30 días de prueba gratis.' },
+      { q:'¿Cuánto cuesta después de la prueba gratis?', a:'Los precios mensuales de cada plan se muestran en el registro y en Facturación según tu país y moneda. Al terminar los 30 días de prueba sin un pago confirmado, se desactivan las funciones pagas y la cuenta queda en el plan Free; podés contratar un plan pago cuando quieras.' },
+      { q:'¿Cómo se procesa el pago?', a:'Los pagos se procesan a través de MercadoPago, PayPal, Stripe o transferencia, según elijas en el checkout. Church System no almacena datos de tarjetas.' },
+      { q:'¿Puedo cambiar de plan?', a:`Sí. Podés mejorar de plan desde Facturación o escribiendo a ${EMAILS.ventas}. Para bajar al plan Free, entrá a Configuración → Facturación y confirmá «Bajar a Free»: la baja se aplica de inmediato.` },
+      { q:'¿Cómo cancelo o dejo de pagar?', a:`La baja al plan Free se hace desde Configuración → Facturación con «Bajar a Free» y es inmediata; no borra tus datos. Si tenías un cobro recurrente activo en Mercado Pago o PayPal, escribí a ${EMAILS.soporte} para cancelar la renovación.` },
+      { q:'¿Qué pasa si no pago?', a:'Si no pagás al vencer la prueba o la suscripción, se desactivan las funcionalidades pagas y la cuenta pasa al plan Free. Tus datos no se borran: solo se eliminan si pedís borrar tu cuenta.' },
     ]
   },
   {
