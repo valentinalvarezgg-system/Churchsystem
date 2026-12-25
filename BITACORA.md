@@ -10,7 +10,7 @@
 
 **Verificación:** `pnpm build` OK (`index-szUKctWa.js`, CSS `index-CigS3fu2.css`); `node --check` en `server.js`, `registro.js`, `verificacion.js`. En localhost:4000 y `https://churchsystem.com.ar` servido por el mirror `~/.local/church-system`: CORS mismo origen 200 con ACAO, `evil.example` 403; registro real con `qaverifica26@mailinator.com` en inglés → email recibido en Mailinator, código de 6 dígitos, verificación 200 (`emailVerificado=t`), paso 3 correcto; registro `qaverifica27@mailinator.com` → «Continue without verifying for now» lleva al paso 4 sin verificar y sin errores; wizard en 375×812: cambio a EN/PT traduce textos y botones, scroll del overlay funciona (scrollTop 0→800), 6 pasos completables y `/app` carga Dashboard; landing 375 px sin overflow. Capturas y scripts en el directorio temporal `qa-mobile/`.
 
-**Pendiente:** limpiar cuentas QA (`qaverifica25/26/27@mailinator.com` y sus iglesias) cuando termine la ronda de QA; issues 4, 5, 6 y 10–19 del informe quedan fuera de esta tanda.
+**Pendiente:** issues 4, 5, 6 y 10–19 del informe quedan fuera de esta tanda. Cuentas QA (`qaverifica25/26/27/28@mailinator.com` y sus iglesias 156–159) eliminadas del DB/prod mirror; CI verde su `f538a89` (Church System CI + CodeQL, `success`).
 
 ---
 
