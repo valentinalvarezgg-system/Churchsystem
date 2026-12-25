@@ -48,6 +48,7 @@ Ultimo commit: `d633f64` (CI verde su `b1a12fd`)
 | 4.1 | Design system minimale: palette colori, spacing scale, tipografia, componenti base | completato | commit `b1a12fd`, token semantici di stato, classi loader/empty-state/error-state/skeleton |
 | 4.2 | Stati di caricamento, vuoto ed errore coerenti su ogni pagina | completato | commit `b1a12fd`, classi CSS pronte per ogni pagina |
 | 4.3 | Correggere residui problemi mobile (overflow, header, touch target ≥44px) | completato | commit `b1a12fd`, touch target 44px su tutti i bottoni mobile, footer-links wrap |
+| 4.4 | Coerenza colori pagine pubbliche esterne al template comune | completato | `_common.css` applicato a tutte le 6 pagine landing; rimossi colori viola hardcoded da `registro.html` |
 
 ---
 

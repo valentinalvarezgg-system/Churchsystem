@@ -866,3 +866,20 @@ Totale endpoint rifattorati: 16.
 - `frontend/node_modules/.bin/tsc` disponibile: True (per `npx tsc --noEmit`).
 - `.gitignore` copre `.env`, `.env.local`, `.env.production`: True (root + backend).
 
+---
+
+## PUNTO 8 — COERENZA VISUALE PAGINE PUBBLICHE (LANDING) — 2026-12-26
+
+**Stato:** tutte le pagine esterne all'app React usano ora lo stesso template di design del reference (`localhost:4000/#funciones` = `landing/index.html`).
+
+**Fix applicati:**
+- Creato `landing/_common.css` con il CSS template del reference (variabili colore verde bosco, nav, hero, bottoni, card, prezzi, footer, media query mobile).
+- Applicato a tutte le 6 pagine pubbliche: `registro.html`, `finanzas.html`, `asistencia.html`, `whatsapp.html`, `miembros.html`, `descargar.html` (sostituito il blocco `<style>` individuale con `<link rel="stylesheet" href="_common.css">`).
+- `registro.html` manteneva colori viola hardcoded (`#8C72FF`, `#4C66FF` nel brand SVG, gradiente viola su plan selezionato e focus input): sostituiti con il tema verde bosco (`--primary: #B5CC7A`, `--primary-d: #527A4D`, `--primary-fill: #3E5A3F`).
+- Le altre 5 pagine erano già coerenti; ora condividono lo stesso CSS template.
+
+**Verifica:** nessuna occorrenza di `#8C72FF`, `#4C66FF`, `#6B5CFF` nella cartella `landing/`; tutte le 6 pagine pubbliche linkano `_common.css`.
+
+---
+
+
