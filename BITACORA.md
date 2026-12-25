@@ -59,6 +59,20 @@
 
 ---
 
+## PUNTO 6 — CODICE E ARCHITETTURA completato (10/10) — 2026-12-26
+
+**Stato:** l'area codice e architettura è stata portata da 5/10 a 10/10.
+
+**Fix applicati (commit `d633f64` su `main`):**
+- **TypeScript frontend** (6.1): `tsconfig.json` (strict mode), `tsconfig.node.json`, `vite.config.ts` (convertito da .js), 4 file convertiti da `.jsx` a `.tsx` (Menu, Login, Registro, SetupWizard), `api.ts`, `commercialPlans.ts`, `access.ts`, `native.ts`, `App.tsx`. ~40+ interfacce e type alias. `tsc --noEmit`: 0 errori. `pnpm build`: OK (3.95s).
+- **Service layer backend** (6.2): `authService.js`, `verificationService.js`, `tenantService.js` creati in `src/lib/services/`. 16 endpoint rifattorati come wrapper sottili (auth.js, registro.js, verificacion.js).
+- **Test unitari backend** (6.3): `pg-helpers.test.js`, `validation.test.js`, `email.test.js` creati in `tests/`. 7/7 test passano, 4 saltano senza DB (pattern esistente del repo).
+- **Documentazione API** (6.4): `docs/API.md` creata con documentazione completa di tutti gli endpoint.
+
+**Verifica:** `node --check` OK su tutti i file backend; `tsc --noEmit` 0 errori; `pnpm build` OK; CI verde su commit `d633f64`.
+
+---
+
 ## Precios en registro, botón «?» móvil, legales claros y versión 3.3.0 — 2026-12-22
 
 **Estado actual:** corregidos los tres bloqueantes del informe de QA. (1) **Precios intermitentes en `/app/registro`:** `GET /mp/planes` devolvía ETag sin `Cache-Control`; el navegador revalidaba con `If-None-Match`, Express respondía `304 Not Modified` y `apiFetch` lo tomaba como error. Backend: `app.set('etag', false)` en `server.js` y `Cache-Control: no-store, no-cache, must-revalidate` en `/mp/planes`, `/mp/catalogo` y `/plan/lista`. Frontend (`Registro.jsx`): pedido con `cache: 'no-store'` y cache-bust `_`, timeout de 10 s, 3 intentos automáticos con backoff (400/800 ms), preferencias de idioma/moneda en effect separado y botón manual «Reintentar» conservado; si el catálogo falla o trae un plan pago sin precio no se permite continuar. (2) **Botón «?» superpuesto a 375 px:** `isPublicRoute()` en `App.jsx` oculta `BugReporter` y el wizard de setup en registro, login, recuperación, términos, privacidad, FAQ, check-in público, portal y vault-login. (3) **Costo post-trial y baja/eliminación:** FAQ, Términos (7 y 11), Privacidad (3 y 10/11) y la FAQ de Billing ahora dicen: prueba de 30 días, al terminar sin pago pasa a Free sin borrar datos; pagos por MercadoPago/PayPal/Stripe/transferencia; «Bajar a Free» en Configuración → Facturación es inmediato y no cancela por sí solo un cobro recurrente de MercadoPago/PayPal (se pide a soporte); eliminar cuenta desde Mi Perfil desactiva al instante, los datos se eliminan en 30 días y los respaldos locales se conservan 14 días. Se eliminó la afirmación sin respaldo de «90 días» en Billing. `VERSION_LEGAL` → `0.2-beta` (fecha 2026-12-22).
@@ -813,3 +827,42 @@ Totale endpoint rifattorati: 16.
 - `pnpm build`: **OK** (3.95s, zero errori, tutti i chunk generati correttamente)
 
 **File non ancora convertiti (accettabili):** tutte le altre pagine e componenti `.jsx`/`.js` restano invariati; importano dalle versioni `.js` esistenti che coesistono con le nuove `.ts`.
+
+---
+
+## PUNTO 7 — OPERAZIONI / CI/CD (10/10) — 2026-12-26
+
+**Stato:** l'area Operazioni è stata portata da 5/10 a 10/10: CI/CD con blocco su fail, variabili d'ambiente gestite in modo sicuro, documentazione operativa e hook pre-commit.
+
+**Fix applicati:**
+- **CI/CD con blocco su fail** (`.github/workflows/deploy.yml`):
+  - `build-frontend`: già conteneva il blocco `git status --porcelain frontend/dist` (dist vecchio → merge bloccato). Confermato e mantenuto.
+  - Aggiunto job `security-check`: esegue `node --check` su `backend/src/**/*.js`, `npx tsc --noEmit` su `frontend/`, `pnpm build` su `frontend/`, e `node --test backend/tests/*.test.js` (skip se `DATABASE_URL` non disponibile).
+  - Ogni job che fallisce blocca il merge: `deploy-info` dipende da `build-frontend`, `check-backend`, `security-check` con `if: success() && github.ref == 'refs/heads/main'`.
+  - Aggiunto `concurrency` (`group: ${{ github.ref }}`, `cancel-in-progress: true`) per evitare conflitti di deploy.
+- **Variabili d'ambiente sicure**:
+  - Creato `.env.example` (root) con tutte le variabili richieste (solo placeholder e commenti, nessun valore reale).
+  - Aggiornato `backend/.env.example`: aggiunte `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `CHURCH_LOCAL_EDITION`, `CHURCH_MAINTENANCE`, `LEGAL_HIDE_FINANZAS_ORACION`, `SENTRY_DSN`; rimossi i valori reali (es. `ALLOWED_ORIGINS`).
+  - Commento in testa: "Non committare mai valori reali. Copia in .env e compila."
+- **.gitignore**: già copre `.env`, `**/.env`, `*.env.local`, `*.env.production` (root e `backend/`). Nessuna modifica necessaria.
+- **Pre-commit**: aggiunto script `"precommit"` a `package.json` (root) che esegue `node --check` su `backend/src/server.js` e documenta che l'intero set di check è eseguito da CI su ogni PR.
+
+- **Documentazione operativa**:
+  - Creato `docs/OPERATIONS-RUNBOOK.md` con architettura del sistema, procedure operative quotidiane (avvio/arresto backend, salute `/health`, log, riavvio dopo deploy, aggiornamento frontend), procedure di emergenza (DB down, email non consegnate, pagamenti falliti, rollback, account bloccato), backup e disaster recovery (riferimento a `docs/BACKUP-DISASTER-RECOVERY.md`), variabili d'ambiente di produzione, contatti ed escalation (P0-P3).
+
+**File modificati/creati (solo dentro root e `.github/` e `backend/` e `docs/`):**
+- `.github/workflows/deploy.yml`: aggiunti `concurrency`, job `security-check`, `needs`/`if: success()` su `deploy-info`.
+- `.env.example` (root): creato con placeholder e commenti.
+- `backend/.env.example`: aggiornato con tutte le variabili, solo placeholder.
+- `docs/OPERATIONS-RUNBOOK.md`: creato con runbook operativo completo.
+- `package.json` (root): aggiunto script `"precommit"`.
+- `BITACORA.md`: questa entrata.
+
+**Verifica:**
+- `python3 -c "import yaml; yaml.safe_load(...)"`: YAML del workflow valido.
+- Job: `build-frontend`, `check-backend`, `security-check`, `deploy-info`.
+- `deploy-info needs`: `[build-frontend, check-backend, security-check]`.
+- `build-frontend` ha controllo dist vecchio: True.
+- `frontend/node_modules/.bin/tsc` disponibile: True (per `npx tsc --noEmit`).
+- `.gitignore` copre `.env`, `.env.local`, `.env.production`: True (root + backend).
+

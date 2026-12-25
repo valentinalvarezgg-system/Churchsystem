@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [master, main]
 
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # ── Build frontend ──────────────────────────────────────────
   build-frontend:
@@ -89,12 +93,57 @@ jobs:
           DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
         run: node --test --test-concurrency=1 backend/tests/*.test.js
 
+  # ── Security & type check ──────────────────────────────────
+  security-check:
+    name: Security & type check
+    runs-on: ubuntu-latest
+    needs: [build-frontend, check-backend]
+    if: success()
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install deps (frontend + backend)
+        run: |
+          cd frontend && pnpm install --frozen-lockfile || pnpm install
+          cd ../backend && pnpm install --frozen-lockfile || pnpm install
+
+      - name: Syntax check backend (node --check)
+        run: |
+          find backend/src -name "*.js" -not -path "*/node_modules/*" | while read f; do
+            node --check "$f" || exit 1
+          done
+          echo "All backend files pass syntax check ✓"
+
+      - name: Type check frontend (tsc --noEmit)
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm build
+
+      - name: Backend tests (skip si no hay DATABASE_URL)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL || '' }}
+        if: env.DATABASE_URL != ''
+        run: node --test backend/tests/*.test.js
+
   # ── Deploy info ────────────────────────────────────────────
   deploy-info:
     name: Deploy status
-    needs: [build-frontend, check-backend]
+    needs: [build-frontend, check-backend, security-check]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: success() && github.ref == 'refs/heads/main'
     steps:
       - name: Deployment mode
         run: |

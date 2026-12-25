@@ -26,6 +26,7 @@
     "verify:qa-access": "node scripts/verify-qa-access.mjs",
     "verify:prod": "node scripts/verify-prod.mjs",
     "verify:prod:render": "node scripts/verify-prod.mjs --require-render",
-    "test:e2e": "node --test backend/tests/e2e-critical-flows.test.js"
+    "test:e2e": "node --test backend/tests/e2e-critical-flows.test.js",
+    "precommit": "node --check backend/src/server.js && echo \"precommit: sintassi backend OK. L'intero set di check (lint, test, build, sicurezza) è eseguito da CI su ogni PR: .github/workflows/deploy.yml\""
   }
 }

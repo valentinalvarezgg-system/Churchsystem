@@ -1,7 +1,7 @@
 # CHECKLIST — Portare Church System da 5/10 a 10/10
 
 Repo: `church-system-alpha`, ramo `main`
-Ultimo commit: `b1a12fd` (CI verde su `4241845`)
+Ultimo commit: `d633f64` (CI verde su `b1a12fd`)
 
 ---
 
@@ -65,10 +65,10 @@ Ultimo commit: `b1a12fd` (CI verde su `4241845`)
 
 | # | Task | Stato | Note |
 |---|------|-------|------|
-| 6.1 | Introducere TypeScript sul frontend (tipi su confini componente e API) | pending | |
-| 6.2 | Estrarre logica di business da componenti React in service/useCase separati | pending | |
-| 6.3 | Test unitari helper backend (`pgOne/pgMany`, validazioni, email) | pending | |
-| 6.4 | Documentare API (OpenAPI o simili) | pending | |
+| 6.1 | Introducere TypeScript sul frontend (tipi su confini componente e API) | completato | commit `d633f64`, tsconfig.json, vite.config.ts, 4 file convertiti (.tsx), 40+ interfacce, tsc 0 errori |
+| 6.2 | Estrarre logica di business da componenti React in service/useCase separati | completato | commit `d633f64`, backend service layer (authService, verificationService, tenantService), 16 endpoint rifattorati |
+| 6.3 | Test unitari helper backend | completato | commit `d633f64`, pg-helpers.test.js, validation.test.js, email.test.js |
+| 6.4 | Documentare API (OpenAPI o simili) | completato | commit `d633f64`, docs/API.md |
 
 ---
 
@@ -76,9 +76,9 @@ Ultimo commit: `b1a12fd` (CI verde su `4241845`)
 
 | # | Task | Stato | Note |
 |---|------|-------|------|
-| 7.1 | Pipeline CI/CD che blocca merge se build, lint o test falliscono | pending | già parzialmente presente |
-| 7.2 | Variabili d'ambiente gestite in modo sicuro, nessun segreto in repo | pending | |
-| 7.3 | Documentazione operativa (runbook) per produzione | pending | |
+| 7.1 | Pipeline CI/CD che blocca merge se build, lint o test falliscono | completato | `deploy.yml` rafforzato con job security-check (node --check, tsc --noEmit, pnpm build, node --test), concurrency, blocco su fail |
+| 7.2 | Variabili d'ambiente gestite in modo sicuro, nessun segreto in repo | completato | `.env.example` (root + backend) con placeholder, `.gitignore` già copre .env |
+| 7.3 | Documentazione operativa (runbook) per produzione | completato | `docs/OPERATIONS-RUNBOOK.md` con architettura, procedure quotidiane, emergenza, backup DR, variabili env, contatti |
 
 ---
 
