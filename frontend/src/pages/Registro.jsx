@@ -59,7 +59,7 @@ const REG_I18N = {
     createFree:'Crear cuenta gratis', acceptA:'Acepto los', terms:'Términos y Condiciones', privacyJoin:'la',
     privacy:'Política de Privacidad', cookies:'y la Política de Cookies de Church System.',
     orgNotice:'Church System es una herramienta tecnológica de gestión. La organización es responsable por los datos que carga, los permisos que asigna y las comunicaciones que envía.',
-    accountCreated:'¡Cuenta creada!', verificationOk:'Verificación exitosa para', planActivated:'Plan {plan} activado',
+    accountCreated:'¡Cuenta creada!', verificationOk:'Verificación exitosa para', verificationSkipped:'Continuás sin verificar el email:', planActivated:'Plan {plan} activado',
     trialActivated:'30 días de prueba gratis', connected:'Conectado a {church}', yourChurch:'tu iglesia', enter:'Ingresar a Church System',
     footerTerms:'Términos', footerPrivacy:'Privacidad',
   },
@@ -91,7 +91,7 @@ const REG_I18N = {
     createFree:'Criar conta grátis', acceptA:'Aceito os', terms:'Termos e Condições', privacyJoin:'a',
     privacy:'Política de Privacidade', cookies:'e a Política de Cookies do Church System.',
     orgNotice:'Church System é uma ferramenta tecnológica de gestão. A organização é responsável pelos dados que carrega, pelas permissões que atribui e pelas comunicações que envia.',
-    accountCreated:'Conta criada!', verificationOk:'Verificação bem-sucedida para', planActivated:'Plano {plan} ativado',
+    accountCreated:'Conta criada!', verificationOk:'Verificação bem-sucedida para', verificationSkipped:'Você continua sem verificar o email:', planActivated:'Plano {plan} ativado',
     trialActivated:'30 dias de teste grátis', connected:'Conectado a {church}', yourChurch:'sua igreja', enter:'Entrar no Church System',
     footerTerms:'Termos', footerPrivacy:'Privacidade',
   },
@@ -123,7 +123,7 @@ const REG_I18N = {
     createFree:'Create free account', acceptA:'I accept the', terms:'Terms and Conditions', privacyJoin:'the',
     privacy:'Privacy Policy', cookies:'and Church System Cookie Policy.',
     orgNotice:'Church System is a technology management tool. The organization is responsible for the data it uploads, the permissions it assigns, and the communications it sends.',
-    accountCreated:'Account created!', verificationOk:'Successful verification for', planActivated:'Plan {plan} activated',
+    accountCreated:'Account created!', verificationOk:'Successful verification for', verificationSkipped:'You are continuing without verifying your email:', planActivated:'Plan {plan} activated',
     trialActivated:'30-day free trial', connected:'Connected to {church}', yourChurch:'your church', enter:'Enter Church System',
     footerTerms:'Terms', footerPrivacy:'Privacy',
   },
@@ -290,6 +290,7 @@ export default function Registro() {
   const [nombreReg, setNombreReg] = useState('')
   const [codigoVerificacionDev, setCodigoVerificacionDev] = useState('')
   const [emailDeliveryFailed, setEmailDeliveryFailed] = useState(false)
+  const [verificacionOmitida, setVerificacionOmitida] = useState(false)
   const [iglesiaJoin, setIglesiaJoin] = useState(null)
   const [showPass, setShowPass]   = useState(false)
   const [showPass2, setShowPass2] = useState(false)
@@ -481,6 +482,7 @@ export default function Registro() {
       setNombreReg(form.nombre)
       setCodigoVerificacionDev(String(res?.codigoVerificacionDev || ''))
       setEmailDeliveryFailed(res?.verificationEmailSent === false)
+      setVerificacionOmitida(false)
       setPaso(2)
     } catch(e) { toast.error(e.message || msg.createError) }
     finally { setLoading(false) }
@@ -1026,7 +1028,8 @@ export default function Registro() {
             initialDevCode={codigoVerificacionDev}
             initialRequestAlreadySent
             initialDeliveryFailed={emailDeliveryFailed}
-            onVerificado={()=>setPaso(3)}
+            onVerificado={() => { setVerificacionOmitida(false); setPaso(3) }}
+            onSaltar={() => { setVerificacionOmitida(true); setPaso(3) }}
           />
         )}
 
@@ -1044,7 +1047,7 @@ export default function Registro() {
               {t('accountCreated')}
             </h2>
             <p style={{fontSize:14, color:c.muted, margin:'0 0 6px', lineHeight:1.6}}>
-              {t('verificationOk')}<br/>
+              {t(verificacionOmitida ? 'verificationSkipped' : 'verificationOk')}<br/>
               <strong style={{color:c.text2}}>{emailReg}</strong>
             </p>
             <div style={{

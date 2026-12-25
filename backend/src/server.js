@@ -169,18 +169,28 @@ app.use(helmet({
   },
   crossOriginEmbedderPolicy: false,
 }))
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin) return cb(null, true)
-    if (allowedOrigins.includes(origin)) return cb(null, true)
-    logger.warn({ origin }, 'CORS origin rejected')
-    const error = new Error('Origen no permitido por CORS')
-    error.code = 'CORS_ORIGIN_REJECTED'
-    return cb(error)
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+function sameOrigin(req, origin) {
+  try {
+    const requestHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase()
+    return !!requestHost && new URL(origin).host.toLowerCase() === requestHost
+  } catch {
+    return false
+  }
+}
+// Mismo origen (p. ej. Chrome manda Origin en <script type=module>) siempre es válido.
+app.use(cors((req, callback) => {
+  const origin = req.headers.origin
+  const options = {
+    origin: true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }
+  if (!origin || allowedOrigins.includes(origin) || sameOrigin(req, origin)) return callback(null, options)
+  logger.warn({ origin }, 'CORS origin rejected')
+  const error = new Error('Origen no permitido por CORS')
+  error.code = 'CORS_ORIGIN_REJECTED'
+  return callback(error)
 }))
 // Stripe webhook needs raw body BEFORE global JSON parser for signature verification
 app.use('/stripe/webhook', express.raw({ type: 'application/json' }))

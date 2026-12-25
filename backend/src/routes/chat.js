@@ -116,3 +116,5 @@ router.get('/:grupoId/stream', requireAuthSSE, wrap(async (req, res) => {
     sseClients.get(grupoId).delete(res)
   })
 }))
+
+export default router

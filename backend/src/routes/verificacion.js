@@ -45,7 +45,7 @@ router.post('/enviar', wrap(async (req, res) => {
     }),
     text: `Codigo de verificacion: ${codigo}`,
   })
-  if (envio?.error) {
+  if (envio?.error || envio?.skipped) {
     if (process.env.NODE_ENV !== 'production') {
       return res.json({ ok: true, mensaje: 'Dev mode', codigoDev: codigo })
     }
@@ -107,7 +107,7 @@ router.post('/reenviar', wrap(async (req, res) => {
     }),
     text: `Nuevo codigo: ${codigo}`,
   })
-  if (envio?.error) {
+  if (envio?.error || envio?.skipped) {
     if (process.env.NODE_ENV !== 'production') return res.json({ ok: true, codigoDev: codigo })
     return res.status(500).json({ error: 'No se pudo enviar' })
   }

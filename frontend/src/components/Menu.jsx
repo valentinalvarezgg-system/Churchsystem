@@ -199,6 +199,17 @@ export default function Menu() {
   // Cerrar sidebar al cambiar de ruta
   useEffect(() => { setOpen(false) }, [location.pathname])
 
+  // Mantener el idioma/país sincronizado si otro componente (p. ej. el wizard) cambia el contexto.
+  useEffect(() => {
+    const sync = () => setCtx(getStoredContext())
+    window.addEventListener('church:data-changed', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('church:data-changed', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
   // Tecla ⌘K
   useEffect(() => {
     const fn = e => { if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); setBusqueda(true) } }

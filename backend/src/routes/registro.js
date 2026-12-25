@@ -255,7 +255,7 @@ export async function crearCuentaHandler(req, res) {
       },
       billing: { country: countryInfo.code, currency: price.currency, price: price.amount, promo: promoCode?.code || null },
       iglesiaToken: iglesiaTokenOut,
-      verificationEmailSent: !verify?.envio?.error,
+      verificationEmailSent: !verify?.envio?.error && !verify?.envio?.skipped,
     }
     if (verify?.envio?.error && process.env.NODE_ENV !== 'production') {
       response.codigoVerificacionDev = verify.codigo

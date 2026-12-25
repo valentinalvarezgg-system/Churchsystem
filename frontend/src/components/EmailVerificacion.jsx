@@ -19,6 +19,7 @@ const COPY = {
     resendSuccess: 'Te enviamos un nuevo código.',
     verifyFailed: 'No pudimos verificar el código. Revisalo e intentá otra vez.',
     codeDigit: 'Dígito del código',
+    skip: 'Continuar sin verificar por ahora',
   },
   pt: {
     title: 'Confirme seu email',
@@ -36,6 +37,7 @@ const COPY = {
     resendSuccess: 'Enviamos um novo código.',
     verifyFailed: 'Não foi possível verificar o código. Confira e tente novamente.',
     codeDigit: 'Dígito do código',
+    skip: 'Continuar sem verificar por enquanto',
   },
   en: {
     title: 'Verify your email',
@@ -53,6 +55,7 @@ const COPY = {
     resendSuccess: 'We sent you a new code.',
     verifyFailed: 'We could not verify the code. Check it and try again.',
     codeDigit: 'Code digit',
+    skip: 'Continue without verifying for now',
   },
 }
 
@@ -73,6 +76,7 @@ export default function EmailVerificacion({
   lang = 'es',
   theme = {},
   onVerificado,
+  onSaltar,
   initialDevCode = '',
   initialRequestAlreadySent = false,
   initialDeliveryFailed = false,
@@ -308,6 +312,28 @@ export default function EmailVerificacion({
             }}
           >
             {copy.resend}
+          </button>
+        )}
+        {onSaltar && (
+          <button
+            type="button"
+            onClick={onSaltar}
+            style={{
+              display: 'block',
+              width: '100%',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: 13,
+              color: colors.muted,
+              fontWeight: 600,
+              textDecoration: 'underline',
+              minHeight: 44,
+              padding: '8px 12px',
+              marginTop: 4,
+            }}
+          >
+            {copy.skip}
           </button>
         )}
       </div>

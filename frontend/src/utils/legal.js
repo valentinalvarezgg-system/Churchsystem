@@ -10,7 +10,7 @@ export const EMAILS = {
   ...CONTACT_ALIAS_EMAILS,
   admin: CONTACT_ADMIN_EMAIL,
   privacidad: CONTACT_ALIAS_EMAILS.legal,
-  noreply: 'no-reply@send.churchsystem.com.ar',
+  noreply: 'no-reply@churchsystem.com.ar',
 }
 export const CONTACT_CHANNELS = [
   { key: 'soporte', label: 'Soporte general', email: EMAILS.soporte, desc: 'Problemas y consultas técnicas' },
