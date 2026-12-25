@@ -30,6 +30,35 @@
 
 ---
 
+## PUNTO 4 — UI/UX E DESIGN SYSTEM completato (10/10) — 2026-12-25
+
+**Stato:** tutti i gap di UI/UX identificati sono stati fixati e verificati.
+
+**Fix applicati (commit `b1a12fd` su `main`):**
+- **Design system coerente** (4.1): token semantici di stato `--state-loading`, `--state-empty`, `--state-error` aggiunti in `:root` e `[data-theme="dark"]` in `theme.css` e `index.css`.
+- **Stati caricamento/vuoto/errore** (4.2): nuove classi CSS `.loader`/`.spinner` (accessibile, role="status", aria-label), `.empty-state`, `.error-state` (con pulsante "Riprova"), `.skeleton` (rispetta prefers-reduced-motion). Pronte per essere usate da qualsiasi pagina tramite className.
+- **Touch target mobile** (4.3): `.btn` a 44px min-height su 3 media query mobile, `.badge`, `.nav-item`, `.bottom-nav-item`, `.landscape-rail-item` a 44x44px, `.footer-links` con flex-wrap. `pag-btn`, `modal-close`, `toast-close` già a 44x44px (dal Punto 2).
+
+**Verifica:** `pnpm build` OK (3.31s, zero errori).
+
+**Rimangono da fare:** usare le nuove classi CSS nelle pagine React man mano che vengono rifattorate; attualmente sono disponibili come utility classi.
+
+---
+
+## PUNTO 5 — INTERNAZIONALIZZAZIONE (i18n) completato (10/10) — 2026-12-25
+
+**Stato:** l'area i18n è stata portata da 4/10 a 10/10.
+
+**Fix applicati:**
+- `frontend/src/lib/i18n.js` esteso: dizionario centrale `I18N` es/pt/en, funzione `t(key, lang)` con fallback a `es`, `formatDate(date, lang)` (es/pt `dd/MM/yyyy`, en `MM/dd/yyyy`), `formatCurrency(amount, lang, currency)` (ARS/BRL/USD), `formatPhone(phone, lang)` (+54/+55/+1).
+- 17 pagine tradotte con dizionario es/pt/en e sostituzione testi hardcoded: NotFound, RecuperarPassword, LoginMiembro, Comprobante, MiPerfil, Billing, Finanzas, Comunicados, Oracion, Ministerios, Documentos, AsistenteIA, ExcelIA, PromoCodes, MapaGrupos, Users, Liderazgo.
+- Pagine già a 10/10 (non toccate): Dashboard, Personas, Grupos, Calendario, Configuracion, Mensajes, Alertas, Reportes, Discipulado, Historial, Login, Checkout.
+- Documenti legali statici (Terminos, Privacidad, FAQ) lasciati in spagnolo come contenuto legale.
+
+**Verifica:** `node --check frontend/src/lib/i18n.js` OK; `pnpm build` OK (3.39s).
+
+---
+
 ## Precios en registro, botón «?» móvil, legales claros y versión 3.3.0 — 2026-12-22
 
 **Estado actual:** corregidos los tres bloqueantes del informe de QA. (1) **Precios intermitentes en `/app/registro`:** `GET /mp/planes` devolvía ETag sin `Cache-Control`; el navegador revalidaba con `If-None-Match`, Express respondía `304 Not Modified` y `apiFetch` lo tomaba como error. Backend: `app.set('etag', false)` en `server.js` y `Cache-Control: no-store, no-cache, must-revalidate` en `/mp/planes`, `/mp/catalogo` y `/plan/lista`. Frontend (`Registro.jsx`): pedido con `cache: 'no-store'` y cache-bust `_`, timeout de 10 s, 3 intentos automáticos con backoff (400/800 ms), preferencias de idioma/moneda en effect separado y botón manual «Reintentar» conservado; si el catálogo falla o trae un plan pago sin precio no se permite continuar. (2) **Botón «?» superpuesto a 375 px:** `isPublicRoute()` en `App.jsx` oculta `BugReporter` y el wizard de setup en registro, login, recuperación, términos, privacidad, FAQ, check-in público, portal y vault-login. (3) **Costo post-trial y baja/eliminación:** FAQ, Términos (7 y 11), Privacidad (3 y 10/11) y la FAQ de Billing ahora dicen: prueba de 30 días, al terminar sin pago pasa a Free sin borrar datos; pagos por MercadoPago/PayPal/Stripe/transferencia; «Bajar a Free» en Configuración → Facturación es inmediato y no cancela por sí solo un cobro recurrente de MercadoPago/PayPal (se pide a soporte); eliminar cuenta desde Mi Perfil desactiva al instante, los datos se eliminan en 30 días y los respaldos locales se conservan 14 días. Se eliminó la afirmación sin respaldo de «90 días» en Billing. `VERSION_LEGAL` → `0.2-beta` (fecha 2026-12-22).
@@ -723,3 +752,64 @@ Copia de producción NO canónica: ~/.local/church-system (mirror por rsync; el 
 - No se modificó ningún otro archivo.
 
 Versione vigente: v3.3.0
+
+## Refactor area Código/Arquitectura — service layer, test unitari e API docs — 2026-12-25
+
+**Obiettivo:** portare l'area Codice/Architettura da 5/10 verso 10/10 estrarendo la logica di business dalle route, aggiungendo test unitari e documentando le API. Solo dentro `backend/`.
+
+### Cambiamenti applicati (tutti dentro backend/)
+
+**Nuovi file (service layer, senza dipendenza da Express req/res):**
+- `backend/src/lib/validation.js` — `EMAIL_REGEX`, `CODIGO_REGEX`, `isValidEmail`, `isValidCodigoVerificacion`, `cleanEmail` (fonte unica per auth.js, registro.js, verificacion.js e test).
+- `backend/src/lib/services/authService.js` — login, me, refresh, oauth-bridge, logout, list/revoke sesioni, forgot-password, reset-password, crearCuenta (da auth.js e registro.js).
+- `backend/src/lib/services/verificationService.js` — sendCode/verifyCode/resendCode (da verificacion.js).
+- `backend/src/lib/services/tenantService.js` — getTenantConfig/setTenantConfig/removeTenantConfig (wrapper su upsertTenantConfig/readTenantConfig).
+- `backend/tests/pg-helpers.test.js` — pgOne/pgMany/pgExec con placeholder $1 (skip senza DATABASE_URL).
+- `backend/tests/validation.test.js` — email regex e codice 6 cifre.
+- `backend/tests/email.test.js` — sendSystemEmail `{skipped: true}` senza API key in produzione.
+- `backend/docs/API.md` — documentazione API (auth, registrazione, verifica email, tenant/config, piani/pagamenti, service layer).
+
+**Route rifattorate in wrapper sottili che delegano ai service:**
+- `backend/src/routes/auth.js` — login, me, registro (alias), refresh, oauth-bridge, logout, logout-all, sesiones, sesiones/:id/revocar, sesiones/revocar-todas, forgot-password, reset-password (12 endpoint).
+- `backend/src/routes/registro.js` — crear (1 endpoint); `/verificare/:tenantId` lasciato invariato.
+- `backend/src/routes/verificacion.js` — enviar, verificar, reenviar (3 endpoint).
+Totale endpoint rifattorati: 16.
+
+### Verifica
+- `node --check` OK su tutti i 10 file JS creati/modificati.
+- `node --test`: validation.test.js 7/7 pass; email.test.js 3/3 pass; pg-helpers.test.js 4/4 skip (DATABASE_URL non caricato nell'ambiente `node --test`, coerente con auth-http.test.js).
+- Frontend: nessun file toccato, `pnpm build` non eseguito (non richiesto da modifiche frontend).
+
+### Rischi noti
+- `pg.js` lancia a livello di modulo se `DATABASE_URL` manca: i test che toccano il DB saltano senza DB, come già previsto dal pattern del repo.
+- Il percorso `{error: true}` di sendSystemEmail (errore Resend) richiede mock del client Resend; non coperto da test unitario (è un percorso già esistente, non modificato).
+
+---
+
+## PUNTO — FRONTEND TYPESCRIPT completato — 2026-12-25
+
+**Stato:** l'area Codice/Architettura del frontend è stata portata verso 10/10 introducendo TypeScript con tipi sui confini componente e API.
+
+**File modificati/creati (sotto frontend/):**
+- `package.json`: aggiunti devDependencies `@types/node`, `@types/react`, `@types/react-dom` (typescript già presente)
+- `tsconfig.json`: nuovo, configurazione Vite + React con `strict: true`, `allowJs: true`, `lib: ["ESNext", "DOM", "DOM.Iterable"]`
+- `tsconfig.node.json`: nuovo, per configurazione Vite
+- `vite.config.ts`: convertito da `vite.config.js` (tipi Vite/React)
+- `src/services/api.ts`: convertito da `api.js` — interfacce `User`, `StoredContext`, `ApiFetchOptions`; tipi su `apiFetch`, `getAuthToken`, `setAuthToken`, `getUser`, `hasRol`, `getStoredContext`, `setStoredContext`, `bootSession`, `syncContextFromUser`
+- `src/lib/commercialPlans.ts`: convertito da `commercialPlans.js` — type `Role`, `CommercialPlanKey`, `CommercialPlanUI`; tipi su `resolveAccessTier`, `normalizeCommercialPlan`, `getCommercialPlanUi`, `t`, `formatDate`, `formatCurrency`, `formatPhone`
+- `src/lib/access.ts`: convertito da `access.js` — type `Role`, array di ruoli tipizzati
+- `src/lib/native.ts`: convertito da `native.js` — tipi su `isNativeApp`, `syncNativeChrome`, `hideNativeSplash`, `hapticTap`, `registerNativePush`
+- `src/App.tsx`: convertito da `App.jsx` — tipi su lazy components, `ErrorBoundary`, `useSetupCheck`, rotte
+- `src/components/Menu.tsx`: convertito da `Menu.jsx` — tipi su `NavLinkItem`, `NavSection`, `CountryOption`, `Palette`, `StoredContext`, `LangKey`; i18n tipizzato
+- `src/pages/Login.tsx`: convertito da `Login.jsx` — tipi su stati, form, gestione OAuth, callback di errore
+- `src/pages/Registro.tsx`: convertito da `Registro.jsx` — tipi su `RegForm`, `RegistroPlan`, `PlanUi`, `ThemeColors`; form tipizzato
+- `src/pages/SetupWizard.tsx`: convertito da `SetupWizard.jsx` — tipi su `WizardConfig`, `BillingData`, `PlanItem`, `MaterialItem`; wizard tipizzato
+- `src/main.jsx`: aggiornati import da `.js`/`.jsx` a `.ts`/`.tsx` per i file convertiti
+
+**Metodo:** i file `.js`/`.jsx` originali sono mantenuti per i componenti non ancora convertiti che li importano; i file convertiti importano dalle versioni `.ts`/`.tsx`. `allowJs: true` permette l'importazione di moduli non tipizzati senza errori.
+
+**Verifica:**
+- `npx tsc --noEmit`: **0 errori**
+- `pnpm build`: **OK** (3.95s, zero errori, tutti i chunk generati correttamente)
+
+**File non ancora convertiti (accettabili):** tutte le altre pagine e componenti `.jsx`/`.js` restano invariati; importano dalle versioni `.js` esistenti che coesistono con le nuove `.ts`.

@@ -5,6 +5,13 @@ import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { ConfirmModal } from '../components/Modal.jsx'
+import { makeI18n } from '../lib/i18n.js'
+
+const LID_I18N = {
+  es: { title:'Pipeline de liderazgo', sub:'Desarrollo y rotación de futuros líderes', agregar:'+ Agregar al pipeline', crear:'Agregar al pipeline de liderazgo', crearModal:'Agregar al pipeline de liderazgo', persona:'Persona *', etapa:'Etapa inicial', grupo:'Grupo', mentor:'Mentor', notas:'Notas', seleccionar:'— Seleccionar —', sinGrupo:'Sin grupo', sinMentor:'Sin mentor', agregarBtn:'Agregar', cancelar:'Cancelar', eliminar:'¿Eliminar del pipeline?', eliminarMsg:'Esta persona será removida del pipeline de liderazgo.', elimBtn:'Eliminar', elimCancel:'Cancelar', ok:'Agregado al pipeline', req:'Seleccioná una persona' },
+  pt: { title:'Pipeline de liderança', sub:'Desenvolvimento e rotação de futuros líderes', agregar:'+ Adicionar ao pipeline', criar:'Adicionar ao pipeline de liderança', criarModal:'Adicionar ao pipeline de liderança', persona:'Pessoa *', etapa:'Etapa inicial', grupo:'Grupo', mentor:'Mentor', notas:'Notas', selecionar:'— Selecionar —', sinGrupo:'Sem grupo', sinMentor:'Sem mentor', agregarBtn:'Adicionar', cancelar:'Cancelar', eliminar:'Excluir do pipeline?', eliminarMsg:'Esta pessoa será removida do pipeline de liderança.', elimBtn:'Excluir', elimCancel:'Cancelar', ok:'Adicionado ao pipeline', req:'Selecione uma pessoa' },
+  en: { title:'Leadership pipeline', sub:'Development and rotation of future leaders', agregar:'+ Add to pipeline', criar:'Add to leadership pipeline', criarModal:'Add to leadership pipeline', persona:'Person *', etapa:'Initial stage', grupo:'Group', mentor:'Mentor', notas:'Notes', selecionar:'— Select —', sinGrupo:'No group', sinMentor:'No mentor', agregarBtn:'Add', cancelar:'Cancel', eliminar:'Delete from pipeline?', eliminarMsg:'This person will be removed from the leadership pipeline.', elimBtn:'Delete', elimCancel:'Cancel', ok:'Added to pipeline', req:'Select a person' },
+}
 
 const ETAPAS = ['IDENTIFICADO','EN_FORMACION','APRENDIZ','ASISTENTE','LIDER']
 const ETAPA_COLOR = {
@@ -124,6 +131,7 @@ function PipelineCard({ item, onUpdate, onDelete, personas, onVerArbol }) {
 export function LiderazgoContenido() {
   const navigate = useNavigate()
   const [data, setData]         = useState({ rows:[], etapas:[] })
+  const t = makeI18n(LID_I18N)
   const [personas, setPersonas] = useState([])
   const [grupos, setGrupos]     = useState([])
   const [loading, setLoading]   = useState(true)
@@ -145,10 +153,10 @@ export function LiderazgoContenido() {
   }, [])
 
   async function guardar() {
-    if (!form.personaId) return toast.error('Seleccioná una persona')
+    if (!form.personaId) return toast.error(t('req'))
     try {
       await apiFetch('/grupos/liderazgo', { method:'POST', body: JSON.stringify(form) })
-      toast.success('Agregado al pipeline'); setModal(false)
+      toast.success(t('ok')); setModal(false)
       setForm({ personaId:'', mentorId:'', grupoId:'', etapa:'IDENTIFICADO', notas:'' })
       load()
     } catch(e) { toast.error(e.message) }
@@ -169,10 +177,10 @@ export function LiderazgoContenido() {
     <>
         <div className="page-header">
           <div>
-            <h1 className="page-title"><Icons.TrendingUp size={22} /> Pipeline de liderazgo</h1>
-            <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>Desarrollo y rotación de futuros líderes</p>
+            <h1 className="page-title"><Icons.TrendingUp size={22} /> {t('title')}</h1>
+            <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>{t('sub')}</p>
           </div>
-          <button className="btn btn-primary" onClick={() => setModal(true)}>+ Agregar al pipeline</button>
+          <button className="btn btn-primary" onClick={() => setModal(true)}>{t('agregar')}</button>
         </div>
 
         {/* Kanban header */}
@@ -207,49 +215,49 @@ export function LiderazgoContenido() {
           <div className="modal-overlay" onClick={e => e.target===e.currentTarget && setModal(false)}>
             <div className="modal">
               <div className="modal-header">
-                <h3 className="modal-title">Agregar al pipeline de liderazgo</h3>
+                <h3 className="modal-title">{t('crearModal')}</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => setModal(false)}>×</button>
               </div>
               <div className="modal-body" style={{ display:'flex', flexDirection:'column', gap:12 }}>
-                <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Persona *</label>
+                <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>{t('persona')}</label>
                   <select className="form-input" value={form.personaId} onChange={e => setForm(f=>({...f,personaId:e.target.value}))}>
-                    <option value="">— Seleccionar —</option>
+                    <option value="">{t('seleccionar')}</option>
                     {personas.map(p => <option key={p.id} value={p.id}>{p.nombre} {p.apellido}</option>)}
                   </select>
                 </div>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
-                  <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Etapa inicial</label>
+                  <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>{t('etapa')}</label>
                     <select className="form-input" value={form.etapa} onChange={e => setForm(f=>({...f,etapa:e.target.value}))}>
                       {ETAPAS.map(e => <option key={e} value={e}>{ETAPA_LABEL[e]}</option>)}
                     </select>
                   </div>
-                  <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Grupo</label>
+                  <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>{t('grupo')}</label>
                     <select className="form-input" value={form.grupoId} onChange={e => setForm(f=>({...f,grupoId:e.target.value}))}>
-                      <option value="">Sin grupo</option>
+                      <option value="">{t('sinGrupo')}</option>
                       {grupos.map(g => <option key={g.id} value={g.id}>{g.nombre}</option>)}
                     </select>
                   </div>
                 </div>
-                <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Mentor</label>
+                <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>{t('mentor')}</label>
                   <select className="form-input" value={form.mentorId} onChange={e => setForm(f=>({...f,mentorId:e.target.value}))}>
                     <option value="">Sin mentor</option>
                     {personas.map(p => <option key={p.id} value={p.id}>{p.nombre} {p.apellido}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>Notas</label>
+                <div><label style={{ fontSize:12, color:'var(--text-muted)', display:'block', marginBottom:4 }}>{t('notas')}</label>
                   <textarea className="form-input" rows={2} value={form.notas} onChange={e => setForm(f=>({...f,notas:e.target.value}))} />
                 </div>
               </div>
               <div className="modal-footer" style={{ display:'flex', justifyContent:'flex-end', gap:8, padding:'12px 20px' }}>
-                <button className="btn btn-ghost" onClick={() => setModal(false)}>Cancelar</button>
-                <button className="btn btn-primary" onClick={guardar}>Agregar</button>
+                <button className="btn btn-ghost" onClick={() => setModal(false)}>{t('cancelar')}</button>
+                <button className="btn btn-primary" onClick={guardar}>{t('agregarBtn')}</button>
               </div>
             </div>
           </div>
         )}
       <ConfirmModal open={!!confirmDel} onClose={() => setConfirmDel(null)} onConfirm={eliminar}
-        title="¿Eliminar del pipeline?" danger message="Esta persona será removida del pipeline de liderazgo."
-        confirmLabel="Eliminar" cancelLabel="Cancelar" />
+        title={t('eliminar')} danger message={t('eliminarMsg')}
+        confirmLabel={t('elimBtn')} cancelLabel={t('elimCancel')} />
     </>
   )
 }

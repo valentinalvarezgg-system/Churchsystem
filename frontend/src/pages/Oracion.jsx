@@ -5,8 +5,36 @@ import Icons from '../components/Icons.jsx'
 import { apiFetch, getUser } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { ConfirmModal } from '../components/Modal.jsx'
+import { makeI18n } from '../lib/i18n.js'
 
 const ESTADOS = ['ACTIVA', 'EN_ESPERA', 'RESPONDIDA', 'ARCHIVADA']
+
+const ORA_I18N = {
+  es: { title:'Oración', subtitle:'Pedidos de oración de la iglesia', disabled:'Módulo no habilitado', disabledTxt:'El módulo de oración todavía no está activado en el servidor.',
+    loadError:'Error al cargar oraciones', titleRequired:'El título es obligatorio', supportError:'Error al registrar el apoyo',
+    pray:'Pedir oración', titlePh:'Título del pedido', descPh:'Contanos un poco más (opcional)…', privado:'Pedido privado (solo vos y el pastor general)',
+    saving:'Publicando…', publish:'Publicar pedido', todas:'Todas', pedidos:'{total} pedidos', noPrayers:'Sin pedidos en este estado.',
+    anterior:'Anterior', pagina:'Página {page} de {pages}', siguiente:'Siguiente',
+    delTitle:'¿Borrar pedido de oración?', delMsg:'Se elimina «{titulo}».', delBtn:'Borrar',
+    toastPub:'Pedido publicado', toastPubErr:'Error al publicar', toastEstado:'Estado actualizado', toastEstadoErr:'Error al cambiar el estado',
+    toastDel:'Pedido eliminado', toastDelErr:'Error al eliminar' },
+  pt: { title:'Oração', subtitle:'Pedidos de oração da igreja', disabled:'Módulo não habilitado', disabledTxt:'O módulo de oração ainda não está ativado no servidor.',
+    loadError:'Erro ao carregar orações', titleRequired:'O título é obrigatório', supportError:'Erro ao registrar o apoio',
+    pray:'Pedir oração', titlePh:'Título do pedido', descPh:'Conte-nos um pouco mais (opcional)…', privado:'Pedido privado (só você e o pastor geral)',
+    saving:'Publicando…', publish:'Publicar pedido', todas:'Todas', pedidos:'{total} pedidos', noPrayers:'Sem pedidos neste estado.',
+    anterior:'Anterior', pagina:'Página {page} de {pages}', siguiente:'Seguinte',
+    delTitle:'Excluir pedido de oração?', delMsg:'Se exclui «{titulo}».', delBtn:'Excluir',
+    toastPub:'Pedido publicado', toastPubErr:'Erro ao publicar', toastEstado:'Estado atualizado', toastEstadoErr:'Erro ao mudar o estado',
+    toastDel:'Pedido excluído', toastDelErr:'Erro ao excluir' },
+  en: { title:'Prayer', subtitle:'Prayer requests of the church', disabled:'Module not enabled', disabledTxt:'The prayer module is not yet enabled on the server.',
+    loadError:'Error loading prayers', titleRequired:'Title is required', supportError:'Error registering support',
+    pray:'Request prayer', titlePh:'Prayer request title', descPh:'Tell us more (optional)…', privado:'Private request (only you and the senior pastor)',
+    saving:'Publishing…', publish:'Publish request', todas:'All', pedidos:'{total} requests', noPrayers:'No requests in this state.',
+    anterior:'Previous', pagina:'Page {page} of {pages}', siguiente:'Next',
+    delTitle:'Delete prayer request?', delMsg:'Deletes «{titulo}».', delBtn:'Delete',
+    toastPub:'Request published', toastPubErr:'Error publishing', toastEstado:'Status updated', toastEstadoErr:'Error changing status',
+    toastDel:'Request deleted', toastDelErr:'Error deleting' },
+}
 const ESTADO_STYLES = {
   ACTIVA: { bg: 'var(--primary-soft)', color: 'var(--primary)' },
   EN_ESPERA: { bg: 'var(--c-warning-bg)', color: 'var(--c-warning)' },
@@ -18,6 +46,8 @@ export default function Oracion() {
   const user = getUser()
   const esPastorGeneral = user?.rol === 'PASTOR_GENERAL'
   const [items, setItems] = useState([])
+  const t = makeI18n(ORA_I18N)
+  const lang = (localStorage.getItem('church_lang') || 'es').slice(0, 2)
   const [total, setTotal] = useState(0)
   const [pages, setPages] = useState(1)
   const [page, setPage] = useState(1)
@@ -43,7 +73,7 @@ export default function Oracion() {
       setFuera(false)
     } catch (e) {
       if (e.status === 404) setFuera(true)
-      else setError(e.message || 'Error al cargar oraciones')
+      else setError(e.message || t('loadError'))
     } finally {
       setCargando(false)
     }
@@ -53,16 +83,16 @@ export default function Oracion() {
 
   async function crear(e) {
     e.preventDefault()
-    if (!form.titulo.trim()) { toast.error('El título es obligatorio'); return }
+    if (!form.titulo.trim()) { toast.error(t('titleRequired')); return }
     setGuardando(true)
     try {
       await apiFetch('/oracion', { method: 'POST', body: JSON.stringify({ titulo: form.titulo.trim(), descripcion: form.descripcion, privado: !!form.privado }) })
-      toast.success('Pedido publicado')
+      toast.success(t('toastPub'))
       setForm({ titulo: '', descripcion: '', privado: false })
       setPage(1)
       cargar()
     } catch (err) {
-      toast.error(err.message || 'Error al publicar')
+      toast.error(err.message || t('toastPubErr'))
     } finally {
       setGuardando(false)
     }
@@ -80,7 +110,7 @@ export default function Oracion() {
         return next
       })
     } catch (err) {
-      toast.error(err.message || 'Error al registrar el apoyo')
+      toast.error(err.message || t('supportError'))
     }
   }
 
@@ -88,9 +118,9 @@ export default function Oracion() {
     try {
       await apiFetch(`/oracion/${o.id}/estado`, { method: 'PUT', body: JSON.stringify({ estado }) })
       setItems(prev => prev.map(x => x.id === o.id ? { ...x, estado } : x))
-      toast.success('Estado actualizado')
+      toast.success(t('toastEstado'))
     } catch (err) {
-      toast.error(err.message || 'Error al cambiar el estado')
+      toast.error(err.message || t('toastEstadoErr'))
     }
   }
 
@@ -98,11 +128,11 @@ export default function Oracion() {
     if (!aBorrar) return
     try {
       await apiFetch(`/oracion/${aBorrar.id}`, { method: 'DELETE' })
-      toast.success('Pedido eliminado')
+      toast.success(t('toastDel'))
       setABorrar(null)
       cargar()
     } catch (err) {
-      toast.error(err.message || 'Error al eliminar')
+      toast.error(err.message || t('toastDelErr'))
     }
   }
 
@@ -110,8 +140,8 @@ export default function Oracion() {
     return (
       <Layout>
         <div className="card" style={{ textAlign: 'center', padding: 40 }}>
-          <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-title)' }}>Módulo no habilitado</h2>
-          <p style={{ color: 'var(--text-muted)', margin: 0 }}>El módulo de oración todavía no está activado en el servidor.</p>
+          <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-title)' }}>{t('disabled')}</h2>
+          <p style={{ color: 'var(--text-muted)', margin: 0 }}>{t('disabledTxt')}</p>
         </div>
       </Layout>
     )
@@ -123,26 +153,26 @@ export default function Oracion() {
       <div className="page-shell">
         <div className="page-header" style={{ marginBottom: 4 }}>
           <div>
-            <h1 className="page-title">Oración</h1>
-            <p className="page-subtitle">Pedidos de oración de la iglesia</p>
+            <h1 className="page-title">{t('title')}</h1>
+            <p className="page-subtitle">{t('subtitle')}</p>
           </div>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <form className="card" onSubmit={crear} style={{ padding: 18 }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: 15, fontFamily: 'var(--font-title)' }}>Pedir oración</h3>
+          <h3 style={{ margin: '0 0 12px', fontSize: 15, fontFamily: 'var(--font-title)' }}>{t('pray')}</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input className="form-input" type="text" placeholder="Título del pedido" value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} required />
-            <textarea className="form-input" rows={3} placeholder="Contanos un poco más (opcional)…" value={form.descripcion} onChange={e => setForm({ ...form, descripcion: e.target.value })} />
+            <input className="form-input" type="text" placeholder={t('titlePh')} value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} required />
+            <textarea className="form-input" rows={3} placeholder={t('descPh')} value={form.descripcion} onChange={e => setForm({ ...form, descripcion: e.target.value })} />
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, cursor: 'pointer' }}>
               <input type="checkbox" checked={form.privado} onChange={e => setForm({ ...form, privado: e.target.checked })} style={{ width: 17, height: 17, accentColor: 'var(--primary)' }} />
-              Pedido privado (solo vos y el pastor general)
+              {t('privado')}
             </label>
             <span style={{ flex: 1 }} />
-            <button type="submit" className="btn btn-primary" disabled={guardando}>{guardando ? 'Publicando…' : 'Publicar pedido'}</button>
+            <button type="submit" className="btn btn-primary" disabled={guardando}>{guardando ? t('saving') : t('publish')}</button>
           </div>
         </form>
 
@@ -160,16 +190,16 @@ export default function Oracion() {
                 color: filtro === est ? 'var(--primary)' : 'var(--text-2)',
               }}
             >
-              {est === 'TODAS' ? 'Todas' : est.replace('_', ' ')}
+              {est === 'TODAS' ? t('todas') : est.replace('_', ' ')}
             </button>
           ))}
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', alignSelf: 'center' }}>{total} pedidos</span>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)', alignSelf: 'center' }}>{t('pedidos').replace('{total}', total)}</span>
         </div>
 
         {cargando ? (
           <div style={{ textAlign: 'center', padding: 28 }}><span className="spinner" /></div>
         ) : items.length === 0 ? (
-          <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>Sin pedidos en este estado.</div>
+          <div className="card" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>{t('noPrayers')}</div>
         ) : (
           items.map(o => {
             const esMio = Number(o.userId) === Number(user?.id)
@@ -219,9 +249,9 @@ export default function Oracion() {
         )}
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Anterior</button>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Página {page} de {pages}</span>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => setPage(p => Math.min(pages, p + 1))}>Siguiente</button>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{t('anterior')}</button>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('pagina').replace('{page}', page).replace('{pages}', pages)}</span>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => setPage(p => Math.min(pages, p + 1))}>{t('siguiente')}</button>
         </div>
 
         <ConfirmModal
@@ -229,9 +259,9 @@ export default function Oracion() {
           onClose={() => setABorrar(null)}
           onConfirm={borrar}
           danger
-          title="¿Borrar pedido de oración?"
-          message={aBorrar ? `Se elimina «${aBorrar.titulo}».` : ''}
-          confirmLabel="Borrar"
+          title={t('delTitle')}
+          message={aBorrar ? t('delMsg').replace('{titulo}', aBorrar.titulo) : ''}
+          confirmLabel={t('delBtn')}
         />
       </div>
       </TerminosGate>

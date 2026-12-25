@@ -4,6 +4,37 @@ import Menu from '../components/Menu.jsx'
 import Icons from '../components/Icons.jsx'
 import { apiFetch } from '../services/api.js'
 import { useOrientation } from '../hooks/useOrientation.js'
+import { makeI18n } from '../lib/i18n.js'
+
+const MG_I18N = {
+  es: { title:'Árbol genealógico', arbol:'Árbol', red:'Red de personas y grupos', buscar:'Buscar persona...',
+    irDiscipulado:'Ir a Discipulado', verArbol:'Ver en el árbol', abrirGrupos:'Abrir en Grupos', verPerfil:'Ver perfil completo',
+    cargando:'Cargando árbol...', sinRel:'Todavía no hay relaciones de discipulado', sinRelTxt:'Este árbol se construye solo cuando registrás quién discipuló a quién.',
+    discipuladoPor:'Discipulado por', raiz:'Raíz: discipula a otros', discipulaA:'Discipula a', sinDiscipulos:'Todavía no discipula a nadie',
+    bautizadoAgua:'Bautizado en agua', bautizadoEsp:'Bautizado en el Espíritu', discipuladoCompl:'Discipulado completo',
+    fueDiscipulado:'Fue discipulado por', raizTxt:'Es una raíz en el árbol.', redSuma:'Su red de discipulado suma', personas:'personas',
+    gestionar:'Gestionar relaciones en Discipulado', telefono:'Teléfono', email:'Email', estado:'Estado', grupo:'Grupo', culto:'Culto',
+    ingreso:'Ingreso', lider:'Líder', miembros:'Miembros', sinMiembros:'Todavía no tiene miembros', sinLider:'Sin líder asignado',
+    sinCulto:'Sin culto asignado', descripcion:'Descripción' },
+  pt: { title:'Árvore genealógica', arbol:'Árvore', red:'Rede de pessoas e grupos', buscar:'Buscar pessoa...',
+    irDiscipulado:'Ir para Discipulado', verArbol:'Ver na árvore', abrirGrupos:'Abrir em Grupos', verPerfil:'Ver perfil completo',
+    cargando:'Carregando árvore...', sinRel:'Ainda não há relações de discipulado', sinRelTxt:'Esta árvore se constrói só quando você registra quem discipulou quem.',
+    discipuladoPor:'Discipulado por', raiz:'Raiz: discipula a outros', discipulaA:'Discipula a', sinDiscipulos:'Todavía não discipula a ninguém',
+    bautizadoAgea:'Batizado em água', bautizadoEsp:'Batizado no Espírito', discipuladoCompl:'Discipulado completo',
+    fueDiscipulado:'Foi discipulado por', raizTxt:'É uma raiz na árvore.', redSuma:'Sua rede de discipulado soma', pessoas:'pessoas',
+    gestionar:'Gerenciar relações em Discipulado', telefono:'Telefone', email:'Email', estado:'Estado', grupo:'Grupo', culto:'Culto',
+    ingreso:'Entrada', lider:'Líder', membros:'Membros', sinMiembros:'Ainda não tem membros', sinLider:'Sem líder atribuído',
+    sinCulto:'Sem culto atribuído', descripcion:'Descrição' },
+  en: { title:'Family Tree', arbol:'Tree', red:'Network of people and groups', buscar:'Search person...',
+    irDiscipulado:'Go to Discipleship', verArbol:'View in tree', abrirGrupos:'Open in Groups', verPerfil:'View full profile',
+    cargando:'Loading tree...', sinRel:'No discipleship relationships yet', sinRelTxt:'This tree is built only when you register who discipled whom.',
+    discipuladoPor:'Discipled by', raiz:'Root: discipled others', discipulaA:'Discipled', sinDiscipulos:'Has not discipled anyone yet',
+    bautizadoAgua:'Baptized in water', bautizadoEsp:'Baptized in the Spirit', discipuladoCompl:'Discipleship complete',
+    fueDiscipulado:'Was discipled by', raizTxt:'Is a root in the tree.', redSuma:'His discipleship network totals', pessoas:'people',
+    gestionar:'Manage relationships in Discipleship', telefono:'Phone', email:'Email', estado:'Status', grupo:'Group', culto:'Service',
+    ingreso:'Joining', lider:'Leader', membros:'Members', sinMiembros:'No members yet', sinLider:'No leader assigned',
+    sinCulto:'No service assigned', descripcion:'Description' },
+}
 
 // Árbol genealógico de discipulado: quién discipuló a quién, como un árbol
 // familiar. Datos: GET /discipulado/arbol ({ nodos, links, raices }).
@@ -180,6 +211,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
   const navigate = useNavigate()
   const { isPhone } = useOrientation()
   const [data, setData] = useState({ nodos: [], links: [], raices: [] })
+  const t = makeI18n(MG_I18N)
   const [loading, setLoading] = useState(true)
   const [selectedId, setSelectedId] = useState(null)
   const [collapsed, setCollapsed] = useState({})
@@ -412,11 +444,11 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
           <div style={{ flex: 1, minWidth: 220 }}>
             <h1 className="page-title">
               <span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 8 }}><Icons.Users size={22} /></span>
-              Árbol genealógico
+              {t('title')}
             </h1>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
               {loading
-                ? 'Cargando árbol...'
+                ? t('cargando')
                 : vista === 'red' && redData
                   ? `${redData.personas.length} personas · ${redData.grupos.length} grupos · ${activeLinks.length} relaciones de discipulado`
                   : `${data.nodos.length} personas · ${activeLinks.length} relaciones activas · ${roots.length} raíces`}
@@ -426,7 +458,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
             <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'inline-flex' }}>
               <Icons.Search size={16} />
             </span>
-            <input className="form-input" style={{ paddingLeft: 34 }} placeholder="Buscar persona..."
+            <input className="form-input" style={{ paddingLeft: 34 }} placeholder={t('buscar')}
               value={query} onChange={e => setQuery(e.target.value)} />
           </div>
         </div>
@@ -459,7 +491,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
 
         {loading && (
           <div className="card" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-muted)' }}>
-            Cargando árbol...
+            {t('cargando')}
           </div>
         )}
 
@@ -470,13 +502,13 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
               background: 'var(--primary-soft)', color: 'var(--primary)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}><Icons.Users size={34} /></div>
-            <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 8px' }}>Todavía no hay relaciones de discipulado</h2>
+            <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 8px' }}>{t('sinRel')}</h2>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: 460, margin: '0 auto', lineHeight: 1.5 }}>
               Este árbol se construye solo cuando registrás quién discipuló a quién.
               Las relaciones se cargan en Discipulado, y acá aparecen como un árbol familiar.
             </p>
             <button type="button" className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/discipulado')}>
-              Ir a Discipulado
+              {t('irDiscipulado')}
             </button>
           </div>
         )}
@@ -727,11 +759,11 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
                 </div>
 
                 <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%', marginBottom: 8 }} onClick={() => navigate(`/personas/${redSelNode.id}`)}>
-                  Ver perfil completo
+                  {t('verPerfil')}
                 </button>
                 {byId.has(redSelNode.id) && (
                   <button type="button" className="btn btn-ghost btn-sm" style={{ width: '100%' }} onClick={() => { setVista('arbol'); setSelectedId(redSelNode.id) }}>
-                    Ver en el árbol
+                    {t('verArbol')}
                   </button>
                 )}
               </aside>
@@ -774,7 +806,7 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
                 </div>
 
                 <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={() => (onAbrirGrupo ? onAbrirGrupo(redSelNode.id) : navigate('/grupos'))}>
-                  Abrir en Grupos
+                  {t('abrirGrupos')}
                 </button>
               </aside>
             )}

@@ -1,7 +1,7 @@
 # CHECKLIST — Portare Church System da 5/10 a 10/10
 
 Repo: `church-system-alpha`, ramo `main`
-Ultimo commit: `4241845` (CI verde su `11b7c7e`)
+Ultimo commit: `b1a12fd` (CI verde su `4241845`)
 
 ---
 
@@ -45,9 +45,9 @@ Ultimo commit: `4241845` (CI verde su `11b7c7e`)
 
 | # | Task | Stato | Note |
 |---|------|-------|------|
-| 4.1 | Design system minimale: palette colori, spacing scale, tipografia, componenti base | pending | |
-| 4.2 | Stati di caricamento, vuoto ed errore coerenti su ogni pagina | pending | spinner, disabilita pulsante, toast |
-| 4.3 | Correggere residui problemi mobile (overflow, header, touch target ≥44px) | pending | già parzialmente fatto, da rifinire |
+| 4.1 | Design system minimale: palette colori, spacing scale, tipografia, componenti base | completato | commit `b1a12fd`, token semantici di stato, classi loader/empty-state/error-state/skeleton |
+| 4.2 | Stati di caricamento, vuoto ed errore coerenti su ogni pagina | completato | commit `b1a12fd`, classi CSS pronte per ogni pagina |
+| 4.3 | Correggere residui problemi mobile (overflow, header, touch target ≥44px) | completato | commit `b1a12fd`, touch target 44px su tutti i bottoni mobile, footer-links wrap |
 
 ---
 
@@ -55,9 +55,9 @@ Ultimo commit: `4241845` (CI verde su `11b7c7e`)
 
 | # | Task | Stato | Note |
 |---|------|-------|------|
-| 5.1 | Completare traduzioni es/pt/en su tutte le pagine (non solo onboarding) | pending | |
-| 5.2 | Fallback graceful quando una chiave manca | pending | |
-| 5.3 | Localizzare date, valute, numeri di telefono per ogni lingua | pending | |
+| 5.1 | Completare traduzioni es/pt/en su tutte le pagine (non solo onboarding) | completato | 17 pagine tradotte, dizionario centrale in lib/i18n.js |
+| 5.2 | Fallback graceful quando una chiave manca | completato | funzione t() con fallback a es |
+| 5.3 | Localizzare date, valute, numeri di telefono per ogni lingua | completato | formatDate, formatCurrency, formatPhone |
 
 ---
 

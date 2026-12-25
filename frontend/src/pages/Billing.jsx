@@ -5,8 +5,63 @@ import { apiFetch, getStoredContext, getUser } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import Icons from '../components/Icons.jsx'
 import { COMMERCIAL_PLAN_ORDER, getCommercialPlanUi, normalizeCommercialPlan } from '../lib/commercialPlans.js'
+import { makeI18n } from '../lib/i18n.js'
 
 const MERCADOPAGO_COUNTRIES = new Set(['AR', 'BR', 'CL', 'CO', 'MX', 'PE', 'UY'])
+
+const BIL_I18N = {
+  es: { title:'Facturación y plan', sub:'Elegí el plan comercial de tu iglesia y continuá al checkout real.',
+    back:'← Volver a facturación', planNotFound:'No se encontró el plan seleccionado. Elegilo desde Facturación.', goBilling:'Ir a facturación',
+    orderSummary:'Resumen del pedido', upTo:'Hasta', people:'personas', whatsAppInc:'WhatsApp incluidos',
+    trialUntil:'Trial activo hasta', planActivates:'El plan pago se activa al confirmarse el cobro.',
+    monthlyRenewable:'Suscripción mensual renovable. Podés cancelar cuando quieras desde tu panel.',
+    payMethod:'Método de pago', promoCode:'Código promocional (opcional)', continueWith:'Continuar con',
+    testMode:'Modo de prueba', notConfigured:'No configurado',
+    mpTest:'Mercado Pago está en modo de prueba: el pago real todavía no está habilitado.',
+    trialPlan:'Elegí el plan que quedará activo cuando termine el trial', choosePlan:'Elegí el plan comercial de tu iglesia',
+    payMethods:'Podés pagar con Mercado Pago, PayPal, Stripe o transferencia: elegís el método en el checkout.',
+    manageSub:'Gestionar suscripción', manageSubTxt:'Si necesitás ajustar configuración comercial, medios de cobro o revisar integraciones, seguí desde Configuración.', goConfig:'Ir a Configuración',
+    faq:'Preguntas frecuentes', q1:'¿Pierdo mis datos si cancelo o paso a Free?', a1:'No. Bajar a Free o dejar de pagar no borra tus datos: la cuenta queda en el plan Free con funciones y límites reducidos. Solo se eliminan si pedís borrar tu cuenta desde Mi Perfil (se desactiva al instante y los datos se eliminan dentro de 30 días; los respaldos locales se conservan 14 días).',
+    q2:'¿Qué pasa cuando termina la prueba de 30 días?', a2:'Si no contratás un plan pago, se desactivan las funcionalidades pagas y la cuenta pasa al plan Free. Podés suscribirte cuando quieras.',
+    q3:'¿Puedo cambiar de plan en cualquier momento?', a3:'Sí. Iniciá el checkout del plan objetivo y se activará automáticamente cuando el proveedor confirme la suscripción. Para bajar, usá «Bajar a Free» en Configuración → Facturación (es inmediato).',
+    q4:'¿Cómo se realiza el cobro?', a4:'Church System deriva al checkout real del proveedor configurado para tu país (Mercado Pago, PayPal, Stripe o transferencia).',
+    q5:'¿Esto impacta el onboarding?', a5:'Sí. Cuando el proveedor confirma la suscripción, la iglesia queda marcada con facturación confirmada en el onboarding.',
+    ok:'OK', error:'Error' },
+  pt: { title:'Faturamento e plano', sub:'Escolha o plano comercial da sua igreja e continue para o checkout real.',
+    back:'← Voltar para faturamento', planNotFound:'O plano selecionado não foi encontrado. Escolha-o em Faturamento.', goBilling:'Ir para faturamento',
+    orderSummary:'Resumo do pedido', upTo:'Até', people:'pessoas', whatsAppInc:'WhatsApp incluídos',
+    trialUntil:'Teste ativo até', planActivates:'O plano pago é ativado quando o pagamento for confirmado.',
+    monthlyRenewable:'Assinatura mensal renovável. Você pode cancelar quando quiser no seu painel.',
+    payMethod:'Método de pagamento', promoCode:'Cupom promocional (opcional)', continueWith:'Continuar com',
+    testMode:'Modo de teste', notConfigured:'Não configurado',
+    mpTest:'O Mercado Pago está em modo de teste: o pagamento real ainda não está habilitado.',
+    trialPlan:'Escolha o plano que ficará ativo quando o teste terminar', choosePlan:'Escolha o plano comercial da sua igreja',
+    payMethods:'Você pode pagar com Mercado Pago, PayPal, Stripe ou transferência: escolha o método no checkout.',
+    manageSub:'Gerenciar assinatura', manageSubTxt:'Se precisar ajustar configuração comercial, meios de cobrança ou revisar integrações, siga para Configuração.', goConfig:'Ir para Configuração',
+    faq:'Perguntas frequentes', q1:'Perco meus dados se cancelar ou passar para o Free?', a1:'Não. Baixar para o Free ou parar de pagar não apaga seus dados: a conta fica no plano Free com funções e limites reduzidos. Somente são excluídos se você solicitar exclusão da conta em Meu Perfil (desativa imediatamente e os dados são excluídos em 30 dias; backups locais são mantidos 14 dias).',
+    q2:'O que acontece quando o teste de 30 dias termina?', a2:'Se não contratar um plano pago, as funcionalidades pagas são desativadas e a conta passa ao plano Free. Você pode se inscrever quando quiser.',
+    q3:'Posso mudar de plano a qualquer momento?', a3:'Sim. Inicie o checkout do plano alvo e será ativado automaticamente quando o provedor confirmar a assinatura. Para baixar, use «Baixar para Free» em Configuração → Faturamento (é imediato).',
+    q4:'Como o pagamento é feito?', a4:'O Church System direciona ao checkout real do provedor configurado para seu país (Mercado Pago, PayPal, Stripe ou transferência).',
+    q5:'Isso impacta o onboarding?', a5:'Sim. Quando o provedor confirma a assinatura, a igreja fica marcada com faturamento confirmado no onboarding.',
+    ok:'OK', error:'Erro' },
+  en: { title:'Billing and plan', sub:'Choose your church\'s commercial plan and continue to checkout.',
+    back:'← Back to billing', planNotFound:'Selected plan not found. Choose it from Billing.', goBilling:'Go to billing',
+    orderSummary:'Order summary', upTo:'Up to', people:'people', whatsAppInc:'WhatsApp included',
+    trialUntil:'Active trial until', planActivates:'The paid plan activates once payment is confirmed.',
+    monthlyRenewable:'Renewable monthly subscription. You can cancel anytime from your dashboard.',
+    payMethod:'Payment method', promoCode:'Promo code (optional)', continueWith:'Continue with',
+    testMode:'Test mode', notConfigured:'Not configured',
+    mpTest:'Mercado Pago is in test mode: real payments are not enabled yet.',
+    trialPlan:'Choose the plan that will remain active when the trial ends', choosePlan:'Choose your church\'s commercial plan',
+    payMethods:'You can pay with Mercado Pago, PayPal, Stripe or transfer: choose the method at checkout.',
+    manageSub:'Manage subscription', manageSubTxt:'If you need to adjust commercial settings, payment methods or review integrations, go to Settings.', goConfig:'Go to Settings',
+    faq:'FAQ', q1:'Do I lose my data if I cancel or switch to Free?', a1:'No. Downgrading to Free or stopping payment does not erase your data: the account stays on the Free plan with reduced features and limits. Data is only deleted if you request account deletion from My Profile (deactivated immediately, data deleted within 30 days; local backups kept 14 days).',
+    q2:'What happens when the 30-day trial ends?', a2:'If you don\'t subscribe to a paid plan, paid features are deactivated and the account moves to Free. You can subscribe anytime.',
+    q3:'Can I change plans at any time?', a3:'Yes. Start checkout for the target plan and it will activate automatically once the provider confirms the subscription. To downgrade, use «Downgrade to Free» in Settings → Billing (immediate).',
+    q4:'How is payment processed?', a4:'Church System routes to the real checkout of the provider configured for your country (Mercado Pago, PayPal, Stripe or transfer).',
+    q5:'Does this affect onboarding?', a5:'Yes. When the provider confirms the subscription, the church is marked with confirmed billing in onboarding.',
+    ok:'OK', error:'Error' },
+}
 
 function PlanCard({ plan, current, pending, trialEffective, loading, onSuscribir, lang }) {
   const ui = getCommercialPlanUi(plan.id, lang)
@@ -111,6 +166,7 @@ export default function Billing() {
   const [estado, setEstado] = useState(null)
   const [plans, setPlans] = useState([])
   const [loadingPlan, setLoadingPlan] = useState(null)
+  const t = makeI18n(BIL_I18N)
 
   const cargar = useCallback(() => {
     Promise.all([
@@ -193,10 +249,8 @@ export default function Billing() {
       <main className="main">
         <div style={{ maxWidth: 980, margin: '0 auto' }}>
           <div style={{ marginBottom: 28 }}>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px' }}>Facturación y plan</h1>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>
-              Elegí el plan comercial de tu iglesia y continuá al checkout real.
-            </p>
+            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px' }}>{t('title')}</h1>
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>{t('sub')}</p>
           </div>
 
           <div className="card" style={{ marginBottom: 24 }}>
@@ -246,11 +300,9 @@ export default function Billing() {
 
           <div className="card" style={{ marginBottom: 24 }}>
             <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>
-              {enTrial ? 'Elegí el plan que quedará activo cuando termine el trial' : 'Elegí el plan comercial de tu iglesia'}
+              {enTrial ? t('trialPlan') : t('choosePlan')}
             </h3>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 18 }}>
-              Podés pagar con Mercado Pago, PayPal, Stripe o transferencia: elegís el método en el checkout.
-            </p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 18 }}>{t('payMethods')}</p>
 
             {groupedPlans.map(group => (
               <div key={group.key} style={{ marginBottom: 24 }}>
@@ -278,24 +330,22 @@ export default function Billing() {
 
           {suscActiva && (
             <div className="card" style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Gestionar suscripción</h3>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
-                Si necesitás ajustar configuración comercial, medios de cobro o revisar integraciones, seguí desde Configuración.
-              </p>
+              <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t('manageSub')}</h3>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>{t('manageSubTxt')}</p>
               <button className="btn btn-ghost btn-sm" onClick={() => navigate('/app/configuracion')}>
-                Ir a Configuración
+                {t('goConfig')}
               </button>
             </div>
           )}
 
           <div className="card">
-            <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 14 }}>Preguntas frecuentes</h3>
+            <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 14 }}>{t('faq')}</h3>
             {[
-              ['¿Pierdo mis datos si cancelo o paso a Free?', 'No. Bajar a Free o dejar de pagar no borra tus datos: la cuenta queda en el plan Free con funciones y límites reducidos. Solo se eliminan si pedís borrar tu cuenta desde Mi Perfil (se desactiva al instante y los datos se eliminan dentro de 30 días; los respaldos locales se conservan 14 días).'],
-              ['¿Qué pasa cuando termina la prueba de 30 días?', 'Si no contratás un plan pago, se desactivan las funcionalidades pagas y la cuenta pasa al plan Free. Podés suscribirte cuando quieras.'],
-              ['¿Puedo cambiar de plan en cualquier momento?', 'Sí. Iniciá el checkout del plan objetivo y se activará automáticamente cuando el proveedor confirme la suscripción. Para bajar, usá «Bajar a Free» en Configuración → Facturación (es inmediato).'],
-              ['¿Cómo se realiza el cobro?', 'Church System deriva al checkout real del proveedor configurado para tu país (Mercado Pago, PayPal, Stripe o transferencia).'],
-              ['¿Esto impacta el onboarding?', 'Sí. Cuando el proveedor confirma la suscripción, la iglesia queda marcada con facturación confirmada en el onboarding.'],
+              [t('q1'), t('a1')],
+              [t('q2'), t('a2')],
+              [t('q3'), t('a3')],
+              [t('q4'), t('a4')],
+              [t('q5'), t('a5')],
             ].map(([q, a]) => (
               <div key={q} style={{ paddingBottom: 12, marginBottom: 12, borderBottom: '1px solid var(--border)' }}>
                 <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{q}</div>

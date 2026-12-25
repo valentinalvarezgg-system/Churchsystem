@@ -4,6 +4,22 @@ import Menu from '../components/Menu.jsx'
 import { apiFetch } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import MinIcons, { MINISTERIO_ICONS } from './MinIcons.jsx'
+import { makeI18n } from '../lib/i18n.js'
+
+const MIN_I18N = {
+  es: { title:'Ministerios', subtitle:'Organizá tu iglesia por ministerios', new:'+ Nuevo', create:'Crear ministerio', creating:'Creando...', cancel:'Cancelar',
+    none:'Todavía no hay ministerios. Creá el primero.', noneDesc:'Cada ministerio tiene su propio panel, tareas, miembros, checklists y reportes.', createFirst:'Crear primer ministerio',
+    tipo:'Tipo de ministerio', nombre:'Nombre', desc:'Descripción (opcional)', descPh:'Breve descripción del ministerio...', placeholder:'Ej: Ministerio de Alabanza',
+    tasks:'tareas', verPanel:'Ver panel', members:'miembros', noMinistries:'Sin ministerios' },
+  pt: { title:'Ministérios', subtitle:'Organize sua igreja por ministérios', new:'+ Novo', create:'Criar ministério', creating:'Criando...', cancel:'Cancelar',
+    none:'Ainda não há ministérios. Crie o primeiro.', noneDesc:'Cada ministério tem seu próprio painel, tarefas, membros, checklists e relatórios.', createFirst:'Criar primeiro ministério',
+    tipo:'Tipo de ministério', nombre:'Nome', desc:'Descrição (opcional)', descPh:'Breve descrição do ministério...', placeholder:'Ex: Ministério de Louvor',
+    tasks:'tarefas', verPanel:'Ver painel', members:'membros', noMinistries:'Sem ministérios' },
+  en: { title:'Ministries', subtitle:'Organize your church by ministries', new:'+ New', create:'Create ministry', creating:'Creating...', cancel:'Cancel',
+    none:'No ministries yet. Create the first one.', noneDesc:'Each ministry has its own panel, tasks, members, checklists and reports.', createFirst:'Create first ministry',
+    tipo:'Ministry type', nombre:'Name', desc:'Description (optional)', descPh:'Brief description of the ministry...', placeholder:'E.g.: Worship Ministry',
+    tasks:'tasks', verPanel:'View panel', members:'members', noMinistries:'No ministries' },
+}
 
 const TIPOS_META = {
   ALABANZA:          { label:'Alabanza / Música', color:'#6B5CFF', Icon: MinIcons.MusicNote },
@@ -77,7 +93,7 @@ function ModalNuevo({ onClose, onCreado }) {
             <IconSel size={24} color={meta.color} />
           </div>
           <div>
-            <h2 style={{ margin: 0, color: 'var(--text)', fontSize: 18, fontWeight: 800 }}>Nuevo ministerio</h2>
+            <h2 style={{ margin: 0, color: 'var(--text)', fontSize: 18, fontWeight: 800 }}>{t('create')}</h2>
             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13 }}>Elegí el tipo y ponele nombre</p>
           </div>
           <button onClick={onClose} style={S.btnClose} aria-label="Cerrar">
@@ -89,7 +105,7 @@ function ModalNuevo({ onClose, onCreado }) {
         </div>
 
         <form onSubmit={handleSubmit}>
-          <label style={S.label}>Tipo de ministerio</label>
+          <label style={S.label}>{t('tipo')}</label>
           <div style={S.tiposGrid}>
             {TIPO_LISTA.map(tipoItem => {
               const TIcon = tipoItem.Icon
@@ -115,26 +131,26 @@ function ModalNuevo({ onClose, onCreado }) {
             })}
           </div>
 
-          <label style={S.label}>Nombre</label>
+          <label style={S.label}>{t('nombre')}</label>
           <input
             value={nombre}
             onChange={e => handleNombre(e.target.value)}
             style={S.input}
-            placeholder="Ej: Ministerio de Alabanza"
+            placeholder={t('placeholder')}
           />
 
-          <label style={S.label}>Descripción (opcional)</label>
+          <label style={S.label}>{t('desc')}</label>
           <textarea
             value={descripcion}
             onChange={e => setDescripcion(e.target.value)}
             style={{ ...S.input, height: 72, resize: 'vertical' }}
-            placeholder="Breve descripción del ministerio..."
+            placeholder={t('descPh')}
           />
 
           <div style={S.modalFooter}>
-            <button type="button" onClick={onClose} style={S.btnSec}>Cancelar</button>
+            <button type="button" onClick={onClose} style={S.btnSec}>{t('cancel')}</button>
             <button type="submit" disabled={loading} style={{ ...S.btnPrimary, background: meta.color, opacity: loading ? 0.7 : 1 }}>
-              {loading ? 'Creando...' : 'Crear ministerio'}
+              {loading ? t('creating') : t('create')}
             </button>
           </div>
         </form>
@@ -148,6 +164,7 @@ export default function Ministerios() {
   const [loading, setLoading] = useState(true)
   const [modal, setModal] = useState(false)
   const navigate = useNavigate()
+  const t = makeI18n(MIN_I18N)
 
   const cargar = useCallback(async () => {
     try {
@@ -183,29 +200,27 @@ export default function Ministerios() {
       <main className="main">
         <div style={S.pageHeader}>
           <div>
-            <h1 style={S.titulo}>Ministerios</h1>
+            <h1 style={S.titulo}>{t('title')}</h1>
             <p style={S.subtitulo}>
               {ministerios.length === 0
-                ? 'Todavía no hay ministerios. Creá el primero.'
+                ? t('none')
                 : `${ministerios.length} ministerio${ministerios.length !== 1 ? 's' : ''} activos`}
             </p>
           </div>
           <button onClick={() => setModal(true)} style={S.btnPrimary}>
             <MinIcons.Plus size={16} color="#fff" />
-            Nuevo
+            {t('new')}
           </button>
         </div>
 
         {ministerios.length === 0 ? (
           <div style={S.emptyState}>
             <MinIcons.Building size={56} color="var(--text-muted)" />
-            <h2 style={{ color: 'var(--text)', marginBottom: 8, fontSize: 18 }}>Organizá tu iglesia por ministerios</h2>
-            <p style={{ color: 'var(--text-muted)', maxWidth: 400, textAlign: 'center', lineHeight: 1.6, margin: '0 0 20px' }}>
-              Cada ministerio tiene su propio panel, tareas, miembros, checklists y reportes.
-            </p>
+            <h2 style={{ color: 'var(--text)', marginBottom: 8, fontSize: 18 }}>{t('subtitle')}</h2>
+            <p style={{ color: 'var(--text-muted)', maxWidth: 400, textAlign: 'center', lineHeight: 1.6, margin: '0 0 20px' }}>{t('noneDesc')}</p>
             <button onClick={() => setModal(true)} style={{ ...S.btnPrimary, padding: '12px 28px' }}>
               <MinIcons.Plus size={18} color="#fff" />
-              Crear primer ministerio
+              {t('createFirst')}
             </button>
           </div>
         ) : (

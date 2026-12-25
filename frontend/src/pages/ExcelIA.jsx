@@ -3,6 +3,28 @@ import Icons from '../components/Icons.jsx'
 import Menu from '../components/Menu.jsx'
 import { apiFetch, getApiUrl, getAuthToken } from '../services/api.js'
 import { useOrientation } from '../hooks/useOrientation.js'
+import { makeI18n } from '../lib/i18n.js'
+
+const EXL_I18N = {
+  es: { title:'Excel con IA', importar:'Importar', exportar:'↑ Exportar', subir:'Seleccionar archivo', analizando:'Analizando...',
+    analisis:'Análisis', columnas:'columnas', mapeo:'Mapeo de columnas', verificar:'Verificá que cada columna esté bien mapeada.',
+    saltar:'Saltar duplicados', actualizar:'Actualizar duplicados', nuevo:'Nuevas', actualiz:'Actualizar', salt:'Saltar', errores:'Errores',
+    importar:'Importar', completar:'¡Importación completada!', creadas:'Creadas', actualizadas:'Actualizadas', saltadas:'Saltadas',
+    otra:'Importar otra planilla', columnasExp:'Columnas a exportar', filtros:'Filtros', estado:'Estado', archivo:'Nombre del archivo',
+    descargar:'Descargar Excel', generando:'Generando...' },
+  pt: { title:'Excel com IA', importar:'Importar', exportar:'↑ Exportar', subir:'Selecionar arquivo', analizando:'Analisando...',
+    analisis:'Análise', columnas:'colunas', mapeo:'Mapeamento de colunas', verificar:'Verifique se cada coluna está mapeada.',
+    saltar:'Pular duplicados', actualizar:'Atualizar duplicados', novo:'Novas', actualiz:'Atualizar', salt:'Pular', errores:'Erros',
+    importar:'Importar', completar:'Importação concluída!', creadas:'Criadas', actualizadas:'Atualizadas', saltadas:'Puladas',
+    outra:'Importar outra planilha', columnasExp:'Colunas para exportar', filtros:'Filtros', estado:'Estado', arquivo:'Nome do arquivo',
+    descargar:'Baixar Excel', generando:'Gerando...' },
+  en: { title:'Excel with AI', importar:'Import', exportar:'↑ Export', subir:'Select file', analizando:'Analyzing...',
+    analisis:'Analysis', columnas:'columns', mapeo:'Column mapping', verificar:'Check that each column is mapped correctly.',
+    saltar:'Skip duplicates', actualizar:'Update duplicates', novo:'New', actualiz:'Update', salt:'Skip', errores:'Errors',
+    importar:'Import', completar:'Import complete!', creadas:'Created', actualizadas:'Updated', saltadas:'Skipped',
+    outra:'Import another spreadsheet', columnasExp:'Columns to export', filtros:'Filters', estado:'Status', arquivo:'File name',
+    descargar:'Download Excel', generando:'Generating...' },
+}
 
 const CAMPOS_SISTEMA = [
   { key:'nombre',            label:'Nombre *',            req:true },
@@ -45,6 +67,7 @@ const COLUMNAS_EXPORT = [
 export default function ExcelIA() {
   const { isPhone } = useOrientation()
   const [tab, setTab]     = useState('importar')
+  const t = makeI18n(EXL_I18N)
   const [paso, setPaso]   = useState(0)
   const [fileB64, setFileB64] = useState(null)
   const [analisis, setAnalisis] = useState(null)
@@ -107,10 +130,10 @@ export default function ExcelIA() {
     <div className="layout">
       <Menu />
       <main className="main">
-        <div className="page-header"><h1 className="page-title"><Icons.Reports /> Excel con IA</h1></div>
+        <div className="page-header"><h1 className="page-title"><Icons.Reports /> {t('title')}</h1></div>
         <div style={{display:'flex',gap:4,marginBottom:20}}>
-          {[['importar','Importar'],['exportar','↑ Exportar']].map(([k,l])=>(
-            <button key={k} onClick={()=>{setTab(k);setMsg(null)}} className={tab===k?'btn btn-primary':'btn btn-ghost'}>{l}</button>
+          {['importar','exportar'].map((k)=>(
+            <button key={k} onClick={()=>{setTab(k);setMsg(null)}} className={tab===k?'btn btn-primary':'btn btn-ghost'}>{t(k)}</button>
           ))}
         </div>
         {msg&&<div className={`alert alert-${msg.type}`} style={{marginBottom:16}}>{msg.text}</div>}
@@ -136,7 +159,7 @@ export default function ExcelIA() {
                   <div style={{fontSize:56,marginBottom:12}}><Icons.Reports /></div>
                   <h3 style={{fontSize:17,fontWeight:700,marginBottom:8}}>Arrastrá tu planilla o hacé click</h3>
                   <p style={{fontSize:13,color:'var(--text-muted)',marginBottom:16}}>Acepta .xlsx y .xls: la IA detecta las columnas automáticamente</p>
-                  <button className="btn btn-primary" disabled={loading}>{loading?'Analizando...':'Seleccionar archivo'}</button>
+                  <button className="btn btn-primary" disabled={loading}>{loading?t('analizando'):t('subir')}</button>
                   <input name="file_upload" ref={fileRef} type="file" accept=".xlsx,.xls" onChange={handleFile} style={{display:'none'}}/>
                 </div>
               </div>
@@ -245,7 +268,7 @@ export default function ExcelIA() {
 {paso===3&&resultado&&(
               <div className="card" style={{textAlign:'center',padding:'40px 20px'}}>
                 <div style={{fontSize:64,marginBottom:12}}><Icons.Premium /></div>
-                <h2 style={{fontSize:22,fontWeight:800,marginBottom:16}}>¡Importación completada!</h2>
+                <h2 style={{fontSize:22,fontWeight:800,marginBottom:16}}>{t('completar')}</h2>
                 <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,maxWidth:400,margin:'0 auto 20px'}}>
                   {[['var(--c-success-bg)','var(--c-green-dark)',resultado.importados,'Creadas'],['var(--c-info-bg)','var(--c-info)',resultado.actualizados,'Actualizadas'],['#f3f4f6','#374151',resultado.saltados,'Saltadas']].map(([bg,c,v,l])=>(
                     <div key={l} style={{background:bg,borderRadius:10,padding:14}}><div style={{fontSize:32,fontWeight:800,color:c}}>{v}</div><div style={{fontSize:12,color:c}}>{l}</div></div>
@@ -288,7 +311,7 @@ export default function ExcelIA() {
                   <input name="o" className="form-input" value={nombreArchivo} onChange={e=>setNombreArchivo(e.target.value)}/>
                 </div>
                 <button className="btn btn-primary" style={{width:'100%',justifyContent:'center'}} onClick={handleExportar} disabled={loading||colsExport.length===0}>
-                  {loading?'Generando...':'Descargar Excel'}
+                  {loading?t('generando'):t('descargar')}
                 </button>
               </div>
             </div>

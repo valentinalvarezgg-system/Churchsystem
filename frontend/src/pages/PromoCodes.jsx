@@ -4,6 +4,22 @@ import Layout from '../components/Layout.jsx'
 import { apiFetch, getStoredContext } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import Modal from '../components/Modal.jsx'
+import { makeI18n } from '../lib/i18n.js'
+
+const PC_I18N = {
+  es: { title:'Invitaciones y descuentos', subtitle:'Enlaces con 15% OFF por 3 meses', crear:'+ Crear código', creando:'Creando...', crearBtn:'Crear',
+    codigo:'Código', crearTitle:'Crear invitación con descuento', dias:'Días extra de prueba', descuento:'Descuento (%)', meses:'Duración del descuento (meses)',
+    usos:'Usos máximos', usosHint:'Usá 0 para enlaces ilimitados.', cancelar:'Cancelar', copiar:'Copiar enlace', copiado:'Enlace copiado',
+    ninguno:'No hay códigos creados', disponible:'Disponible', usado:'Usado', creado:'Creado el', beneficio:'% OFF por meses', diasExtra:'días extra' },
+  pt: { title:'Convites e descontos', subtitle:'Links com 15% OFF por 3 meses', criar:'+ Criar código', criando:'Criando...', criarBtn:'Criar',
+    codigo:'Código', criarTitle:'Criar convite com desconto', dias:'Dias extras de teste', descuento:'Desconto (%)', meses:'Duração do desconto (meses)',
+    usos:'Usos máximos', usosHint:'Use 0 para links ilimitados.', cancelar:'Cancelar', copiar:'Copiar link', copiado:'Link copiado',
+    ninguno:'Não há códigos criados', disponível:'Disponível', usado:'Usado', criado:'Criado em', beneficio:'% OFF por meses', diasExtra:'dias extras' },
+  en: { title:'Invitations and discounts', subtitle:'Links with 15% OFF for 3 months', crear:'+ Create code', creando:'Creating...', criarBtn:'Create',
+    codigo:'Code', crearTitle:'Create invitation with discount', dias:'Extra trial days', descuento:'Discount (%)', meses:'Discount duration (months)',
+    usos:'Max uses', usosHint:'Use 0 for unlimited links.', cancelar:'Cancel', copiar:'Copy link', copiado:'Link copied',
+    ninguno:'No codes created', disponible:'Available', usado:'Used', creado:'Created on', beneficio:'% OFF for months', diasExtra:'extra days' },
+}
 
 export default function PromoCodes() {
   const [codes, setCodes] = useState([])
@@ -11,6 +27,7 @@ export default function PromoCodes() {
   const [modal, setModal] = useState(false)
   const [form, setForm] = useState({ code: '', dias_extra: 0, descuento_porcentaje: 15, duracion_meses: 3, max_usos: 1 })
   const [saving, setSaving] = useState(false)
+  const t = makeI18n(PC_I18N)
 
   useEffect(() => { load() }, [])
 
@@ -55,9 +72,9 @@ export default function PromoCodes() {
   }
 
   return (
-    <Layout title="Invitaciones y descuentos" subtitle="Enlaces con 15% OFF por 3 meses">
+    <Layout title={t('title')} subtitle={t('subtitle')}>
       <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'flex-end' }}>
-        <button className="btn btn-primary" onClick={() => setModal(true)}>+ Crear código</button>
+        <button className="btn btn-primary" onClick={() => setModal(true)}>{t('crear')}</button>
       </div>
 
       {loading ? (
@@ -67,7 +84,7 @@ export default function PromoCodes() {
       ) : codes.length === 0 ? (
         <div className="empty-state">
           <span style={{ fontSize: 48 }}><Icons.Ticket /></span>
-          <p>No hay códigos creados</p>
+          <p>{t('ninguno')}</p>
         </div>
       ) : (
         <div className="table-responsive">
@@ -105,7 +122,7 @@ export default function PromoCodes() {
                   </td>
                   <td>
                     <span className={`badge ${!c.disponible ? 'badge-secondary' : 'badge-success'}`}>
-                      {c.disponible ? 'Disponible' : 'Usado'}
+                      {c.disponible ? t('disponible') : t('usado')}
                     </span>
                   </td>
                   <td style={{ color: 'var(--text-muted)', fontSize: 13 }}>
@@ -121,21 +138,21 @@ export default function PromoCodes() {
       <Modal
         open={modal}
         onClose={() => setModal(false)}
-        title="Crear invitación con descuento"
+        title={t('crearTitle')}
         size="sm"
         footer={
           <>
             <button className="btn btn-ghost" onClick={() => setModal(false)} disabled={saving}>
-              Cancelar
+              {t('cancelar')}
             </button>
             <button className="btn btn-primary" onClick={handleCreate} disabled={saving}>
-              {saving ? 'Creando...' : 'Crear'}
+              {saving ? t('creando') : t('crearBtn')}
             </button>
           </>
         }
       >
         <div className="form-group">
-          <label htmlFor="code">Código</label>
+          <label htmlFor="code">{t('codigo')}</label>
           <input
             type="text"
             id="code"
@@ -146,7 +163,7 @@ export default function PromoCodes() {
           />
         </div>
         <div className="form-group">
-          <label htmlFor="dias">Días extra de prueba</label>
+          <label htmlFor="dias">{t('dias')}</label>
           <input
             type="number"
             id="dias"
@@ -157,7 +174,7 @@ export default function PromoCodes() {
           />
         </div>
         <div className="form-group">
-          <label htmlFor="descuento">Descuento (%)</label>
+          <label htmlFor="descuento">{t('descuento')}</label>
           <input
             type="number"
             id="descuento"
@@ -168,7 +185,7 @@ export default function PromoCodes() {
           />
         </div>
         <div className="form-group">
-          <label htmlFor="meses">Duración del descuento (meses)</label>
+          <label htmlFor="meses">{t('meses')}</label>
           <input
             type="number"
             id="meses"
@@ -179,7 +196,7 @@ export default function PromoCodes() {
           />
         </div>
         <div className="form-group">
-          <label htmlFor="usos">Usos máximos</label>
+          <label htmlFor="usos">{t('usos')}</label>
           <input
             type="number"
             id="usos"
@@ -188,7 +205,7 @@ export default function PromoCodes() {
             min="0"
             max="1000"
           />
-          <small style={{ color: 'var(--text-muted)' }}>Usá 0 para enlaces ilimitados.</small>
+          <small style={{ color: 'var(--text-muted)' }}>{t('usosHint')}</small>
         </div>
       </Modal>
     </Layout>

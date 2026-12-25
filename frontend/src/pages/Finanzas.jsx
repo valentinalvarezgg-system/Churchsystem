@@ -5,8 +5,48 @@ import Icons from '../components/Icons.jsx'
 import { apiFetch, getApiUrl, getAuthToken, getUser } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { ConfirmModal } from '../components/Modal.jsx'
+import { makeI18n } from '../lib/i18n.js'
 
 const TIPOS_BASE = ['OFRENDA', 'DIEZMO', 'EGRESO']
+
+const FIN_I18N = {
+  es: { title:'Finanzas', subtitle:'Ofrendas, diezmos y egresos de tu iglesia', exportExcel:'Exportar Excel',
+    ingresos:'INGRESOS DEL MES', egresos:'EGRESOS DEL MES', saldo:'SALDO DEL MES',
+    edit:'Editar movimiento', add:'Registrar movimiento', monto:'Monto', tipo:'Tipo', fecha:'Fecha', desc:'Descripción',
+    anonimo:'Anónimo (no mostrar quién entregó)', cancelEdit:'Cancelar edición', saving:'Guardando…', save:'Guardar cambios', addMove:'Agregar movimiento',
+    mes:'Mes', filtroTipo:'Tipo', todos:'Todos', registros:'registros', noMoves:'Sin movimientos en este período.',
+    fechaCol:'Fecha', tipoCol:'Tipo', concepto:'Concepto', autor:'Autor', montoCol:'Monto', acciones:'Acciones',
+    editar:'Editar', borrar:'Borrar', anterior:'Anterior', pagina:'Página {page} de {pages}', siguiente:'Siguiente',
+    borrarTitle:'¿Borrar movimiento?', borrarMsg:'Se elimina el registro de {tipo} por {monto} del {fecha}.', borrarLabel:'Borrar',
+    moduloDisabled:'Módulo no habilitado', moduloTxt:'El módulo de finanzas todavía no está activado en el servidor.',
+    loadError:'Error al cargar finanzas', saveOk:'Movimiento registrado', saveOkEdit:'Movimiento actualizado', saveErr:'Error al guardar',
+    delOk:'Movimiento eliminado', delErr:'Error al eliminar', exportErr:'No se pudo exportar',
+    reqMonto:'Completá monto y fecha', ok:'OK', error:'Error' },
+  pt: { title:'Finanças', subtitle:'Ofertas, dízimos e egresos da sua igreja', exportExcel:'Exportar Excel',
+    ingressos:'INGRESOS DEL MES', egresos:'EGRESOS DEL MES', saldo:'SALDO DEL MES',
+    edit:'Editar movimento', add:'Registrar movimento', monto:'Valor', tipo:'Tipo', fecha:'Data', desc:'Descrição',
+    anonimo:'Anônimo (não mostrar quem entregou)', cancelEdit:'Cancelar edição', saving:'Salvando…', save:'Salvar alterações', addMove:'Adicionar movimento',
+    mes:'Mês', filtroTipo:'Tipo', todos:'Todos', registros:'registros', noMoves:'Sem movimentos neste período.',
+    fechaCol:'Data', tipoCol:'Tipo', conceito:'Conceito', autor:'Autor', valor:'Valor', acoes:'Ações',
+    editar:'Editar', excluir:'Excluir', anterior:'Anterior', pagina:'Página {page} de {pages}', seguinte:'Seguinte',
+    borrarTitle:'Excluir movimento?', borrarMsg:'Se elimina el registro de {tipo} por {monto} del {fecha}.', borrarLabel:'Excluir',
+    moduloDisabled:'Módulo não habilitado', moduloTxt:'O módulo de finanças ainda não está ativado no servidor.',
+    loadError:'Erro ao carregar finanças', saveOk:'Movimento registrado', saveOkEdit:'Movimento atualizado', saveErr:'Erro ao guardar',
+    delOk:'Movimento excluído', delErr:'Erro ao excluir', exportErr:'Não foi possível exportar',
+    reqMonto:'Complete o valor e a data', ok:'OK', error:'Erro' },
+  en: { title:'Finances', subtitle:'Offerings, tithes and expenses of your church', exportExcel:'Export Excel',
+    ingresos:'INCOME THIS MONTH', egresos:'EXPENSES THIS MONTH', saldo:'BALANCE THIS MONTH',
+    edit:'Edit movement', add:'Register movement', monto:'Amount', tipo:'Type', fecha:'Date', desc:'Description',
+    anonimo:'Anonymous (do not show who gave)', cancelEdit:'Cancel editing', saving:'Saving…', save:'Save changes', addMove:'Add movement',
+    mes:'Month', filtroTipo:'Type', todos:'All', registros:'records', noMoves:'No movements in this period.',
+    fechaCol:'Date', tipoCol:'Type', concepto:'Concept', autor:'Author', amount:'Amount', acciones:'Actions',
+    editar:'Edit', borrar:'Delete', anterior:'Previous', pagina:'Page {page} of {pages}', siguiente:'Next',
+    borrarTitle:'Delete movement?', borrarMsg:'Se elimina el registro de {tipo} por {monto} del {fecha}.', borrarLabel:'Delete',
+    moduloDisabled:'Module not enabled', moduloTxt:'The finance module is not yet enabled on the server.',
+    loadError:'Error loading finances', saveOk:'Movement registered', saveOkEdit:'Movement updated', saveErr:'Error saving',
+    delOk:'Movement deleted', delErr:'Error deleting', exportErr:'Could not export',
+    reqMonto:'Complete amount and date', ok:'OK', error:'Error' },
+}
 
 function hoyISO() {
   const d = new Date()
@@ -34,6 +74,7 @@ export default function Finanzas() {
   const [error, setError] = useState('')
   const [fuera, setFuera] = useState(false)
   const [form, setForm] = useState({ monto: '', tipo: 'OFRENDA', fecha: hoyISO(), descripcion: '', anonimo: true })
+  const t = makeI18n(FIN_I18N)
   const [editandoId, setEditandoId] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [aBorrar, setABorrar] = useState(null)
@@ -63,7 +104,7 @@ export default function Finanzas() {
       setFuera(false)
     } catch (e) {
       if (e.status === 404) setFuera(true)
-      else setError(e.message || 'Error al cargar finanzas')
+      else setError(e.message || t('loadError'))
     } finally {
       setCargando(false)
     }
@@ -77,22 +118,22 @@ export default function Finanzas() {
   async function guardar(e) {
     e.preventDefault()
     const monto = Number(form.monto)
-    if (!monto || monto <= 0 || !form.fecha) { toast.error('Completá monto y fecha'); return }
+    if (!monto || monto <= 0 || !form.fecha) { toast.error(t('reqMonto')); return }
     setGuardando(true)
     try {
       const payload = { monto, tipo: form.tipo, fecha: form.fecha, descripcion: form.descripcion, anonimo: !!form.anonimo }
       if (editandoId) {
         await apiFetch(`/finanzas/${editandoId}`, { method: 'PUT', body: JSON.stringify(payload) })
-        toast.success('Movimiento actualizado')
+        toast.success(t('saveOkEdit'))
       } else {
         await apiFetch('/finanzas', { method: 'POST', body: JSON.stringify(payload) })
-        toast.success('Movimiento registrado')
+        toast.success(t('saveOk'))
       }
       setForm({ monto: '', tipo: 'OFRENDA', fecha: hoyISO(), descripcion: '', anonimo: true })
       setEditandoId(null)
       cargar()
     } catch (err) {
-      toast.error(err.message || 'Error al guardar')
+      toast.error(err.message || t('saveErr'))
     } finally {
       setGuardando(false)
     }
@@ -108,11 +149,11 @@ export default function Finanzas() {
     if (!aBorrar) return
     try {
       await apiFetch(`/finanzas/${aBorrar.id}`, { method: 'DELETE' })
-      toast.success('Movimiento eliminado')
+      toast.success(t('delOk'))
       setABorrar(null)
       cargar()
     } catch (err) {
-      toast.error(err.message || 'Error al eliminar')
+      toast.error(err.message || t('delErr'))
     }
   }
 
@@ -120,13 +161,13 @@ export default function Finanzas() {
     try {
       const { desde, hasta } = rangoMes(mes)
       const r = await fetch(`${getApiUrl()}/finanzas/export?desde=${desde}&hasta=${hasta}`, { headers: { Authorization: `Bearer ${getAuthToken()}` } })
-      if (!r.ok) { toast.error('No se pudo exportar'); return }
+      if (!r.ok) { toast.error(t('exportErr')); return }
       const b = await r.blob()
       const u = URL.createObjectURL(b)
       const a = document.createElement('a')
       a.href = u; a.download = `finanzas-${mes}.xlsx`; a.click()
       URL.revokeObjectURL(u)
-    } catch { toast.error('No se pudo exportar') }
+    } catch { toast.error(t('exportErr')) }
   }
 
   if (fuera) {
@@ -146,87 +187,87 @@ export default function Finanzas() {
       <div className="page-shell">
         <div className="page-header" style={{ marginBottom: 4 }}>
           <div>
-            <h1 className="page-title">Finanzas</h1>
-            <p className="page-subtitle">Ofrendas, diezmos y egresos de tu iglesia</p>
+            <h1 className="page-title">{t('title')}</h1>
+            <p className="page-subtitle">{t('subtitle')}</p>
           </div>
-          <button type="button" className="btn btn-ghost" onClick={exportar}><Icons.Reports size={16} /> Exportar Excel</button>
+          <button type="button" className="btn btn-ghost" onClick={exportar}><Icons.Reports size={16} /> {t('exportExcel')}</button>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 12 }}>
           <div className="card" style={{ padding: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>INGRESOS DEL MES</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>{t('ingresos')}</div>
             <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--c-success)' }}>{fmt.format(ingresos)}</div>
           </div>
           <div className="card" style={{ padding: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>EGRESOS DEL MES</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>{t('egresos')}</div>
             <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--c-danger)' }}>{fmt.format(egresos)}</div>
           </div>
           <div className="card" style={{ padding: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>SALDO DEL MES</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>{t('saldo')}</div>
             <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text)' }}>{fmt.format(ingresos - egresos)}</div>
           </div>
         </div>
 
         <form className="card" onSubmit={guardar} style={{ padding: 18 }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: 15, fontFamily: 'var(--font-title)' }}>{editandoId ? 'Editar movimiento' : 'Registrar movimiento'}</h3>
+          <h3 style={{ margin: '0 0 12px', fontSize: 15, fontFamily: 'var(--font-title)' }}>{editandoId ? t('edit') : t('add')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 10, alignItems: 'end' }}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>Monto
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>{t('monto')}
               <input className="form-input" type="number" min="0" step="any" value={form.monto} onChange={e => setForm({ ...form, monto: e.target.value })} required />
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>Tipo
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>{t('tipo')}
               <select className="form-input" value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>
                 {tiposOpciones.map(t => <option key={t} value={t}>{t}</option>)}
               </select>
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>Fecha
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>{t('fecha')}
               <input className="form-input" type="date" value={form.fecha} onChange={e => setForm({ ...form, fecha: e.target.value })} required />
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>Descripción
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>{t('desc')}
               <input className="form-input" type="text" placeholder="Ofrenda domingo, material, etc." value={form.descripcion} onChange={e => setForm({ ...form, descripcion: e.target.value })} />
             </label>
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, cursor: 'pointer' }}>
               <input type="checkbox" checked={form.anonimo} onChange={e => setForm({ ...form, anonimo: e.target.checked })} style={{ width: 17, height: 17, accentColor: 'var(--primary)' }} />
-              Anónimo (no mostrar quién entregó)
+              {t('anonimo')}
             </label>
             <span style={{ flex: 1 }} />
-            {editandoId && <button type="button" className="btn btn-ghost" onClick={() => { setEditandoId(null); setForm({ monto: '', tipo: 'OFRENDA', fecha: hoyISO(), descripcion: '', anonimo: true }) }}>Cancelar edición</button>}
-            <button type="submit" className="btn btn-primary" disabled={guardando}>{guardando ? 'Guardando…' : editandoId ? 'Guardar cambios' : 'Agregar movimiento'}</button>
+            {editandoId && <button type="button" className="btn btn-ghost" onClick={() => { setEditandoId(null); setForm({ monto: '', tipo: 'OFRENDA', fecha: hoyISO(), descripcion: '', anonimo: true }) }}>{t('cancelEdit')}</button>}
+            <button type="submit" className="btn btn-primary" disabled={guardando}>{guardando ? t('saving') : editandoId ? t('save') : t('addMove')}</button>
           </div>
         </form>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>Mes
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>{t('mes')}
             <input className="form-input" type="month" value={mes} onChange={e => cambiarMes(e.target.value)} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>Tipo
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>{t('filtroTipo')}
             <select className="form-input" value={tipoFiltro} onChange={e => cambiarTipo(e.target.value)}>
-              <option value="">Todos</option>
+              <option value="">{t('todos')}</option>
               {tiposOpciones.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', paddingBottom: 10 }}>{total} registros</span>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)', paddingBottom: 10 }}>{total} {t('registros')}</span>
         </div>
 
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           {cargando ? (
             <div style={{ padding: 28, textAlign: 'center' }}><span className="spinner" /></div>
           ) : items.length === 0 ? (
-            <div style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>Sin movimientos en este período.</div>
+            <div style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>{t('noMoves')}</div>
           ) : (
             <div className="table-responsive">
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                 <thead>
                   <tr style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '12px 16px' }}>Fecha</th>
-                    <th style={{ padding: '12px 8px' }}>Tipo</th>
-                    <th style={{ padding: '12px 8px' }}>Concepto</th>
-                    <th style={{ padding: '12px 8px' }}>Autor</th>
-                    <th style={{ padding: '12px 8px', textAlign: 'right' }}>Monto</th>
-                    <th style={{ padding: '12px 16px' }}><span className="sr-only">Acciones</span></th>
+                    <th style={{ padding: '12px 16px' }}>{t('fechaCol')}</th>
+                    <th style={{ padding: '12px 8px' }}>{t('tipoCol')}</th>
+                    <th style={{ padding: '12px 8px' }}>{t('concepto')}</th>
+                    <th style={{ padding: '12px 8px' }}>{t('autor')}</th>
+                    <th style={{ padding: '12px 8px', textAlign: 'right' }}>{t('montoCol')}</th>
+                    <th style={{ padding: '12px 16px' }}><span className="sr-only">{t('acciones')}</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -242,8 +283,8 @@ export default function Finanzas() {
                         {f.tipo === 'EGRESO' ? '- ' : ''}{fmt.format(Number(f.monto || 0))}
                       </td>
                       <td style={{ padding: '10px 16px', whiteSpace: 'nowrap' }}>
-                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editar(f)}>Editar</button>
-                        {puedeBorrar && <button type="button" className="btn btn-ghost btn-sm" style={{ color: 'var(--c-danger)' }} onClick={() => setABorrar(f)}>Borrar</button>}
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editar(f)}>{t('editar')}</button>
+                        {puedeBorrar && <button type="button" className="btn btn-ghost btn-sm" style={{ color: 'var(--c-danger)' }} onClick={() => setABorrar(f)}>{t('borrar')}</button>}
                       </td>
                     </tr>
                   ))}
@@ -254,9 +295,9 @@ export default function Finanzas() {
         </div>
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Anterior</button>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Página {page} de {pages}</span>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => setPage(p => Math.min(pages, p + 1))}>Siguiente</button>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{t('anterior')}</button>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('pagina').replace('{page}', page).replace('{pages}', pages)}</span>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => setPage(p => Math.min(pages, p + 1))}>{t('siguiente')}</button>
         </div>
 
         <ConfirmModal
@@ -264,9 +305,9 @@ export default function Finanzas() {
           onClose={() => setABorrar(null)}
           onConfirm={borrar}
           danger
-          title="¿Borrar movimiento?"
-          message={aBorrar ? `Se elimina el registro de ${aBorrar.tipo || ''} por ${fmt.format(Number(aBorrar.monto || 0))} del ${aBorrar.fecha || ''}.` : ''}
-          confirmLabel="Borrar"
+          title={t('borrarTitle')}
+          message={aBorrar ? t('borrarMsg').replace('{tipo}', aBorrar.tipo || '').replace('{monto}', fmt.format(Number(aBorrar.monto || 0))).replace('{fecha}', aBorrar.fecha || '') : ''}
+          confirmLabel={t('borrarLabel')}
         />
       </div>
       </TerminosGate>

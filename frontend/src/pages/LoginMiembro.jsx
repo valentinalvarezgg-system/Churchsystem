@@ -1,7 +1,45 @@
 import { useState } from 'react'
 import { getApiUrl } from '../services/api.js'
+import { makeI18n } from '../lib/i18n.js'
+
+const LM_I18N = {
+  es: {
+    title:'Portal del Miembro', sub:'Ingresá con tu cuenta personal',
+    email:'Email', placeholderEmail:'tu@email.com',
+    password:'Contraseña', placeholderPassword:'••••••••',
+    tokenToggle:{true:'▼ ¿Pertenecés a varias iglesias?',false:'▶ ¿Pertenecés a varias iglesias?'},
+    tokenPlaceholder:'Código de iglesia (ej: ABC123)',
+    submit:'Ingresar', submitting:'Ingresando...',
+    errConn:'Error de conexión. Verificá tu red.',
+    errLogin:'Error al iniciar sesión',
+    noAccount:'Si no tenés cuenta, pedile a tu líder o encargado que active tu acceso.',
+  },
+  pt: {
+    title:'Portal do Membro', sub:'Entre com sua conta pessoal',
+    email:'Email', placeholderEmail:'seu@email.com',
+    password:'Senha', placeholderPassword:'••••••••',
+    tokenToggle:{true:'▼ Pertence a várias igrejas?',false:'▶ Pertence a várias igrejas?'},
+    tokenPlaceholder:'Código da igreja (ex: ABC123)',
+    submit:'Entrar', submitting:'Entrando...',
+    errConn:'Erro de conexão. Verifique sua rede.',
+    errLogin:'Erro ao fazer login',
+    noAccount:'Se não tem conta, peça ao seu líder ou responsável para ativar seu acesso.',
+  },
+  en: {
+    title:'Member Portal', sub:'Log in with your personal account',
+    email:'Email', placeholderEmail:'you@email.com',
+    password:'Password', placeholderPassword:'••••••••',
+    tokenToggle:{true:'▼ Belong to several churches?',false:'▶ Belong to several churches?'},
+    tokenPlaceholder:'Church code (e.g. ABC123)',
+    submit:'Sign in', submitting:'Signing in...',
+    errConn:'Connection error. Check your network.',
+    errLogin:'Error signing in',
+    noAccount:"If you don't have an account, ask your leader or person in charge to activate your access.",
+  },
+}
 
 export default function LoginMiembro({ onLogin }) {
+  const t = makeI18n(LM_I18N)
   const [email, setEmail]         = useState('')
   const [password, setPassword]   = useState('')
   const [iglesiaToken, setIglesia] = useState('')
@@ -19,11 +57,11 @@ export default function LoginMiembro({ onLogin }) {
         body: JSON.stringify({ email, password, iglesiaToken: iglesiaToken.trim().toUpperCase() || undefined })
       })
       const data = await r.json()
-      if (!r.ok) { setError(data.error || 'Error al iniciar sesión'); setLoading(false); return }
+      if (!r.ok) { setError(data.error || t('errLogin')); setLoading(false); return }
       localStorage.setItem('miembro_token', data.token)
       localStorage.setItem('miembro_persona', JSON.stringify(data.persona))
       onLogin(data.token, data.persona)
-    } catch { setError('Error de conexión. Verificá tu red.') }
+    } catch { setError(t('errConn')) }
     setLoading(false)
   }
 
@@ -43,8 +81,8 @@ export default function LoginMiembro({ onLogin }) {
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 26, marginBottom: 12, boxShadow: '0 8px 24px rgba(109,93,251,.35)'
           }}>⛪</div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F172A', margin: '0 0 4px' }}>Portal del Miembro</h1>
-          <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Ingresá con tu cuenta personal</p>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F172A', margin: '0 0 4px' }}>{t('title')}</h1>
+          <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>{t('sub')}</p>
         </div>
 
         {error && (
@@ -56,10 +94,10 @@ export default function LoginMiembro({ onLogin }) {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 5 }}>Email</label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 5 }}>{t('email')}</label>
             <input
               type="email" required value={email} onChange={e => setEmail(e.target.value)}
-              placeholder="tu@email.com"
+              placeholder={t('placeholderEmail')}
               style={{
                 width: '100%', padding: '11px 14px', borderRadius: 10, fontSize: 14, boxSizing: 'border-box',
                 border: '1.5px solid #E2E8F0', outline: 'none', color: '#0F172A', background: '#F8FAFC',
@@ -71,10 +109,10 @@ export default function LoginMiembro({ onLogin }) {
           </div>
 
           <div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 5 }}>Contraseña</label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 5 }}>{t('password')}</label>
             <input
               type="password" required value={password} onChange={e => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={t('placeholderPassword')}
               style={{
                 width: '100%', padding: '11px 14px', borderRadius: 10, fontSize: 14, boxSizing: 'border-box',
                 border: '1.5px solid #E2E8F0', outline: 'none', color: '#0F172A', background: '#F8FAFC'
@@ -88,12 +126,12 @@ export default function LoginMiembro({ onLogin }) {
           <div>
             <button type="button" onClick={() => setMostrarToken(v => !v)}
               style={{ background: 'none', border: 'none', fontSize: 12, color: '#6D5DFB', cursor: 'pointer', padding: 0, fontWeight: 600 }}>
-              {mostrarToken ? '▼' : '▶'} ¿Pertenecés a varias iglesias?
+              {t('tokenToggle')[mostrarToken]}
             </button>
             {mostrarToken && (
               <input
                 type="text" value={iglesiaToken} onChange={e => setIglesia(e.target.value)}
-                placeholder="Código de iglesia (ej: ABC123)"
+                placeholder={t('tokenPlaceholder')}
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, fontSize: 13, marginTop: 6, boxSizing: 'border-box',
                   border: '1.5px solid #E2E8F0', outline: 'none', color: '#0F172A', background: '#F8FAFC',
@@ -112,12 +150,12 @@ export default function LoginMiembro({ onLogin }) {
               boxShadow: loading ? 'none' : '0 4px 16px rgba(109,93,251,.4)',
               transition: 'all .2s'
             }}>
-            {loading ? 'Ingresando...' : 'Ingresar'}
+            {loading ? t('submitting') : t('submit')}
           </button>
         </form>
 
         <p style={{ fontSize: 12, color: '#94A3B8', textAlign: 'center', marginTop: 24, lineHeight: 1.5 }}>
-          Si no tenés cuenta, pedile a tu líder o encargado que active tu acceso.
+          {t('noAccount')}
         </p>
       </div>
     </div>

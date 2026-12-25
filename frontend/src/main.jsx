@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import App from './App.jsx'
+import App from './App.tsx'
 
 // Base: tokens, componentes, reset (sin media queries de layout)
 import './index.css'
@@ -19,8 +19,8 @@ import './styles/device-mobile.css'
 // antes de que React renderice (ver useDevice.js — módulo-level call).
 import './hooks/useDevice.js'
 import { initDB } from './lib/indexed-db-helper.js'
-import { isNativeApp, syncNativeChrome } from './lib/native.js'
-import { apiFetch, syncContextFromUser, setAuthToken, setRefreshToken } from './services/api.js'
+import { isNativeApp, syncNativeChrome } from './lib/native.ts'
+import { apiFetch, syncContextFromUser, setAuthToken, setRefreshToken } from './services/api.ts'
 initDB().catch(err => console.warn('IndexedDB init failed:', err))
 
 // Paleta guardada: aplicar antes del primer render. Reset único a violeta
