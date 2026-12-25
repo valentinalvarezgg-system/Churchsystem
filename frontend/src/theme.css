@@ -22,6 +22,11 @@
   --fw-semibold: 600;
   --fw-bold: 700;
   --fw-extrabold: 800;
+
+  /* ── Stati semantici (coerenti light/dark) ─────────────────── */
+  --state-loading: #6B7280;
+  --state-empty:   #6B7280;
+  --state-error:   #EF4444;
 }
 
 .page-shell {
@@ -381,12 +386,39 @@ table,
   }
 
   .btn {
-    min-height: 40px;
+    min-height: 44px;
     border-radius: 12px;
   }
 
   .btn-sm {
     min-height: 38px;
+  }
+
+  /* Footer links: wrap su schermi piccoli */
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  /* Badge: touch target minimo 44x44 su mobile */
+  .badge {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Nav link e icon-button: touch target minimo 44x44 su mobile */
+  .nav-item,
+  .bottom-nav-item,
+  .landscape-rail-item {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .mobile-filter-bar {

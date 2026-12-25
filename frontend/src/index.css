@@ -89,6 +89,11 @@ button, [role="button"] { cursor: pointer; }
   --nav-active-text: #2F4A34;
   --nav-active-icon: #3E5A3F;
   --nav-hover-bg:    #E7EAD9;
+
+  /* ── Stati semantici (light) ───────────────────────────────── */
+  --state-loading: #6B7280;
+  --state-empty:   #6B7280;
+  --state-error:   #B91C1C;
 }
 
 /* ══ TOKENS DARK ═════════════════════════════════════════════ */
@@ -158,6 +163,11 @@ button, [role="button"] { cursor: pointer; }
   --nav-active-text: #E9EDDC;
   --nav-active-icon: #B5CC7A;
   --nav-hover-bg:    #1A2E23;
+
+  /* ── Stati semantici (dark) ────────────────────────────────── */
+  --state-loading: #94A3B8;
+  --state-empty:   #94A3B8;
+  --state-error:   #F87171;
 }
 
 /* ── Overrides dark: componentes ─────────────────────────── */
@@ -1132,7 +1142,7 @@ tbody tr:last-child td { border-bottom: none; }
   textarea.form-input { font-size: 16px; }
 
   /* Botones más altos */
-  .btn { padding: 10px 18px; font-size: 14px; }
+  .btn { padding: 10px 18px; font-size: 14px; min-height: 44px; }
   .btn-sm { padding: 8px 13px; font-size: 13px; }
 
   /* Links de tabla: más fácil de tocar */
@@ -1310,7 +1320,7 @@ tbody tr:last-child td { border-bottom: none; }
     font-size: 16px !important; /* evita zoom en iOS */
     -webkit-text-size-adjust: 100%;
   }
-  .btn                           { padding: 10px 16px; font-size: 14px; }
+  .btn                           { padding: 10px 16px; font-size: 14px; min-height: 44px; }
   td                             { padding: 11px 12px; }
 
   /* Toolbar: scroll horizontal */
@@ -1438,7 +1448,7 @@ tbody tr:last-child td { border-bottom: none; }
 
   /* Inputs compactos */
   .input, .form-input { padding: 8px 11px !important; font-size: 14px !important; }
-  .btn { padding: 7px 12px; font-size: 13px; }
+  .btn { padding: 7px 12px; font-size: 13px; min-height: 44px; }
 
   /* Tablas con scroll */
   .card                          { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -1851,6 +1861,32 @@ tbody tr:last-child td { border-bottom: none; }
   animation:    cs-spin .7s linear infinite;
 }
 
+/* ── Loader / Spinner centrale accessibile ───────────────────── */
+.loader,
+.spinner {
+  display:        inline-flex;
+  align-items:    center;
+  justify-content:center;
+  width:          40px;
+  height:         40px;
+  border:         3px solid var(--border-med);
+  border-top-color: var(--primary);
+  border-radius:  50%;
+  animation:      spin 0.8s linear infinite;
+  flex-shrink:    0;
+}
+.loader[role="status"],
+.spinner[role="status"] {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .spinner {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 .loading-overlay {
   display:        flex;
   align-items:    center;
@@ -1870,12 +1906,13 @@ tbody tr:last-child td { border-bottom: none; }
   padding:        48px 24px;
   text-align:     center;
   gap:            12px;
-  color:          var(--text-muted);
+  color:          var(--state-empty, var(--text-muted));
 }
 .empty-state-icon {
   font-size:    48px;
   line-height:  1;
   opacity:      .6;
+  color:        var(--state-empty, var(--text-muted));
 }
 .empty-state-title {
   font-size:    16px;
@@ -1891,7 +1928,41 @@ tbody tr:last-child td { border-bottom: none; }
   line-height:  1.55;
 }
 .empty-state .btn {
-  margin-top:   8px;
+  margin-top:   12px;
+}
+
+/* ── D. Error state ───────────────────────────────────────────────────────── */
+.error-state {
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  justify-content: center;
+  padding:        48px 24px;
+  text-align:     center;
+  gap:            12px;
+  color:          var(--state-error, var(--c-danger));
+}
+.error-state-icon {
+  font-size:    48px;
+  line-height:  1;
+  opacity:      .8;
+  color:        var(--state-error, var(--c-danger));
+}
+.error-state-title {
+  font-size:    16px;
+  font-weight:  600;
+  color:        var(--text-2);
+  margin:       0;
+}
+.error-state-desc {
+  font-size:    14px;
+  color:        var(--text-muted);
+  max-width:    320px;
+  margin:       0;
+  line-height:  1.55;
+}
+.error-state .btn {
+  margin-top:   12px;
 }
 
 /* ── D. Skeleton loaders ─────────────────────────────────────────────────── */
@@ -1925,6 +1996,16 @@ tbody tr:last-child td { border-bottom: none; }
                         rgba(255,255,255,.04) 50%,
                         var(--surface, #141720) 100%
                       );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none !important;
+    background: var(--bg-2, #F0F2F5) !important;
+  }
+  [data-theme="dark"] .skeleton {
+    background: var(--surface, #141720) !important;
+  }
 }
 
 /* ── E. Tablas responsive ────────────────────────────────────────────────── */

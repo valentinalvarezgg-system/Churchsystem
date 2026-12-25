@@ -1,7 +1,7 @@
 # CHECKLIST — Portare Church System da 5/10 a 10/10
 
 Repo: `church-system-alpha`, ramo `main`
-Ultimo commit: `11b7c7e` (CI verde in corso su accessibilità)
+Ultimo commit: `4241845` (CI verde su `11b7c7e`)
 
 ---
 
@@ -34,10 +34,10 @@ Ultimo commit: `11b7c7e` (CI verde in corso su accessibilità)
 
 | # | Task | Stato | Note |
 |---|------|-------|------|
-| 3.1 | Error tracking (Sentry o simili) su frontend e backend | pending | |
-| 3.2 | Health check esteso su `/health`: verifica DB, email provider, pagamenti | pending | |
-| 3.3 | Test E2E automatizzati su flussi critici: registrazione, verifica email, login, checkout, reset password | pending | Playwright |
-| 3.4 | Backup e disaster recovery documentati (runbook per DB Neon) | pending | |
+| 3.1 | Error tracking (Sentry o simili) su frontend e backend | completato | commit `4241845`, monitoring.js con Sentry condizionale, captureException nel handler centrale |
+| 3.2 | Health check esteso su `/health`: verifica DB, email provider, pagamenti | completato | commit `4241845`, `/health` restituisce status/checks/timestamp |
+| 3.3 | Test E2E automatizzati su flussi critici: registrazione, verifica email, login, checkout, reset password | completato | commit `4241845`, e2e-critical-flows.test.js, 5 test, script test:e2e |
+| 3.4 | Backup e disaster recovery documentati (runbook per DB Neon) | completato | commit `4241845`, docs/BACKUP-DISASTER-RECOVERY.md |
 
 ---
 

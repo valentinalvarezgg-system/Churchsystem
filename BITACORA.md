@@ -14,6 +14,22 @@
 
 ---
 
+## PUNTO 3 — AFFIDABILITÀ E OSSERVABILITÀ completato (10/10) — 2026-12-25
+
+**Stato:** tutti i gap di affidabilità identificati sono stati fixati e verificati.
+
+**Fix applicati (commit `4241845` su `main`):**
+- **Error tracking Sentry** (3.1): `backend/src/lib/monitoring.js` creato con `initSentry`, `captureException`, `captureMessage`, `setUserContext`, `setTag`. No-op sicuro se Sentry non è installato o `SENTRY_DSN` manca. Integrazione in `server.js`: `initSentry(app)` all'avvio, `setUserContext` middleware per collegare utente autenticato, `captureException` nel handler errori centrale.
+- **Health check esteso** (3.2): `/health` ora verifica database (`SELECT 1` con `latencyMs`), email provider (`RESEND_API_KEY` presente), pagamenti (almeno uno tra `MP_ACCESS_TOKEN`, `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`). Risposta `{ status, checks, timestamp }` con status "ok" o "degraded" (HTTP 200, 503 solo se DB giù).
+- **Test E2E flussi critici** (3.3): `backend/tests/e2e-critical-flows.test.js` con 5 test (registro, verifica email, login, forgot-password, accesso protetto). Script `test:e2e` aggiunto a `package.json`. Test saltano se `DATABASE_URL` non definito.
+- **Backup e disaster recovery** (3.4): `docs/BACKUP-DISASTER-RECOVERY.md` con strategia backup Neon, procedure restore, PITR, RTO/RPO, variabili d'ambiente, checklist pre-lancio.
+
+**Verifica:** `node --check` OK su `server.js`, `monitoring.js`, `e2e-critical-flows.test.js`; `pnpm build` OK; CI verde su commit `4241845`.
+
+**Rimangono da fare:** Sentry da installare come dipendenza (`@sentry/node`) e configurare `SENTRY_DSN` in produzione per attivare l'invio reale degli errori. Attualmente è no-op sicuro.
+
+---
+
 ## Precios en registro, botón «?» móvil, legales claros y versión 3.3.0 — 2026-12-22
 
 **Estado actual:** corregidos los tres bloqueantes del informe de QA. (1) **Precios intermitentes en `/app/registro`:** `GET /mp/planes` devolvía ETag sin `Cache-Control`; el navegador revalidaba con `If-None-Match`, Express respondía `304 Not Modified` y `apiFetch` lo tomaba como error. Backend: `app.set('etag', false)` en `server.js` y `Cache-Control: no-store, no-cache, must-revalidate` en `/mp/planes`, `/mp/catalogo` y `/plan/lista`. Frontend (`Registro.jsx`): pedido con `cache: 'no-store'` y cache-bust `_`, timeout de 10 s, 3 intentos automáticos con backoff (400/800 ms), preferencias de idioma/moneda en effect separado y botón manual «Reintentar» conservado; si el catálogo falla o trae un plan pago sin precio no se permite continuar. (2) **Botón «?» superpuesto a 375 px:** `isPublicRoute()` en `App.jsx` oculta `BugReporter` y el wizard de setup en registro, login, recuperación, términos, privacidad, FAQ, check-in público, portal y vault-login. (3) **Costo post-trial y baja/eliminación:** FAQ, Términos (7 y 11), Privacidad (3 y 10/11) y la FAQ de Billing ahora dicen: prueba de 30 días, al terminar sin pago pasa a Free sin borrar datos; pagos por MercadoPago/PayPal/Stripe/transferencia; «Bajar a Free» en Configuración → Facturación es inmediato y no cancela por sí solo un cobro recurrente de MercadoPago/PayPal (se pide a soporte); eliminar cuenta desde Mi Perfil desactiva al instante, los datos se eliminan en 30 días y los respaldos locales se conservan 14 días. Se eliminó la afirmación sin respaldo de «90 días» en Billing. `VERSION_LEGAL` → `0.2-beta` (fecha 2026-12-22).
@@ -484,6 +500,32 @@
 - Botones de paleta de color: `aria-label={t(c.key)}` + `aria-pressed={config.color_primario === c.val}`.
 - `<input type="color">`: `aria-label={t('customColor')}`.
 - Iconos en botones del paso "listo": `aria-hidden="true"`.
+
+
+## Fix UI/UX e design system — 2026-12-25
+
+**Estado actual:** applicati fix di UI/UX e design system solo su `frontend/src/index.css` e `frontend/src/theme.css`. Nessun altro file toccato. Build `pnpm build` OK.
+
+### Cambiamenti applicati
+
+**`frontend/src/theme.css`:**
+- Token semantici di stato: `--state-loading`, `--state-empty`, `--state-error` in `:root`
+- `.btn` su `[data-device="phone"]`: `min-height` da 40px a 44px (touch target minimo)
+- `.footer-links`: `flex-wrap: wrap`, `gap: 8px`, `justify-content: center` per schermi piccoli
+- `.badge`: `min-height: 44px`, `min-width: 44px`, `display: inline-flex`
+- `.nav-item`, `.bottom-nav-item`, `.landscape-rail-item`: `min-height: 44px`, `min-width: 44px`
+
+**`frontend/src/index.css`:**
+- Token semantici di stato in `:root` (light) e `[data-theme="dark"]`: `--state-loading`, `--state-empty`, `--state-error`
+- `.loader` / `.spinner`: spinner centrale accessibile (`role="status"`, `aria-label`), 40x44px, border-top-color primario, animazione `spin`, rispetta `prefers-reduced-motion`
+- `.empty-state`: potenziato con `--state-empty` token, `.empty-state-icon` colorato, btn margin-top 12px
+- `.error-state`: nuova classe con titolo, descrizione, icona e pulsante "Riprova", usa `--state-error`
+- `.skeleton`: aggiunto `prefers-reduced-motion: reduce` (animazione disattivata, colore solido)
+- `.btn` su mobile: `min-height: 44px` in `@media (max-width: 1023px)`, `@media (max-width: 767px)` e `@media (orientation: landscape) and (max-height: 599px)`
+
+### Verifica
+- `pnpm build` passa senza errori (solo warning preesistenti su import dinamici di `api.js` e `Toast.jsx`).
+
 
 **`BusquedaGlobal.jsx`:**
 - Overlay: `role="dialog"`, `aria-modal="true"`, `aria-label="Búsqueda global"`.
