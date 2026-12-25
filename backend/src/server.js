@@ -14,6 +14,7 @@ import { isLocalRequest } from './lib/local-network.js'
 import { sendBrandedError } from './lib/error-page.js'
 import { requireLaunchEnvironment } from './lib/env.js'
 import { sanitizeBody, securityLogger, errorHandler } from './middlewares/security.js'
+import { initSentry, captureException, setUserContext } from './lib/monitoring.js'
 import authRouter from './routes/auth.js'
 import personasRouter from './routes/personas.js'
 import gruposRouter from './routes/grupos.js'
@@ -106,6 +107,8 @@ const app = express()
 // Las APIs son JSON dinámico: sin ETag no hay 304 que un fetch con If-None-Match
 // pueda convertir en error (el catálogo de precios se revalida en cada carga).
 app.set('etag', false)
+// Sentry (solo se SENTRY_DSN definito): inizializzato prima delle route.
+initSentry(app)
 const PORT = process.env.PORT || 4000
 const isLocalEdition = process.env.CHURCH_LOCAL_EDITION === '1'
 const isMaintenance = process.env.CHURCH_MAINTENANCE === '1'
@@ -322,6 +325,14 @@ app.use('/auth/reset-password', authLimiter)
 app.use('/ia', rateLimit({ windowMs: 60 * 1000, max: 20, keyGenerator: clavePorUsuarioOIp, message: { error: 'Límite de IA.' } }))
 app.use('/godmode', rateLimit({ windowMs: 60 * 1000, max: 30, keyGenerator: clavePorUsuarioOIp, message: { error: 'Demasiadas solicitudes en GodMode.' } }))
 
+// Collega l'utente autenticato al contesto di Sentry. req.user è popolato
+// da requireAuth dentro le route; captureException lo legge al momento
+// dell'errore, quindi questo middleware imposta il contesto quando disponibile.
+app.use((req, res, next) => {
+  if (req.user) setUserContext(req.user)
+  next()
+})
+
 function blockLegalModule(req, res, next) {
   if (!LEGAL_HIDE_FINANZAS_ORACION) return next()
   logger.warn({ path: req.path, method: req.method }, 'Legal module temporarily disabled')
@@ -329,13 +340,47 @@ function blockLegalModule(req, res, next) {
 }
 
 app.get('/health', async (_req, res) => {
+  const checks = {}
+  let overall = 'ok'
+  const timestamp = new Date().toISOString()
+
+  // Database: query di ping
+  let dbLatency = null
   try {
+    const start = Date.now()
     await pgOne('SELECT 1 AS status')
-    return res.json({ status: 'ok' })
+    dbLatency = Date.now() - start
+    checks.database = { status: 'ok', latencyMs: dbLatency }
   } catch (err) {
-    logger.error({ err: err.message }, 'Healthcheck failed')
-    return res.status(503).json({ status: 'error' })
+    checks.database = { status: 'error', latencyMs: dbLatency }
+    logger.error({ err: err.message }, 'Healthcheck database fallito')
+    overall = 'degraded'
   }
+
+  // Email provider: Resend configurato?
+  if (process.env.RESEND_API_KEY) {
+    checks.email = { status: 'ok' }
+  } else {
+    checks.email = { status: 'error' }
+    overall = 'degraded'
+  }
+
+  // Pagamenti: almeno un provider configurato?
+  const hasPayment = Boolean(
+    process.env.MP_ACCESS_TOKEN ||
+    process.env.STRIPE_SECRET_KEY ||
+    process.env.PAYPAL_CLIENT_ID
+  )
+  if (hasPayment) {
+    checks.payments = { status: 'ok' }
+  } else {
+    checks.payments = { status: 'error' }
+    overall = 'degraded'
+  }
+
+  // Il server è vivo: 200 anche se degradato. Solo DB completamente giù → 503.
+  const statusCode = overall === 'degraded' && checks.database?.status === 'error' ? 503 : 200
+  return res.status(statusCode).json({ status: overall, checks, timestamp })
 })
 
 app.post('/csp-report', (req, res) => {
@@ -557,7 +602,15 @@ if (fs.existsSync(distDir)) {
 }
 
 app.use((req, res) => sendBrandedError(req, res, 404))
-app.use(errorHandler)
+app.use((err, req, res, _next) => {
+  captureException(err, {
+    method: req.method,
+    url: req.originalUrl || req.path,
+    userId: req.user?.id,
+    igrejaId: req.user?.igrejaId,
+  })
+  errorHandler(err, req, res)
+})
 
 // Lee el modo de uso guardado en la configuración inicial. El launcher usa
 // CHURCH_LOCAL_EDITION=1 y el setup guarda `modo_uso` en Configuracion.
