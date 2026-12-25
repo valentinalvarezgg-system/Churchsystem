@@ -268,7 +268,7 @@ export default function Login() {
           <button onClick={handleGoogle} disabled={loading}
             style={{...S.oauthBtn, ...(hoverGoogle ? {background:'rgba(66,133,244,.12)', borderColor:'rgba(66,133,244,.4)'} : {})}}
             onMouseEnter={()=>setHG(true)} onMouseLeave={()=>setHG(false)}>
-            <svg width="18" height="18" viewBox="0 0 24 24">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -279,7 +279,7 @@ export default function Login() {
           {!isNativeApp() && (<button onClick={handleApple} disabled={loading}
             style={{...S.oauthBtn, ...(hoverApple ? {background:'rgba(255,255,255,.06)', borderColor:'rgba(255,255,255,.2)'} : {})}}
             onMouseEnter={()=>setHA(true)} onMouseLeave={()=>setHA(false)}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zm-3.02-17c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
             </svg>
             Apple
@@ -292,9 +292,9 @@ export default function Login() {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} autoComplete="on">
+        <form onSubmit={handleSubmit} autoComplete="on" aria-label="Iniciar sesión">
           <div style={{marginBottom:14}}>
-            <label style={S.label}>Email</label>
+            <label style={S.label} htmlFor="login-email">Email</label>
             <input
               id="login-email"
               name="email"
@@ -311,7 +311,7 @@ export default function Login() {
               onBlur={e=>e.target.style.borderColor='rgba(255,255,255,0.08)'}/>
           </div>
           <div style={{marginBottom:22, position:'relative'}}>
-            <label style={S.label}>{t('password')}</label>
+            <label style={S.label} htmlFor="login-password">{t('password')}</label>
             <div style={{position:'relative'}}>
               <input name="password" autoComplete="current-password"
                 id="login-password"
@@ -324,18 +324,18 @@ export default function Login() {
                 style={{...S.input, paddingRight:44}}
                 onFocus={e=>e.target.style.borderColor='#8B7CFF'}
                 onBlur={e=>e.target.style.borderColor='rgba(255,255,255,0.08)'}/>
-              <button type="button" onClick={()=>setShowPass(!showPass)}
+              <button type="button" onClick={()=>setShowPass(!showPass)} aria-label="Mostrar contraseña" aria-pressed={showPass}
                 style={{position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',
                   background:'none',border:'none',cursor:'pointer',color:'#64748B',display:'flex',padding:4}}>
                 {showPass
-                  ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                 }
               </button>
             </div>
           </div>
-          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A8AFBF',cursor:'pointer'}}>
-            <input type="checkbox" checked={rememberMe} disabled={loading}
+          <label style={{display:'flex',alignItems:'center',gap:9,minHeight:36,margin:'-8px 0 16px',fontSize:13,color:'#A8AFBF',cursor:'pointer'}} htmlFor="login-remember">
+            <input id="login-remember" type="checkbox" checked={rememberMe} disabled={loading}
               onChange={e=>setRememberMe(e.target.checked)}
               style={{width:17,height:17,accentColor:'#8B7CFF',cursor:'pointer'}} />
             <span>{t('rememberMe')}</span>

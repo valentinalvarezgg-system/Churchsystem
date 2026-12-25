@@ -12,7 +12,11 @@ export default function BusquedaGlobal({ onClose }) {
   const [loading, setLoading]   = useState(false)
   const [selected, setSelected] = useState(0)
 
-  useEffect(() => { setTimeout(() => inputRef.current?.focus(), 50) }, [])
+  useEffect(() => {
+    const prevFocus = document.activeElement
+    setTimeout(() => inputRef.current?.focus(), 50)
+    return () => { prevFocus?.focus() }
+  }, [])
 
   useEffect(() => {
     if (query.length < 2) { setResults([]); return }
@@ -51,6 +55,9 @@ export default function BusquedaGlobal({ onClose }) {
 
   const overlay = (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Búsqueda global"
       onClick={e => e.target === e.currentTarget && onClose()}
       style={{
         position: 'fixed', inset: 0,
@@ -84,13 +91,14 @@ export default function BusquedaGlobal({ onClose }) {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Buscar personas, grupos, cultos..."
+            aria-label="Buscar"
             style={{
               flex:1, border:'none', outline:'none', fontSize:15,
               background:'transparent', color:'var(--text)', fontFamily:'inherit'
             }}
           />
           {loading && <span style={{fontSize:12, color:'var(--text-muted)'}}>…</span>}
-          <kbd onClick={onClose} style={{
+          <kbd onClick={onClose} aria-label="Cerrar búsqueda" style={{
             fontSize:11, padding:'2px 7px', borderRadius:4, cursor:'pointer',
             background:'var(--bg)', border:'1px solid var(--border-med)',
             color:'var(--text-muted)'
@@ -101,16 +109,20 @@ export default function BusquedaGlobal({ onClose }) {
         {results.length > 0 && (
           <div style={{maxHeight:360, overflowY:'auto'}}>
             {results.map((item, i) => (
-              <div
+              <button
                 key={`${item.tipo}-${item.id}`}
+                type="button"
                 onClick={() => handleSelect(item)}
                 onMouseEnter={() => setSelected(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(item) }
+                }}
                 style={{
                   display:'flex', alignItems:'center', gap:12,
-                  padding:'11px 16px', cursor:'pointer',
+                  padding:'11px 16px', cursor:'pointer', border: 'none', textAlign: 'left',
                   background: i === selected ? 'var(--primary-soft)' : 'transparent',
                   borderBottom:'1px solid var(--border)',
-                  transition:'background .1s',
+                  transition:'background .1s', width: '100%',
                 }}
               >
                 <span style={{
@@ -142,7 +154,7 @@ export default function BusquedaGlobal({ onClose }) {
                 }}>
                   {TIPO_LABEL[item.tipo] || item.tipo}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         )}

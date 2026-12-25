@@ -66,7 +66,7 @@ function isPublicRoute(pathname) {
 
 function PageSpinner() {
   return (
-    <div style={{ minHeight:'100vh', display:'flex', alignItems:'center',
+    <div role="status" aria-label="Cargando" style={{ minHeight:'100vh', display:'flex', alignItems:'center',
       justifyContent:'center', background:'var(--bg)' }}>
       <div className="spinner-sm" />
     </div>
@@ -85,7 +85,7 @@ class ErrorBoundary extends React.Component {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}><BrandLogo size={56} /></div>
 {/* Palette selector vive en Menu.jsx (junto al toggle claro/oscuro) */}
           <div style={{ fontFamily: 'var(--font-title)', fontSize: 88, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, background: 'linear-gradient(135deg,#8C72FF,#4C66FF)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 14 }}>500</div>
-          <h2 style={{ fontFamily: 'var(--font-title)', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 10px' }}>Algo salió mal</h2>
+          <h2 id="error-title" style={{ fontFamily: 'var(--font-title)', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 10px' }}>Algo salió mal</h2>
           <p style={{ fontSize: 15, lineHeight: 1.65, color: 'var(--text-2)', margin: '0 0 28px' }}>Tuvimos un problema inesperado. Si el problema sigue, contactá al administrador de tu iglesia.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={() => window.location.reload()} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '12px 22px', borderRadius: 12, fontSize: 15, fontWeight: 700, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg,#6B5CFF,#4845D2)', color: '#fff' }}>Reintentar</button>
@@ -155,12 +155,17 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <a href="#main" className="skip-link" style={{ position: 'absolute', left: -9999, top: 'auto', width: 1, height: 1, overflow: 'hidden', zIndex: -9999 }}>Vai al contenuto</a>
+      <style>{`
+        .skip-link:focus { position: fixed; top: 6px; left: 6px; width: auto; height: auto; padding: 8px 16px; z-index: 10000; background: var(--primary); color: #fff; border-radius: 6px; }
+      `}</style>
+
       {checkeado && wizardVisible && (
         <SetupWizard onCompleto={() => { localStorage.removeItem('church_force_setup'); setMostrarWizard(false) }} />
       )}
 
       {isLoggedIn && !wizardVisible && (
-        <div style={{ marginLeft: 'var(--sidebar-w)', maxWidth: 'calc(100vw - var(--sidebar-w))' }}>
+        <div id="main" style={{ marginLeft: 'var(--sidebar-w)', maxWidth: 'calc(100vw - var(--sidebar-w))' }}>
           <BannerNotificaciones />
           <BannerTrial />
         </div>

@@ -38,7 +38,7 @@ button, [role="button"] { cursor: pointer; }
   --text:           #1E3A2E;
   --text-2:         #3E4F42;
   --text-muted:     #5F705F;
-  --text-faint:     #97A28C;
+  --text-faint:     #4E5C4E;
 
   /* ── Sombras light ─────────────────────────────────────── */
   --shadow-xs:  0 1px 2px rgba(15,23,42,0.04);
@@ -121,7 +121,7 @@ button, [role="button"] { cursor: pointer; }
   /* ── Texto dark ────────────────────────────────────────── */
   --text:           #E9EDDC;
   --text-2:        #C9D2BC;
-  --text-muted:     #A9B8A4;
+  --text-muted:     #9AA894;
   --text-faint:     #7E8F7A;
 
   /* ── Sombras dark ──────────────────────────────────────── */
@@ -750,7 +750,7 @@ tbody tr:last-child td { border-bottom: none; }
   letter-spacing: -0.3px; color: var(--text);
 }
 .modal-close {
-  width: 30px; height: 30px;
+  width: 44px; height: 44px;
   display: flex; align-items: center; justify-content: center;
   border-radius: var(--r-sm); border: none; cursor: pointer;
   background: transparent; color: var(--text-muted);
@@ -839,6 +839,7 @@ tbody tr:last-child td { border-bottom: none; }
   flex-shrink: 0; background: none; border: none;
   cursor: pointer; color: var(--text-muted);
   font-size: 16px; line-height: 1; padding: 2px;
+  width: 44px; height: 44px;
   border-radius: 4px; transition: var(--t);
 }
 .toast-close:hover { background: var(--nav-hover-bg); color: var(--text); }
@@ -884,7 +885,7 @@ tbody tr:last-child td { border-bottom: none; }
   margin-top: 20px; justify-content: flex-end;
 }
 .pag-btn {
-  width: 34px; height: 34px; border-radius: var(--r-sm);
+  width: 44px; height: 44px; border-radius: var(--r-sm);
   border: 1.5px solid var(--border-med);
   background: var(--surface); cursor: pointer;
   font-size: 13px; transition: var(--t);
@@ -914,9 +915,9 @@ tbody tr:last-child td { border-bottom: none; }
 }
 
 /* ── Scrollbar ──────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 6px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
 /* ── Desktop: garantía explícita sin depender de CSS variables ── */
@@ -2596,4 +2597,13 @@ button, a, img { -webkit-touch-callout: none; }
   body.comprobante-page .page-header,
   body.comprobante-page .no-print { display: none !important; }
   body.comprobante-page .main { margin-left: 0 !important; max-width: none !important; padding: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 }

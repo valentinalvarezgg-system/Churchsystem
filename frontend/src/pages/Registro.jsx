@@ -595,20 +595,20 @@ export default function Registro() {
               padding:14,
             }}>
               <div>
-                <label style={label}>{t('country')}</label>
-                <select value={country} onChange={e=>setCountry(e.target.value)} style={inp}>
+                <label htmlFor="registro-country" style={label}>{t('country')}</label>
+                <select id="registro-country" value={country} onChange={e=>setCountry(e.target.value)} style={inp}>
                   {COUNTRIES.map(item => (
                     <option key={item.code} value={item.code}>{item.label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label style={label}>{t('currency')}</label>
-                <input value={currency} readOnly style={{...inp, opacity:.8}} />
+                <label htmlFor="registro-currency" style={label}>{t('currency')}</label>
+                <input id="registro-currency" value={currency} readOnly style={{...inp, opacity:.8}} />
               </div>
               <div>
-                <label style={label}>{t('language')}</label>
-                <select value={lang} onChange={e=>setLang(e.target.value)} style={inp}>
+                <label htmlFor="registro-language" style={label}>{t('language')}</label>
+                <select id="registro-language" value={lang} onChange={e=>setLang(e.target.value)} style={inp}>
                   {LANGS.map(item => (
                     <option key={item.code} value={item.code}>{item.label}</option>
                   ))}
@@ -647,8 +647,14 @@ export default function Registro() {
                   {section.plans.map(plan => {
                     const sel = planSel === plan.key
                     return (
-                      <div key={plan.key}
+                      <button key={plan.key}
+                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={()=>setPlanSel(plan.key)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlanSel(plan.key) }
+                        }}
                         style={{
                           border:`2px solid ${sel ? c.pri : planIsPopular(plan) ? 'rgba(139,124,255,.35)' : c.border}`,
                           borderRadius:16, padding:'20px 16px', cursor:'pointer',
@@ -694,7 +700,7 @@ export default function Registro() {
                             </li>
                           ))}
                         </ul>
-                      </div>
+                      </button>
                     )
                   })}
                 </div>
@@ -797,8 +803,9 @@ export default function Registro() {
             <form onSubmit={handleRegistro} autoComplete="on" style={{display:'flex', flexDirection:'column', gap:13}}>
               <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))', gap:12}}>
                 <div>
-                  <label style={label}>{t('firstName')}</label>
+                  <label htmlFor="registro-firstName" style={label}>{t('firstName')}</label>
                   <input
+                    id="registro-firstName"
                     name="givenName"
                     autoComplete="given-name"
                     autoCapitalize="words"
@@ -809,8 +816,9 @@ export default function Registro() {
                     onBlur={e=>e.target.style.borderColor=c.border}/>
                 </div>
                 <div>
-                  <label style={label}>{t('lastName')}</label>
+                  <label htmlFor="registro-lastName" style={label}>{t('lastName')}</label>
                   <input
+                    id="registro-lastName"
                     name="familyName"
                     autoComplete="family-name"
                     autoCapitalize="words"
@@ -823,8 +831,9 @@ export default function Registro() {
               </div>
               {!form.iglesiaToken && (
                 <div>
-                  <label style={label}>{t('churchName')}</label>
+                  <label htmlFor="registro-churchName" style={label}>{t('churchName')}</label>
                   <input
+                    id="registro-churchName"
                     name="churchName"
                     autoComplete="organization"
                     autoCapitalize="words"
@@ -872,9 +881,10 @@ export default function Registro() {
                   <p style={{fontSize:11,color:'#ef4444',margin:'4px 0 0'}}>{t('emailMismatch')}</p>}
               </div>
               <div>
-                <label style={label}>{t('password')}</label>
+                <label htmlFor="registro-password" style={label}>{t('password')}</label>
                 <div style={{position:'relative'}}>
                   <input
+                    id="registro-password"
                     name="password"
                     autoComplete="new-password"
                     autoCorrect="off"
@@ -886,19 +896,20 @@ export default function Registro() {
                     style={{...inp, paddingRight:40}} onChange={e=>f('password',e.target.value)}
                     onFocus={e=>e.target.style.borderColor=c.pri}
                     onBlur={e=>e.target.style.borderColor=c.border}/>
-                  <button type="button" onClick={()=>setShowPass(!showPass)}
+                  <button type="button" onClick={()=>setShowPass(!showPass)} aria-label="Mostrar contraseña" aria-pressed={showPass}
                     style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',
                       background:'none',border:'none',cursor:'pointer',color:c.muted,display:'flex',padding:4}}>
                     {showPass
-                      ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>}
+                      ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>}
                   </button>
                 </div>
               </div>
               <div>
-                <label style={label}>{t('confirmPassword')}</label>
+                <label htmlFor="registro-confirmPassword" style={label}>{t('confirmPassword')}</label>
                 <div style={{position:'relative'}}>
                   <input
+                    id="registro-confirmPassword"
                     name="passwordConfirm"
                     autoComplete="new-password"
                     autoCorrect="off"
@@ -912,12 +923,12 @@ export default function Registro() {
                     onChange={e=>f('confirmar',e.target.value)}
                     onFocus={e=>e.target.style.borderColor=c.pri}
                     onBlur={e=>e.target.style.borderColor= form.confirmar&&form.confirmar!==form.password?'#ef4444':c.border}/>
-                  <button type="button" onClick={()=>setShowPass2(!showPass2)}
+                  <button type="button" onClick={()=>setShowPass2(!showPass2)} aria-label="Mostrar contraseña" aria-pressed={showPass2}
                     style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',
                       background:'none',border:'none',cursor:'pointer',color:c.muted,display:'flex',padding:4}}>
                     {showPass2
-                      ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>}
+                      ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>}
                   </button>
                 </div>
                 {form.confirmar && form.confirmar!==form.password &&

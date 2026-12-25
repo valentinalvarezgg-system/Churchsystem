@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import Icons from '../components/Icons.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import { useNavigate } from 'react-router-dom'
@@ -271,6 +271,31 @@ export default function SetupWizard({ onCompleto }) {
     return () => { alive = false }
   }, [])
 
+  // Focus trap + Esc al abrir/cerrar el dialog del wizard
+  useEffect(() => {
+    const prevFocus = document.activeElement
+    const dialog = document.querySelector('[role="dialog"]')
+    const focusables = dialog?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    focusables?.[0]?.focus()
+
+    function onKey(e) {
+      if (e.key === 'Escape') { onCompleto?.(); return }
+      if (e.key === 'Tab') {
+        e.preventDefault()
+        const els = Array.from(focusables || [])
+        const i = els.indexOf(document.activeElement)
+        if (i === -1) { els[0]?.focus(); return }
+        const next = e.shiftKey ? els[i - 1] || els[els.length - 1] : els[i + 1] || els[0]
+        next?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      prevFocus?.focus()
+    }
+  }, [])
+
   const f = (k, v) => setConfig(p => ({ ...p, [k]: v }))
   const selectedOnboardingPlan = normalizeCommercialPlan(config.onboarding_plan || user?.plan || 'FREE') || 'FREE'
   const requiresBillingConfirmation = selectedOnboardingPlan !== 'FREE'
@@ -366,7 +391,7 @@ export default function SetupWizard({ onCompleto }) {
   const planNombre = getCommercialPlanUi(selectedOnboardingPlan, lang).name
 
   return (
-    <div style={{
+    <div role="dialog" aria-modal="true" aria-labelledby="wizard-title" style={{
       position: 'fixed', inset: 0, zIndex: 9000,
       background: 'linear-gradient(135deg, #0A0E1A 0%, #0F1E3C 50%, #0A0E1A 100%)',
       overflowY: 'auto', WebkitOverflowScrolling: 'touch',
@@ -404,7 +429,7 @@ export default function SetupWizard({ onCompleto }) {
           <div style={{ display:'flex', justifyContent:'center', marginBottom: 10 }}>
             <BrandLogo variant="dark" size={64} wordmark={false} />
           </div>
-          <h1 style={{ color: 'white', fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: '-0.5px' }}>Church System</h1>
+          <h1 id="wizard-title" style={{ color: 'white', fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: '-0.5px' }}>Church System</h1>
           <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 13, margin: '4px 0 0' }}>
             {t('headerSubtitle')}
           </p>
@@ -621,6 +646,8 @@ export default function SetupWizard({ onCompleto }) {
                     {COLORES.map(c => (
                       <button key={c.val}
                         onClick={() => f('color_primario', c.val)}
+                        aria-label={t(c.key)}
+                        aria-pressed={config.color_primario === c.val}
                         style={{
                           width: 40, height: 40, borderRadius: 10,
                           background: c.val, border: 'none', cursor: 'pointer',
@@ -634,6 +661,7 @@ export default function SetupWizard({ onCompleto }) {
                     ))}
                     <input type="color" value={config.color_primario}
                       onChange={e => f('color_primario', e.target.value)}
+                      aria-label={t('customColor')}
                       style={{ width: 40, height: 40, borderRadius: 10, border: 'none', cursor: 'pointer', padding: 0, background: 'none' }}
                       title={t('customColor')} />
                   </div>
@@ -773,7 +801,7 @@ export default function SetupWizard({ onCompleto }) {
                       }}
                       onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
-                      <span style={{ display: 'inline-flex', flexShrink: 0 }}><Icon size={18} color="#fff" /></span> {label}
+                      <span style={{ display: 'inline-flex', flexShrink: 0 }}><Icon size={18} color="#fff" aria-hidden="true" /></span> {label}
                     </button>
                   ))}
                 </div>
@@ -856,16 +884,17 @@ const inputStyle = {
 }
 
 function Field({ label, children, required }) {
+  const fieldId = useId()
   return (
     <div>
-      <label style={{
+      <label htmlFor={`field-${fieldId}`} style={{
         display: 'block', fontSize: 11, fontWeight: 700,
         textTransform: 'uppercase', letterSpacing: 0.5,
         color: 'rgba(255,255,255,0.4)', marginBottom: 6,
       }}>
         {label}{required && <span style={{ color: '#EF4444', marginLeft: 3 }}>*</span>}
       </label>
-      {children}
+      {React.cloneElement(children, { id: `field-${fieldId}` })}
     </div>
   )
 }

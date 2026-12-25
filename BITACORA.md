@@ -452,6 +452,55 @@
 - Rotar la clave de Groq de la iglesia 2.
 - Race UPDATE→INSERT en first-write concurrente sin UNIQUE (aceptada; solo aplica en DBs sin la constraint).
 
+---
+
+## Fixes de accesibilidad WCAG 2.2 AA — 2026-12-25
+
+**Estado actual:** aplicados fixes de accesibilidad en los 5 archivos solicitados (`App.jsx`, `Menu.jsx`, `SetupWizard.jsx`, `BusquedaGlobal.jsx`, `Registro.jsx`) sin tocar ningún otro archivo.
+
+### Cambios aplicados
+
+**`App.jsx`:**
+- Link skip-to-content (`<a href="#main" className="skip-link">`) como primer elemento visible, con CSS `:focus` inline para hacerlo aparecer (posición fija, alto contraste).
+- `id="main"` en el container de contenido principal (div con `marginLeft: var(--sidebar-w)`).
+- `PageSpinner`: `role="status"` + `aria-label="Cargando"`.
+- `ErrorBoundary`: `<h2 id="error-title">` para el título "Algo salió mal".
+
+**`Menu.jsx`:**
+- `sidebar-overlay`: `role="dialog"`, `aria-modal="true"`, `aria-label={tt('openMenu')}`.
+- `<aside className="sidebar">`: `role="dialog"`, `aria-modal="true"`, `aria-label="Menú principal"`.
+- Focus trap al abrir/cerrar sidebar (guarda `document.activeElement`, mueve el foco al primer elemento, atrapa Tab, restaura al cerrar) + `Esc` cierra.
+- `lnk()` (NavLink): `aria-current={isActive ? 'page' : undefined}`.
+- `.search-trigger`: `aria-label={tt('search')}`.
+- `.nav-section-toggle`: `type="button"`; icono `ChevronDown`: `aria-hidden="true"`.
+- `landscape-rail`: botón menú `aria-label="Apri menù"`; NavLink con `aria-current`.
+- `.mobile-menu-btn`: touch target 44×44px (4 botones del header móvil).
+
+**`SetupWizard.jsx`:**
+- Overlay wizard: `role="dialog"`, `aria-modal="true"`, `aria-labelledby="wizard-title"`.
+- `<h1 id="wizard-title">` en el título "Church System".
+- Focus trap al montar/desmontar (guarda y restaura `document.activeElement`) + `Esc` llama `onCompleto?.()`.
+- `Field` componente: `useId()` genera `id` en cada `<input>` y `htmlFor` en cada `<label>`.
+- Botones de paleta de color: `aria-label={t(c.key)}` + `aria-pressed={config.color_primario === c.val}`.
+- `<input type="color">`: `aria-label={t('customColor')}`.
+- Iconos en botones del paso "listo": `aria-hidden="true"`.
+
+**`BusquedaGlobal.jsx`:**
+- Overlay: `role="dialog"`, `aria-modal="true"`, `aria-label="Búsqueda global"`.
+- Input `#busqueda-global`: `aria-label="Buscar"`.
+- Focus: guarda `document.activeElement` al abrir, enfoca el input, restaura al cerrar (cleanup del useEffect).
+- Resultados: `<div onClick>` → `<button type="button" role="button" tabIndex={0}>` con manejo de Enter/Space.
+- `<kbd>Esc</kbd>`: `aria-label="Cerrar búsqueda"`.
+
+**`Registro.jsx`:**
+- `firstName`/`lastName`/`churchName`: `id` en input + `htmlFor` en label.
+- Selects país/divisa/idioma: `id` + `htmlFor`.
+- `password`/`confirmPassword`: `id` + `htmlFor`; botón mostrar/ocultar `aria-label="Mostrar contraseña"` + `aria-pressed`; SVG `aria-hidden="true"`.
+- Tarjetas de plan: `<div onClick>` → `<button type="button" role="button" tabIndex={0}>` con manejador Enter/Space.
+
+### Verificación
+- `pnpm build` OK (sin errores, solo warnings preexistentes de imports dinámicos).
+
 
 ## Árbol de dependencias y mapa por dominio
 
@@ -597,5 +646,38 @@ Copia de producción NO canónica: ~/.local/church-system (mirror por rsync; el 
 - `v3.0.1` (2026-06-11): refresh tokens revocables + registro unificado (`lib/sessions.js`).
 - `v3.0.0` (2026-06-10): offline-first + background sync (cola en IndexedDB, replay al recuperar conexión).
 - Deploy: la recuperación 2026-12-11 confirmó acceso al account original de Cloudflare (`Valentin.alvarez.gg@icloud.com`), zona activa y registro Tunnel para `@`/`*`; la saga completa quedó en el historial git (migraciones de deploy `MODO_CLOUDFLARE_LOCAL` → Render, túnel local como origen, 502 recuperado). Hoy la evidencia de logs muestra producción servida desde la Mac vía túnel; el servicio de Render deploya desde el repo en paralelo — canónico público: pendiente de confirmación explícita (ver Pendientes).
+
+---
+
+## Fix accessibilità WCAG 2.2 AA — 2026-12-25
+
+**Estado actual:** aplicados los fix de accesibilidad solicitados en los cuatro archivos del frontend (solo estos, sin tocar ningún otro).
+
+### Cambios aplicados
+
+- `frontend/src/components/Toast.jsx`:
+  - `role="status"` + `aria-live="polite"` en `<div className="cs-toast-portal">`.
+  - `type="button"` en el botón × de cerrar toast (ya tenía `aria-label="Cerrar"`).
+  - `aria-hidden="true"` en los 4 SVG de los iconos de toast (decorativos).
+- `frontend/src/pages/Login.jsx`:
+  - `htmlFor="login-email"` en el label Email (ya existía `id="login-email"` en el input).
+  - `htmlFor="login-password"` en el label Password (ya existía `id="login-password"`).
+  - `aria-label="Mostrar contraseña"` + `aria-pressed={showPass}` en el botón show/hide; `aria-hidden="true"` en su SVG.
+  - `id="login-remember"` en el input checkbox rememberMe + `htmlFor="login-remember"` en su label.
+  - `aria-hidden="true"` en los SVG decorativos de los botones Google y Apple.
+  - `aria-label="Iniciar sesión"` en `<form autoComplete="on">`.
+  - Verificado: submit es `type="submit"`, todos los demás button dentro del form son `type="button"`.
+- `frontend/src/index.css`:
+  - Bloque `@media (prefers-reduced-motion: reduce)` al final del file que anula animaciones y transiciones (`animation-duration: 0.01ms`, `animation-iteration-count: 1`, `transition-duration: 0.01ms`, `scroll-behavior: auto`).
+  - `.pag-btn`: `width: 44px; height: 44px;`.
+  - `.modal-close`: `width: 44px; height: 44px;`.
+  - `.toast-close`: `width: 44px; height: 44px;`.
+  - Scrollbar: `width: 12px; height: 12px;` y thumb `border-radius: 6px;`.
+  - Contraste: `--text-faint` de `#97A28C` a `#4E5C4E` (light, ≥4.5:1 sobre `--bg #F2F3EA`); `--text-muted` de `#A9B8A4` a `#9AA894` (dark, sobre `--bg #0F1F17`).
+- `frontend/index.html`: ya tenía `lang="es"` (sin cambios necesarios).
+
+### Verificación
+- `pnpm build` OK en `frontend/` (vite build, sin errores).
+- No se modificó ningún otro archivo.
 
 Versione vigente: v3.3.0

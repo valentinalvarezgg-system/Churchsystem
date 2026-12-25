@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken, getRefreshToken } from '../services/api.js'
 import { syncNativeChrome, hapticTap } from '../lib/native.js'
@@ -174,6 +174,7 @@ export default function Menu() {
   const user       = getUser()
   const rol        = user?.rol
   const [open, setOpen]           = useState(false)  // sidebar abierta en mobile
+  const prevFocusRef              = useRef(null)
   const [busqueda, setBusqueda]   = useState(false)
   const { suscrito, suscribir, permiso, soportado } = useNotificaciones()
   const [alertCount, setAlertCount] = useState(0)
@@ -246,6 +247,32 @@ export default function Menu() {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
+  // Focus trap + Esc en el dialog de la sidebar
+  useEffect(() => {
+    if (!open) return
+    prevFocusRef.current = document.activeElement
+    const sidebar = document.querySelector('.sidebar')
+    const focusables = sidebar?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    focusables?.[0]?.focus()
+
+    function onKey(e) {
+      if (e.key === 'Escape') { setOpen(false); return }
+      if (e.key === 'Tab') {
+        e.preventDefault()
+        const els = Array.from(focusables || [])
+        const i = els.indexOf(document.activeElement)
+        if (i === -1) { els[0]?.focus(); return }
+        const next = e.shiftKey ? els[i - 1] || els[els.length - 1] : els[i + 1] || els[0]
+        next?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      prevFocusRef.current?.focus()
+    }
+  }, [open])
+
   async function logout() {
     // Revoca la sesión en el servidor (cookie de refresh): sin esto el
     // boot-refresh resucitaría la sesión al recargar.
@@ -265,7 +292,8 @@ export default function Menu() {
 
   const lnk = (to, icon, label, end=false, badge=0) => (
     <NavLink key={to} to={to} end={end}
-      className={({isActive}) => 'nav-item' + (isActive ? ' active' : '')}>
+      className={({isActive}) => 'nav-item' + (isActive ? ' active' : '')}
+      aria-current={({isActive}) => isActive ? 'page' : undefined}>
       <span style={{lineHeight:1,flexShrink:0,width:18,display:'flex',alignItems:'center',justifyContent:'center'}}>{icon}</span>
       <span style={{flex:1}}>{label}</span>
       {badge > 0 && <span className="nav-badge">{badge > 99 ? '99+' : badge}</span>}
@@ -333,33 +361,33 @@ export default function Menu() {
   return (
     <>
       <header className="mobile-header">
-        <button className="mobile-menu-btn" onClick={() => setOpen(true)} aria-label={tt('openMenu')}>
+        <button className="mobile-menu-btn" onClick={() => setOpen(true)} aria-label={tt('openMenu')} style={{ minWidth: 44, minHeight: 44 }}>
           <Icons.Menu />
         </button>
         <div className="mobile-header-title">
           {currentPage}
           <span>{tt('smart')}</span>
         </div>
-        <button className="mobile-menu-btn" onClick={() => setBusqueda(true)} aria-label={tt('search')}>
+        <button className="mobile-menu-btn" onClick={() => setBusqueda(true)} aria-label={tt('search')} style={{ minWidth: 44, minHeight: 44 }}>
           <Icons.Search />
         </button>
         {soportado && permiso !== 'denied' && (
           <button className="mobile-menu-btn" aria-label={tt('notifications')}
             onClick={async () => { if(!suscrito){ const ok = await suscribir(); if(ok){ /* ya suscrito, el botón se oculta */ } } }}
-            style={{ position:'relative' }}
+            style={{ position:'relative', minWidth: 44, minHeight: 44 }}
             title={suscrito ? tt('activeNotifications') : tt('enableNotifications')}>
             <Icons.Comunicados />
           </button>
         )}
         {palettePicker('mobile-menu-btn')}
-        <button className="mobile-menu-btn" onClick={() => { setDark(d => !d); hapticTap() }} aria-label={dark ? tt('lightMode') : tt('darkMode')}>
+        <button className="mobile-menu-btn" onClick={() => { setDark(d => !d); hapticTap() }} aria-label={dark ? tt('lightMode') : tt('darkMode')} style={{ minWidth: 44, minHeight: 44 }}>
           <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
         </button>
       </header>
 
-      <div className={`sidebar-overlay${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
+      <div className={`sidebar-overlay${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={tt('openMenu')} onClick={() => setOpen(false)} />
 
-      <aside className={`sidebar${open ? ' open' : ''}`}>
+      <aside className={`sidebar${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menú principal">
         <div className="sidebar-logo">
           <a href="/" onClick={e => { e.preventDefault(); navigate('/') }} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, textDecoration: 'none', color: 'inherit' }} aria-label="Church System">
           <BrandLogo variant={dark ? 'dark' : 'light'} size={40} wordmark={false} />
@@ -376,7 +404,7 @@ export default function Menu() {
           </button>
         </div>
 
-        <button className="search-trigger" onClick={() => setBusqueda(true)}>
+        <button className="search-trigger" aria-label={tt('search')} onClick={() => setBusqueda(true)}>
           <span style={{display:'flex',alignItems:'center',justifyContent:'center'}}><Icons.Search /></span>
           <span style={{flex:1}}>{tt('searchPlaceholder')}</span>
           <span className="search-kbd">⌘K</span>
@@ -390,9 +418,9 @@ export default function Menu() {
               {(() => {
                 const expanded = isSectionExpanded(section)
                 return <>
-                  <button className="nav-section nav-section-toggle" onClick={() => toggleSection(section.titleKey, expanded)} aria-expanded={expanded}>
+                  <button className="nav-section nav-section-toggle" type="button" onClick={() => toggleSection(section.titleKey, expanded)} aria-expanded={expanded}>
                     <span>{tt(section.titleKey)}</span>
-                    <Icons.ChevronDown style={{ transform: expanded ? 'none' : 'rotate(-90deg)' }} />
+                    <Icons.ChevronDown style={{ transform: expanded ? 'none' : 'rotate(-90deg)' }} aria-hidden="true" />
                   </button>
                   {expanded && section.links.filter(link => linkHabilitado(link.to)).map(link => {
                     const Icon = Icons[link.icon]
@@ -502,7 +530,8 @@ export default function Menu() {
           const badge = link.badgeKey === 'alerts' ? alertCount : 0
           return (
             <NavLink key={link.to} to={link.to}
-              className={'landscape-rail-item' + (isActive ? ' active' : '')}>
+              className={'landscape-rail-item' + (isActive ? ' active' : '')}
+              aria-current={isActive ? 'page' : undefined}>
               {link.icon}
               {badge > 0 && (
                 <span className="landscape-rail-badge">{badge > 9 ? '9+' : badge}</span>
@@ -511,7 +540,7 @@ export default function Menu() {
           )
         })}
         {/* Botón para abrir sidebar completo */}
-        <button onClick={() => setOpen(true)}
+        <button onClick={() => setOpen(true)} aria-label="Apri menù"
           style={{
             display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
             width:44, height:40, borderRadius:8, marginTop:4,
