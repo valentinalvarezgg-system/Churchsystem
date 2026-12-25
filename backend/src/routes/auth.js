@@ -13,9 +13,12 @@ import {
   consumeOAuthBridge,
 } from '../lib/sessions.js'
 import { crearCuentaHandler } from './registro.js'
+import { authLimiter, loginLimiter } from '../server.js'
 
 const router = Router()
 const failed = new Map()
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const SECRET = () => {
   if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET no configurado')
@@ -28,8 +31,7 @@ function extractRefreshToken(req) {
   const cookie = req.headers.cookie || ''
   const match = cookie.match(/(?:^|;\s*)church_refresh=([^;]+)/)
   if (match?.[1]) return decodeURIComponent(match[1])
-  const fromBody = req.body?.refreshToken
-  return fromBody ? String(fromBody) : null
+  return null
 }
 
 function randomIglesiaToken() {
@@ -107,12 +109,15 @@ async function issueVerificationCode(userId, email, nombre = '') {
 }
 
 // ── POST /auth/login ──────────────────────────────────────────────────────────
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { email = '', password = '' } = req.body || {}
   const cleanEmail = String(email || '').trim().toLowerCase()
   const cleanPassword = String(password || '')
   if (!cleanEmail || !cleanPassword) {
     return res.status(400).json({ code: 'AUTH_MISSING_CREDENTIALS', error: 'Email y contraseña requeridos' })
+  }
+  if (!EMAIL_REGEX.test(cleanEmail)) {
+    return res.status(400).json({ code: 'AUTH_INVALID_EMAIL', error: 'Email inválido' })
   }
   const key = cleanEmail
   const entry = failed.get(key) || { n: 0, t: 0 }
@@ -192,7 +197,7 @@ router.get('/me', async (req, res) => {
 })
 
 // ── POST /auth/registro — DEPRECADO, alias de /registro/crear ─────────────────
-router.post('/registro', async (req, res, next) => {
+router.post('/registro', authLimiter, async (req, res, next) => {
   res.set('Deprecation', 'version="v2"')
   res.set('Link', '</registro/crear>; rel="successor-version"')
   // Normalizar campos viejos al schema canónico de /registro/crear
@@ -306,7 +311,7 @@ router.post('/sesiones/:id/revocar', async (req, res) => {
     if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
       return res.status(401).json({ error: 'Token inválido' })
     }
-    return res.status(500).json({ error: err.message })
+    return res.status(500).json({ error: 'Error interno del servidor' })
   }
 })
 
@@ -329,6 +334,7 @@ router.post('/forgot-password', async (req, res) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase()
     if (!email) return res.status(400).json({ error: 'Email requerido' })
+    if (!EMAIL_REGEX.test(email)) return res.status(400).json({ error: 'Email inválido' })
 
     const user = await pgOne(
       'SELECT * FROM "User" WHERE lower("email")=lower($1) AND "deletedAt" IS NULL LIMIT 1',

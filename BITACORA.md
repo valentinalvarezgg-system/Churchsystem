@@ -598,4 +598,4 @@ Copia de producción NO canónica: ~/.local/church-system (mirror por rsync; el 
 - `v3.0.0` (2026-06-10): offline-first + background sync (cola en IndexedDB, replay al recuperar conexión).
 - Deploy: la recuperación 2026-12-11 confirmó acceso al account original de Cloudflare (`Valentin.alvarez.gg@icloud.com`), zona activa y registro Tunnel para `@`/`*`; la saga completa quedó en el historial git (migraciones de deploy `MODO_CLOUDFLARE_LOCAL` → Render, túnel local como origen, 502 recuperado). Hoy la evidencia de logs muestra producción servida desde la Mac vía túnel; el servicio de Render deploya desde el repo en paralelo — canónico público: pendiente de confirmación explícita (ver Pendientes).
 
-Versión vigente: v3.3.0
+Versione vigente: v3.3.0

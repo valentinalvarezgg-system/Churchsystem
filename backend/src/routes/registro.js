@@ -9,8 +9,11 @@ import { sendNotificationEmail, sendSystemEmail, buildSystemEmail } from '../lib
 import { issueSession } from '../lib/sessions.js'
 import { isDisponible } from './promo-codes.js'
 import { upsertTenantConfig } from '../lib/tenant-config.js'
+import { registroLimiter } from '../server.js'
 
 const router = Router()
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function tenantSlug(value = '') {
   return String(value || '')
@@ -75,13 +78,17 @@ export async function crearCuentaHandler(req, res) {
     return res.status(400).json({ error: 'Escribí el nombre de la iglesia (entre 2 y 80 caracteres).' })
   }
   if (!email?.trim()) return res.status(400).json({ error: 'Email requerido' })
+  if (!EMAIL_REGEX.test(String(email).trim())) return res.status(400).json({ error: 'Email inválido' })
   if (!password || password.length < 8) return res.status(400).json({ error: 'Contraseña mínimo 8 caracteres' })
 
   const tenantId = tenantSlug(nombreIglesiaTrim || nombre || 'iglesia')
 
   try {
     const exists = await pgOne('SELECT id FROM "User" WHERE lower("email")=lower($1) LIMIT 1', [email.trim().toLowerCase()])
-    if (exists) return res.status(409).json({ error: 'Ya existe una cuenta con ese email' })
+    if (exists) {
+      // Email enumeration protection: non rivelare se l'email esiste già.
+      return res.status(200).json({ ok: true, mensaje: 'Registro completado. Si la cuenta existe, recibirás un correo de verificación.' })
+    }
 
     const countryInfo = normalizeCountry(pais)
     const selectedIdioma = normalizeLanguage(idioma, countryInfo)
@@ -257,18 +264,14 @@ export async function crearCuentaHandler(req, res) {
       iglesiaToken: iglesiaTokenOut,
       verificationEmailSent: !verify?.envio?.error && !verify?.envio?.skipped,
     }
-    if (verify?.envio?.error && process.env.NODE_ENV !== 'production') {
-      response.codigoVerificacionDev = verify.codigo
-      response.aviso = 'No se pudo enviar email de verificación en entorno local'
-    }
     return res.json(response)
   } catch (err) {
     logger.error({ err: err.message, tenantId }, 'Registro error')
-    return res.status(500).json({ error: `Error al crear la cuenta: ${err.message}` })
+    return res.status(500).json({ error: 'Error interno del servidor' })
   }
 }
 
-router.post('/crear', crearCuentaHandler)
+router.post('/crear', registroLimiter, crearCuentaHandler)
 
 router.get('/verificar/:tenantId', async (req, res) => {
   const { tenantId } = req.params

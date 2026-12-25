@@ -148,13 +148,13 @@ app.use((req, res, next) => {
   if (req.path === '/health') return next()
   return sendBrandedError(req, res, 503, 'Servicio en mantenimiento')
 })
-// CSP Fase 2: arrancó en report-only; sin violaciones reales en los
-// reportes, pasa a enforce (los reportes siguen llegando a /csp-report).
+// CSP: 'unsafe-inline' removido de scriptSrc (M1/Q8). Si fueran necesarios
+// script inline, se usaría nonce o se movería el JS a archivos externos.
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
@@ -168,6 +168,14 @@ app.use(helmet({
     },
   },
   crossOriginEmbedderPolicy: false,
+  noSniff: true,
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  crossOriginOpenerPolicy: { policy: 'same-origin' },
+  permissionsPolicy: {
+    camera: [],
+    microphone: [],
+    geolocation: [],
+  },
 }))
 function sameOrigin(req, origin) {
   try {
@@ -242,20 +250,75 @@ if (isLocalEdition) {
   })
 }
 
-// Sin límite global por IP: una iglesia entera comparte una sola IP (Wi-Fi)
-// y el dashboard polea cada 10s por tab. Los límites van por usuario
-// (hash del token) o, en login, por cuenta intentada.
+// Rate limiter generale per API: 100 req/15min per IP.
+// Non applicato globalmente: una chiesa intera condivide una sola IP (Wi-Fi)
+// e il dashboard polea ogni 10s per tab.
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  keyGenerator: (req) => req.ip || 'sin-ip',
+  message: { error: 'Demasiadas solicitudes. Intentá de nuevo más tarde.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+// registroLimiter: 5 account per ora per IP + email (chiave combinata).
+const registroLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => {
+    const email = String(req.body?.email || '').trim().toLowerCase()
+    const ip = req.ip || 'sin-ip'
+    return `${ip}:${email}`
+  },
+  message: { error: 'Demasiados registros desde este IP y email. Intentá de nuevo más tarde.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+// verificacionLimiter: 3 invii per ora per indirizzo email.
+const verificacionLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 3,
+  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || (req.ip || 'sin-ip'),
+  message: { error: 'Demasiados códigos de verificación para este email. Intentá de nuevo más tarde.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+// authLimiter: 5 tentativi per ora per email (forgot/reset password).
+const authLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || (req.ip || 'sin-ip'),
+  message: { error: 'Demasiados intentos de recuperación de contraseña. Intentá de nuevo más tarde.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+// loginLimiter: 10 tentativi per 15 min per IP.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req) => req.ip || 'sin-ip',
+  message: { error: 'Demasiados intentos de inicio de sesión. Intentá de nuevo más tarde.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+export { apiLimiter, registroLimiter, verificacionLimiter, authLimiter, loginLimiter }
+
 const clavePorUsuarioOIp = (req) => {
   const auth = req.headers.authorization || ''
   return auth ? crypto.createHash('sha256').update(auth).digest('hex') : (req.ip || 'sin-ip')
 }
-app.use('/auth/login', rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 10,
-  skipSuccessfulRequests: true,
-  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || req.ip || 'sin-ip',
-  message: { error: 'Demasiados intentos.' },
-}))
+app.use('/auth/login', loginLimiter)
+app.use('/registro/crear', registroLimiter)
+app.use('/auth/registro', registroLimiter)
+app.use('/verificacion/enviar', verificacionLimiter)
+app.use('/verificacion/reenviar', verificacionLimiter)
+app.use('/auth/forgot-password', authLimiter)
+app.use('/auth/reset-password', authLimiter)
 app.use('/ia', rateLimit({ windowMs: 60 * 1000, max: 20, keyGenerator: clavePorUsuarioOIp, message: { error: 'Límite de IA.' } }))
 app.use('/godmode', rateLimit({ windowMs: 60 * 1000, max: 30, keyGenerator: clavePorUsuarioOIp, message: { error: 'Demasiadas solicitudes en GodMode.' } }))
 

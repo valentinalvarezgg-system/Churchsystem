@@ -1,9 +1,13 @@
 import { Router } from 'express'
 import { pgExec, pgOne } from '../lib/pg.js'
 import { buildSystemEmail, sendNotificationEmail, sendSystemEmail } from '../lib/email.js'
+import { verificacionLimiter } from '../server.js'
 
 const router = Router()
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const CODIGO_REGEX = /^\d{6}$/
 
 function genCodigo() {
   return Math.floor(100000 + Math.random() * 900000).toString()
@@ -23,40 +27,46 @@ async function setVerificationCode(email, codigo, expira) {
   )
 }
 
-router.post('/enviar', wrap(async (req, res) => {
+router.post('/enviar', verificacionLimiter, wrap(async (req, res) => {
   const { email, nombre } = req.body || {}
   if (!email) return res.status(400).json({ error: 'Email requerido' })
+  if (!EMAIL_REGEX.test(String(email).trim())) return res.status(400).json({ error: 'Email inválido' })
 
   const user = await getUserByEmail(email)
-  if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
-  if (user.emailVerificado) return res.json({ ok: true, yaVerificado: true })
+  if (user && user.emailVerificado) return res.json({ ok: true, yaVerificado: true })
 
-  const codigo = genCodigo()
-  const expira = new Date(Date.now() + 15 * 60 * 1000).toISOString()
-  await setVerificationCode(email, codigo, expira)
-
-  const envio = await sendSystemEmail({
-    to: email,
-    subject: 'Tu codigo de verificacion - Church System',
-    html: buildSystemEmail({
-      title: 'Codigo de verificacion',
-      intro: `Hola ${nombre || user.nombre || 'Usuario'}, usa este codigo para verificar tu cuenta.`,
-      lines: [`Codigo: ${codigo}`, 'Expira en 15 minutos.'],
-    }),
-    text: `Codigo de verificacion: ${codigo}`,
-  })
-  if (envio?.error || envio?.skipped) {
-    if (process.env.NODE_ENV !== 'production') {
-      return res.json({ ok: true, mensaje: 'Dev mode', codigoDev: codigo })
-    }
-    return res.status(500).json({ error: 'No se pudo enviar el email' })
+  // Email enumeration protection: non rivelare se l'email esiste. Log solo lato server.
+  if (user) {
+    logger.info({ email: String(email).trim().toLowerCase() }, 'Verificacion: usuario existente')
   }
-  return res.json({ ok: true, mensaje: `Codigo enviado a ${email}` })
+
+  if (user) {
+    const codigo = genCodigo()
+    const expira = new Date(Date.now() + 15 * 60 * 1000).toISOString()
+    await setVerificationCode(email, codigo, expira)
+
+    const envio = await sendSystemEmail({
+      to: email,
+      subject: 'Tu codigo de verificacion - Church System',
+      html: buildSystemEmail({
+        title: 'Codigo de verificacion',
+        intro: `Hola ${nombre || user.nombre || 'Usuario'}, usa este codigo para verificar tu cuenta.`,
+        lines: [`Codigo: ${codigo}`, 'Expira en 15 minutos.'],
+      }),
+      text: `Codigo de verificacion: ${codigo}`,
+    })
+    if (envio?.error || envio?.skipped) {
+      return res.status(500).json({ error: 'No se pudo enviar el email' })
+    }
+  }
+  return res.json({ ok: true, mensaje: 'Codigo enviado a ' + email })
 }))
 
 router.post('/verificar', wrap(async (req, res) => {
   const { email, codigo } = req.body || {}
   if (!email || !codigo) return res.status(400).json({ error: 'Email y código requeridos' })
+  if (!EMAIL_REGEX.test(String(email).trim())) return res.status(400).json({ error: 'Email inválido' })
+  if (!CODIGO_REGEX.test(String(codigo).trim())) return res.status(400).json({ error: 'Código inválido' })
 
   const user = await getUserByEmail(email)
   if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
@@ -85,31 +95,37 @@ router.post('/verificar', wrap(async (req, res) => {
   return res.json({ ok: true, mensaje: 'Cuenta verificada correctamente.' })
 }))
 
-router.post('/reenviar', wrap(async (req, res) => {
+router.post('/reenviar', verificacionLimiter, wrap(async (req, res) => {
   const { email } = req.body || {}
   if (!email) return res.status(400).json({ error: 'Email requerido' })
+  if (!EMAIL_REGEX.test(String(email).trim())) return res.status(400).json({ error: 'Email inválido' })
 
   const user = await getUserByEmail(email)
-  if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
-  if (user.emailVerificado) return res.json({ ok: true, yaVerificado: true })
+  if (user && user.emailVerificado) return res.json({ ok: true, yaVerificado: true })
 
-  const codigo = genCodigo()
-  const expira = new Date(Date.now() + 15 * 60 * 1000).toISOString()
-  await setVerificationCode(email, codigo, expira)
+  // Email enumeration protection: non rivelare se l'email esiste. Log solo lato server.
+  if (user) {
+    logger.info({ email: String(email).trim().toLowerCase() }, 'Verificacion: reenvio usuario existente')
+  }
 
-  const envio = await sendSystemEmail({
-    to: email,
-    subject: 'Tu nuevo codigo - Church System',
-    html: buildSystemEmail({
-      title: 'Nuevo codigo',
-      intro: 'Usa este codigo para completar la verificacion.',
-      lines: [`Codigo: ${codigo}`, 'Expira en 15 minutos.'],
-    }),
-    text: `Nuevo codigo: ${codigo}`,
-  })
-  if (envio?.error || envio?.skipped) {
-    if (process.env.NODE_ENV !== 'production') return res.json({ ok: true, codigoDev: codigo })
-    return res.status(500).json({ error: 'No se pudo enviar' })
+  if (user) {
+    const codigo = genCodigo()
+    const expira = new Date(Date.now() + 15 * 60 * 1000).toISOString()
+    await setVerificationCode(email, codigo, expira)
+
+    const envio = await sendSystemEmail({
+      to: email,
+      subject: 'Tu nuevo codigo - Church System',
+      html: buildSystemEmail({
+        title: 'Nuevo codigo',
+        intro: 'Usa este codigo para completar la verificacion.',
+        lines: [`Codigo: ${codigo}`, 'Expira en 15 minutos.'],
+      }),
+      text: `Nuevo codigo: ${codigo}`,
+    })
+    if (envio?.error || envio?.skipped) {
+      return res.status(500).json({ error: 'No se pudo enviar' })
+    }
   }
   return res.json({ ok: true, mensaje: 'Nuevo código enviado.' })
 }))
