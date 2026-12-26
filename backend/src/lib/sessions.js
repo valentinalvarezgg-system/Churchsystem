@@ -112,9 +112,25 @@ export function getCookieOptions(days = REFRESH_DAYS) {
   }
 }
 
-function signAccessToken(payload) {
-  const secret = process.env.JWT_SECRET
+const WEAK_SECRETS = new Set([
+  'change-me', 'changeme', 'dev', 'development', 'secret', 'secret-key',
+  'admin123', 'password', 'jwt_secret', 'my_secret_key', 'church-system',
+  'churchsystem', 'default', 'test', '123456',
+])
+
+export function validateJwtSecret(secret) {
   if (!secret) throw new Error('JWT_SECRET no configurado')
+  if (typeof secret !== 'string' || secret.length < 32) {
+    throw new Error('JWT_SECRET inseguro: debe tener al menos 32 caracteres')
+  }
+  if (WEAK_SECRETS.has(secret.toLowerCase())) {
+    throw new Error('JWT_SECRET inseguro: valor por defecto o demasiado común')
+  }
+  return secret
+}
+
+function signAccessToken(payload) {
+  const secret = validateJwtSecret(process.env.JWT_SECRET)
   return jwt.sign(payload, secret, { expiresIn: ACCESS_TTL })
 }
 

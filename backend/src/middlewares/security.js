@@ -1,5 +1,7 @@
+import jwt from 'jsonwebtoken'
 import logger from '../lib/logger.js'
 import { sendBrandedError, wantsHtml } from '../lib/error-page.js'
+import { validateJwtSecret } from '../lib/sessions.js'
 
 function sanitizeVal(v) {
   if (typeof v !== 'string') return v
@@ -48,6 +50,128 @@ export function securityLogger(req, res, next) {
   next()
 }
 
+// Host del server (per validare Origin/Referer in CSRF).
+function serverOrigin(req) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host || ''
+  const proto = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http')
+  return `${proto}://${host}`
+}
+
+// Extrai il token Bearer dall'header Authorization.
+function extractBearerToken(req) {
+  const header = req.headers.authorization || ''
+  return header.startsWith('Bearer ') ? header.slice(7) : null
+}
+
+// ── CSRF protection ─────────────────────────────────────────────────────────
+// Le richieste che modificano stato (POST/PUT/DELETE/PATCH) che portano un
+// segnale di autenticazione (header Authorization o cookie church_refresh)
+// devono provenire dallo stesso origin del server. Il refresh token viaggia
+// in cookie httpOnly: senza questo controllo un sito maligno potrebbe
+// forzare il browser a chiamare endpoint che usano quel cookie.
+export function csrfProtection(req, res, next) {
+  const method = (req.method || 'GET').toUpperCase()
+  const isStateChange = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+  const cookieHeader = req.headers.cookie || ''
+  const hasRefreshCookie = cookieHeader.includes('church_refresh=')
+  const hasAuthSignal = !!(req.headers.authorization || hasRefreshCookie)
+
+  if (!isStateChange || !hasAuthSignal) return next()
+
+  const origin = req.headers.origin || req.headers.referer || ''
+  const expected = serverOrigin(req)
+
+  if (origin && !origin.startsWith(expected + '/') && origin !== expected) {
+    logger.warn({ origin, expected, path: req.originalUrl || req.path }, 'CSRF origin rifiutato')
+    return res.status(403).json({ error: 'Origen no permitido (CSRF)' })
+  }
+
+  next()
+}
+
+// ── Enforce tenant sulle scritture ──────────────────────────────────────────
+// Ogni richiesta di scrittura (POST/PUT/DELETE/PATCH) autenticata deve
+// riferirsi al tenant (iglesiaId) dell'utente loggato, impedendo che un
+// utente della chiesa A scriva dati della chiesa B. GODMODE è esente.
+export function enforceTenantWrite(req, res, next) {
+  const method = (req.method || 'GET').toUpperCase()
+  const isStateChange = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+  if (!isStateChange) return next()
+
+  const token = extractBearerToken(req)
+  if (!token) return next() // nessuna auth: lascia che requireAuth risponda 401
+
+  let payload
+  try {
+    payload = jwt.verify(token, validateJwtSecret(process.env.JWT_SECRET))
+  } catch {
+    return next() // token invalido: lascia che requireAuth risponda 401
+  }
+
+  if (payload.rol === 'GODMODE') return next()
+
+  const iglesiaId = Number(payload.iglesiaId || 0)
+  if (!iglesiaId) {
+    logger.warn({ userId: payload.id, rol: payload.rol, path: req.originalUrl || req.path }, 'Scrittura senza iglesiaId')
+    return res.status(403).json({ error: 'Usuario sin tenant asignado' })
+  }
+
+  const tenantKeys = ['iglesiaId', 'iglesia_id', 'churchId', 'tenantId', 'tenant_id']
+  const check = (v) => {
+    const n = Number(v)
+    if (n && n !== iglesiaId) {
+      logger.warn({ userId: payload.id, iglesiaId, bodyValue: n, path: req.originalUrl || req.path }, 'Tenant mismatch en escritura')
+      return true
+    }
+    return false
+  }
+
+  for (const k of tenantKeys) {
+    if (req.body && k in req.body && check(req.body[k])) {
+      return res.status(403).json({ error: 'No pertenece a este tenant' })
+    }
+    if (req.params && k in req.params && check(req.params[k])) {
+      return res.status(403).json({ error: 'No pertenece a este tenant' })
+    }
+  }
+
+  next()
+}
+
+// ── Filtro whitelist per upload di file ─────────────────────────────────────
+const ALLOWED_EXT = new Set([
+  '.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg',
+  '.doc', '.docx', '.xls', '.xlsx', '.csv', '.txt', '.rtf', '.zip',
+])
+const ALLOWED_MIME = new Set([
+  'application/pdf',
+  'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv', 'text/plain', 'application/rtf', 'application/zip',
+])
+
+function hasDoubleExtension(name) {
+  const parts = String(name).split('.')
+  return parts.length > 2 && parts.slice(1).some(p => ALLOWED_EXT.has('.' + p.toLowerCase()) && parts[0].toLowerCase() !== parts[0])
+}
+
+export function uploadFileFilter(req, file, cb) {
+  const ext = ('.' + (file.originalname.split('.').pop() || '')).toLowerCase()
+  const mime = (file.mimetype || '').toLowerCase()
+  if (!ALLOWED_EXT.has(ext) || !ALLOWED_MIME.has(mime)) {
+    logger.warn({ filename: file.originalname, ext, mime, path: req.originalUrl || req.path }, 'Upload rechazado por tipo de archivo')
+    return cb(new Error('Tipo de archivo no permitido'), false)
+  }
+  if (hasDoubleExtension(file.originalname)) {
+    logger.warn({ filename: file.originalname, path: req.originalUrl || req.path }, 'Upload rechazado por doble extensión')
+    return cb(new Error('Nombre de archivo no válido'), false)
+  }
+  cb(null, true)
+}
+
 export function errorHandler(err, req, res, _next) {
   logger.error(
     {
@@ -61,8 +185,6 @@ export function errorHandler(err, req, res, _next) {
   if (err.code === 'CORS_ORIGIN_REJECTED') {
     return res.status(403).json({ error: 'Origen no permitido por CORS' })
   }
-  // Navegaciones del navegador: pantalla brandizada según el tipo de error.
-  // Las APIs (Accept no-HTML) siguen recibiendo el JSON de abajo.
   if (wantsHtml(req)) {
     const status = err.message?.includes('UNIQUE constraint') || err.message?.includes('duplicate key')
       ? 409

@@ -3,6 +3,7 @@ import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
 import multer from 'multer'
+import { uploadFileFilter } from '../middlewares/security.js'
 import path from 'path'
 import fs from 'fs'
 import { fileURLToPath } from 'url'
@@ -23,7 +24,11 @@ const storage = multer.diskStorage({
     cb(null, `${ts}-${Math.random().toString(36).slice(2,8)}${ext}`)
   }
 })
-const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } }) // 20MB
+const upload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
+  fileFilter: uploadFileFilter,
+})
 
 // Auto-crear tabla
 const initTabla = async () => {

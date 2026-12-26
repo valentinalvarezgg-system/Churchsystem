@@ -1,14 +1,10 @@
 import jwt from 'jsonwebtoken'
 import logger from '../lib/logger.js'
 import { pgOne } from '../lib/pg.js'
+import { validateJwtSecret } from '../lib/sessions.js'
 
 function requiredSecret() {
-  const secret = process.env.JWT_SECRET
-  if (!secret) throw new Error('JWT_SECRET no configurado')
-  if (['change-me', 'changeme', 'dev', 'secret', 'admin123'].includes(secret)) {
-    throw new Error('JWT_SECRET inseguro')
-  }
-  return secret
+  return validateJwtSecret(process.env.JWT_SECRET)
 }
 
 export async function requireAuth(req, res, next) {

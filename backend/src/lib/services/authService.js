@@ -3,24 +3,21 @@ import jwt from 'jsonwebtoken'
 import crypto from 'crypto'
 import logger from '../logger.js'
 import { pgExec, pgOne } from '../pg.js'
-import { registrar } from '../utils/auditoria.js'
 import {
   getPlanPrice, getSeatsLimit, normalizeCountry, normalizeLanguage, normalizePlan, PLANES,
 } from '../billing.js'
-import { effectivePlanDetail } from '../middlewares/plan.js'
+import { effectivePlanDetail } from '../../middlewares/plan.js'
 import { sendNotificationEmail, sendSystemEmail, buildSystemEmail } from '../email.js'
 import {
   issueSession, refreshSession, revocarSesion, revocarTodas, revocarPorToken,
-  listarSesiones, getCookieOptions, userPayload, hash, consumeOAuthBridge,
+  listarSesiones, getCookieOptions, validateJwtSecret, userPayload, hash, consumeOAuthBridge,
 } from '../sessions.js'
 import { upsertTenantConfig } from '../tenant-config.js'
+import { registrar } from '../../utils/auditoria.js'
 import { isDisponible } from '../../routes/promo-codes.js'
 import { EMAIL_REGEX, cleanEmail } from '../validation.js'
 
-const SECRET = () => {
-  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET no configurado')
-  return process.env.JWT_SECRET
-}
+const SECRET = () => validateJwtSecret(process.env.JWT_SECRET)
 
 const toBool = v => v === true || v === 1 || v === '1'
 

@@ -1,7 +1,7 @@
 import pino from 'pino'
 import { readFileSync } from 'fs'
-import { resolve } from 'path'
-import { dirname, fileURLToPath } from 'url'
+import { dirname, resolve } from 'path'
+import { fileURLToPath } from 'url'
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' })
 const __dirname = dirname(fileURLToPath(import.meta.url))

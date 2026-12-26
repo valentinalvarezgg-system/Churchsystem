@@ -13,7 +13,7 @@ import { pgOne } from './lib/pg.js'
 import { isLocalRequest } from './lib/local-network.js'
 import { sendBrandedError } from './lib/error-page.js'
 import { requireLaunchEnvironment } from './lib/env.js'
-import { sanitizeBody, securityLogger, errorHandler } from './middlewares/security.js'
+import { sanitizeBody, securityLogger, errorHandler, csrfProtection, enforceTenantWrite } from './middlewares/security.js'
 import { initSentry, captureException, setUserContext } from './lib/monitoring.js'
 import authRouter from './routes/auth.js'
 import personasRouter from './routes/personas.js'
@@ -216,6 +216,11 @@ app.disable('x-powered-by')
 app.use(httpLogger())
 app.use(sanitizeBody)
 app.use(securityLogger)
+
+// CSRF: le richieste che modificano stato devono provenire dallo stesso origin.
+// Enforce tenant: le scritture sono vincolate all'iglesiaId dell'utente loggato.
+app.use(csrfProtection)
+app.use(enforceTenantWrite)
 
 if (isLocalEdition) {
   // El primer administrador solo puede crearse desde la computadora principal.
@@ -821,8 +826,26 @@ try {
   logger.warn({ err: err.message }, 'Ministerio tables init skipped')
 }
 
+let server = null
+
+async function shutdown(signal) {
+  logger.info({ signal }, 'Ricevuto segnale di arresto, chiudo in modo ordinato')
+  if (server) {
+    await new Promise((resolve) => server.close(resolve))
+    logger.info('Server HTTP fermato')
+  }
+  try {
+    await pool.end()
+    logger.info('Pool PostgreSQL chiuso')
+  } catch (err) {
+    logger.error({ err: err.message }, 'Errore chiudendo pool PostgreSQL')
+  }
+  logger.info('Shutdown completato')
+  process.exit(0)
+}
+
 function startListening() {
-  app.listen(PORT, '0.0.0.0', () => {
+  server = app.listen(PORT, '0.0.0.0', () => {
     const localIP = Object.values(os.networkInterfaces()).flat()
       .find(n => n.family === 'IPv4' && !n.internal)?.address || '??'
     logger.info({ port: PORT }, 'Church System iniciado')
@@ -868,15 +891,8 @@ loadLocalUsageMode()
   .catch(err => logger.error({ err: err.message }, 'Seed error (non-fatal) — arrancando igual'))
   .finally(() => startListening())
 
-process.on('SIGINT', () => {
-  logger.info('Shutting down gracefully')
-  process.exit(0)
-})
-
-process.on('SIGTERM', () => {
-  logger.info('Shutting down SIGTERM')
-  process.exit(0)
-})
+process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => shutdown('SIGTERM'))
 
 // Red de seguridad: un error async no manejado NO debe tumbar el proceso.
 // Se loguea y el servidor sigue vivo (launchd igual lo reiniciaría, pero esto evita el downtime).
