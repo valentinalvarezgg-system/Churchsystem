@@ -4,6 +4,34 @@
 
 ---
 
+## PULIZIA GLOBALE — Versione 3.3.1 — 2026-12-26
+
+**Stato:** progetto ripulito e pronto per la rettangola finale di lancio.
+
+**Database — eliminato tutto tranne GodMode:**
+- 5 chiese registrate durante i test QA → tutte rimosse tranne `iglesiaId=50` (GodMode)
+- 40+ utenti di test (Ivan, Karina, QA, loadtest, chiesa1–5, ecc.) → tutti rimossi
+- Rimane solo: `owner@churchsystem.com.ar` (GODMODE, iglesiaId=50)
+- Tutte le tabelle figlie (Persona, Asistencia, Configuracion, Mensaje, etc.) pulite dai dati tenant non-50
+
+**Codice:**
+- Versione portata a **3.3.1** in `package.json` (root, frontend, backend)
+- Nessuna riga di debug, console.log o TODO trovata da rimuovere (codice già pulito)
+
+**Git:**
+- Rami git ridotti a soli `main` e `develop` (eliminati 4 locali e 5 remoti)
+- CI/CD con blocco su fail attivo su `main`
+- `.env.example` (root + backend) con solo placeholder, nessun segreto in repo
+- `docs/OPERATIONS-RUNBOOK.md` creato con runbook operativo completo
+
+**Documentazione:**
+- `README.md` riscritto in chiave enterprise (versione 3.3.1, stack, architettura, sicurezza, deploy, API, ruoli, licenza)
+- `docs/API.md`, `docs/BACKUP-DISASTER-RECOVERY.md` già presenti
+
+**Verifica:** `pnpm build` deve passare prima del commit.
+
+---
+
 ## QA de lanzamiento: bloqueantes y abandono (CORS, verificación, 500, móvil, i18n) — 2026-12-25
 
 **Estado actual:** corregidos los 6 puntos del informe de QA acordados (bloqueantes + abandono). (1) **`/app/*` 403 en localhost:** `server.js` usa `cors` dinámico por request; acepta mismo host que `Origin` (comparando `x-forwarded-host`/`host`) y `ALLOWED_ORIGINS`, rechaza orígenes ajenos con 403 y log. (2) **Email de verificación:** se diagnosticó que el remitente `no-reply@send.churchsystem.com.ar` no estaba verificado en Resend (403); el remitente verificado es `no-reply@churchsystem.com.ar`. En backend, `skipped` (sin API key) ahora cuenta como fallo en `registro.js` (`verificationEmailSent`) y en `/verificacion/enviar|reenviar`; en UI, `EmailVerificacion` y `Registro` ofrecen «Continuar sin verificar por ahora» (es/pt/en) en vez de bloquear (hay 13 usuarios históricos sin verificar). Se corrigió `legal.js` (`noreply`) al dominio verificado. (3) **500 `enfoque is not defined`:** resuelto por el build limpio de `main`; sin referencias en src ni dist; `/app` renderiza Dashboard sin errores. (7) **Header móvil 375 px:** `.footer-links` con `flex-wrap` y `max-width:100%`; sin desborde horizontal. (8) **Wizard de onboarding bloqueado en paso 3 móvil:** overlay `position:fixed` con `overflow-y:auto` y contenedor interno `min-height:100%`; scroll táctil verificado. (9) **Onboarding solo en español:** `WIZ_I18N` es/pt/en en `SetupWizard.jsx` con selector de idioma que actualiza `localStorage.church_lang` y `setStoredContext`; `Menu.jsx` escucha `church:data-changed`/`storage` para sincronizar el chrome. Se cambió también el remitente mostrado en el paso de email.
