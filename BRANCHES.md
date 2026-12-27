@@ -1,21 +1,17 @@
-# Política de branches — Church System
+# Branch policy — Church System
 
-## Branch canonica
+## Canonical branches
 
-- `master` es el branch operativo y canonico del proyecto.
-- Contiene la historia completa previa y el backend, frontend, Prisma, tests y configuración Render actuales.
-- Los deploys y cambios funcionales deben partir de `master`.
+- `main` is the release branch and the source of truth.
+  - Render auto-deploys from `main`.
+  - Feature and fix work lands on `main` after verification.
+- `develop` is kept as the integration / legacy line for work that has not been
+  ported to `main` yet (quota enforcement, plans parity, role-based home, etc.).
+- No other branches are kept in the repository.
 
-## Branches históricas preservadas
+## Rules
 
-- `main` es una línea histórica divergente (`73258c3`).
-- Contiene una estructura diferente y otros archivos; no se mezcla automáticamente con `master`.
-- Debe conservarse durante la migración para evitar pérdida de código.
-- Los branches del repositorio viejo `valentinalvarezgg-system/Churchsystem` fueron archivados sin merge:
-  - `archive/old-churchsystem-master`
-  - `archive/old-claude-code-review`
-  - `archive/old-cloudflare-workers`
-  - `archive/old-codex-payments`
-  - `archive/main-2026-12-11`
-
-Regla: no reemplazar archivos de `master` con otra línea en bloque. Cualquier funcionalidad útil debe portarse mediante diff/PR pequeño y validación explícita.
+- Do not force-push or rewrite `main` without explicit owner approval.
+- Port useful work from `develop` in small, validated changes; do not merge
+  whole branches blindly (`develop` predates the TypeScript migration).
+- `master` no longer exists; do not reference it in workflows, docs or scripts.

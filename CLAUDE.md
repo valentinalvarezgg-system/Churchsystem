@@ -1,59 +1,68 @@
 # CLAUDE.md — Church System
 
-## Instrucción cero
+## Instruction zero
 
-**Leer `/BITACORA.md` antes de cualquier tarea.** Contiene el estado real del
-proyecto, las convenciones técnicas y el roadmap priorizado.
+**Read `/BITACORA.md` before any task.** It holds the real state of the
+project, technical conventions and the prioritized roadmap.
 
 ---
 
 ## Stack
 
-- **Backend:** Node + Express (ESM). PostgreSQL vía `pg` crudo.
-  - `pgOne(sql, params)` → fila o null
+- **Backend:** Node + Express (ESM). PostgreSQL through raw `pg`.
+  - `pgOne(sql, params)` → row or null
   - `pgMany(sql, params)` → array
   - `pgExec(sql, params)` → void
-- **Frontend:** React 18 + Vite. Lazy loading en todas las páginas.
-- **Deploy:** Render. `master` = única rama activa.
+- **Frontend:** React 18 + Vite. Lazy loading on all pages.
+- **Deploy:** Render. `main` is the release branch (auto-deploy on push);
+  `develop` is the integration branch. No `master` branch exists.
 
-## Convenciones de DB
+## Database conventions
 
 ```sql
--- Siempre multi-tenant:
+-- Always multi-tenant:
 WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
 
--- Tablas: "PascalCase"  |  Columnas: "camelCase"
--- Parámetros: $1 $2 $3  |  NO usar ?
+-- Tables: "PascalCase"  |  Columns: "camelCase"
+-- Parameters: $1 $2 $3  |  Do NOT use ?
 ```
 
-## Reglas frontend
+## Frontend rules
 
-- `getApiUrl()` de `services/api.js` para todas las llamadas. Nunca `localhost:4000`.
-- `toast.success/error/info` de `components/Toast.jsx`. Nunca `alert()`/`confirm()`.
-- Mobile-first: inputs ≥44px, cards en lugar de tablas en móvil, bottom-sheet modals.
-- i18n: agregar keys en el objeto `I18N` de `components/Menu.jsx` (es/pt/en).
+- Use the HTTP client in `services/api.js` / `services/api.ts` (`apiFetch`). Never `localhost:4000`.
+- `toast.success/error/info` from `components/Toast.jsx`. Never `alert()`/`confirm()`/`prompt()`.
+- Mobile-first: inputs ≥44px, cards instead of tables on mobile, bottom-sheet modals.
+- i18n: add keys to the `I18N` object in `components/Menu.jsx` (es/pt/en).
+- Check which file is actually imported: the entry is `main.jsx` → `App.tsx`;
+  many legacy duplicate `.jsx`/`.tsx` files exist and are not part of the build.
 
-## Verificación obligatoria y deploy
+## Sensitive modules
 
-**SIEMPRE ejecutar estos pasos antes de cada push, sin excepción:**
+`/finanzas`, `/reportes` and persona exports require an approved request for
+non-approver roles. Approvers: `PASTOR_GENERAL`, `SECRETARIO`, `CONSOLIDACION`.
+Access is per module and stays valid until revoked.
+
+## Mandatory verification and deploy
+
+**Always run these steps before pushing:**
 
 ```bash
-cd frontend && pnpm build          # 1. construir frontend
+cd frontend && npx tsc --noEmit && pnpm build   # 1. type check + build frontend
 cd ..
-git add frontend/dist/             # 2. commitear el dist compilado (OBLIGATORIO)
-git add -A                         # 3. agregar resto de cambios
-git commit -m "..."                # 4. commit
-git push origin master             # 5. push → Render auto-redeploy
-# Actualizar /BITACORA.md
+git add frontend/dist/                          # 2. commit compiled dist (REQUIRED)
+git add -A                                      # 3. add the rest of the changes
+git commit -m "..."                             # 4. commit
+git push origin main                            # 5. push → Render auto-redeploy
+# Update /BITACORA.md
 ```
 
-**Por qué:** `frontend/dist/` está commiteado en git (no ignorado). Render sirve
-directamente estos archivos. Si no se commitea el dist, el frontend en producción
-(`churchsystem.com.ar`) no se actualiza aunque el código fuente cambie.
+**Why:** `frontend/dist/` is tracked in git (not ignored). Render serves it
+directly. If dist is not committed, production (`churchsystem.com.ar`) is not
+updated even when source files change.
 
-## Foco actual (P1): Móvil
+## Current focus: Mobile
 
-El 90% de los usuarios son móviles. Priorizar:
-1. Reemplazar `alert()`/`confirm()` por toast/modal en todas las páginas.
-2. Páginas con tablas sin vista móvil alternativa (cards).
-3. Formularios con 1 columna, labels claros, teclado sin tapar campos.
+90% of users are on mobile. Priorities:
+1. Replace `alert()`/`confirm()`/`prompt()` with toast/modal on all pages.
+2. Pages with tables need a mobile alternative (cards).
+3. Single-column forms, clear labels, keyboard that doesn't cover fields.
