@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../middlewares/auth.js'
+import { verificarAccesoSensible } from '../middlewares/security.js'
 import { ensureOperationalTenantDataSynced } from '../lib/core-sync.js'
 import { pgMany, pgOne } from '../lib/pg.js'
 
@@ -66,7 +67,7 @@ async function getReportTotals(iglesiaId) {
   }
 }
 
-router.get('/semanal', requireAuth, async (req, res) => {
+router.get('/semanal', requireAuth, verificarAccesoSensible, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   await ensureOperationalTenantDataSynced(iglesiaId)
@@ -138,7 +139,7 @@ router.get('/semanal', requireAuth, async (req, res) => {
   })
 })
 
-router.get('/mensual', requireAuth, async (req, res) => {
+router.get('/mensual', requireAuth, verificarAccesoSensible, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   await ensureOperationalTenantDataSynced(iglesiaId)
@@ -200,7 +201,7 @@ router.get('/mensual', requireAuth, async (req, res) => {
   })
 })
 
-router.get('/general', requireAuth, async (req, res) => {
+router.get('/general', requireAuth, verificarAccesoSensible, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
   await ensureOperationalTenantDataSynced(iglesiaId)

@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 import logger from '../lib/logger.js'
+import { pgOne } from '../lib/pg.js'
 import { sendBrandedError, wantsHtml } from '../lib/error-page.js'
 import { validateJwtSecret } from '../lib/sessions.js'
 
@@ -136,6 +137,46 @@ export function enforceTenantWrite(req, res, next) {
   }
 
   next()
+}
+
+// ── Acceso a módulos sensibles ──────────────────────────────────────────────
+// Los roles no aprobadores necesitan una solicitud aprobada para el módulo.
+const APROBADORES_SENSIBLES = ['PASTOR_GENERAL', 'SECRETARIO', 'CONSOLIDACION']
+
+function moduloSensible(path) {
+  if (path === '/finanzas' || path.startsWith('/finanzas/')) return 'finanzas'
+  if (path === '/reportes' || path.startsWith('/reportes/')) return 'reportes'
+  if (
+    path === '/export/personas' || path.startsWith('/export/personas/') ||
+    path === '/export/excel/personas' || path === '/export/pdf/membresia'
+  ) return 'export-personas'
+  return null
+}
+
+export function verificarAccesoSensible(req, res, next) {
+  // req.path es relativo al router montado: usar baseUrl para la ruta completa.
+  const fullPath = `${req.baseUrl || ''}${req.path || ''}`
+  const modulo = moduloSensible(fullPath)
+  if (!modulo) return next()
+  const u = req.user
+  if (!u) return res.status(401).json({ error: 'Token requerido' })
+  if (APROBADORES_SENSIBLES.includes(u.rol)) return next()
+  pgOne(
+    `SELECT 1 FROM "SolicitudAccesoSensible"
+     WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"='aprobado'
+     LIMIT 1`,
+    [u.iglesiaId, u.id, modulo]
+  ).then(row => {
+    if (row) return next()
+    return res.status(403).json({
+      error: `Acceso a ${modulo} requiere aprobación del pastor o secretario`,
+      codigo: 'ACCESO_SENSIBLE_REQUERIDO',
+      modulo,
+    })
+  }).catch(err => {
+    logger.error({ err: err.message, path: fullPath }, 'Error verificando acceso sensible')
+    return res.status(500).json({ error: 'Error interno' })
+  })
 }
 
 // ── Filtro whitelist per upload di file ─────────────────────────────────────

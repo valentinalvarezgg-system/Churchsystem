@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
+import { verificarAccesoSensible } from '../middlewares/security.js'
 import XLSX from '../lib/xlsx-safe.js'
 import PDFDocument from 'pdfkit'
 
@@ -74,7 +75,7 @@ function buildPlanilla(personas, cfg, cultoNombre = '', fecha = '', asistenciaMa
 
 const COLS = [{ wch: 4 }, { wch: 22 }, { wch: 16 }, { wch: 14 }, { wch: 5 }, { wch: 3 }, { wch: 22 }, { wch: 10 }, { wch: 28 }]
 
-router.get('/personas', requireAuth, async (req, res) => {
+router.get('/personas', requireAuth, verificarAccesoSensible, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
 
@@ -162,7 +163,7 @@ router.get('/asistencia/:cultoId', requireAuth, async (req, res) => {
   res.send(buf)
 })
 
-router.get('/pdf/:tipo', requireAuth, async (req, res) => {
+router.get('/pdf/:tipo', requireAuth, verificarAccesoSensible, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
 
@@ -302,7 +303,7 @@ router.get('/seguimientos', requireAuth, async (req, res) => {
   res.send(buf)
 })
 
-router.get('/excel/personas', requireAuth, async (req, res) => {
+router.get('/excel/personas', requireAuth, verificarAccesoSensible, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
 

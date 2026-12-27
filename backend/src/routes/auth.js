@@ -6,7 +6,7 @@ import {
   revocaSessione, revocaTutte, forgotPassword, resetPassword, crearCuenta,
 } from '../lib/services/authService.js'
 import { getCookieOptions } from '../lib/sessions.js'
-import { authLimiter, loginLimiter } from '../server.js'
+import { authLimiter, loginLimiter } from '../middlewares/rateLimiters.js'
 
 const router = Router()
 const failed = new Map()

@@ -354,6 +354,7 @@ export default function Menu() {
     '/comunicados': tt('communications'), '/mi-perfil': tt('profile'),
     '/eventos': tt('events'),
     '/inventario': tt('inventory'),
+    '/acceso-sensible': 'Accesos sensibles',
   }
   const currentPage = PAGE_NAMES[location.pathname] ||
     (location.pathname.startsWith('/personas/') ? tt('pageProfile') : 'Church System')
@@ -431,6 +432,8 @@ export default function Menu() {
               })()}
             </div>
           ))}
+          {['PASTOR_GENERAL', 'SECRETARIO', 'CONSOLIDACION'].includes(rol || '')
+            && lnk('/acceso-sensible', <Icons.Shield />, 'Accesos sensibles')}
         </nav>
 
         <div className="sidebar-footer">

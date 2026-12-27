@@ -2,7 +2,7 @@ import { Router } from 'express'
 import {
   VerificationError, sendCode, verifyCode, resendCode,
 } from '../lib/services/verificationService.js'
-import { verificacionLimiter } from '../server.js'
+import { verificacionLimiter } from '../middlewares/rateLimiters.js'
 
 const router = Router()
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)

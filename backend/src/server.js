@@ -14,6 +14,7 @@ import { isLocalRequest } from './lib/local-network.js'
 import { sendBrandedError } from './lib/error-page.js'
 import { requireLaunchEnvironment } from './lib/env.js'
 import { sanitizeBody, securityLogger, errorHandler, csrfProtection, enforceTenantWrite } from './middlewares/security.js'
+import { apiLimiter, registroLimiter, verificacionLimiter, authLimiter, loginLimiter } from './middlewares/rateLimiters.js'
 import { initSentry, captureException, setUserContext } from './lib/monitoring.js'
 import authRouter from './routes/auth.js'
 import personasRouter from './routes/personas.js'
@@ -49,6 +50,7 @@ import cultoAsignacionesRouter from './routes/culto-asignaciones.js'
 import analyticsRouter from './routes/analytics.js'
 import iglesiaRouter from './routes/iglesia.js'
 import verificacionRouter from './routes/verificacion.js'
+import accesoSensibleRouter from './routes/acceso-sensible.js'
 import registroRouter from './routes/registro.js'
 import notificacionesRouter from './routes/notificaciones.js'
 import terminosRouter from './routes/terminos.js'
@@ -258,64 +260,6 @@ if (isLocalEdition) {
   })
 }
 
-// Rate limiter generale per API: 100 req/15min per IP.
-// Non applicato globalmente: una chiesa intera condivide una sola IP (Wi-Fi)
-// e il dashboard polea ogni 10s per tab.
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  keyGenerator: (req) => req.ip || 'sin-ip',
-  message: { error: 'Demasiadas solicitudes. Intentá de nuevo más tarde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-// registroLimiter: 5 account per ora per IP + email (chiave combinata).
-const registroLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 5,
-  keyGenerator: (req) => {
-    const email = String(req.body?.email || '').trim().toLowerCase()
-    const ip = req.ip || 'sin-ip'
-    return `${ip}:${email}`
-  },
-  message: { error: 'Demasiados registros desde este IP y email. Intentá de nuevo más tarde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-// verificacionLimiter: 3 invii per ora per indirizzo email.
-const verificacionLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 3,
-  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || (req.ip || 'sin-ip'),
-  message: { error: 'Demasiados códigos de verificación para este email. Intentá de nuevo más tarde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-// authLimiter: 5 tentativi per ora per email (forgot/reset password).
-const authLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 5,
-  keyGenerator: (req) => String(req.body?.email || '').trim().toLowerCase() || (req.ip || 'sin-ip'),
-  message: { error: 'Demasiados intentos de recuperación de contraseña. Intentá de nuevo más tarde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-// loginLimiter: 10 tentativi per 15 min per IP.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  keyGenerator: (req) => req.ip || 'sin-ip',
-  message: { error: 'Demasiados intentos de inicio de sesión. Intentá de nuevo más tarde.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-})
-
-export { apiLimiter, registroLimiter, verificacionLimiter, authLimiter, loginLimiter }
-
 const clavePorUsuarioOIp = (req) => {
   const auth = req.headers.authorization || ''
   return auth ? crypto.createHash('sha256').update(auth).digest('hex') : (req.ip || 'sin-ip')
@@ -455,6 +399,7 @@ app.use('/invitaciones', invitacionesRouter)
 app.use('/sesiones', sesionesRouter)
 app.use('/inventario', inventarioRouter)
 app.use('/verificacion', verificacionRouter)
+app.use('/acceso-sensible', accesoSensibleRouter)
 app.use('/plan', planRouter)
 app.use('/iglesia', iglesiaRouter)
 app.use('/', subscriptionsRouter)
@@ -824,6 +769,30 @@ try {
   `))
 } catch (err) {
   logger.warn({ err: err.message }, 'Ministerio tables init skipped')
+}
+
+// Auto-crear tabla de solicitudes de acceso a módulos sensibles.
+try {
+  await import('./lib/pg.js').then(({ pgExec }) => pgExec(`
+    CREATE TABLE IF NOT EXISTS "SolicitudAccesoSensible" (
+      "id"                     SERIAL PRIMARY KEY,
+      "iglesiaId"              INTEGER NOT NULL,
+      "solicitanteId"          INTEGER NOT NULL,
+      "modulo"                 TEXT NOT NULL,
+      "justificacion"          TEXT,
+      "aceptaResponsabilidad"  BOOLEAN DEFAULT false,
+      "estado"                 TEXT NOT NULL DEFAULT 'pendiente',
+      "ip"                     TEXT,
+      "userAgent"              TEXT,
+      "aprobadorId"            INTEGER,
+      "fechaAprobacion"        TIMESTAMPTZ,
+      "motivoRechazo"          TEXT,
+      "createdAt"              TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt"              TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    )
+  `))
+} catch (err) {
+  logger.warn({ err: err.message }, 'SolicitudAccesoSensible table init skipped')
 }
 
 let server = null

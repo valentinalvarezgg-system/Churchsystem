@@ -3,7 +3,7 @@ import logger from '../lib/logger.js'
 import { pgOne } from '../lib/pg.js'
 import { AuthError, crearCuenta } from '../lib/services/authService.js'
 import { getCookieOptions } from '../lib/sessions.js'
-import { registroLimiter } from '../server.js'
+import { registroLimiter } from '../middlewares/rateLimiters.js'
 
 const router = Router()
 

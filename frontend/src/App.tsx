@@ -10,6 +10,7 @@ import SetupWizard from './pages/SetupWizard.tsx'
 import CheckInAdmin, { CheckInPublico } from './pages/CheckIn.jsx'
 import { ToastContainer } from './components/Toast.jsx'
 import UpgradeGate from './components/UpgradeGate.jsx'
+import AccesoSensibleGate from './components/AccesoSensibleGate.jsx'
 import BugReporter from './components/BugReporter.jsx'
 import { OfflineBadge } from './components/OfflineBadge.jsx'
 import { useDevice } from './hooks/useDevice.js'
@@ -55,6 +56,7 @@ const ConfiguracionOrganizacion = lazy(() => import('./pages/ConfiguracionOrgani
 const Inventario       = lazy(() => import('./pages/Inventario.jsx') as Promise<{ default: LazyComponent }>)
 const Finanzas         = lazy(() => import('./pages/Finanzas.jsx') as Promise<{ default: LazyComponent }>)
 const Oracion          = lazy(() => import('./pages/Oracion.jsx') as Promise<{ default: LazyComponent }>)
+const AprobacionAcceso = lazy(() => import('./pages/AprobacionAcceso.jsx') as Promise<{ default: LazyComponent }>)
 const NotFound         = lazy(() => import('./pages/NotFound.jsx') as Promise<{ default: LazyComponent }>)
 
 function isPublicRoute(pathname: string) {
@@ -206,10 +208,11 @@ export default function App() {
           <Route path="/app/eventos"   element={<Navigate to="/calendario?vista=lista" replace />} />
           <Route path="/mensajes"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="mensajes"><Mensajes /></UpgradeGate>} />} />
           <Route path="/alertas"       element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="alertas"><Alertas /></UpgradeGate>} />} />
-          <Route path="/reportes"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="reportes"><Reportes /></UpgradeGate>} />} />
+          <Route path="/reportes"      element={<ProtectedRoute roles={APP_ROLES} element={<UpgradeGate modulo="reportes"><AccesoSensibleGate modulo="reportes"><Reportes /></AccesoSensibleGate></UpgradeGate>} />} />
           <Route path="/discipulado"   element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
           <Route path="/consolidacion" element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="consolidacion"><Grupos initialTab="discipulado" /></UpgradeGate>} />} />
-          <Route path="/finanzas"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<Finanzas />} />} />
+          <Route path="/finanzas"      element={<ProtectedRoute roles={APP_ROLES} element={<AccesoSensibleGate modulo="finanzas"><Finanzas /></AccesoSensibleGate>} />} />
+          <Route path="/acceso-sensible" element={<ProtectedRoute roles={['PASTOR_GENERAL','CONSOLIDACION','SECRETARIO']} element={<AprobacionAcceso />} />} />
           <Route path="/oracion"       element={<ProtectedRoute roles={APP_ROLES} element={<Oracion />} />} />
           <Route path="/comunicados"   element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<Comunicados />} />} />
           <Route path="/checkin"       element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<CheckInAdmin />} />} />

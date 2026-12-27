@@ -26,7 +26,7 @@ function uniqueEmail(domain = 'test.local') {
 
 async function seedIglesia(pg, nombre) {
   return pg.pgOne(
-    'INSERT INTO "Iglesia" (nombre, token, createdAt, updatedAt) VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id',
+    'INSERT INTO "Iglesia" (nombre, token, "createdAt", "updatedAt") VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id, nombre',
     [nombre, `E2E-${ts}-${counter}`]
   )
 }
