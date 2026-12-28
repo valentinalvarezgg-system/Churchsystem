@@ -6,6 +6,14 @@
 
 ---
 
+## Bitácora de cambios
+
+### 2026-12-28 — Copilot
+- Fixed the backend syntax failure in `backend/src/lib/terminos.js`: closed the `parrafos` array with `]` instead of mistakenly closing it with `}` in the EU terms section.
+- Verified every `backend/src/**/*.js` file with `node --check`; all pass. `frontend/pnpm build` passes. `backend/pnpm audit:launch` remains blocked locally because `DATABASE_URL` and a secure `JWT_SECRET` are not configured in this environment.
+
+---
+
 ## Current repository state
 
 - **Branches:** `main` (release), `develop` (legacy integration line).
