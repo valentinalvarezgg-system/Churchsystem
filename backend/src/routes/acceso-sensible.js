@@ -166,23 +166,39 @@ router.post('/:id/revocar', requireAuth, wrap(async (req, res) => {
   return res.json({ ok: true, mensaje: 'Acceso revocado' })
 }))
 
-// GET /acceso-sensible/verificar/:modulo — indica si el usuario tiene acceso activo
+// GET /acceso-sensible/verificar/:modulo — indica se el usuario tiene acceso activo
+// Incluye regla de los 30 días desde la última aprobación (item pendiente de BITACORA).
 router.get('/verificar/:modulo', requireAuth, wrap(async (req, res) => {
   const { modulo } = req.params
   const user = req.user
   if (esAprobador(user)) {
     return res.json({ ok: true, acceso: true, rol: user.rol })
   }
-  const solicitud = await pgOne(
+  const solicitudAprobado = await pgOne(
     'SELECT * FROM "SolicitudAccesoSensible" WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"=$4',
     [user.iglesiaId, user.id, modulo, 'aprobado']
   )
-  if (solicitud) return res.json({ ok: true, acceso: true, solicitud })
+  // Si hay una aprobación, verificamos si tiene menos de 30 días
+  if (solicitudAprobado && solicitudAprobado.fechaAprobacion) {
+    const diffDays = (new Date() - new Date(solicitudAprobado.fechaAprobacion)) / (1000 * 60 * 60 * 24)
+    if (diffDays <= 30) {
+      // Aún válido
+      return res.json({ ok: true, acceso: true, solicitud: solicitudAprobado })
+    }
+    // Vencido a 30 días: acceso bloqueado, pero renovable
+    return res.json({ ok: true, acceso: false, needsRenewal: true, solicitud: solicitudAprobado })
+  }
+  // Sin aprobación activa: mirar si hay una pendiente
   const pendiente = await pgOne(
     'SELECT * FROM "SolicitudAccesoSensible" WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"=$4 ORDER BY "createdAt" DESC LIMIT 1',
     [user.iglesiaId, user.id, modulo, 'pendiente']
   )
-  return res.json({ ok: true, acceso: false, solicitud: pendiente || null })
+  if (pendiente) {
+    // Hay solicitud pendiente, acceso aún no concedido
+    return res.json({ ok: true, acceso: false, solicitud: pendiente })
+  }
+  // Sin nada: acceso denied
+  return res.json({ ok: true, acceso: false, needsRenewal: false, solicitud: null })
 }))
 
 export default router

@@ -4,39 +4,60 @@ import SolicitudAcceso, { NOMBRES_MODULOS } from './SolicitudAcceso.jsx'
 import { apiFetch } from '../services/api.js'
 
 // Bloquea el módulo hasta que el backend confirme acceso aprobado.
+// Ahora también soporta la regla de los 30 días (verificar/:modulo devuelve needsRenewal).
 export default function AccesoSensibleGate({ modulo, children }) {
-  const [estado, setEstado] = useState('cargando')
+  const [acceso, setAcceso] = useState(null)   // true | false | null (cargando)
+  const [solicitud, setSolicitud] = useState(null) // objeto solicitud o null
+  const [needsRenewal, setNeedsRenewal] = useState(false)
   const [modal, setModal] = useState(false)
 
   const verificar = useCallback(async () => {
-    setEstado('cargando')
+    setAcceso(null)
+    setSolicitud(null)
+    setNeedsRenewal(false)
     try {
       const r = await apiFetch(`/acceso-sensible/verificar/${modulo}`)
-      setEstado(r.acceso ? 'ok' : r.solicitud ? 'pendiente' : 'bloqueado')
+      // r = { ok: true, acceso: boolean, needsRenewal?: boolean, solicitud?: object }
+      setAcceso(r.acceso)
+      setSolicitud(r.solicitud || null)
+      setNeedsRenewal(!!r.needsRenewal)
     } catch (err) {
-      setEstado(err?.code === 'ACCESO_SENSIBLE_REQUERIDO' ? 'bloqueado' : 'error')
+      setAcceso(null)
+      setSolicitud(null)
+      setNeedsRenewal(false)
     }
   }, [modulo])
 
   useEffect(() => { verificar() }, [verificar])
 
-  if (estado === 'ok') return children
+  if (acceso === true) return children
 
   const titulo = NOMBRES_MODULOS[modulo] || modulo
+
+  // Determinar el estado visual
+  const esBloqueadoSinRenovacion = acceso === false && !solicitud && !needsRenewal
+  const esPendiente = acceso === false && !!solicitud && !needsRenewal
+  const esRenovacionNecesaria = needsRenewal
+
   return (
     <Layout title={titulo}>
       <div className="card" style={{ textAlign: 'center', padding: 40, maxWidth: 560, margin: '0 auto' }}>
-        {estado === 'cargando' && (
+        {acceso === null && (
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>Verificando acceso…</p>
         )}
-        {estado === 'error' && (
+        {acceso === null && (
+          <p style={{ color: 'var(--text-muted)', margin: '0 0 20px' }}>Revisá tu conexión e intentá nuevamente.</p>
+        )}
+        {esRenovacionNecesaria && (
           <>
-            <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-title)' }}>No se pudo verificar el acceso</h2>
-            <p style={{ color: 'var(--text-muted)', margin: '0 0 20px' }}>Revisá tu conexión e intentá nuevamente.</p>
-            <button className="btn btn-primary" onClick={verificar}>Reintentar</button>
+            <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-title)' }}>Aprobación vencida</h2>
+            <p style={{ color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.6 }}>
+              La aprobación de {titulo} venció 30 días atrás. Podés renovarla enviando una nueva justificación.
+            </p>
+            <button className="btn btn-primary" onClick={() => setModal(true)}>Renovar acceso</button>
           </>
         )}
-        {estado === 'bloqueado' && (
+        {esBloqueadoSinRenovacion && (
           <>
             <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-title)' }}>Acceso restringido</h2>
             <p style={{ color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.6 }}>
@@ -45,7 +66,7 @@ export default function AccesoSensibleGate({ modulo, children }) {
             <button className="btn btn-primary" onClick={() => setModal(true)}>Solicitar acceso</button>
           </>
         )}
-        {estado === 'pendiente' && (
+        {esPendiente && (
           <>
             <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-title)' }}>Solicitud pendiente</h2>
             <p style={{ color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.6 }}>
@@ -59,7 +80,7 @@ export default function AccesoSensibleGate({ modulo, children }) {
         modulo={modulo}
         open={modal}
         onClose={() => setModal(false)}
-        onEnviada={() => { setModal(false); setEstado('pendiente') }}
+        onEnviada={() => { setModal(false); setAcceso(false); setSolicitud(null) }}
       />
     </Layout>
   )

@@ -219,6 +219,21 @@ app.use(httpLogger())
 app.use(sanitizeBody)
 app.use(securityLogger)
 
+// Rate limit globale per IP (o per chiesaId quando l'utente è autenticato)
+// Previene DoS su endpoint pubblici e abuse dei QR check‑in, ecc.
+// La chiave combina l'IP con l'iglesiaId dell'utente autenticato (se disponibile),
+// per evitare il problema “stessa IP Wi‑Fi” di una chiesa intera.
+app.use(rateLimit({
+  windowMs: 60 * 1000, // 1 minuto
+  max: 300, // 300 richieste al minuto per igreja (limite alto per Wi‑Fi condiviso)
+  keyGenerator: (req) => {
+    const ip = req.ip || 'sin-ip'
+    const userId = req.user?.iglesiaId || ''
+    return crypto.createHash('sha256').update(ip + userId).digest('hex')
+  },
+  message: { error: 'Troppi richieste. Riprova tra un minuto.' }
+}))
+
 // CSRF: le richieste che modificano stato devono provenire dallo stesso origin.
 // Enforce tenant: le scritture sono vincolate all'iglesiaId dell'utente loggato.
 app.use(csrfProtection)
@@ -328,6 +343,17 @@ app.get('/health', async (_req, res) => {
   }
 
   // Il server è vivo: 200 anche se degradato. Solo DB completamente giù → 503.
+  // Aggiunta check integrazioni opzionali
+  // WhatsApp (Meta Cloud API)
+  const whatsappOk = !!(process.env.META_ACCESS_TOKEN && process.env.META_PHONE_NUMBER_ID && process.env.META_WABA_ID)
+  checks.whatsapp = whatsappOk ? 'ok' : 'error'
+  if (!whatsappOk) overall = 'degraded'
+
+  // VAPID push notifications
+  const vapidOk = !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY && process.env.VAPID_EMAIL)
+  checks.vapid = vapidOk ? 'ok' : 'error'
+  if (!vapidOk) overall = 'degraded'
+
   const statusCode = overall === 'degraded' && checks.database?.status === 'error' ? 503 : 200
   return res.status(statusCode).json({ status: overall, checks, timestamp })
 })
@@ -871,4 +897,12 @@ process.on('unhandledRejection', (reason) => {
 
 process.on('uncaughtException', (err) => {
   logger.error({ err: err.message, stack: err.stack }, 'Uncaught exception — proceso continúa')
+})
+
+// Header di sicurezza aggiuntivi per produzione
+app.use((req, res, next) => {
+  res.set('Cross-Origin-Opener-Policy', 'same-origin')
+  res.set('Cross-Origin-Resource-Policy', 'same-origin')
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=')
+  next()
 })
