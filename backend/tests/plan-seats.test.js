@@ -26,6 +26,8 @@ const iglesiaIds = []
 const userIds = []
 let tokStarterFull = null
 let tokMax = null
+let tokChurchUnpaid = null
+let igChurchId = null
 
 async function seedUser(iglesiaId, email, plan) {
   const u = await pg.pgOne(
@@ -69,6 +71,10 @@ before(async () => {
       id SERIAL PRIMARY KEY, codigo TEXT UNIQUE, nombre TEXT,
       "createdAt" TIMESTAMPTZ DEFAULT NOW(), "updatedAt" TIMESTAMPTZ DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS public."Configuracion" (
+      id SERIAL PRIMARY KEY, "iglesiaId" INTEGER, clave TEXT, valor TEXT,
+      "createdAt" TIMESTAMPTZ DEFAULT NOW(), "updatedAt" TIMESTAMPTZ DEFAULT NOW()
+    );
   `)
   await pool.end()
 
@@ -80,10 +86,20 @@ before(async () => {
   await seedUser(igStarter.id, `seats2-${ts}@test.local`, 'STARTER')
   await seedUser(igStarter.id, `seats3-${ts}@test.local`, 'STARTER')
 
-  // Iglesia Max con 1 solo usuario: muy por debajo de su límite de 25.
+  // Iglesia Max con 1 solo usuario: sin suscripción activa rige el piso efectivo
+  // Starter (3 asientos), así que 1 usuario todavía puede sumar otro.
   const igMax = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('Seats Max',$1,NOW()) RETURNING id`, [`SEATS-B-${ts}`])
   iglesiaIds.push(igMax.id)
   tokMax = await seedUser(igMax.id, `seatsmax-${ts}@test.local`, 'MAX')
+
+  // Iglesia con plan CHURCH_100 guardado en el usuario pero sin pago activo:
+  // no debe heredar asientos ilimitados del plan crudo.
+  const igChurch = await pg.pgOne(`INSERT INTO "Iglesia" (nombre, token, "updatedAt") VALUES ('Seats Church',$1,NOW()) RETURNING id`, [`SEATS-C-${ts}`])
+  iglesiaIds.push(igChurch.id)
+  igChurchId = igChurch.id
+  tokChurchUnpaid = await seedUser(igChurch.id, `seatschurch-${ts}@test.local`, 'CHURCH_100')
+  await seedUser(igChurch.id, `seatschurch2-${ts}@test.local`, 'CHURCH_100')
+  await seedUser(igChurch.id, `seatschurch3-${ts}@test.local`, 'CHURCH_100')
 
   const express = (await import('express')).default
   // Mismo parche async que server.js: sin el, un throw en un handler async
@@ -121,6 +137,7 @@ after(async () => {
       await pg.pgExec(`DELETE FROM "User" WHERE id=$1`, [uid]).catch(() => {})
     }
     for (const ig of iglesiaIds) {
+      await pg.pgExec(`DELETE FROM "Configuracion" WHERE "iglesiaId"=$1`, [ig]).catch(() => {})
       await pg.pgExec(`DELETE FROM "Iglesia" WHERE "id"=$1`, [ig]).catch(() => {})
     }
   }
@@ -140,11 +157,37 @@ test('Starter al límite de asientos (3): crear otro usuario -> 403 SEATS_LIMIT'
   assert.equal(body.seatsLimit, 3)
 })
 
-test('Max por debajo del límite (25): crear usuario -> 201', { skip: !hasDb }, async () => {
+test('Max sin suscripción activa: rige el piso efectivo Starter (3), crear usuario -> 201', { skip: !hasDb }, async () => {
   const res = await fetch(`${baseUrl}/users`, {
     method: 'POST',
     headers: H(tokMax),
     body: JSON.stringify({ email: `maxnuevo-${Date.now()}@test.local`, password: 'clave12345', rol: 'LIDER' }),
+  })
+  assert.equal(res.status, 201, await res.clone().text())
+})
+
+test('CHURCH_100 sin pago activo no da asientos ilimitados: al llegar a 3 -> 403 SEATS_LIMIT', { skip: !hasDb }, async () => {
+  const res = await fetch(`${baseUrl}/users`, {
+    method: 'POST',
+    headers: H(tokChurchUnpaid),
+    body: JSON.stringify({ email: `churchextra-${Date.now()}@test.local`, password: 'clave12345', rol: 'LIDER' }),
+  })
+  assert.equal(res.status, 403)
+  const body = await res.json()
+  assert.equal(body.code, 'SEATS_LIMIT')
+  assert.equal(body.seatsLimit, 3)
+})
+
+test('CHURCH_100 con suscripción activa sí tiene asientos ilimitados: crear usuario -> 201', { skip: !hasDb }, async () => {
+  await pg.pgExec(
+    `INSERT INTO "Configuracion" ("iglesiaId","clave","valor")
+     VALUES ($1,'plan','CHURCH_100'),($1,'suscripcion_activa','1'),($1,'suscripcion_vence','2099-12-31')`,
+    [igChurchId]
+  )
+  const res = await fetch(`${baseUrl}/users`, {
+    method: 'POST',
+    headers: H(tokChurchUnpaid),
+    body: JSON.stringify({ email: `churchpaid-${Date.now()}@test.local`, password: 'clave12345', rol: 'LIDER' }),
   })
   assert.equal(res.status, 201, await res.clone().text())
 })

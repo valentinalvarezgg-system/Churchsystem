@@ -1,199 +1,199 @@
 # Church System — Company Brain
 
-> Documento fuente de verdad de la empresa y el producto. Una sola página para responder
-> qué vendemos, a quién, a qué precio y en qué estado está todo.
-> **Fuentes canónicas:** `backend/src/lib/billing.js` (precios y límites — manda sobre cualquier
-> otro documento), `BITACORA.md` (estado y pendientes), `landing/` (copy público).
-> Actualizado: 2026-12-22. Versión del producto: **3.3.0**.
+> Source-of-truth document for the company and the product. A single page to answer
+> what we sell, to whom, at what price, and what state everything is in.
+> **Canonical sources:** `backend/src/lib/billing.js` (prices and limits — rules over any
+> other document), `BITACORA.md` (status and pending items), `landing/` (public copy).
+> Updated: 2026-12-22. Product version: **3.3.0**.
 
 ---
 
-## 1. Qué es
+## 1. What it is
 
-Church System es un **SaaS multi-tenant de gestión para iglesias**: cada iglesia opera aislada
-(sus personas, cultos, finanzas y permisos nunca se mezclan con otras), con roles internos
-(pastor general, pastor de culto, consolidación, staff, líder) y los datos separados por
-`iglesiaId` en cada consulta.
+Church System is a **multi-tenant SaaS for church management**: each church operates isolated
+(its people, services, finances, and permissions are never mixed with others), with internal roles
+(general pastor, service pastor, consolidation, staff, leader) and data separated by
+`iglesiaId` in every query.
 
-En una línea: **la operación semanal de una iglesia —personas, cultos, asistencia, seguimiento
-pastoral y comunicación— en un solo sistema, sin planillas.**
+In one line: **a church's weekly operation —people, services, attendance, pastoral follow-up,
+and communication— in a single system, without spreadsheets.**
 
-## 2. Para quién
+## 2. Who it's for
 
-- Iglesias de Latinoamérica (Argentina, Brasil, Chile, Colombia, México, Perú, Uruguay) y
-  comunidad hispana/hablante de inglés en EE. UU.
-- Idiomas del producto: español (rioplatense en la landing), portugués e inglés.
-- Segmentos comerciales: **Individual** (pastor/líder/equipo chico, opera solo) y
-  **Congregacional** (iglesia completa, equipo extendido y comunicación masiva).
+- Churches in Latin America (Argentina, Brazil, Chile, Colombia, Mexico, Peru, Uruguay) and the
+  Hispanic/English-speaking community in the U.S.
+- Product languages: Spanish (Rioplatense on the landing page), Portuguese, and English.
+- Commercial segments: **Individual** (pastor/leader/small team, operates alone) and
+  **Congregational** (full church, extended team and mass communication).
 
-## 3. Qué resuelve (módulos por dominio)
+## 3. What it solves (modules by domain)
 
-| Dominio | Qué hace |
+| Domain | What it does |
 |---|---|
-| Personas | Ficha por persona (contacto, estado, fecha de nacimiento, día/turno de culto), búsqueda, familiares, importación desde Excel con vista previa y errores por fila (máx. 5.000 filas / 5 MB), plantilla CSV gratuita en `/miembros` |
-| Cultos y asistencia | Cultos recurrentes, check-in con **QR único por culto** válido solo ese día: la persona escanea con la cámara de su teléfono, se busca y confirma; primera vez queda registrada como visitante; familiares confirmables desde la misma pantalla; conteo en vivo; estadísticas por culto con comparativo y ausencias habituales |
-| Seguimiento | Consolidación, alertas de personas sin asistir o sin seguimiento, tareas y referencias pastorales |
-| Ministerios y grupos | Ministerios, miembros, tareas, canciones/setlists, equipos |
-| Comunicación | Mensajes y WhatsApp: número de la iglesia conectado por API oficial de Meta, plantillas del sistema y propias sincronizadas, segmentación por culto/grupo, recordatorio de reunión, historial. SMS según plan |
-| Documentos y reportes | Documentos por ministerio (Google Drive), exportes HTML/PDF/Excel con logo de la iglesia, reportes y analítica (desde Pro) |
-| IA | Asistente con contexto de la iglesia (visitantes y seguimientos recientes). Proveedor visible: Groq |
-| Calendar/Contenido | Calendario de cultos y eventos, conferencias, oraciones (módulo oculto en prod, ver §10) |
-| Admin | Roles y permisos por usuario (permisos finos solo Max), límite de asientos por plan, auditoría |
+| People | Profile per person (contact, status, date of birth, service day/shift), search, relatives, import from Excel with preview and per-row errors (max 5,000 rows / 5 MB), free CSV template at `/miembros` |
+| Services and attendance | Recurring services, check-in with a **unique QR per service** valid only that day: the person scans with their phone camera, is looked up and confirmed; first time is recorded as a visitor; relatives can be confirmed from the same screen; live counting; statistics per service with comparison and regular absences |
+| Follow-up | Consolidation, alerts for people not attending or without follow-up, tasks and pastoral references |
+| Ministries and groups | Ministries, members, tasks, songs/setlists, teams |
+| Communication | Messages and WhatsApp: church number connected via Meta's official API, system and own templates synchronized, segmentation by service/group, meeting reminder, history. SMS depending on plan |
+| Documents and reports | Documents per ministry (Google Drive), HTML/PDF/Excel exports with the church logo, reports and analytics (from Pro) |
+| AI | Assistant with church context (recent visitors and follow-ups). Visible provider: Groq |
+| Calendar/Content | Calendar of services and events, conferences, prayers (module hidden in prod, see §10) |
+| Admin | Per-user roles and permissions (fine-grained permissions only on Max), seat limit per plan, audit |
 
-## 4. Ediciones y canales
+## 4. Editions and channels
 
-Un solo codebase. La edición se activa con `CHURCH_LOCAL_EDITION=1`:
+One single codebase. The edition is activated with `CHURCH_LOCAL_EDITION=1`:
 
-- **SaaS web** (canal principal): `https://churchsystem.com.ar` — landing en `/`, planes en
-  `/#precios` y `/descargar#planes`, registro en `/app/registro`, páginas SEO `/asistencia`,
+- **Web SaaS** (main channel): `https://churchsystem.com.ar` — landing at `/`, plans at
+  `/#precios` and `/descargar#planes`, signup at `/app/registro`, SEO pages `/asistencia`,
   `/miembros`, `/whatsapp`.
-- **Edición local** (para iglesias que quieren los datos en casa): el servidor es una
-  computadora de la propia iglesia (Mac/Windows); teléfonos y tablets son solo clientes por
-  red local. Sin cuentas de terceros, sin registro público. Instaladores beta en `/descargar`.
-- **Móvil:** PWA instalable en iPhone/iPad (Safari → Agregar a inicio) y Android; APK beta de
-  Android. **No hay app en App Store todavía** — no afirmarlo en ningún copy.
-- Superficies públicas para publicidad: `https://churchsystem.com.ar/descargar#planes`
-  (preferida) y `https://churchsystem.com.ar/#precios`.
+- **Local edition** (for churches that want their data at home): the server is a
+  computer owned by the church itself (Mac/Windows); phones and tablets are only clients over the
+  local network. No third-party accounts, no public signup. Beta installers at `/descargar`.
+- **Mobile:** installable PWA on iPhone/iPad (Safari → Add to Home Screen) and Android; Android
+  beta APK. **There is no App Store app yet** — do not claim it in any copy.
+- Public surfaces for advertising: `https://churchsystem.com.ar/descargar#planes`
+  (preferred) and `https://churchsystem.com.ar/#precios`.
 
-## 5. Planes y precios (fuente: `billing.js`, COMMERCIAL_PLANS)
+## 5. Plans and pricing (source: `billing.js`, COMMERCIAL_PLANS)
 
-Precios en USD/mes. Las monedas locales (ARS, BRL, CLP, COP, MXN, PEN, UYU) derivan del
-ratio cambiario de Starter definido en `billing.js` — nunca recalcular por fuera.
+Prices in USD/month. Local currencies (ARS, BRL, CLP, COP, MXN, PEN, UYU) derive from the
+Starter exchange rate defined in `billing.js` — never recalculate on your own.
 
-| Plan | USD/mes | Personas | Asientos (usuarios) | WhatsApp/mes | SMS/mes | Tier de acceso |
+| Plan | USD/month | People | Seats (users) | WhatsApp/month | SMS/month | Access tier |
 |---|---|---|---|---|---|---|
 | Free | 0 | 50 | 1 | 0 | 0 | Starter |
 | Starter | 12 | 150 | 3 | 100 | 0 | Starter |
 | Pro | 24 | 500 | 10 | 400 | 0 | Pro |
 | Max | 39 | 1.000 | 25 | 800 | 50 | Max |
-| Church 100 | 59 | 100 | ilimitados | 1.200 | 100 | PRO |
-| Church 500 | 149 | 500 | ilimitados | 4.000 | 300 | MAX |
-| Church 1000+ | 299 | 1.000+ | ilimitados | 8.000 | 800 | MAX |
+| Church 100 | 59 | 100 | unlimited | 1.200 | 100 | PRO |
+| Church 500 | 149 | 500 | unlimited | 4.000 | 300 | MAX |
+| Church 1000+ | 299 | 1.000+ | unlimited | 8.000 | 800 | MAX |
 
-- **Trial:** altas nuevas con 30 días de prueba (tier efectivo PRO).
-- La diferencia entre segmentos no es de features centrales: es **capacidad, asientos y
-  volumen de comunicación**. Church se distingue por asientos ilimitados + backup + volumen.
-- Gates reales por tier: analítica y backup desde Pro; permisos finos solo Max; Excel con
-  mapeo IA solo Max/Church 500+ (la importación manual por planilla no depende del tier).
-- El límite de asientos se aplica de verdad (403 `SEATS_LIMIT` al crear usuarios o al unirse
-  con token a una iglesia llena).
-- **No existe la entidad «sedes»**: no prometer multisede como feature.
-- Cualquier precio/límite que se publique (landing, ads, docs) debe coincidir con
-  `billing.js`. Cambiar un número ahí y propagar a landing, registro y `/descargar`.
+- **Trial:** new signups with a 30-day trial (effective PRO tier).
+- The difference between segments is not about core features: it's **capacity, seats, and
+  communication volume**. Church stands out for unlimited seats + backup + volume.
+- Real gates by tier: analytics and backup from Pro; fine-grained permissions only on Max; Excel with
+  AI mapping only Max/Church 500+ (manual spreadsheet import does not depend on the tier).
+- The seat limit is actually enforced (403 `SEATS_LIMIT` when creating users or joining
+  a full church with a token).
+- **There is no "sites" entity**: do not promise multi-site as a feature.
+- Any price/limit that gets published (landing, ads, docs) must match
+  `billing.js`. Change a number there and propagate to landing, signup, and `/descargar`.
 
-## 6. Pagos
+## 6. Payments
 
-Métodos visibles en el checkout: **Mercado Pago** (AR/BR/CL/CO/MX/PE/UY), **PayPal** y
-**transferencia manual** (aprobada desde GodMode). Stripe existe en código pero está en pausa.
+Methods visible at checkout: **Mercado Pago** (AR/BR/CL/CO/MX/PE/UY), **PayPal**, and
+**manual transfer** (approved from GodMode). Stripe exists in the code but is paused.
 
-- **Mercado Pago:** producción configurada (token de cuenta AR + webhook secret, gate
-  verificado). Checkout con preapprovals reales probado hasta crear la suscripción
-  (201 pending). **Falta la prueba E2E con aprobación real del pagador.** Promo-codes con %
-  al crear; job diario que restaura el precio de lista cuando vence `promo_hasta`
-  (implementado 2026-12-15; verificar la forma del PUT contra sandbox de MP antes del
-  primer promo real).
-- **PayPal:** configurado en **sandbox** y probado de punta a punta (orden capturada,
-  plan activado). Credenciales Live ya validadas. Pasar a live = cargar credenciales Live +
-  `PAYPAL_ENV=live` + restart. Seguirá pendiente la captura con cuenta real.
-- **Stripe:** código completo (Checkout hosted — el 3DS/SCA lo ejecuta Stripe en su página;
-  webhooks reconciliados con monto congelado al crear la sesión) pero **sin llaves en
-  producción** (acceso de recuperación perdido). Requiere llaves de test y después live.
-- Seguridad de pagos (lane 2026-12-15): webhooks firmados y fail-closed, reconciliación de
-  monto/moneda contra lo congelado al crear la operación, idempotencia/dedup, validación
-  **antes** de capturar en PayPal, Apple ID token verificado contra JWKS (ya no se acepta
-  token armado por el cliente). 3DS: no hay implementación propia ni tarjetas que pasen por
-  nuestros servidores; toda la autenticación de tarjeta ocurre dentro del checkout de cada
-  proveedor (hosted/redirect). Ver la eval 3DS en la BITÁCORA (79/100; falta prueba E2E con
-  tarjeta que exija desafío cuando haya llaves de test).
-- Comprobante de pago descargable/imprimible en `/comprobante`.
+- **Mercado Pago:** production configured (AR account token + webhook secret, gate
+  verified). Checkout with real preapprovals tested up to creating the subscription
+  (201 pending). **The E2E test with real payer approval is still missing.** Promo codes with %
+  at creation; daily job that restores the list price when `promo_hasta` expires
+  (implemented 2026-12-15; verify the PUT shape against MP sandbox before the
+  first real promo).
+- **PayPal:** configured in **sandbox** and tested end to end (order captured,
+  plan activated). Live credentials already validated. Switching to live = loading Live credentials +
+  `PAYPAL_ENV=live` + restart. The capture with a real account will still be pending.
+- **Stripe:** complete code (hosted Checkout — 3DS/SCA is executed by Stripe on its page;
+  webhooks reconciled with the amount frozen when creating the session) but **no keys in
+  production** (recovery access lost). Requires test keys and then live keys.
+- Payment security (lane 2026-12-15): signed and fail-closed webhooks, amount/currency
+  reconciliation against what was frozen when creating the operation, idempotency/dedup, validation
+  **before** capturing on PayPal, Apple ID token verified against JWKS (a client-built
+  token is no longer accepted). 3DS: there is no in-house implementation and no cards pass through
+  our servers; all card authentication happens inside each
+  provider's checkout (hosted/redirect). See the 3DS eval in the BITÁCORA (79/100; E2E testing
+  with a card requiring a challenge is still missing for when test keys are available).
+- Downloadable/printable payment receipt at `/comprobante`.
 
-## 7. Arquitectura técnica (resumen)
+## 7. Technical architecture (summary)
 
-- **Backend:** Node.js + Express (módulos ES), Postgres con `pg` crudo — **sin ORM en
-  runtime**, placeholders `$1…$n`, tablas PascalCase entre comillas. Un dominio = un archivo
-  en `backend/src/routes/*.js` (~60 routers). Helpers clave: `lib/pg.js`, `lib/billing.js`,
-  `lib/tenant-config.js` (escritura de configuración update-first, sin depender de UNIQUE),
+- **Backend:** Node.js + Express (ES modules), Postgres with raw `pg` — **no ORM at
+  runtime**, `$1…$n` placeholders, PascalCase tables in quotes. One domain = one file
+  in `backend/src/routes/*.js` (~60 routers). Key helpers: `lib/pg.js`, `lib/billing.js`,
+  `lib/tenant-config.js` (update-first config writing, without depending on UNIQUE),
   `lib/email.js`, `lib/error-page.js`, `lib/jobs.js`.
-- **Frontend:** React 18 + Vite + React Router, code splitting por página, un único canal
-  HTTP (`services/api.js`), i18n ES/PT/EN, sin `alert()`/`confirm()`.
-- **Multi-tenancy:** todo filtro por `iglesiaId`; `deletedAt IS NULL` en lecturas.
-- **Deploy:** copia de producción en la Mac del dueño (`~/.local/church-system`, backend +
-  landing + `frontend/dist`) servida por Cloudflare Tunnel. Existe además un servicio en
-  Render desde el repo. **Pendiente confirmar cuál es el canónico público** y cerrar el otro.
-  El `dist` va commiteado en el repo a propósito.
-- **CI:** verde en Postgres efímero (suite completa por archivo con `DATABASE_URL`).
-- **Backups:** dump diario local + copia a R2 (`churchsystem-backups`). Sin lifecycle
-  (crecimiento trivial, decisión consciente).
-- **Email del dominio:** Cloudflare Email Routing (alias soporte/contacto/ventas/legal/
-  seguridad) hacia Gmail; el correo ya no depende de Google Workspace.
+- **Frontend:** React 18 + Vite + React Router, code splitting per page, a single
+  HTTP channel (`services/api.js`), ES/PT/EN i18n, no `alert()`/`confirm()`.
+- **Multi-tenancy:** every filter by `iglesiaId`; `deletedAt IS NULL` on reads.
+- **Deploy:** copy of production on the owner's Mac (`~/.local/church-system`, backend +
+  landing + `frontend/dist`) served by Cloudflare Tunnel. There is also a service on
+  Render from the repo. **Still to confirm which one is the public canonical** and shut down the other.
+  The `dist` is committed to the repo on purpose.
+- **CI:** green on ephemeral Postgres (full suite file by file with `DATABASE_URL`).
+- **Backups:** daily local dump + copy to R2 (`churchsystem-backups`). No lifecycle
+  (trivial growth, conscious decision).
+- **Domain email:** Cloudflare Email Routing (support/contact/sales/legal/
+  security aliases) to Gmail; mail no longer depends on Google Workspace.
 
-## 8. Operación interna (GodMode)
+## 8. Internal operations (GodMode)
 
-- Panel único del dueño en `/vault` (alias `/godmode`), login solo en `/vault-login` con la
-  cuenta `owner@` (rol GODMODE, `es_superadmin`); bloqueado por `/auth/login` y OAuth.
-  Cada request re-verifica `es_superadmin` contra la DB. Sin recupero web por diseño.
-- GodMode opera sobre **todas** las iglesias: planes, vencimientos, suspensiones, pagos,
-  transferencias pendientes, tickets de soporte, actividad global y auditoría de acciones.
-- Las iglesias se identifican por **nombre + `#id` siempre visible** (dos iglesias pueden
-  llamarse igual; el id es el desambiguador estable). El nombre real vive en
-  `Configuracion.nombre_iglesia` y se espeja a `"Iglesia".nombre` al guardar; el registro
-  público exige nombre real (2–80 caracteres).
-- Soporte: bot guiado dentro de la app con ticket persistido y email estructurado a
-  `soporte@` del dominio.
+- Single owner panel at `/vault` (alias `/godmode`), login only at `/vault-login` with the
+  `owner@` account (GODMODE role, `es_superadmin`); blocked from `/auth/login` and OAuth.
+  Every request re-verifies `es_superadmin` against the DB. No web recovery by design.
+- GodMode operates on **all** churches: plans, expirations, suspensions, payments,
+  pending transfers, support tickets, global activity, and action audit.
+- Churches are identified by **name + `#id` always visible** (two churches can have the
+  same name; the id is the stable disambiguator). The real name lives in
+  `Configuracion.nombre_iglesia` and is mirrored to `"Iglesia".nombre` when saved; public signup
+  requires a real name (2–80 characters).
+- Support: guided bot inside the app with a persisted ticket and a structured email to
+  `soporte@` of the domain.
 
-## 9. Estado comercial (honesto)
+## 9. Commercial status (honest)
 
-- **Tráfico:** la landing sola genera ~0 altas orgánicas (47 visitas a `/registro` en 3,3
-  días, casi todas del dueño probando). El cuello de botella es distribución, no features.
-- **Clientes reales hoy:** el dueño (su iglesia, con datos reales de uso) y **2 testers QA**
-  con plan extendido por ayudar a encontrar errores. **No hay pipeline de pago todavía.**
-- **Canal inicial decidido:** outreach personal + concierge de onboarding (importación de
-  la base en llamada), demo en video de 60 segundos del check-in QR, caso real de la
-  iglesia del dueño.
-- **Regla dura de claims:** nada de testimonios, números de usuarios, ratings ni garantías
-  inventadas. Solo hechos verificables de `billing.js`, la landing o la BITÁCORA.
+- **Traffic:** the landing page alone generates ~0 organic signups (47 visits to `/registro` in 3.3
+  days, almost all from the owner testing). The bottleneck is distribution, not features.
+- **Real customers today:** the owner (his church, with real usage data) and **2 QA testers**
+  with an extended plan for helping find bugs. **There is no paying pipeline yet.**
+- **Initial channel decided:** personal outreach + onboarding concierge (importing
+  the database on a call), 60-second video demo of QR check-in, real case of the
+  owner's church.
+- **Hard claims rule:** no invented testimonials, user numbers, ratings, or guarantees.
+  Only verifiable facts from `billing.js`, the landing, or the BITÁCORA.
 
-## 10. Decisiones legales vigentes
+## 10. Current legal decisions
 
-- **Finanzas y Oración ocultos en producción** (`LEGAL_HIDE_FINANZAS_ORACION`, default con
-  `NODE_ENV=production`): módulos construidos pero no visibles; tienen gate de términos
-  versionados v1.0. La página SEO `/finanzas` está escrita en el repo pero **no publicada**
-  a propósito. No habilitar sin revisión legal profesional.
-- Precios y promos: el descuento promo se aplica al crear la operación; su reversión al
-  vencer (`promo_hasta`) ya tiene job diario. El secret del webhook legacy de MP viaja en
-  query `?secret=` (endurecer a HMAC `x-signature` cuando se toque ese flujo).
+- **Finances and Prayer hidden in production** (`LEGAL_HIDE_FINANZAS_ORACION`, default with
+  `NODE_ENV=production`): modules built but not visible; they have a versioned terms v1.0
+  gate. The SEO page `/finanzas` is written in the repo but **not published**
+  on purpose. Do not enable without professional legal review.
+- Prices and promos: the promo discount is applied when creating the operation; its reversal upon
+  expiry (`promo_hasta`) already has a daily job. The MP legacy webhook secret travels in the
+  `?secret=` query (harden to HMAC `x-signature` when that flow is touched).
 
-## 11. Pendientes estratégicos
+## 11. Strategic pending items
 
-**Cobro real**
-1. E2E Mercado Pago con aprobación real del pagador (cuenta compradora ≠ vendedora) y
-   cancelar la suscripción de prueba.
-2. Pasar PayPal a live (credenciales Live + `PAYPAL_ENV=live`) tras dar por buena la prueba
-   sandbox.
-3. Recuperar acceso a Stripe y cargar llaves de test (+ webhook `checkout.session.completed`).
+**Real charging**
+1. Mercado Pago E2E with real payer approval (buyer account ≠ seller account) and
+   cancel the test subscription.
+2. Switch PayPal to live (Live credentials + `PAYPAL_ENV=live`) after accepting the sandbox
+   test.
+3. Recover Stripe access and load test keys (+ `checkout.session.completed` webhook).
 
-**Distribución (el cuello real)**
-4. Demo en video de 60 s (check-in QR un domingo) y caso público de la iglesia del dueño.
-5. Tutoriales/YouTube y listados en directorios con reviews **reales**.
-6. Envío del sitemap en Google Search Console y Bing; regla www→apex en el edge de
-   Cloudflare (el redirect ya existe en código).
+**Distribution (the real bottleneck)**
+4. 60 s video demo (QR check-in on a Sunday) and public case of the owner's church.
+5. Tutorials/YouTube and directory listings with **real** reviews.
+6. Submit the sitemap in Google Search Console and Bing; www→apex rule at the edge of
+   Cloudflare (the redirect already exists in code).
 
-**Producto y plataforma**
-7. Confirmar deploy canónico (túnel Mac vs Render) y cerrar el otro camino.
-8. Aceptación móvil en hardware real: login Google/deeplink Android, scanner QR, push FCM,
-   persistencia en iPhone. Cuenta Apple Developer paga para TestFlight/iOS.
-9. Rotar la clave de Groq de la iglesia 2 (pasó por chat en su momento) y aplicar la misma
-   higiene a cualquier secreto que haya pasado por chat: rotar en origen, mover a env vars,
-   borrar respaldos.
-10. Reactivar `/finanzas` (ruta + sitemap) recién cuando se levante el bloqueo legal.
+**Product and platform**
+7. Confirm canonical deploy (Mac tunnel vs Render) and shut down the other path.
+8. Mobile acceptance on real hardware: Google login/Android deeplink, QR scanner, FCM push,
+   persistence on iPhone. Paid Apple Developer account for TestFlight/iOS.
+9. Rotate the Groq key of church 2 (it went through chat at the time) and apply the same
+   hygiene to any secret that has gone through chat: rotate at the source, move to env vars,
+   delete backups.
+10. Reactivate `/finanzas` (route + sitemap) only once the legal block is lifted.
 
-## 12. Glosario mínimo
+## 12. Minimal glossary
 
-- **IglesiaId**: tenant. Todo dato pertenece a una iglesia; el token de unión (`IGL-…`) suma
-  usuarios a una iglesia existente.
-- **Asientos (seats)**: usuarios internos que cada plan permite (no confundir con personas).
-- **Tier de acceso** (STARTER/PRO/MAX): nivel de features que habilita un plan comercial.
-- **GodMode**: panel del dueño sobre todas las iglesias; la cuenta `owner@` vive en la
-  iglesia raíz `GODMODE-ROOT`.
-- **Edición local**: mismo código con `CHURCH_LOCAL_EDITION=1`; datos en la computadora de
-  la iglesia, acceso por LAN.
+- **IglesiaId**: tenant. Every piece of data belongs to a church; the join token (`IGL-…`) adds
+  users to an existing church.
+- **Seats**: internal users that each plan allows (do not confuse with people).
+- **Access tier** (STARTER/PRO/MAX): level of features enabled by a commercial plan.
+- **GodMode**: owner panel across all churches; the `owner@` account lives in the
+  root church `GODMODE-ROOT`.
+- **Local edition**: same code with `CHURCH_LOCAL_EDITION=1`; data on the church's
+  computer, access over LAN.

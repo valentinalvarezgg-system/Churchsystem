@@ -1,108 +1,108 @@
-# ChurchSystem - Auditoria Total (Dia 1)
+# ChurchSystem - Full Audit (Day 1)
 
-Fecha: 2026-05-29  
+Date: 2026-05-29  
 Branch: `stabilization-v1`  
-Objetivo de esta auditoria: identificar bloqueos para vender con confianza y estabilizar el core.
+Objective of this audit: identify blockers to sell with confidence and stabilize the core.
 
-## 1) Bugs Criticos (bloquean comercializacion)
+## 1) Critical Bugs (block commercialization)
 
-1. Seguridad de autenticacion con defaults inseguros.
-Evidencia:
-- `JWT_SECRET || 'dev'` en [auth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/auth.js), [oauth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/oauth.js), [middlewares/auth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/middlewares/auth.js).
-- Secret de QR hardcodeado en [checkin.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/checkin.js).
-Riesgo: bypass de seguridad, firma JWT predecible, fuga de acceso multi-tenant.
+1. Authentication security with insecure defaults.
+Evidence:
+- `JWT_SECRET || 'dev'` in [auth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/auth.js), [oauth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/oauth.js), [middlewares/auth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/middlewares/auth.js).
+- Hardcoded QR secret in [checkin.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/checkin.js).
+Risk: security bypass, predictable JWT signature, multi-tenant access leak.
 
-2. CORS abierto en produccion.
-Evidencia:
-- `cb(null, true)` en [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js).
-Riesgo: cualquier origen puede consumir APIs autenticadas.
+2. Open CORS in production.
+Evidence:
+- `cb(null, true)` in [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js).
+Risk: any origin can consume authenticated APIs.
 
-3. Persistencia principal en `sql.js` local.
-Evidencia:
-- dependencia `sql.js` en [package.json](/Users/Valentin/Desktop/church-system-alpha/backend/package.json).
-- uso central en [db.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/lib/db.js) y [tenant.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/middlewares/tenant.js).
-Riesgo: alta fragilidad operativa, concurrencia limitada, riesgo de corrupcion y bloqueo al escalar.
+3. Main persistence in local `sql.js`.
+Evidence:
+- `sql.js` dependency in [package.json](/Users/Valentin/Desktop/church-system-alpha/backend/package.json).
+- central use in [db.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/lib/db.js) and [tenant.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/middlewares/tenant.js).
+Risk: high operational fragility, limited concurrency, risk of corruption and scaling blocker.
 
-4. Datos sensibles y secretos en backups dentro del repo de trabajo.
-Evidencia:
+4. Sensitive data and secrets in backups inside the working repo.
+Evidence:
 - `backup/env-backup/backend.env`, `backup/env-backup/frontend.env`, `backup/project.zip`.
-Riesgo: exposicion accidental de secretos y credenciales.
+Risk: accidental exposure of secrets and credentials.
 
-5. Logs de aplicacion con `console.log` en runtime.
-Evidencia:
-- multiples `console.log` en [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js), [notificaciones.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/notificaciones.js), [mercadopago.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/mercadopago.js), [tenant.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/middlewares/tenant.js).
-Riesgo: observabilidad no estructurada, dificultad de soporte, ruido y fuga de datos.
+5. Application logs with `console.log` at runtime.
+Evidence:
+- multiple `console.log` in [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js), [notificaciones.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/notificaciones.js), [mercadopago.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/mercadopago.js), [tenant.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/middlewares/tenant.js).
+Risk: unstructured observability, support difficulty, noise and data leakage.
 
-## 2) Bugs Mayores (afectan confianza y onboarding)
+## 2) Major Bugs (affect trust and onboarding)
 
-1. Multi-tenant incompleto y heterogeneo.
-Evidencia:
-- existe `tenantMiddleware` pero no se aplica globalmente en [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js).
-- muchas rutas siguen usando `db` global en vez de contexto por tenant.
-Riesgo: mezcla de datos entre iglesias, principal causa de perdida de confianza B2B.
+1. Incomplete and heterogeneous multi-tenancy.
+Evidence:
+- `tenantMiddleware` exists but is not applied globally in [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js).
+- many routes still use global `db` instead of per-tenant context.
+Risk: data mixing between churches, main cause of B2B trust loss.
 
-2. Healthcheck inconsistente con estandar de operacion.
-Evidencia:
-- `/health` responde `{ ok: true }` en [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js).
-Riesgo: falta estandar para monitoreo externo si se espera `{"status":"ok"}`.
+2. Healthcheck inconsistent with the operations standard.
+Evidence:
+- `/health` responds `{ ok: true }` in [server.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/server.js).
+Risk: missing standard for external monitoring if `{"status":"ok"}` is expected.
 
-3. Flujo de auth sin refresh token robusto.
-Evidencia:
-- uso de JWT de sesion sin capa de refresh centralizada en [auth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/auth.js).
-Riesgo: sesiones fragiles, expiraciones abruptas y friccion en uso diario.
+3. Auth flow without a robust refresh token.
+Evidence:
+- use of session JWT without a centralized refresh layer in [auth.js](/Users/Valentin/Desktop/church-system-alpha/backend/src/routes/auth.js).
+Risk: fragile sessions, abrupt expirations and friction in daily use.
 
-4. Inconsistencias de idioma/copy en vistas internas.
-Evidencia:
-- avance parcial en login/registro/menu/dashboard, pero resto de pantallas sin homologar.
-Riesgo: percepcion de producto incompleto en demos y trials.
+4. Language/copy inconsistencies in internal views.
+Evidence:
+- partial progress in login/registro/menu/dashboard, but the rest of the screens are not standardized.
+Risk: perception of an incomplete product in demos and trials.
 
-## 3) Bugs Menores
+## 3) Minor Bugs
 
-1. Configuracion de puertos con defaults repetidos y fallbacks ambiguos.
-2. Scripts de migracion/seed mezclados con runtime y logs de consola.
-3. Estructura frontend no alineada aun al target modular completo (`modules/theme/layouts` consolidado).
+1. Port configuration with repeated defaults and ambiguous fallbacks.
+2. Migration/seed scripts mixed with runtime and console logs.
+3. Frontend structure not yet aligned with the complete modular target (`modules/theme/layouts` consolidated).
 
-## 4) Deuda Tecnica Relevante
+## 4) Relevant Technical Debt
 
-1. Backend con capa de datos acoplada a SQLite en memoria/export.
-2. Falta de capa de repositorios/servicios por dominio para separar reglas de negocio.
-3. Falta de estrategia unica de validacion de entrada por endpoint (schema centralizado).
-4. Falta de suite de pruebas automatizadas minima de auth, tenant y rutas criticas.
+1. Backend with data layer coupled to SQLite in memory/export.
+2. Lack of a repository/service layer per domain to separate business rules.
+3. Lack of a single input validation strategy per endpoint (centralized schema).
+4. Lack of a minimal automated test suite for auth, tenant and critical routes.
 
-## 5) Prioridades de Ejecucion (orden exacto recomendado)
+## 5) Execution Priorities (exact recommended order)
 
-1. Infraestructura de datos estable:
-- migrar core a PostgreSQL (Neon) con Prisma.
-- definir esquema inicial: `users`, `iglesias`, `personas`, `roles`.
+1. Stable data infrastructure:
+- migrate core to PostgreSQL (Neon) with Prisma.
+- define initial schema: `users`, `iglesias`, `personas`, `roles`.
 
-2. Seguridad y control de acceso:
-- eliminar defaults inseguros.
-- endurecer middleware auth (JWT, expiracion, usuario activo, tenant).
-- bloquear rutas privadas sin excepciones.
+2. Security and access control:
+- remove insecure defaults.
+- harden auth middleware (JWT, expiration, active user, tenant).
+- block private routes without exceptions.
 
-3. Multi-tenant obligatorio:
-- inyectar `iglesiaId` en request autenticado.
-- filtrar SIEMPRE por tenant en queries criticas.
+3. Mandatory multi-tenancy:
+- inject `iglesiaId` in authenticated request.
+- ALWAYS filter by tenant in critical queries.
 
-4. Superficie operativa:
-- CORS con whitelist estricta.
-- logger estructurado (`pino`) reemplazando `console.log`.
-- healthcheck estandar `{"status":"ok"}`.
+4. Operational surface:
+- CORS with strict whitelist.
+- structured logger (`pino`) replacing `console.log`.
+- standard healthcheck `{"status":"ok"}`.
 
-5. Cierre de confianza comercial:
-- checklist de QA manual de login/tenant/persistencia.
-- limpieza de secretos en backups locales y politica de manejo seguro.
+5. Commercial trust closure:
+- manual QA checklist for login/tenant/persistence.
+- cleanup of secrets in local backups and secure handling policy.
 
-## 6) Estado de Avance de Semana 1 (contra plan)
+## 6) Week 1 Progress Status (against plan)
 
-- Dia 1 (auditoria): completado con hallazgos accionables.
-- Dia 2+ (limpieza/estabilidad): pendiente, pero con backlog priorizado.
+- Day 1 (audit): completed with actionable findings.
+- Day 2+ (cleanup/stability): pending, but with prioritized backlog.
 
-## 7) Criterio de Exito para pasar a Semana 2
+## 7) Success Criteria to move to Week 2
 
-1. Sin defaults de seguridad inseguros.
-2. Core persistiendo en PostgreSQL.
-3. Auth y tenant validados en rutas privadas.
-4. CORS bloqueado por whitelist.
-5. Logs estructurados.
-6. Prueba manual de aislamiento entre 2 iglesias exitosa.
+1. No insecure security defaults.
+2. Core persisting in PostgreSQL.
+3. Auth and tenant validated on private routes.
+4. CORS blocked by whitelist.
+5. Structured logs.
+6. Manual isolation test between 2 churches successful.

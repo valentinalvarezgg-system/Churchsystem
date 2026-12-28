@@ -1,43 +1,43 @@
-# Backup y Disaster Recovery — Church System
+# Backup and Disaster Recovery — Church System
 
-Documentación de respaldo y recuperación ante desastres para la base de datos
-de producción en **Neon (PostgreSQL)** y el entorno de la aplicación
+Backup and disaster recovery documentation for the production database
+on **Neon (PostgreSQL)** and the application environment
 (backend + frontend).
 
 ---
 
-## 1. Estrategia de backup
+## 1. Backup strategy
 
-Neon gestiona automáticamente los backups de la base de datos. No es necesario
-configurar trabajos propios de `pg_dump` programado salvo que se requiera una
-copia externa adicional.
+Neon automatically manages database backups. There is no need to
+configure your own scheduled `pg_dump` jobs unless an additional external
+copy is required.
 
-| Aspecto | Configuración Neon (plan estándar) |
+| Aspect | Neon configuration (standard plan) |
 |---------|------------------------------------|
-| Backups automáticos | Diarios, automáticos |
-| Retención de backups | 7 días (planes gratuitos/básicos), más en planes de pago |
-| Point-in-time recovery (PITR) | Sí, hasta 7 días hacia atrás (según plan) |
-| Snapshots bajo demanda | Sí, desde consola de Neon o CLI |
-| Almacenamiento de backups | Almacenamiento separado, gestionado por Neon |
+| Automatic backups | Daily, automatic |
+| Backup retention | 7 days (free/basic plans), more on paid plans |
+| Point-in-time recovery (PITR) | Yes, up to 7 days back (depending on plan) |
+| On-demand snapshots | Yes, from the Neon console or CLI |
+| Backup storage | Separate storage, managed by Neon |
 
-**Objetivos:**
-- **RPO (Recovery Point Objective):** ≤ 24 horas (pérdida máxima aceptable de datos).
-- **RTO (Recovery Time Objective):** ≤ 4 horas para restaurar el servicio completo.
+**Objectives:**
+- **RPO (Recovery Point Objective):** ≤ 24 hours (maximum acceptable data loss).
+- **RTO (Recovery Time Objective):** ≤ 4 hours to restore the full service.
 
 ---
 
-## 2. Procedimiento de backup manual
+## 2. Manual backup procedure
 
-### Opción A: Consola de Neon (recomendado)
+### Option A: Neon console (recommended)
 
-1. Ingresar a [https://console.neon.tech](https://console.neon.tech).
-2. Seleccionar el proyecto y la rama de producción (`main` o la rama activa).
-3. Ir a **Branches** → seleccionar la rama → **Backups**.
-4. Crear un **snapshot manual** (genera un punto de restauración inmediato).
+1. Go to [https://console.neon.tech](https://console.neon.tech).
+2. Select the project and the production branch (`main` or the active branch).
+3. Go to **Branches** → select the branch → **Backups**.
+4. Create a **manual snapshot** (generates an immediate restore point).
 
-### Opción B: `pg_dump` desde línea de comandos
+### Option B: `pg_dump` from the command line
 
-Requiere `DATABASE_URL` con acceso a la base de datos de Neon.
+Requires `DATABASE_URL` with access to the Neon database.
 
 ```bash
 # Exportar toda la base de datos a un archivo SQL
@@ -50,42 +50,42 @@ pg_dump --schema-only "$DATABASE_URL" > schema-$(date +%Y%m%d).sql
 pg_dump --data-only "$DATABASE_URL" > data-$(date +%Y%m%d).sql
 ```
 
-**Nota:** `pg_dump` requiere cliente PostgreSQL instalado (`postgresql-client` en Linux/macOS). La conexión a Neon usa SSL por defecto.
+**Note:** `pg_dump` requires the PostgreSQL client installed (`postgresql-client` on Linux/macOS). The connection to Neon uses SSL by default.
 
-### Opción C: Script de backup del backend
+### Option C: Backend backup script
 
-El backend incluye un script de respaldo:
+The backend includes a backup script:
 
 ```bash
 cd backend
 pnpm backup:postgres
 ```
 
-Verificar `backend/scripts/backup-postgres.sh` para la configuración exacta.
+Check `backend/scripts/backup-postgres.sh` for the exact configuration.
 
 ---
 
-## 3. Procedimiento de restore
+## 3. Restore procedure
 
-### 3.1 Restaurar desde un backup automático de Neon
+### 3.1 Restore from a Neon automatic backup
 
-1. En la consola de Neon, ir a la rama de producción.
-2. Ir a **Backups** y seleccionar el punto en el tiempo deseado.
-3. Crear una **nueva rama** desde ese backup (`Branch from backup` / `Restore to point in time`).
-4. La nueva rama genera una `DATABASE_URL` distinta.
-5. Actualizar la variable `DATABASE_URL` del backend para apuntar a la nueva rama.
-6. Reiniciar el backend.
+1. In the Neon console, go to the production branch.
+2. Go to **Backups** and select the desired point in time.
+3. Create a **new branch** from that backup (`Branch from backup` / `Restore to point in time`).
+4. The new branch generates a different `DATABASE_URL`.
+5. Update the backend's `DATABASE_URL` variable to point to the new branch.
+6. Restart the backend.
 
 ### 3.2 Point-in-time recovery (PITR)
 
-Neon permite restaurar a cualquier momento dentro del período de retención:
+Neon allows restoring to any moment within the retention period:
 
-1. Consola de Neon → Branches → rama de producción.
-2. **Point-in-time restore**: elegir fecha y hora exactas.
-3. Neon crea una nueva rama con los datos hasta ese instante.
-4. Apuntar `DATABASE_URL` a la nueva rama y desplegar el backend.
+1. Neon console → Branches → production branch.
+2. **Point-in-time restore**: choose the exact date and time.
+3. Neon creates a new branch with the data up to that instant.
+4. Point `DATABASE_URL` to the new branch and deploy the backend.
 
-### 3.3 Restaurar desde archivo `pg_dump`
+### 3.3 Restore from a `pg_dump` file
 
 ```bash
 # Crear una base de datos vacía en Neon (nueva rama)
@@ -93,41 +93,41 @@ Neon permite restaurar a cualquier momento dentro del período de retención:
 psql "$DATABASE_URL_NUEVA_RAMA" < backup-church-system-YYYYMMDD-HHMMSS.sql
 ```
 
-**Cuidado:** `psql` restaura en la base de datos destino tal cual. Asegurarse de que el esquema destino esté vacío o compatible.
+**Caution:** `psql` restores into the destination database as is. Make sure the destination schema is empty or compatible.
 
 ---
 
 ## 4. Disaster Recovery
 
-### 4.1 RTO/RPO obiettivi
+### 4.1 RTO/RPO objectives
 
-| Métrica | Objetivo | Notas |
+| Metric | Target | Notes |
 |---------|----------|-------|
-| RPO | ≤ 24 h | Backups automáticos diarios de Neon |
-| RTO | ≤ 4 h | Tiempo desde el incidente hasta servicio operativo |
+| RPO | ≤ 24 h | Daily automatic Neon backups |
+| RTO | ≤ 4 h | Time from incident to operational service |
 
-### 4.2 Pasos para restaurar el servicio (backend + frontend)
+### 4.2 Steps to restore the service (backend + frontend)
 
-1. **Evaluar el incidente:** determinar si es pérdida de datos (DB), caída de servidor, o ambos.
-2. **Base de datos:**
-   - Si la DB de Neon está afectada: restaurar desde backup automático o snapshot manual (ver sección 3.1).
-   - Apuntar `DATABASE_URL` a la rama restaurada.
+1. **Assess the incident:** determine whether it is data loss (DB), server outage, or both.
+2. **Database:**
+   - If the Neon DB is affected: restore from an automatic backup or manual snapshot (see section 3.1).
+   - Point `DATABASE_URL` to the restored branch.
 3. **Backend:**
-   - Desplegar el backend apuntando a la `DATABASE_URL` restaurada.
-   - Verificar `/health` → `{ status: "ok" }`.
-   - Verificar que las variables de entorno estén configuradas (ver sección 5).
+   - Deploy the backend pointing to the restored `DATABASE_URL`.
+   - Verify `/health` → `{ status: "ok" }`.
+   - Verify that the environment variables are configured (see section 5).
 4. **Frontend:**
-   - El frontend es estático (Vite build) y se sirve desde CDN/hosting.
-   - Si el frontend está caído, re-desplegar desde `frontend/dist` o repositorio.
-   - Verificar que `VITE_API_URL` apunte al backend correcto.
-5. **Verificación post-restore:**
-   - Ejecutar health check: `GET /health` debe responder 200.
-   - Probar login de un usuario conocido.
-   - Probar registro de un usuario nuevo.
-   - Verificar conteo de usuarios e iglesias en DB vs. esperado.
-   - Verificar que los emails de verificación lleguen (si `RESEND_API_KEY` está activo).
+   - The frontend is static (Vite build) and is served from the CDN/hosting.
+   - If the frontend is down, re-deploy from `frontend/dist` or the repository.
+   - Verify that `VITE_API_URL` points to the correct backend.
+5. **Post-restore verification:**
+   - Run the health check: `GET /health` must respond 200.
+   - Test logging in with a known user.
+   - Test registering a new user.
+   - Verify the count of users and churches in the DB vs. expected.
+   - Verify that verification emails arrive (if `RESEND_API_KEY` is active).
 
-### 4.3 Verificación de integridad de datos post-restore
+### 4.3 Post-restore data integrity verification
 
 ```sql
 -- Conteo de usuarios por iglesia
@@ -150,44 +150,44 @@ SELECT COUNT(*) AS sesiones_activas FROM sesiones_auth WHERE revocado_at IS NULL
 
 ---
 
-## 5. Variables de entorno de producción
+## 5. Production environment variables
 
-Estas variables **deben** configurarse en el entorno de producción (Render, Fly, VPS, etc.):
+These variables **must** be configured in the production environment (Render, Fly, VPS, etc.):
 
-| Variable | Descripción | Obligatoria | Ejemplo |
+| Variable | Description | Required | Example |
 |----------|-------------|-------------|---------|
-| `DATABASE_URL` | Conexión a PostgreSQL de Neon | Sí | `postgresql://user:pass@host/db?sslmode=require` |
-| `JWT_SECRET` | Secreto para firmar tokens JWT (≥32 chars) | Sí | `openssl rand -hex 32` |
-| `RESEND_API_KEY` | Clave de API de Resend (emails transaccionales) | Sí (para emails reales) | `re_1234...` |
-| `EMAIL_FROM` | Remitente de emails (debe estar verificado en Resend) | Sí | `Church System <no-reply@churchsystem.com.ar>` |
-| `FRONTEND_URL` | URL del frontend (para enlaces de email) | Sí | `https://churchsystem.com.ar` |
-| `PUBLIC_URL` | URL pública del backend | Sí | `https://churchsystem.com.ar` |
-| `BASE_URL` | URL base del backend | Sí | `https://churchsystem.com.ar` |
-| `ALLOWED_ORIGINS` | Orígenes permitidos por CORS | Sí | `https://churchsystem.com.ar,https://www.churchsystem.com.ar` |
-| `NODE_ENV` | Entorno de ejecución | Sí | `production` |
-| `MP_ACCESS_TOKEN` | Token de MercadoPago (pagos) | No (opcional) | |
-| `TWILIO_*` / `META_*` | WhatsApp (opcional) | No | |
+| `DATABASE_URL` | Connection to Neon PostgreSQL | Yes | `postgresql://user:pass@host/db?sslmode=require` |
+| `JWT_SECRET` | Secret for signing JWT tokens (≥32 chars) | Yes | `openssl rand -hex 32` |
+| `RESEND_API_KEY` | Resend API key (transactional emails) | Yes (for real emails) | `re_1234...` |
+| `EMAIL_FROM` | Email sender (must be verified in Resend) | Yes | `Church System <no-reply@churchsystem.com.ar>` |
+| `FRONTEND_URL` | Frontend URL (for email links) | Yes | `https://churchsystem.com.ar` |
+| `PUBLIC_URL` | Public backend URL | Yes | `https://churchsystem.com.ar` |
+| `BASE_URL` | Backend base URL | Yes | `https://churchsystem.com.ar` |
+| `ALLOWED_ORIGINS` | Origins allowed by CORS | Yes | `https://churchsystem.com.ar,https://www.churchsystem.com.ar` |
+| `NODE_ENV` | Execution environment | Yes | `production` |
+| `MP_ACCESS_TOKEN` | MercadoPago token (payments) | No (optional) | |
+| `TWILIO_*` / `META_*` | WhatsApp (optional) | No | |
 
-**Importante:** `JWT_SECRET` no debe ser un valor por defecto ni inferior a 32 caracteres en producción. El servidor se niega a arrancar si `JWT_SECRET` es inseguro en `NODE_ENV=production`.
-
----
-
-## 6. Checklist pre-lanzamiento
-
-- [ ] **Backup funcionante:** se ha creado al menos un snapshot manual en Neon y se ha verificado que aparece en la consola.
-- [ ] **Test de restore:** se ha restaurado un backup en una rama de prueba y el backend se conecta correctamente.
-- [ ] **PITR probado:** se ha restaurado la base de datos a un punto en el tiempo específico (últimas 24 h).
-- [ ] **Health check:** `GET /health` responde `{ "status": "ok" }` con HTTP 200.
-- [ ] **Registro de usuario:** `POST /registro/crear` crea el usuario y devuelve `verificationEmailSent`.
-- [ ] **Login:** `POST /auth/login` devuelve token y cookie `church_refresh`.
-- [ ] **Email de verificación:** `RESEND_API_KEY` configurado y el remitente está verificado en Resend.
-- [ ] **Variables de entorno:** todas las variables de la sección 5 están definidas en producción.
-- [ ] **Frontend desplegado:** `VITE_API_URL` apunta al backend de producción y el sitio carga sin errores.
-- [ ] **Documentación:** este documento está actualizado y accesible al equipo de operaciones.
+**Important:** `JWT_SECRET` must not be a default value or shorter than 32 characters in production. The server refuses to start if `JWT_SECRET` is insecure under `NODE_ENV=production`.
 
 ---
 
-## 7. Comandos útiles
+## 6. Pre-launch checklist
+
+- [ ] **Working backup:** at least one manual snapshot has been created in Neon and verified to appear in the console.
+- [ ] **Restore test:** a backup has been restored into a test branch and the backend connects successfully.
+- [ ] **PITR tested:** the database has been restored to a specific point in time (last 24 h).
+- [ ] **Health check:** `GET /health` responds `{ "status": "ok" }` with HTTP 200.
+- [ ] **User registration:** `POST /registro/crear` creates the user and returns `verificationEmailSent`.
+- [ ] **Login:** `POST /auth/login` returns a token and `church_refresh` cookie.
+- [ ] **Verification email:** `RESEND_API_KEY` configured and the sender is verified in Resend.
+- [ ] **Environment variables:** all variables from section 5 are defined in production.
+- [ ] **Frontend deployed:** `VITE_API_URL` points to the production backend and the site loads without errors.
+- [ ] **Documentation:** this document is up to date and accessible to the operations team.
+
+---
+
+## 7. Useful commands
 
 ```bash
 # Verificar conexión a Neon

@@ -1,128 +1,128 @@
-# Roadmap a v3.0 — Church System
+# Roadmap to v3.0 — Church System
 
-> Estado base: v2.8.1 en producción. 45 rutas backend, 3 planes (Starter/Pro/Max),
-> Postgres con índices en iglesiaId, emails (Resend) operativos, recupero de contraseña OK,
-> push (VAPID), WhatsApp (Twilio). Producción vía Cloudflare Tunnel → Mac.
+> Base status: v2.8.1 in production. 45 backend routes, 3 plans (Starter/Pro/Max),
+> Postgres with indexes on iglesiaId, emails (Resend) operational, password recovery OK,
+> push (VAPID), WhatsApp (Twilio). Production via Cloudflare Tunnel → Mac.
 >
-> Este documento es una PROPUESTA para discutir y priorizar. No empieza a buildearse
-> hasta que Valentin confirme qué entra en su visión de v3.0 y en qué orden.
+> This document is a PROPOSAL to discuss and prioritize. It does not start getting built
+> until Valentin confirms what fits into his vision of v3.0 and in what order.
 
 ---
 
-## ⚠️ Pregunta abierta para Valentin
-Tenés una v3.0 pensada. Para alinear, decime cuál de estos ejes es el corazón de tu v3.0
-(puede ser más de uno):
-- **A) Monetización real** — cobrar las suscripciones de verdad (hoy los planes existen pero no hay cobro automático).
-- **B) Robustez/escala** — que aguante muchas iglesias sin caerse, con tests y CI.
-- **C) Producto/features** — nuevas capacidades pastorales (IA, finanzas, app móvil, etc.).
-- **D) Otra cosa que tenés en mente** — contámela.
+## ⚠️ Open question for Valentin
+You have a v3.0 in mind. To align, tell me which of these axes is the heart of your v3.0
+(can be more than one):
+- **A) Real monetization** — actually charging for subscriptions (today the plans exist but there is no automatic charging).
+- **B) Robustness/scale** — to withstand many churches without falling over, with tests and CI.
+- **C) Product/features** — new pastoral capabilities (AI, finances, mobile app, etc.).
+- **D) Something else you have in mind** — tell me about it.
 
-Lo de abajo cubre los 4 ejes para que tengas el mapa completo.
+The stuff below covers all 4 axes so you have the complete map.
 
 ---
 
-## BLOQUE 1 — Fundaciones técnicas (hacer SÍ o SÍ antes de escalar)
-Esto no es "features" pero es lo que separa un proyecto que crece de uno que se rompe.
+## BLOCK 1 — Technical foundations (a must before scaling)
+This isn't "features" but it's what separates a project that grows from one that breaks.
 
-### 1.1 — Tests automatizados (HOY: 0 tests)
-- No hay ni un test. Cada cambio se valida a mano. A medida que crezca, esto se vuelve insostenible.
-- Propuesta: Vitest para backend (los endpoints críticos: auth, login, planes, CRUD personas) + algunos de frontend.
-- Empezar por auth y gating de planes (lo que más duele si se rompe).
-- Riesgo: bajo. Beneficio: altísimo. **Candidato a empezar ya.**
+### 1.1 — Automated tests (TODAY: 0 tests)
+- There's not a single test. Every change is validated by hand. As it grows, this becomes unsustainable.
+- Proposal: Vitest for backend (critical endpoints: auth, login, plans, people CRUD) + some frontend ones.
+- Start with auth and plan gating (what hurts most if it breaks).
+- Risk: low. Benefit: very high. **Candidate to start now.**
 
-### 1.2 — CI/CD (HOY: build + push manual)
-- Hoy buildeás a mano y hacés push. Un GitHub Action que corra los tests + lint en cada push evita meter bugs a master.
-- Opcional: auto-deploy (pero como es Cloudflare→Mac, requiere pensar el trigger).
+### 1.2 — CI/CD (TODAY: manual build + push)
+- Today you build by hand and push. A GitHub Action that runs tests + lint on every push prevents bugs from reaching main.
+- Optional: auto-deploy (but since it's Cloudflare→Mac, the trigger needs some thought).
 
-### 1.3 — Actualización de dependencias mayores (HOY: 7 atrasadas + 3 vulns dependabot)
+### 1.3 — Major dependency upgrades (TODAY: 7 behind + 3 dependabot vulns)
 - Express 4→5, Prisma 6→7, bcryptjs 2→3, helmet 7→8, dotenv 16→17, express-rate-limit 7→8.
-- **Express 5 es breaking** — cambia manejo de async errors, rutas, middlewares. Requiere QA completo después.
-- Recomendación: hacerlo en una rama aparte, una dep por vez, con los tests del 1.1 ya hechos. NO automático.
-- Las 3 vulns dependabot son moderadas — revisar cuáles son y si las afecta el uso real.
+- **Express 5 is breaking** — it changes async error handling, routes, middleware. Requires full QA afterwards.
+- Recommendation: do it in a separate branch, one dep at a time, with the tests from 1.1 already done. NOT automatic.
+- The 3 dependabot vulns are moderate — review which ones they are and whether real usage affects them.
 
-### 1.4 — Variables de entorno y secretos
-- Hoy el `.env` tiene secretos en texto plano (normal en dev). Para v3.0 con cobros reales, evaluar un gestor de secretos.
-
----
-
-## BLOQUE 2 — Monetización (si el eje es A)
-Hoy las tablas `payments`, `subscription_plans`, `promo_codes` existen pero el cobro no está automatizado.
-
-### 2.1 — Pasarela de pago real
-- Para Argentina: **Mercado Pago** (suscripciones recurrentes) es lo natural. Stripe si apuntás a internacional.
-- Flujo: alta de plan → checkout → webhook que activa el plan → renovación automática.
-- Manejo de fallos de pago, downgrade automático, período de gracia.
-
-### 2.2 — Gestión de suscripción in-app
-- Que el pastor pueda ver su plan, cambiarlo, ver facturas, cancelar — sin escribirte a vos.
-- La página /planes ya existe; falta conectarla al cobro real.
-
-### 2.3 — Facturación
-- Comprobantes/facturas. En AR, si facturás, evaluar integración con AFIP o un sistema de comprobantes.
+### 1.4 — Environment variables and secrets
+- Today `.env` has secrets in plain text (normal in dev). For v3.0 with real charges, evaluate a secrets manager.
 
 ---
 
-## BLOQUE 3 — Producto / Features pastorales (si el eje es C)
+## BLOCK 2 — Monetization (if the axis is A)
+Today the tables `payments`, `subscription_plans`, `promo_codes` exist but charging is not automated.
 
-### 3.1 — Finanzas de la iglesia (hay tabla `Finanza` pero el módulo está deshabilitado: /finanzas → redirect a /)
-- Diezmos y ofrendas, categorías de ingreso/egreso, reportes financieros, exportación.
-- Probablemente un módulo MAX. Sensible — requiere permisos finos.
+### 2.1 — Real payment gateway
+- For Argentina: **Mercado Pago** (recurring subscriptions) is the natural choice. Stripe if you aim international.
+- Flow: plan signup → checkout → webhook that activates the plan → automatic renewal.
+- Payment failure handling, automatic downgrade, grace period.
 
-### 3.2 — Oración (hay tabla `Oracion` + `OracionApoyo` pero /oracion redirige a /)
-- Muro de pedidos de oración, "estoy orando por esto", seguimiento de respuestas.
+### 2.2 — In-app subscription management
+- So the pastor can see their plan, change it, view invoices, cancel — without writing to you.
+- The /planes page already exists; it just needs to be connected to real charging.
 
-### 3.3 — IA expandida (hoy hay excel-IA y asistente-IA)
-- Asistente que responda sobre los datos de la iglesia ("¿quiénes no vinieron las últimas 3 semanas?").
-- Resúmenes automáticos, sugerencias de seguimiento, detección de personas en riesgo de alejarse.
-
-### 3.4 — App móvil / PWA completa
-- Ya hay check-in QR mobile + push. Falta hacer el panel pastoral una PWA instalable con offline básico.
-
-### 3.5 — Comunicación masiva mejorada
-- WhatsApp ya está (Twilio). Sumar: campañas segmentadas, plantillas, programación de envíos, métricas de apertura.
-
-### 3.6 — Portal del miembro
-- Hoy el sistema es para el staff pastoral. Un portal donde el miembro vea sus grupos, eventos, dé su asistencia.
+### 2.3 — Invoicing
+- Receipts/invoices. In AR, if you invoice, evaluate integration with AFIP or a receipt system.
 
 ---
 
-## BLOQUE 4 — UX y calidad percibida (transversal, suma a cualquier eje)
+## BLOCK 3 — Product / Pastoral features (if the axis is C)
 
-### 4.1 — Onboarding del pastor nuevo
-- El primer login define si se queda. Wizard guiado: crear iglesia → primeros datos → invitar equipo.
+### 3.1 — Church finances (there's a `Finanza` table but the module is disabled: /finanzas → redirect to /)
+- Tithes and offerings, income/expense categories, financial reports, export.
+- Probably a MAX module. Sensitive — requires fine-grained permissions.
 
-### 4.2 — Refactor de páginas gigantes
-- `Configuracion.jsx` (54K), `Perfil.jsx` (51K), `Registro.jsx` (43K) son archivos enormes.
-- Dividirlas en componentes mejora mantenibilidad y reduce bugs.
+### 3.2 — Prayer (there's an `Oracion` + `OracionApoyo` table but /oracion redirects to /)
+- Prayer request wall, "I'm praying for this", answer tracking.
 
-### 4.3 — Accesibilidad y responsive
-- Auditar mobile real (no solo desktop), contraste, navegación por teclado.
+### 3.3 — Expanded AI (today there's excel-IA and asistente-IA)
+- Assistant that answers about the church's data ("who hasn't come in the last 3 weeks?").
+- Automatic summaries, follow-up suggestions, detection of people at risk of drifting away.
 
-### 4.4 — Internacionalización completa
-- Ya hay i18n (multimoneda, multi-idioma). Completar cobertura — hay textos hardcodeados en español (ej: la página de recupero que armamos hoy).
+### 3.4 — Mobile app / full PWA
+- There's already mobile QR check-in + push. Still missing: making the pastoral panel an installable PWA with basic offline support.
 
----
+### 3.5 — Improved mass communication
+- WhatsApp is already there (Twilio). Add: segmented campaigns, templates, scheduled sends, open metrics.
 
-## BLOQUE 5 — Observabilidad y operación (si el eje es B)
-
-### 5.1 — Monitoreo y alertas
-- Hoy: logs en archivos. Si el server cae a las 3am, ¿te enterás? Health checks + alerta (email/WhatsApp a vos).
-- Uptime monitoring externo.
-
-### 5.2 — Backups automáticos verificados
-- Hay script de backup. Automatizarlo (cron), verificar que el restore funciona, retención.
-
-### 5.3 — Auditoría y seguridad
-- Ya hay AuditLog. Expandir: log de accesos, intentos de login fallidos, cambios sensibles.
-- Rate limiting por endpoint (hoy es global).
+### 3.6 — Member portal
+- Today the system is for pastoral staff. A portal where the member sees their groups, events, and records their attendance.
 
 ---
 
-## Sugerencia de orden (mi opinión, ajustable)
-1. **Bloque 1.1 (tests) + 1.3 (deps)** — base sólida antes de construir encima.
-2. Lo que elijas como eje de v3.0 (A/B/C).
-3. Bloque 4 (UX) en paralelo, de a poco.
+## BLOCK 4 — UX and perceived quality (cross-cutting, adds to any axis)
+
+### 4.1 — New pastor onboarding
+- The first login defines whether they stay. Guided wizard: create church → first data → invite team.
+
+### 4.2 — Refactor of giant pages
+- `Configuracion.jsx` (54K), `Perfil.jsx` (51K), `Registro.jsx` (43K) are huge files.
+- Splitting them into components improves maintainability and reduces bugs.
+
+### 4.3 — Accessibility and responsive
+- Audit real mobile (not just desktop), contrast, keyboard navigation.
+
+### 4.4 — Full internationalization
+- There's already i18n (multi-currency, multi-language). Complete coverage — there are hardcoded texts in Spanish (e.g.: the recovery page we put together today).
 
 ---
 
-_Generado durante la sesión de QA+emails. Pendiente: validación de Valentin sobre alcance de v3.0._
+## BLOCK 5 — Observability and operations (if the axis is B)
+
+### 5.1 — Monitoring and alerts
+- Today: logs in files. If the server goes down at 3am, do you find out? Health checks + alert (email/WhatsApp to you).
+- External uptime monitoring.
+
+### 5.2 — Verified automatic backups
+- There's a backup script. Automate it (cron), verify that restore works, retention.
+
+### 5.3 — Audit and security
+- There's already AuditLog. Expand: access log, failed login attempts, sensitive changes.
+- Rate limiting per endpoint (today it's global).
+
+---
+
+## Suggested order (my opinion, adjustable)
+1. **Block 1.1 (tests) + 1.3 (deps)** — solid base before building on top.
+2. What you choose as the v3.0 axis (A/B/C).
+3. Block 4 (UX) in parallel, little by little.
+
+---
+
+_Generated during the QA+emails session. Pending: Valentin's validation on the scope of v3.0._

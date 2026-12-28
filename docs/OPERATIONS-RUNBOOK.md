@@ -1,68 +1,68 @@
-# Church System — Runbook Operativo (Produzione)
+# Church System — Operations Runbook (Production)
 
-Documentazione operativa per chi gestisce il server di produzione di **Church System** (piattaforma SaaS multi-tenant per gestione di chiese).
+Operational documentation for whoever manages the production server of **Church System** (multi-tenant SaaS platform for church management).
 
-> **Stato area Operazioni:** obiettivo 10/10. Questo runbook è la fonte di riferimento per le operazioni quotidiane, le procedure di emergenza e il disaster recovery.
+> **Operations area status:** 10/10 goal. This runbook is the reference source for daily operations, emergency procedures, and disaster recovery.
 >
-> **Repo di riferimento:** `church-system-alpha`, ramo `main` (non ci sono rami secondari attivi).
-> **Percorso del runbook:** `church-system-api/docs/OPERATIONS-RUNBOOK.md`
+> **Reference repo:** `church-system-alpha`, `main` branch (there are no other active secondary branches).
+> **Runbook path:** `church-system-api/docs/OPERATIONS-RUNBOOK.md`
 
 ---
 
-## A. Architettura del sistema
+## A. System architecture
 
 ### Backend
-- **Node.js + Express** in moduli ES (`"type": "module"`), entry point `backend/src/server.js`.
-- **Database:** PostgreSQL su **Neon**. Driver `pg` crudo, **senza ORM** in runtime. Helper in `backend/src/lib/pg.js` (`pgOne`, `pgMany`, `pgExec`).
-- Parametri SQL: `$1, $2, $3` (mai `?`). Tabelle `PascalCase` tra virgolette doppie, colonne `camelCase` tra virgolette doppie. Soft-delete tramite `"deletedAt" IS NULL`.
-- Multi-tenant: tutte le query filtrano sempre per `"iglesiaId"`.
-- Porte: backend ascolta su `PORT` (default `4000`).
-- Logging: `pino` in `backend/src/lib/logger.js`; output su stdout/stderr (catturati da PM2 o launchd).
-- Health check: `GET /health` (vedono sezione B.2).
-- Jobs interni: scheduler di alerta alle 8:30 e `tickDiario` (trial, gracia, email onboarding) — girano su **ogni istanza attiva**.
+- **Node.js + Express** in ES modules (`"type": "module"`), entry point `backend/src/server.js`.
+- **Database:** PostgreSQL on **Neon**. Raw `pg` driver, **no ORM** at runtime. Helpers in `backend/src/lib/pg.js` (`pgOne`, `pgMany`, `pgExec`).
+- SQL parameters: `$1, $2, $3` (never `?`). `PascalCase` tables in double quotes, `camelCase` columns in double quotes. Soft-delete via `"deletedAt" IS NULL`.
+- Multi-tenant: all queries always filter by `"iglesiaId"`.
+- Ports: backend listens on `PORT` (default `4000`).
+- Logging: `pino` in `backend/src/lib/logger.js`; output to stdout/stderr (captured by PM2 or launchd).
+- Health check: `GET /health` (see section B.2).
+- Internal jobs: alert scheduler at 8:30 and `tickDiario` (trial, grace, onboarding emails) — they run on **every active instance**.
 
 ### Frontend
-- **React 18 + Vite + React Router**, code splitting con `React.lazy()`.
-- Build: `pnpm build` in `frontend/` → artefatti statici in `frontend/dist`.
-- Il backend serve `frontend/dist` come file statici (SPA con fallback su `index.html` per le route `/app/*`).
-- Landing commerciale in `landing/` servita separatamente dal backend.
+- **React 18 + Vite + React Router**, code splitting with `React.lazy()`.
+- Build: `pnpm build` in `frontend/` → static artifacts in `frontend/dist`.
+- The backend serves `frontend/dist` as static files (SPA with fallback to `index.html` for `/app/*` routes).
+- Commercial landing in `landing/` served separately from the backend.
 
 ### Deploy
 - **GitHub Actions** → VPS via SSH.
-- Sul server: repo clonato in `/var/www/church-system`, processo Node gestito da **PM2** (`church-system`), **nginx** reverse proxy (`:80/:443` → `:4000` per API, `frontend/dist` per statici).
-- `frontend/dist` è **committato in git** (per sicurezza, Render lo serve direttamente); il deploy funziona anche se GitHub Actions fallisce.
-- Alternative preparate: **Render** (`render.yaml`, servizio attivo `church-system-s7hp`, piano free, spin-down dopo 15 min) e **Fly.io** (`Dockerfile` + `fly.toml`, preparato ma non ancora deployato).
+- On the server: repo cloned in `/var/www/church-system`, Node process managed by **PM2** (`church-system`), **nginx** reverse proxy (`:80/:443` → `:4000` for API, `frontend/dist` for static files).
+- `frontend/dist` is **committed to git** (for safety, Render serves it directly); the deploy works even if GitHub Actions fails.
+- Prepared alternatives: **Render** (`render.yaml`, active service `church-system-s7hp`, free plan, spin-down after 15 min) and **Fly.io** (`Dockerfile` + `fly.toml`, prepared but not yet deployed).
 - SSL: Let's Encrypt via `certbot --nginx`.
 
-### Variabili d'ambiente critiche
-Vivono in `backend/.env` (mai committato; copia da `backend/.env.example`). Vedono la sezione E per l'elenco completo. Quelle obbligatorie in produzione: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`, `PUBLIC_URL`, `BASE_URL`, `ALLOWED_ORIGINS`, `QR_SECRET`.
+### Critical environment variables
+They live in `backend/.env` (never committed; copy from `backend/.env.example`). See section E for the complete list. Those required in production: `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`, `PUBLIC_URL`, `BASE_URL`, `ALLOWED_ORIGINS`, `QR_SECRET`.
 
 ---
 
-## B. Procedure operative quotidiane
+## B. Daily operating procedures
 
-### B.1 — Avvio / arresto del backend
+### B.1 — Starting / stopping the backend
 
-Il backend in produzione gira su **PM2** sul VPS (`/var/www/church-system`).
+The backend in production runs on **PM2** on the VPS (`/var/www/church-system`).
 
-| Azione | Comando |
+| Action | Command |
 |--------|---------|
-| Verifica stato | `pm2 list` |
-| Avvia (se non c'è) | `pm2 start backend/src/server.js --name church-system` |
-| Arresta | `pm2 stop church-system` |
-| Riavvia | `pm2 restart church-system` |
-| Riavvia caricando nuove env | `pm2 restart church-system --update-env` |
-| Logs in tempo reale | `pm2 logs church-system` |
-| Monitor interattivo | `pm2 monit` |
+| Check status | `pm2 list` |
+| Start (if not running) | `pm2 start backend/src/server.js --name church-system` |
+| Stop | `pm2 stop church-system` |
+| Restart | `pm2 restart church-system` |
+| Restart loading new env | `pm2 restart church-system --update-env` |
+| Real-time logs | `pm2 logs church-system` |
+| Interactive monitor | `pm2 monit` |
 
-**Importante:** dopo aver modificato `backend/.env`, eseguire sempre `pm2 restart church-system --update-env` (PM2 non rileva i cambiamenti di `.env` da solo).
+**Important:** after modifying `backend/.env`, always run `pm2 restart church-system --update-env` (PM2 does not detect `.env` changes on its own).
 
-Su macOS (ambiente locale/edizione locale) il backend può essere gestito con **launchd**:
-- Installazione: `pnpm setup:backend` (esegue `scripts/setup-backend-launchd.sh`).
-- Log: `/tmp/church-back.log` e `/tmp/church-back-err.log`.
-- Comandi: `launchctl kickstart -k com.churchsystem.backend` (riavvio), `launchctl list` (stato).
+On macOS (local environment/local edition) the backend can be managed with **launchd**:
+- Installation: `pnpm setup:backend` (runs `scripts/setup-backend-launchd.sh`).
+- Logs: `/tmp/church-back.log` and `/tmp/church-back-err.log`.
+- Commands: `launchctl kickstart -k com.churchsystem.backend` (restart), `launchctl list` (status).
 
-### B.2 — Verifica salute (health check)
+### B.2 — Health check
 
 ```bash
 # Produzione
@@ -72,7 +72,7 @@ curl https://churchsystem.com.ar/health
 curl http://localhost:4000/health
 ```
 
-Risposta attesa (HTTP 200):
+Expected response (HTTP 200):
 ```json
 {
   "status": "ok",
@@ -85,35 +85,35 @@ Risposta attesa (HTTP 200):
 }
 ```
 
-Interpretazione:
-| Campo | Significato |
+Interpretation:
+| Field | Meaning |
 |-------|-------------|
-| `"status": "ok"` | Tutto funzionante (DB risponde, Resend configurato, almeno un payment provider configurato). |
-| `"status": "degraded"` | Server vivo, ma manca qualcosa (es. `RESEND_API_KEY` assente o nessun provider pagamenti). Servizio parzialmente operativo. |
-| **HTTP 503** | Database **down** (`SELECT 1` fallisce). Il backend è acceso ma non serve traffico. Intervenire immediatamente (sezione C.1). |
-| **HTTP 502 / timeout** | Backend non raggiunto (PM2 caduto, nginx down, o server irraggiungibile). Vedono B.3 e B.4. |
+| `"status": "ok"` | Everything working (DB responds, Resend configured, at least one payment provider configured). |
+| `"status": "degraded"` | Server alive, but something is missing (e.g. `RESEND_API_KEY` absent or no payment provider). Service partially operational. |
+| **HTTP 503** | Database **down** (`SELECT 1` fails). The backend is up but not serving traffic. Intervene immediately (section C.1). |
+| **HTTP 502 / timeout** | Backend not reachable (PM2 down, nginx down, or server unreachable). See B.3 and B.4. |
 
-Solo il DB completamente giù restituisce 503. Gli altri check degradati restituiscono comunque 200.
+Only a completely down DB returns 503. The other degraded checks still return 200.
 
-### B.3 — Controllo log
+### B.3 — Log monitoring
 
-| Dove | Comando | Note |
+| Where | Command | Notes |
 |------|---------|------|
-| Log applicativo (stdout) | `pm2 logs church-system --lines 100` | VPS, PM2 |
-| Log errori (stderr) | `pm2 logs church-system --err --lines 100` | VPS, PM2 |
-| Log launchd (macOS) | `tail -n 100 /tmp/church-back.log` | stdout |
-| Log errori launchd (macOS) | `tail -n 100 /tmp/church-back-err.log` | stderr |
-| Log di sistema (se systemd) | `journalctl -u church-system -n 100 --no-pager` | Se applicabile |
-| Log nginx | `tail -n 100 /var/log/nginx/error.log` | Errori proxy / 502 |
+| Application log (stdout) | `pm2 logs church-system --lines 100` | VPS, PM2 |
+| Error log (stderr) | `pm2 logs church-system --err --lines 100` | VPS, PM2 |
+| launchd log (macOS) | `tail -n 100 /tmp/church-back.log` | stdout |
+| launchd error log (macOS) | `tail -n 100 /tmp/church-back-err.log` | stderr |
+| System log (if systemd) | `journalctl -u church-system -n 100 --no-pager` | If applicable |
+| nginx log | `tail -n 100 /var/log/nginx/error.log` | Proxy errors / 502 |
 
-Esempio follow in tempo reale:
+Real-time follow example:
 ```bash
 pm2 logs church-system --err --lines 200
 ```
 
-### B.4 — Riavvio dopo deploy
+### B.4 — Restart after deploy
 
-Ogni `git push origin main` attiva GitHub Actions (build + deploy via SSH sul VPS). Se il deploy automatico fallisce o si vuole forzare un riavvio manuale:
+Every `git push origin main` triggers GitHub Actions (build + deploy via SSH to the VPS). If the automatic deploy fails or you want to force a manual restart:
 
 ```bash
 ssh Valentin@<IP_SERVER>
@@ -125,7 +125,7 @@ pm2 restart church-system --update-env
 curl https://churchsystem.com.ar/health
 ```
 
-Se serve anche ricompilare il frontend:
+If you also need to rebuild the frontend:
 ```bash
 cd /var/www/church-system/frontend
 pnpm install
@@ -134,103 +134,103 @@ cd ..
 pm2 restart church-system --update-env
 ```
 
-### B.5 — Aggiornamento frontend
+### B.5 — Frontend update
 
-Il frontend è statico (Vite build) e viene servito da `frontend/dist`.
+The frontend is static (Vite build) and is served from `frontend/dist`.
 
-1. Sul machine di sviluppo:
+1. On the development machine:
    ```bash
    cd frontend
    pnpm build
    ```
-   Artefatti in `frontend/dist/` (JS/CSS con hash, `index.html`, `sw.js`).
+   Artifacts in `frontend/dist/` (hashed JS/CSS, `index.html`, `sw.js`).
 
-2. Sincronizzare `frontend/dist` al server di produzione:
+2. Sync `frontend/dist` to the production server:
    ```bash
    # Esempio via rsync
    rsync -avz frontend/dist/ Valentin@<IP_SERVER>:/var/www/church-system/frontend/dist/
    ```
-   Oppure tramite il deploy GitHub Actions (che scarica l'artefatto `frontend/dist` e lo sincronizza).
+   Or through the GitHub Actions deploy (which downloads the `frontend/dist` artifact and syncs it).
 
-3. Non serve riavviare il backend per i soli asset statici (nginx li serve direttamente). Se si è toccato anche il backend, riavviare con `pm2 restart church-system --update-env`.
+3. No need to restart the backend for static assets alone (nginx serves them directly). If the backend was also touched, restart with `pm2 restart church-system --update-env`.
 
-4. Verifica: aprire `https://churchsystem.com.ar/` e `https://churchsystem.com.ar/app/`, controllare che non ci siano errori JS in console e che la Service Worker sia aggiornata.
+4. Verify: open `https://churchsystem.com.ar/` and `https://churchsystem.com.ar/app/`, check that there are no JS errors in the console and that the Service Worker is updated.
 
 ---
 
-## C. Procedure di emergenza
+## C. Emergency procedures
 
 ### C.1 — Database (Neon) down
 
-**Sintomi:** `/health` restituisce HTTP 503, errore di connessione nei log, pagine dell'app che falliscono con errore DB.
+**Symptoms:** `/health` returns HTTP 503, connection error in the logs, app pages failing with a DB error.
 
-**Cosa fare:**
+**What to do:**
 
-1. **Verificare lo stato del DB:**
+1. **Verify DB status:**
    ```bash
    # Da macchina con PostgreSQL client
    psql "$DATABASE_URL" -c "SELECT 1 AS status"
    ```
-   Oppure:
+   Or:
    ```bash
    curl https://churchsystem.com.ar/health
    ```
 
-2. **Verificare lo stato di Neon:** aprire [https://console.neon.tech](https://console.neon.tech) → progetto → ramo di produzione → controllare se c'è un incidente riportato o se il compute è sospeso (scale-to-zero).
+2. **Verify Neon status:** open [https://console.neon.tech](https://console.neon.tech) → project → production branch → check whether there is a reported incident or whether the compute is suspended (scale-to-zero).
 
-3. **Contattare Neon support:** dalla console di Neon, aprire un ticket indicando: project ID, nome del ramo, ora dell'incidente, sintomi (es. `SELECT 1` fallisce, timeout di connessione).
+3. **Contact Neon support:** from the Neon console, open a ticket stating: project ID, branch name, time of the incident, symptoms (e.g. `SELECT 1` fails, connection timeout).
 
-4. **Ripristinare (se perdita di dati):** vedere la sezione D e `docs/BACKUP-DISASTER-RECOVERY.md`. Neon offre PITR fino a 7 giorni (piano standard).
+4. **Restore (if data loss):** see section D and `docs/BACKUP-DISASTER-RECOVERY.md`. Neon offers PITR up to 7 days (standard plan).
 
-5. **Dopo il restore:** aggiornare `DATABASE_URL` in `backend/.env` per puntare al nuovo ramo/ripristino, poi `pm2 restart church-system --update-env` e verificare `/health`.
+5. **After restore:** update `DATABASE_URL` in `backend/.env` to point to the new branch/restore, then `pm2 restart church-system --update-env` and verify `/health`.
 
-### C.2 — Email non consegnate (Resend)
+### C.2 — Undelivered emails (Resend)
 
-**Sintomi:** gli utenti non ricevono codici di verifica, email di benvenuto, alert o notifiche.
+**Symptoms:** users don't receive verification codes, welcome emails, alerts, or notifications.
 
-1. **Verificare che la chiave sia presente:**
+1. **Verify the key is present:**
    ```bash
    grep RESEND_API_KEY /var/www/church-system/backend/.env
    # oppure sul server
    pm2 env church-system | grep RESEND
    ```
-   Se mancante o vuota, il server arranca lo stesso ma le email vengono saltate (nessun crash). Aggiungerla e fare `pm2 restart church-system --update-env`.
+   If missing or empty, the server still starts but emails are skipped (no crash). Add it and run `pm2 restart church-system --update-env`.
 
-2. **Verificare il mittente:** `EMAIL_FROM` deve essere un dominio **verificato in Resend** (es. `no-reply@churchsystem.com.ar`). Un mittente non verificato causa 403 da Resend.
+2. **Verify the sender:** `EMAIL_FROM` must be a domain **verified in Resend** (e.g. `no-reply@churchsystem.com.ar`). An unverified sender causes a 403 from Resend.
 
-3. **Controllare i log Resend:** accedere al dashboard Resend → Logs, cercare gli invii falliti verso l'indirizzo interessato e leggere l'errore (es. "Invalid from field", "Domain not verified").
+3. **Check the Resend logs:** access the Resend dashboard → Logs, look for failed sends to the address in question and read the error (e.g. "Invalid from field", "Domain not verified").
 
-4. **Invio email di test:**
+4. **Send a test email:**
    ```bash
    cd /var/www/church-system/backend
    pnpm smoke:contact-mail   # oppure invocare POST /verificacion/enviar con un indirizzo di prova
    ```
 
-5. **Se il problema persiste:** aprire ticket a Resend support con l'ID del messaggio (dai log Resend) e l'indirizzo destinatario.
+5. **If the problem persists:** open a ticket with Resend support including the message ID (from the Resend logs) and the recipient address.
 
-### C.3 — Pagamenti falliti (Stripe / MercadoPago / PayPal)
+### C.3 — Failed payments (Stripe / MercadoPago / PayPal)
 
-**Sintomi:** utenti segnalano pagamenti non registrati, abbonamenti non attivati, webhook non ricevuti.
+**Symptoms:** users report unrecorded payments, subscriptions not activated, webhooks not received.
 
-1. **Verificare che almeno un provider pagamenti sia configurato** (`/health` check `payments`):
+1. **Verify that at least one payment provider is configured** (`/health` check `payments`):
    - `MP_ACCESS_TOKEN` (MercadoPago, LATAM)
    - `STRIPE_SECRET_KEY` (Stripe)
    - `PAYPAL_CLIENT_ID` (PayPal)
 
-2. **Controllare lo stato delle transazioni:**
-   - **MercadoPago:** dashboard MercadoPago → Attività → pagamenti, cercare l'ID preferenza o l'email dell'utente.
-   - **Stripe:** Stripe Dashboard → Pagamenti, cercare per email o ID transazione.
-   - **PayPal:** PayPal Dashboard → Attività → transazioni.
+2. **Check the transaction status:**
+   - **MercadoPago:** MercadoPago dashboard → Activity → payments, look for the preference ID or the user's email.
+   - **Stripe:** Stripe Dashboard → Payments, search by email or transaction ID.
+   - **PayPal:** PayPal Dashboard → Activity → transactions.
 
-3. **Verificare i webhook:**
-   - **Stripe:** Stripe Dashboard → Sviluppatori → Webhook, verificare che l'endpoint `https://churchsystem.com.ar/stripe/webhook` riceva eventi e che `STRIPE_WEBHOOK_SECRET` coincida. Cloudflare sostituisce i 502 dell'origine con la propria pagina HTML; il backend risponde 400 per errori attesi (il 400 passa intatto attraverso Cloudflare).
-   - **MercadoPago:** verificare `MP_WEBHOOK_SECRET` e che l'IPN arrivi all'endpoint configurato.
+3. **Verify the webhooks:**
+   - **Stripe:** Stripe Dashboard → Developers → Webhooks, verify that the endpoint `https://churchsystem.com.ar/stripe/webhook` receives events and that `STRIPE_WEBHOOK_SECRET` matches. Cloudflare replaces the origin's 502s with its own HTML page; the backend responds 400 for expected errors (the 400 passes untouched through Cloudflare).
+   - **MercadoPago:** verify `MP_WEBHOOK_SECRET` and that the IPN reaches the configured endpoint.
 
-4. **Se un pagamento è andato a buon fine ma l'abbonamento non si attiva:** controllare i log del backend (`pm2 logs church-system`) attorno all'orario del pagamento, cercare errori nelle route `/mp`, `/stripe`, `/paypal`, `/transferencia`.
+4. **If a payment succeeded but the subscription is not activated:** check the backend logs (`pm2 logs church-system`) around the payment time, look for errors in the `/mp`, `/stripe`, `/paypal`, `/transferencia` routes.
 
 ### C.4 — Rollback
 
-**Torna al commit precedente su `main`:**
+**Return to the previous commit on `main`:**
 
 ```bash
 ssh Valentin@<IP_SERVER>
@@ -241,81 +241,81 @@ pm2 restart church-system --update-env
 curl https://churchsystem.com.ar/health
 ```
 
-**Ripristinare `frontend/dist` precedente:**
-- `frontend/dist` è committato in git, quindi `git checkout <hash>` riporta anche gli asset statici alla versione di quel commit.
-- Se `frontend/dist` non è stato committato per il commit buono, ricompilare:
+**Restore previous `frontend/dist`:**
+- `frontend/dist` is committed to git, so `git checkout <hash>` also brings the static assets back to that commit's version.
+- If `frontend/dist` was not committed for the good commit, rebuild:
   ```bash
   cd frontend && pnpm install && pnpm build && cd ..
   pm2 restart church-system
   ```
 
-**Per tornare allo stato normale (main):**
+**To return to the normal state (main):**
 ```bash
 git checkout main
 git pull origin main
 pm2 restart church-system --update-env
 ```
 
-> Attenzione: su VPS i file caricati dagli utenti (es. foto profilo in `uploads/fotos`) risiedono sul filesystem efemero del server. Su Render spariscono a ogni redeploy; su VPS persistono finché non si ricrea il server. Non fare `git checkout` su file di upload.
+> Warning: on the VPS, user-uploaded files (e.g. profile photos in `uploads/fotos`) reside on the server's ephemeral filesystem. On Render they disappear on every redeploy; on the VPS they persist until the server is recreated. Do not run `git checkout` on upload files.
 
-### C.5 — Account bloccato (lockout)
+### C.5 — Locked account (lockout)
 
-Il backend applica rate-limit su login e registrazione (vedono `server.js`):
-- `loginLimiter`: 10 tentativi per 15 min per IP.
-- `registroLimiter`: 5 account per ora per IP + email.
-- `verificacionLimiter`: 3 invii codice per ora per email.
+The backend applies rate-limiting on login and registration (see `server.js`):
+- `loginLimiter`: 10 attempts per 15 min per IP.
+- `registroLimiter`: 5 accounts per hour per IP + email.
+- `verificacionLimiter`: 3 code sends per hour per email.
 
-**Non esiste una funzione di sblocco utente esposta via API.** Se un utente è bloccato dal rate-limit:
-1. Attendere la scadenza della finestra di rate-limit (15 min per login, 1 ora per registrazione/invio codice).
-2. Oppure, da GodMode / amministratore, verificare che l'account non sia disattivato (`"activo" = true`) in `"User"`.
-3. Se l'utente ha dimenticato la password: usare `POST /auth/forgot-password` (soggetto a `authLimiter`, 5 tentativi/ora per email).
+**There is no user unlock function exposed via API.** If a user is locked by rate-limit:
+1. Wait for the rate-limit window to expire (15 min for login, 1 hour for registration/code sending).
+2. Or, from GodMode / administrator, verify that the account is not deactivated (`"activo" = true`) in `"User"`.
+3. If the user forgot their password: use `POST /auth/forgot-password` (subject to `authLimiter`, 5 attempts/hour per email).
 
-Per sblocco forzato a livello DB (solo emergenza, amministratore con accesso diretto a Neon):
+For a forced unlock at the DB level (emergency only, administrator with direct access to Neon):
 ```sql
 -- Esempio: riattivare un utente disattivato
 UPDATE "User" SET "activo" = true WHERE "email" = 'utente@dominio.com' AND "deletedAt" IS NULL;
 ```
-Poi verificare login.
+Then verify login.
 
 ---
 
-## D. Backup e disaster recovery
+## D. Backup and disaster recovery
 
-Vedi il documento dedicato: **`docs/BACKUP-DISASTER-RECOVERY.md`** (già creato, Punto 3).
+See the dedicated document: **`docs/BACKUP-DISASTER-RECOVERY.md`** (already created, Point 3).
 
-### D.1 — Backup Neon (frequenza e ritenzione)
+### D.1 — Neon backup (frequency and retention)
 
-| Aspetto | Configurazione Neon (piano standard) |
+| Aspect | Neon configuration (standard plan) |
 |---------|--------------------------------------|
-| Backup automatici | Diari, automatici |
-| Ritenzione backup | 7 giorni (piani gratuiti/básici), maggiore su piani a pagamento |
-| Point-in-time recovery (PITR) | Sì, fino a 7 giorni indietro (secondo piano) |
-| Snapshot on demand | Sì, da console Neon o CLI |
-| Archiviazione backup | Separata, gestita da Neon |
+| Automatic backups | Daily, automatic |
+| Backup retention | 7 days (free/basic plans), longer on paid plans |
+| Point-in-time recovery (PITR) | Yes, up to 7 days back (depending on plan) |
+| On-demand snapshot | Yes, from the Neon console or CLI |
+| Backup storage | Separate, managed by Neon |
 
-**Obiettivi:**
-- **RPO (Recovery Point Objective):** ≤ 24 ore (perdita massima accettabile di dati).
-- **RTO (Recovery Time Objective):** ≤ 4 ore per ripristinare il servizio completo.
+**Objectives:**
+- **RPO (Recovery Point Objective):** ≤ 24 hours (maximum acceptable data loss).
+- **RTO (Recovery Time Objective):** ≤ 4 hours to restore the full service.
 
-### D.2 — Procedura restore step-by-step
+### D.2 — Step-by-step restore procedure
 
-1. **Valutare l'incidente:** perdita di dati (DB), caduta server, o entrambi.
+1. **Assess the incident:** data loss (DB), server outage, or both.
 2. **Database:**
-   - Se Neon è interessata: console Neon → ramo produzione → **Backups** → scegliere punto nel tempo → creare nuova rama (`Branch from backup` / PITR).
-   - La nuova rama genera una `DATABASE_URL` diversa.
-   - Aggiornare `DATABASE_URL` in `backend/.env` per puntare alla nuova rama.
-   - Riavviare backend: `pm2 restart church-system --update-env`.
-   - Verificare: `curl /health` → `{ "status": "ok" }`.
-3. **Backend:** ridéploy se necessario; verificare variabili d'ambiente (sezione E).
-4. **Frontend:** statico (Vite build), si serve da `frontend/dist`. Se down, ridéployare `frontend/dist` dal repo. Verificare che `VITE_API_URL` punti al backend corretto.
-5. **Verifica post-restore:**
-   - `GET /health` risponde 200.
-   - Login di un utente noto.
-   - Registrazione di un utente nuovo.
-   - Conteggio utenti e chiese in DB vs atteso.
-   - Email di verifica arrivano (se `RESEND_API_KEY` attivo).
+   - If Neon is affected: Neon console → production branch → **Backups** → choose point in time → create new branch (`Branch from backup` / PITR).
+   - The new branch generates a different `DATABASE_URL`.
+   - Update `DATABASE_URL` in `backend/.env` to point to the new branch.
+   - Restart the backend: `pm2 restart church-system --update-env`.
+   - Verify: `curl /health` → `{ "status": "ok" }`.
+3. **Backend:** redeploy if necessary; verify environment variables (section E).
+4. **Frontend:** static (Vite build), served from `frontend/dist`. If down, redeploy `frontend/dist` from the repo. Verify that `VITE_API_URL` points to the correct backend.
+5. **Post-restore verification:**
+   - `GET /health` responds 200.
+   - Login with a known user.
+   - Registration of a new user.
+   - User and church count in the DB vs. expected.
+   - Verification emails arrive (if `RESEND_API_KEY` active).
 
-Query di integrità post-restore (su Neon):
+Post-restore integrity queries (on Neon):
 ```sql
 -- Utenti per chiesa
 SELECT "iglesiaId", COUNT(*) AS total_usuarios
@@ -334,88 +334,88 @@ WHERE u.id IS NULL;
 
 ---
 
-## E. Variabili d'ambiente di produzione
+## E. Production environment variables
 
-Tutte in `backend/.env` (copia di `backend/.env.example`). Mai committare `.env`.
+All in `backend/.env` (copy of `backend/.env.example`). Never commit `.env`.
 
-| Variabile | Descrizione | Obbligatorio | Dove si imposta |
+| Variable | Description | Required | Where to set it |
 |-----------|-------------|--------------|-----------------|
-| `NODE_ENV` | Ambiente di esecuzione (`production`) | Sì | `.env` sul server / CI secrets |
-| `PORT` | Porta backend (default `4000`) | No | `.env` sul server |
-| `DATABASE_URL` | Stringa connessione Neon Postgres (`sslmode=require`) | Sì | Dashboard Neon → `.env` sul server |
-| `PG_POOL_MAX` | Dimensione pool connessioni (default `5`) | No | `.env` sul server |
-| `JWT_SECRET` | Segreto firma token JWT (≥32 char, `openssl rand -hex 32`) | Sì | `.env` sul server (mai default) |
-| `QR_SECRET` | Chiave firma token QR check-in | Sì | `.env` sul server |
-| `FRONTEND_URL` | URL frontend (link email) | Sì | `.env` sul server |
-| `PUBLIC_URL` | URL pubblica backend | Sì | `.env` sul server |
-| `BASE_URL` | URL base backend | Sì | `.env` sul server |
-| `ALLOWED_ORIGINS` | Origini CORS consentite | Sì | `.env` sul server |
-| `LOG_LEVEL` | Livello log (es. `info`) | No | `.env` sul server |
-| `RESEND_API_KEY` | Chiave API Resend (email transazionali) | Sì (per email reali) | Resend.com → `.env` / CI secrets |
-| `EMAIL_FROM` | Mittente email (deve essere verificato in Resend) | Sì | `.env` sul server |
-| `RESEND_INBOUND_SECRET` | Segreto webhook inbound Resend | No | Resend → `.env` |
-| `OWNER_REPORTS_EMAIL` | Email report proprietario | No | `.env` sul server |
-| `SUPPORT_EMAIL` | Email supporto | No | `.env` sul server |
-| `MP_ACCESS_TOKEN` | Token MercadoPago | No (solo pagamenti) | MercadoPago → `.env` / CI secrets |
-| `MP_PUBLIC_KEY` | Public key MercadoPago | No | MercadoPago → `.env` |
-| `MP_MODO` | `production` o `sandbox` | No | `.env` sul server |
-| `MP_WEBHOOK_SECRET` | Segreto webhook IPN MercadoPago | No | MercadoPago → `.env` |
-| `STRIPE_SECRET_KEY` | Chiave segreta Stripe | No (solo pagamenti) | Stripe Dashboard → `.env` / CI secrets |
-| `STRIPE_WEBHOOK_SECRET` | Segreto webhook Stripe | No | Stripe Dashboard → `.env` |
-| `PAYPAL_CLIENT_ID` | Client ID PayPal | No (solo pagamenti) | PayPal Developer → `.env` / CI secrets |
-| `PAYPAL_CLIENT_SECRET` | Secret PayPal | No | PayPal Developer → `.env` |
-| `PAYPAL_ENV` | `live` o `sandbox` | No | `.env` sul server |
+| `NODE_ENV` | Execution environment (`production`) | Yes | `.env` on the server / CI secrets |
+| `PORT` | Backend port (default `4000`) | No | `.env` on the server |
+| `DATABASE_URL` | Neon Postgres connection string (`sslmode=require`) | Yes | Neon Dashboard → `.env` on the server |
+| `PG_POOL_MAX` | Connection pool size (default `5`) | No | `.env` on the server |
+| `JWT_SECRET` | JWT token signing secret (≥32 chars, `openssl rand -hex 32`) | Yes | `.env` on the server (never default) |
+| `QR_SECRET` | QR check-in token signing key | Yes | `.env` on the server |
+| `FRONTEND_URL` | Frontend URL (email links) | Yes | `.env` on the server |
+| `PUBLIC_URL` | Public backend URL | Yes | `.env` on the server |
+| `BASE_URL` | Backend base URL | Yes | `.env` on the server |
+| `ALLOWED_ORIGINS` | Allowed CORS origins | Yes | `.env` on the server |
+| `LOG_LEVEL` | Log level (e.g. `info`) | No | `.env` on the server |
+| `RESEND_API_KEY` | Resend API key (transactional emails) | Yes (for real emails) | Resend.com → `.env` / CI secrets |
+| `EMAIL_FROM` | Email sender (must be verified in Resend) | Yes | `.env` on the server |
+| `RESEND_INBOUND_SECRET` | Resend inbound webhook secret | No | Resend → `.env` |
+| `OWNER_REPORTS_EMAIL` | Owner reports email | No | `.env` on the server |
+| `SUPPORT_EMAIL` | Support email | No | `.env` on the server |
+| `MP_ACCESS_TOKEN` | MercadoPago token | No (payments only) | MercadoPago → `.env` / CI secrets |
+| `MP_PUBLIC_KEY` | MercadoPago public key | No | MercadoPago → `.env` |
+| `MP_MODO` | `production` or `sandbox` | No | `.env` on the server |
+| `MP_WEBHOOK_SECRET` | MercadoPago IPN webhook secret | No | MercadoPago → `.env` |
+| `STRIPE_SECRET_KEY` | Stripe secret key | No (payments only) | Stripe Dashboard → `.env` / CI secrets |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook secret | No | Stripe Dashboard → `.env` |
+| `PAYPAL_CLIENT_ID` | PayPal Client ID | No (payments only) | PayPal Developer → `.env` / CI secrets |
+| `PAYPAL_CLIENT_SECRET` | PayPal Secret | No | PayPal Developer → `.env` |
+| `PAYPAL_ENV` | `live` or `sandbox` | No | `.env` on the server |
 | `GOOGLE_CLIENT_ID` / `SECRET` | Google OAuth | No | Google Cloud Console → `.env` |
 | `APPLE_*` | Apple Sign-In | No | Apple Developer → `.env` |
 | `VAPID_PUBLIC_KEY` / `PRIVATE_KEY` / `EMAIL` | Web Push | No | `npx web-push generate-vapid-keys` → `.env` |
-| `GROQ_API_KEY` | IA Groq (principale) | No | console.groq.com → `.env` |
-| `ANTHROPIC_API_KEY` | IA Claude | No | console.anthropic.com → `.env` |
-| `OPENAI_API_KEY` | IA OpenAI | No | platform.openai.com → `.env` |
-| `META_*` | WhatsApp Cloud API (Meta) | No | Meta for Developers → `.env` / pannello Configurazione app |
-| `TWILIO_*` | Twilio WhatsApp/SMS (legacy fallback) | No | Twilio → `.env` / pannello Configurazione app |
-| `COTIZACION_USD_ARS` | Override tasso USD/ARS | No | `.env` sul server |
-| `TRANSFERENCIA_*` | Dati bonifico manuale | No | `.env` sul server |
-| `LEGAL_HIDE_FINANZAS_ORACION` | Nasconde moduli Finanzi/Orazione (`true` in produzione) | No | `.env` sul server |
-| `CHURCH_LOCAL_EDITION` | `1` per edizione locale (non produzione SaaS) | No | solo locale |
-| `SENTRY_DSN` | DSN Sentry error tracking | No (consigliato) | Sentry.io → CI secrets / `.env` |
+| `GROQ_API_KEY` | Groq AI (primary) | No | console.groq.com → `.env` |
+| `ANTHROPIC_API_KEY` | Claude AI | No | console.anthropic.com → `.env` |
+| `OPENAI_API_KEY` | OpenAI AI | No | platform.openai.com → `.env` |
+| `META_*` | WhatsApp Cloud API (Meta) | No | Meta for Developers → `.env` / app Settings panel |
+| `TWILIO_*` | Twilio WhatsApp/SMS (legacy fallback) | No | Twilio → `.env` / app Settings panel |
+| `COTIZACION_USD_ARS` | USD/ARS rate override | No | `.env` on the server |
+| `TRANSFERENCIA_*` | Manual bank transfer details | No | `.env` on the server |
+| `LEGAL_HIDE_FINANZAS_ORACION` | Hides Finances/Prayer modules (`true` in production) | No | `.env` on the server |
+| `CHURCH_LOCAL_EDITION` | `1` for local edition (not SaaS production) | No | local only |
+| `SENTRY_DSN` | Sentry error tracking DSN | No (recommended) | Sentry.io → CI secrets / `.env` |
 
-**Nota:** Nessuna integrazione (Resend, WhatsApp, pagamenti, OAuth, IA) è obbligatoria per far arrancare il server. Il sistema rileva automaticamente quali sono configurate e abilita le funzioni corrispondenti; le mancanti mostrano un avviso nel pannello Configurazione.
+**Note:** No integration (Resend, WhatsApp, payments, OAuth, AI) is required to start the server. The system automatically detects which ones are configured and enables the corresponding features; missing ones show a warning in the Settings panel.
 
 ---
 
-## F. Contatti ed escalation
+## F. Contacts and escalation
 
-### F.1 — Chi contattare per cosa
+### F.1 — Who to contact for what
 
-| Area | Contatto / Responsabile | Canale |
+| Area | Contact / Owner | Channel |
 |------|------------------------|--------|
-| Backend (Node, API, server, PM2) | Valentín (sviluppatore) | chat interna / email |
-| Frontend (React, Vite, asset statici) | Valentín (sviluppatore) | chat interna / email |
+| Backend (Node, API, server, PM2) | Valentín (developer) | internal chat / email |
+| Frontend (React, Vite, static assets) | Valentín (developer) | internal chat / email |
 | Database (Neon, Postgres, backup, PITR) | Neon Support | [https://console.neon.tech](https://console.neon.tech) → ticket |
-| Email (Resend, consegna, mittente) | Resend Support | dashboard Resend → supporto |
-| Pagamenti (MercadoPago, Stripe, PayPal) | Supporto del provider | dashboard del provider (MercadoPago / Stripe / PayPal) |
-| OAuth (Google, Apple) | Google Cloud Console / Apple Developer | console del provider |
-| WhatsApp (Meta Cloud API, Twilio) | Meta for Developers / Twilio | console del provider |
-| Infrastruttura server (VPS, nginx, SSH, SSL) | Amministratore server | accesso SSH al VPS |
-| Domini e DNS (churchsystem.com.ar) | Registrar / Cloudflare | pannello DNS |
+| Email (Resend, delivery, sender) | Resend Support | Resend dashboard → support |
+| Payments (MercadoPago, Stripe, PayPal) | Provider support | provider dashboard (MercadoPago / Stripe / PayPal) |
+| OAuth (Google, Apple) | Google Cloud Console / Apple Developer | provider console |
+| WhatsApp (Meta Cloud API, Twilio) | Meta for Developers / Twilio | provider console |
+| Server infrastructure (VPS, nginx, SSH, SSL) | Server administrator | SSH access to the VPS |
+| Domains and DNS (churchsystem.com.ar) | Registrar / Cloudflare | DNS panel |
 
-### F.2 — Livelli di severità e tempi di risposta
+### F.2 — Severity levels and response times
 
-| Severità | Definizione | Esempio | Tempo risposta | Tempo risoluzione |
+| Severity | Definition | Example | Response time | Resolution time |
 |----------|-------------|---------|----------------|-------------------|
-| **Critica (P0)** | Servizio completamente down o DB inaccessibile | `/health` 503, 502 persistente, login bloccato per tutti | < 1 ora | < 4 ore (RTO) |
-| **Alta (P1)** | Funzione critica parzialmente down | Email non consegnate, pagamenti falliti, webhook non ricevuti | < 4 ore | < 24 ore |
-| **Media (P2)** | Funzione secondaria degradata | Un provider pagamenti mancante, WhatsApp non configurato | < 1 giorno | < 3 giorni |
-| **Bassa (P3)** | Cosmetico o basso impatto | Testi, layout, palette, documentazione | — | prossimo rilascio |
+| **Critical (P0)** | Service completely down or DB unreachable | `/health` 503, persistent 502, login blocked for everyone | < 1 hour | < 4 hours (RTO) |
+| **High (P1)** | Critical function partially down | Emails not delivered, failed payments, webhooks not received | < 4 hours | < 24 hours |
+| **Medium (P2)** | Secondary function degraded | A payment provider missing, WhatsApp not configured | < 1 day | < 3 days |
+| **Low (P3)** | Cosmetic or low impact | Texts, layout, palette, documentation | — | next release |
 
-### F.3 — Checklist rapida operatore
+### F.3 — Quick operator checklist
 
-Prima di dichiarare un incidente risolto:
+Before declaring an incident resolved:
 - [ ] `curl /health` → HTTP 200, `"status": "ok"`.
-- [ ] Login di un utente noto riesce.
-- [ ] Registrazione nuovo utente riesce (e email di verifica parte, se attiva).
-- [ ] `pm2 list` mostra `church-system` online.
-- [ ] Log errori (`pm2 logs --err`) non mostrano nuovi errori ricorrenti.
-- [ ] Se è stato fatto rollback o restore, comunicare al team e aggiornare la BITÁCORA.
+- [ ] Login with a known user succeeds.
+- [ ] New user registration succeeds (and the verification email goes out, if active).
+- [ ] `pm2 list` shows `church-system` online.
+- [ ] Error logs (`pm2 logs --err`) show no new recurring errors.
+- [ ] If a rollback or restore was done, notify the team and update the BITÁCORA.
 
 ---

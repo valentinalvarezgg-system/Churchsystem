@@ -12,7 +12,7 @@ export function canManageInventory(role: Role | string) {
 
 export type CommercialPlanKey = 'FREE' | 'STARTER' | 'PRO' | 'MAX' | 'CHURCH_100' | 'CHURCH_500' | 'CHURCH_1000'
 
-export const COMMERCIAL_PLAN_ORDER: CommercialPlanKey[] = ['FREE', 'STARTER', 'PRO', 'MAX', 'CHURCH_1000']
+export const COMMERCIAL_PLAN_ORDER: CommercialPlanKey[] = ['FREE', 'STARTER', 'PRO', 'MAX', 'CHURCH_100', 'CHURCH_500', 'CHURCH_1000']
 
 export interface CommercialPlanUI {
   group: 'leadership' | 'church'
@@ -31,15 +31,12 @@ export const COMMERCIAL_TO_ACCESS: Record<string, CommercialPlanKey | string> = 
   CHURCH_500: 'MAX',
   CHURCH_1000: 'MAX',
   LIDER: 'STARTER',
-  CULTO: 'STARTER',
+  CULTO: 'PRO',
   CONSOLIDACION: 'PRO',
-  ADMINISTRACION: 'PRO',
-  GENERAL: 'PRO',
-}
-
-export function resolveAccessTier(plan = 'STARTER'): CommercialPlanKey | string {
-  const key = String(plan || 'STARTER').trim().toUpperCase()
-  return COMMERCIAL_TO_ACCESS[key] || (COMMERCIAL_TO_ACCESS[key.replace('+', '')] || 'STARTER')
+  ADMINISTRACION: 'MAX',
+  GENERAL: 'MAX',
+  BASICO: 'STARTER',
+  ESTANDAR: 'PRO',
 }
 
 export function normalizeCommercialPlan(plan = ''): CommercialPlanKey | string {
@@ -48,11 +45,22 @@ export function normalizeCommercialPlan(plan = ''): CommercialPlanKey | string {
   const aliases: Record<string, CommercialPlanKey | string> = {
     BASICO: 'STARTER',
     ESTANDAR: 'PRO',
+    LIDER: 'STARTER',
+    CULTO: 'PRO',
+    CONSOLIDACION: 'PRO',
+    ADMINISTRACION: 'MAX',
+    GENERAL: 'MAX',
     CHURCH100: 'CHURCH_100',
     CHURCH500: 'CHURCH_500',
     CHURCH1000: 'CHURCH_1000',
   }
   return aliases[key] || (COMMERCIAL_PLAN_ORDER.includes(key.replace('+', '') as CommercialPlanKey) ? key.replace('+', '') : '')
+}
+
+export function resolveAccessTier(plan = 'STARTER'): CommercialPlanKey | string {
+  const normalized = normalizeCommercialPlan(plan)
+  const key = normalized || String(plan || 'STARTER').trim().toUpperCase()
+  return COMMERCIAL_TO_ACCESS[key] || 'STARTER'
 }
 
 export interface CommercialPlanEntry extends CommercialPlanUI {

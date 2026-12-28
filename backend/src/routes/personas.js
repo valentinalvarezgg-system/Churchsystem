@@ -3,6 +3,7 @@ import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { ensureCoreTenantDataSynced } from '../lib/core-sync.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
+import { countPersonas, getPersonaLimit, personaLimitError } from '../lib/quotas.js'
 
 const router = Router()
 const FULL = ['PASTOR_GENERAL', 'CONSOLIDACION']
@@ -117,6 +118,11 @@ router.post('/', requireAuth, async (req, res) => {
     fechaNacimiento = null, estadoEspiritual = 'NUEVO_CREYENTE', ocupacion = '',
   } = req.body || {}
   if (!nombre?.trim()) return res.status(400).json({ error: 'Nombre requerido' })
+
+  const quota = await getPersonaLimit(req.user.iglesiaId, req.user.plan)
+  if (await countPersonas(req.user.iglesiaId) >= quota.limit) {
+    return res.status(403).json(personaLimitError(quota))
+  }
 
   const created = await pgOne(
     `INSERT INTO "Persona"

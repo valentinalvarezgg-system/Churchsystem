@@ -262,14 +262,10 @@ export function getPlanPrice(planKey, currency = 'USD') {
 }
 
 // Asientos (usuarios) por plan. null = ilimitado (segmento congregacional).
-// El trial efectivo PRO nunca baja del piso de su tier efectivo.
-export function getSeatsLimit(planKey, effectiveTier) {
+export function getSeatsLimit(planKey) {
   const plan = getCommercialPlan(planKey)
   if (plan?.key?.startsWith('CHURCH_')) return null
-  const byTier = { STARTER: 3, PRO: 10, MAX: 25 }
-  const own = plan?.seatsLimit ?? byTier[resolveAccessTier(planKey)] ?? 3
-  const floor = byTier[String(effectiveTier || '').toUpperCase()] || 0
-  return Math.max(own, floor)
+  return plan?.seatsLimit ?? 3
 }
 
 export function getPlanCatalog({ country = 'AR', language } = {}) {

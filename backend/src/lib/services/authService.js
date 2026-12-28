@@ -437,8 +437,8 @@ async function crearCuenta(params) {
 
   // Asientos: al sumarse a una iglesia existente por token, vale el límite del plan efectivo.
   if (!iglesiaCreada) {
-    const { plan: tierEfectivo } = await effectivePlanDetail(iglesiaId, selectedPlanKey)
-    const seatsLimit = getSeatsLimit(selectedPlanKey, tierEfectivo)
+    const { commercialPlan } = await effectivePlanDetail(iglesiaId, selectedPlanKey)
+    const seatsLimit = getSeatsLimit(commercialPlan)
     if (seatsLimit !== null) {
       const cuenta = await pgOne('SELECT COUNT(*)::int AS n FROM "User" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL', [iglesiaId])
       if ((cuenta?.n || 0) >= seatsLimit) {

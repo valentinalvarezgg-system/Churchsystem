@@ -1,247 +1,247 @@
-# Integraciones de terceros — Church System
+# Third-party integrations — Church System
 
-Listado completo de plataformas externas que usa la app, sus variables de entorno y dónde están implementadas.
-Todas las variables van en `backend/.env` (ver `backend/.env.example`).
-
----
-
-## 1. Resend — Email transaccional
-
-**Para qué sirve:** Envío de emails automáticos (verificación de cuenta, bienvenida al registrarse, alertas del sistema, notificaciones de token de iglesia).
-
-| Variable | Descripción |
-|----------|-------------|
-| `RESEND_API_KEY` | API key obtenida en resend.com |
-| `EMAIL_FROM` | Dirección remitente (ej. `Church System <no-reply@churchsystem.com.ar>`) |
-| `RESEND_INBOUND_SECRET` | Secreto compartido para el webhook inbound de Resend |
-| `ADMIN_CONTACT_EMAIL` | Fallback seguro para aliases de contacto (default: `admin@churchsystem.com.ar`) |
-| `CONTACT_EMAIL` | Inbox real para `contacto@churchsystem.com.ar` |
-| `SALES_EMAIL` | Inbox real para `ventas@churchsystem.com.ar` |
-| `SUPPORT_EMAIL` | Inbox real para `soporte@churchsystem.com.ar` |
-| `LEGAL_EMAIL` | Inbox real para `legal@churchsystem.com.ar` |
-| `SECURITY_EMAIL` | Inbox real para `seguridad@churchsystem.com.ar` |
-| `OWNER_REPORTS_EMAIL` | Inbox dueña/operativa; sigue siendo válido como fallback secundario |
-
-**Archivos que lo usan:**
-- `backend/src/lib/email.js` — inicialización lazy, funciones `sendSystemEmail()` y `sendNotificationEmail()`
-- `backend/src/lib/contact-mail.js` — resolución centralizada de aliases, fallback a admin y smoke tests outbound/inbound
-- `backend/src/routes/auth.js` — email de bienvenida al registrarse
-- `backend/src/routes/verificacion.js` — código de verificación de 6 dígitos
-- `backend/src/routes/iglesia.js` — aviso al regenerar token
-- `backend/src/routes/bug-report.js` — reenvío de bug reports
-- `backend/src/routes/config.js` — diagnóstico del estado del servicio + smoke test de contacto
-- `backend/src/routes/godmode.js` — estado global de aliases + smoke test operativo
-- `backend/src/routes/resend-inbound.js` — webhook inbound de Resend con ruteo centralizado
-- `backend/scripts/smoke-contact-mail.sh` — smoke flow CLI para outbound + inbound
-
-**Notas:** Si `RESEND_API_KEY` no está definida, el servidor arranca igual y los emails se saltean sin crash. Si los aliases de Google Workspace todavía no existen, el sistema enruta `ventas/soporte/legal/seguridad/contacto` hacia `admin@churchsystem.com.ar` sin romper el flujo.
+Complete list of external platforms the app uses, their environment variables, and where they are implemented.
+All variables go in `backend/.env` (see `backend/.env.example`).
 
 ---
 
-## 2. Meta Cloud API — WhatsApp oficial
+## 1. Resend — Transactional email
 
-**Para qué sirve:** Canal oficial de WhatsApp para OTP, templates aprobados, recordatorios, seguimiento pastoral, estados y webhooks. Base SaaS multi-iglesia y multi-número.
+**What it's for:** Sending automated emails (account verification, welcome upon signup, system alerts, church token notifications).
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `META_APP_ID` | App ID de Meta for Developers |
+| `RESEND_API_KEY` | API key obtained from resend.com |
+| `EMAIL_FROM` | Sender address (e.g. `Church System <no-reply@churchsystem.com.ar>`) |
+| `RESEND_INBOUND_SECRET` | Shared secret for the Resend inbound webhook |
+| `ADMIN_CONTACT_EMAIL` | Safe fallback for contact aliases (default: `admin@churchsystem.com.ar`) |
+| `CONTACT_EMAIL` | Real inbox for `contacto@churchsystem.com.ar` |
+| `SALES_EMAIL` | Real inbox for `ventas@churchsystem.com.ar` |
+| `SUPPORT_EMAIL` | Real inbox for `soporte@churchsystem.com.ar` |
+| `LEGAL_EMAIL` | Real inbox for `legal@churchsystem.com.ar` |
+| `SECURITY_EMAIL` | Real inbox for `seguridad@churchsystem.com.ar` |
+| `OWNER_REPORTS_EMAIL` | Owner/operations inbox; still valid as a secondary fallback |
+
+**Files that use it:**
+- `backend/src/lib/email.js` — lazy initialization, functions `sendSystemEmail()` and `sendNotificationEmail()`
+- `backend/src/lib/contact-mail.js` — centralized alias resolution, fallback to admin, and outbound/inbound smoke tests
+- `backend/src/routes/auth.js` — welcome email upon signup
+- `backend/src/routes/verificacion.js` — 6-digit verification code
+- `backend/src/routes/iglesia.js` — notice when regenerating the token
+- `backend/src/routes/bug-report.js` — forwarding of bug reports
+- `backend/src/routes/config.js` — service status diagnostics + contact smoke test
+- `backend/src/routes/godmode.js` — global alias status + operational smoke test
+- `backend/src/routes/resend-inbound.js` — Resend inbound webhook with centralized routing
+- `backend/scripts/smoke-contact-mail.sh` — CLI smoke flow for outbound + inbound
+
+**Notes:** If `RESEND_API_KEY` is not defined, the server still starts and emails are skipped without crashing. If the Google Workspace aliases don't exist yet, the system routes `ventas/soporte/legal/seguridad/contacto` to `admin@churchsystem.com.ar` without breaking the flow.
+
+---
+
+## 2. Meta Cloud API — Official WhatsApp
+
+**What it's for:** Official WhatsApp channel for OTP, approved templates, reminders, pastoral follow-up, statuses, and webhooks. Multi-church and multi-number SaaS base.
+
+| Variable | Description |
+|----------|-------------|
+| `META_APP_ID` | App ID from Meta for Developers |
 | `META_APP_SECRET` | App Secret |
-| `META_VERIFY_TOKEN` | Token para verificar el webhook |
-| `META_ACCESS_TOKEN` | Access token de Graph API |
-| `META_PHONE_NUMBER_ID` | Phone Number ID del sender |
+| `META_VERIFY_TOKEN` | Token to verify the webhook |
+| `META_ACCESS_TOKEN` | Graph API access token |
+| `META_PHONE_NUMBER_ID` | Sender Phone Number ID |
 | `META_WABA_ID` | WhatsApp Business Account ID |
-| `META_DISPLAY_PHONE_NUMBER` | Número visible (opcional) |
-| `META_VERIFIED_NAME` | Nombre verificado (opcional) |
+| `META_DISPLAY_PHONE_NUMBER` | Visible number (optional) |
+| `META_VERIFIED_NAME` | Verified name (optional) |
 
-**Archivos que lo usan:**
-- `backend/src/services/whatsapp.js` — servicio oficial Graph API, schema, logs, templates y conversaciones
-- `backend/src/routes/whatsapp.js` — webhook público, diagnóstico, conexión y envío de templates
-- `backend/src/routes/mensajes.js` — envío directo usando Meta Cloud API con fallback legacy
-- `backend/src/routes/config.js` — diagnóstico y guardado de credenciales por iglesia
-- `backend/src/server.js` — registro del webhook `/whatsapp/webhook`
-- `frontend/src/pages/Configuracion.jsx` — carga del `Phone Number ID`, `WABA ID`, token y estado
+**Files that use it:**
+- `backend/src/services/whatsapp.js` — official Graph API service, schema, logs, templates, and conversations
+- `backend/src/routes/whatsapp.js` — public webhook, diagnostics, connection, and template sending
+- `backend/src/routes/mensajes.js` — direct sending using Meta Cloud API with legacy fallback
+- `backend/src/routes/config.js` — diagnostics and per-church credential storage
+- `backend/src/server.js` — registration of the `/whatsapp/webhook` webhook
+- `frontend/src/pages/Configuracion.jsx` — loading of the `Phone Number ID`, `WABA ID`, token, and status
 
-**Notas:** esta es la integración objetivo para producción. Permite una conexión por iglesia hoy y deja lista la base para múltiples números por tenant.
-
----
-
-## 3. Twilio — WhatsApp y SMS (legacy / fallback)
-
-**Para qué sirve:** Compatibilidad temporal mientras se migra hacia Meta Cloud API oficial.
-
-| Variable | Descripción |
-|----------|-------------|
-| `TWILIO_ACCOUNT_SID` | SID de la cuenta Twilio |
-| `TWILIO_AUTH_TOKEN` | Token de autenticación |
-| `TWILIO_WHATSAPP_FROM` | Número remitente (ej. `whatsapp:+14155238886`) |
-
-**Archivos que lo usan:**
-- `backend/src/routes/mensajes.js` — lógica de envío de WhatsApp
-- `backend/src/routes/config.js` — diagnóstico del estado del servicio
-- `backend/src/server.js` — log de startup (`⚠️ Configurar en /configuracion`)
-- `frontend/src/pages/Configuracion.jsx` — UI para cargar las credenciales desde el panel
-
-**Notas:** Las credenciales se pueden cargar desde la base de datos vía el panel de Configuración (sin reiniciar el servidor).
+**Notes:** this is the target integration for production. It allows one connection per church today and lays the groundwork for multiple numbers per tenant.
 
 ---
 
-## 4. MercadoPago — Pagos de suscripción
+## 3. Twilio — WhatsApp and SMS (legacy / fallback)
 
-**Para qué sirve:** Procesamiento de pagos de planes mensuales (sólo para países LATAM: AR, BR, CL, CO, MX, PE, UY). Los pagos en USD no pasan por MercadoPago.
+**What it's for:** Temporary compatibility while migrating to the official Meta Cloud API.
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `MP_ACCESS_TOKEN` | Access token de la app MP (modo producción o sandbox) |
-| `MP_PUBLIC_KEY` | Public key (referencia para el frontend si se integra Checkout Pro) |
-| `MP_MODO` | `production` o `sandbox` |
-| `MP_WEBHOOK_SECRET` | Secreto para validar notificaciones IPN |
+| `TWILIO_ACCOUNT_SID` | Twilio account SID |
+| `TWILIO_AUTH_TOKEN` | Authentication token |
+| `TWILIO_WHATSAPP_FROM` | Sender number (e.g. `whatsapp:+14155238886`) |
 
-**Archivos que lo usan:**
-- `backend/src/routes/mercadopago.js` — creación de preferencias, webhook IPN, consulta de estado
-- `backend/src/lib/billing.js` — campo `mercadoPago: true/false` por país
-- `frontend/src/pages/Registro.jsx` — muestra info de pago MercadoPago según el país seleccionado
+**Files that use it:**
+- `backend/src/routes/mensajes.js` — WhatsApp sending logic
+- `backend/src/routes/config.js` — service status diagnostics
+- `backend/src/server.js` — startup log (`⚠️ Configurar en /configuracion`)
+- `frontend/src/pages/Configuracion.jsx` — UI to load credentials from the panel
+
+**Notes:** Credentials can be loaded from the database via the Settings panel (without restarting the server).
 
 ---
 
-## 5. Google OAuth — Sign-in con Google
+## 4. MercadoPago — Subscription payments
 
-**Para qué sirve:** Permite registrarse e iniciar sesión con cuenta de Google (sin necesidad de contraseña).
+**What it's for:** Processing monthly plan payments (only for LATAM countries: AR, BR, CL, CO, MX, PE, UY). USD payments do not go through MercadoPago.
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `GOOGLE_CLIENT_ID` | Client ID de la app en Google Cloud Console |
+| `MP_ACCESS_TOKEN` | MP app access token (production or sandbox mode) |
+| `MP_PUBLIC_KEY` | Public key (reference for the frontend if Checkout Pro is integrated) |
+| `MP_MODO` | `production` or `sandbox` |
+| `MP_WEBHOOK_SECRET` | Secret to validate IPN notifications |
+
+**Files that use it:**
+- `backend/src/routes/mercadopago.js` — preference creation, IPN webhook, status query
+- `backend/src/lib/billing.js` — `mercadoPago: true/false` field per country
+- `frontend/src/pages/Registro.jsx` — shows MercadoPago payment info based on the selected country
+
+---
+
+## 5. Google OAuth — Sign in with Google
+
+**What it's for:** Allows signing up and signing in with a Google account (no password needed).
+
+| Variable | Description |
+|----------|-------------|
+| `GOOGLE_CLIENT_ID` | App Client ID in Google Cloud Console |
 | `GOOGLE_CLIENT_SECRET` | Client Secret |
 
-**URLs a configurar en Google Cloud Console:**
-- Redirect URI autorizada: `https://churchsystem.com.ar/oauth/google/callback`
+**URLs to configure in Google Cloud Console:**
+- Authorized Redirect URI: `https://churchsystem.com.ar/oauth/google/callback`
 
-**Archivos que lo usan:**
-- `backend/src/routes/oauth.js` — flujo completo: redirect → token exchange → userinfo → JWT
-- `backend/src/routes/config.js` — diagnóstico
-- `frontend/src/pages/Login.jsx` — botón "Google"
-- `frontend/src/pages/Registro.jsx` — botón "Continuar con Google"
+**Files that use it:**
+- `backend/src/routes/oauth.js` — full flow: redirect → token exchange → userinfo → JWT
+- `backend/src/routes/config.js` — diagnostics
+- `frontend/src/pages/Login.jsx` — "Google" button
+- `frontend/src/pages/Registro.jsx` — "Continue with Google" button
 
 ---
 
-## 6. Apple Sign-In — Sign-in con Apple
+## 6. Apple Sign-In — Sign in with Apple
 
-**Para qué sirve:** Permite registrarse e iniciar sesión con Apple ID (requerido por App Store si se ofrece otro OAuth).
+**What it's for:** Allows signing up and signing in with an Apple ID (required by the App Store if another OAuth is offered).
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `APPLE_CLIENT_ID` | Services ID de la app (ej. `com.churchsystem.web`) |
-| `APPLE_TEAM_ID` | Team ID del Developer Account de Apple |
-| `APPLE_KEY_ID` | Key ID de la Sign-in key generada en el portal |
-| `APPLE_PRIVATE_KEY` | Clave privada ES256 en formato PEM (con saltos de línea como `\n`) |
+| `APPLE_CLIENT_ID` | App Services ID (e.g. `com.churchsystem.web`) |
+| `APPLE_TEAM_ID` | Team ID from the Apple Developer Account |
+| `APPLE_KEY_ID` | Key ID of the Sign-in key generated in the portal |
+| `APPLE_PRIVATE_KEY` | ES256 private key in PEM format (with line breaks as `\n`) |
 | `APPLE_REDIRECT_URI` | `https://churchsystem.com.ar/oauth/apple/callback` |
 
-**Archivos que lo usan:**
-- `backend/src/routes/oauth.js` — flujo JWT client_secret + token exchange
-- `backend/src/routes/config.js` — diagnóstico
-- `frontend/src/pages/Login.jsx` — botón "Apple"
-- `frontend/src/pages/Registro.jsx` — botón "Continuar con Apple"
+**Files that use it:**
+- `backend/src/routes/oauth.js` — JWT client_secret + token exchange flow
+- `backend/src/routes/config.js` — diagnostics
+- `frontend/src/pages/Login.jsx` — "Apple" button
+- `frontend/src/pages/Registro.jsx` — "Continue with Apple" button
 
 ---
 
-## 7. Web Push / VAPID — Notificaciones push
+## 7. Web Push / VAPID — Push notifications
 
-**Para qué sirve:** Envío de notificaciones push al navegador de los pastores/líderes (alertas de cumpleaños, seguimientos vencidos, visitantes sin consolidar). Se envían diariamente a las 8:30 AM.
+**What it's for:** Sending push notifications to the browser of pastors/leaders (birthday alerts, overdue follow-ups, unconsolidated visitors). They are sent daily at 8:30 AM.
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `VAPID_PUBLIC_KEY` | Clave pública VAPID (se comparte con el frontend) |
-| `VAPID_PRIVATE_KEY` | Clave privada VAPID (sólo backend) |
-| `VAPID_EMAIL` | Email de contacto requerido por la spec (ej. `mailto:admin@churchsystem.com.ar`) |
+| `VAPID_PUBLIC_KEY` | VAPID public key (shared with the frontend) |
+| `VAPID_PRIVATE_KEY` | VAPID private key (backend only) |
+| `VAPID_EMAIL` | Contact email required by the spec (e.g. `mailto:admin@churchsystem.com.ar`) |
 
-**Generar claves VAPID:**
+**Generate VAPID keys:**
 ```bash
 npx web-push generate-vapid-keys
 ```
 
-**Archivos que lo usan:**
-- `backend/src/routes/notificaciones.js` — suscripción, prueba, `enviarAlertas()` diaria
-- `backend/src/server.js` — scheduler de alertas (8:30 AM con setTimeout)
-- `frontend/src/hooks/useNotificaciones.js` — solicitud de permiso y suscripción del navegador
+**Files that use it:**
+- `backend/src/routes/notificaciones.js` — subscription, test, daily `enviarAlertas()`
+- `backend/src/server.js` — alerts scheduler (8:30 AM with setTimeout)
+- `frontend/src/hooks/useNotificaciones.js` — permission request and browser subscription
 
 ---
 
-## 8. Groq — IA (proveedor principal)
+## 8. Groq — AI (primary provider)
 
-**Para qué sirve:** Asistente pastoral con IA: análisis de miembros, sugerencias pastorales, respuestas a consultas. Es el proveedor por defecto (gratuito y rápido).
+**What it's for:** AI pastoral assistant: member analysis, pastoral suggestions, answers to queries. It is the default provider (free and fast).
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `GROQ_API_KEY` | API key de console.groq.com |
+| `GROQ_API_KEY` | API key from console.groq.com |
 
-**Modelo por defecto:** `llama-3.3-70b-versatile`
+**Default model:** `llama-3.3-70b-versatile`
 
-**Archivos que lo usan:**
-- `backend/src/routes/ia.js` — router multi-proveedor, usa Groq como fallback si no hay Anthropic/OpenAI
-- `backend/src/routes/config.js` — diagnóstico
-- `backend/src/server.js` — log de startup
-- `frontend/src/pages/Configuracion.jsx` — UI para cargar la key
+**Files that use it:**
+- `backend/src/routes/ia.js` — multi-provider router, uses Groq as fallback if Anthropic/OpenAI are not configured
+- `backend/src/routes/config.js` — diagnostics
+- `backend/src/server.js` — startup log
+- `frontend/src/pages/Configuracion.jsx` — UI to load the key
 
 ---
 
-## 9. Anthropic — IA (Claude)
+## 9. Anthropic — AI (Claude)
 
-**Para qué sirve:** Alternativa premium al asistente pastoral. Usa Claude Haiku por defecto.
+**What it's for:** Premium alternative to the pastoral assistant. Uses Claude Haiku by default.
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `ANTHROPIC_API_KEY` | API key de console.anthropic.com |
+| `ANTHROPIC_API_KEY` | API key from console.anthropic.com |
 
-**Modelo por defecto:** `claude-haiku-4-5-20251001`
+**Default model:** `claude-haiku-4-5-20251001`
 
-**Archivos que lo usan:**
-- `backend/src/routes/ia.js` — proveedor principal si está configurado
-- `backend/src/routes/config.js` — diagnóstico
-- `frontend/src/pages/Configuracion.jsx` — UI para cargar la key
+**Files that use it:**
+- `backend/src/routes/ia.js` — primary provider if configured
+- `backend/src/routes/config.js` — diagnostics
+- `frontend/src/pages/Configuracion.jsx` — UI to load the key
 
 ---
 
-## 10. OpenAI — IA (ChatGPT)
+## 10. OpenAI — AI (ChatGPT)
 
-**Para qué sirve:** Segunda alternativa al asistente pastoral.
+**What it's for:** Second alternative to the pastoral assistant.
 
-| Variable | Descripción |
+| Variable | Description |
 |----------|-------------|
-| `OPENAI_API_KEY` | API key de platform.openai.com |
+| `OPENAI_API_KEY` | API key from platform.openai.com |
 
-**Modelo por defecto:** `gpt-4o-mini`
+**Default model:** `gpt-4o-mini`
 
-**Archivos que lo usan:**
-- `backend/src/routes/ia.js` — proveedor secundario
-- `backend/src/routes/config.js` — diagnóstico
-- `frontend/src/pages/Configuracion.jsx` — UI para cargar la key
+**Files that use it:**
+- `backend/src/routes/ia.js` — secondary provider
+- `backend/src/routes/config.js` — diagnostics
+- `frontend/src/pages/Configuracion.jsx` — UI to load the key
 
 ---
 
-## Resumen rápido
+## Quick summary
 
-| Servicio | Tipo | Variables clave | Obligatorio |
+| Service | Type | Key variables | Required |
 |----------|------|-----------------|-------------|
-| Resend | Email | `RESEND_API_KEY` | No (app funciona sin él) |
-| Meta Cloud API | WhatsApp oficial | `META_ACCESS_TOKEN`, `META_PHONE_NUMBER_ID`, `META_WABA_ID` | No |
+| Resend | Email | `RESEND_API_KEY` | No (app works without it) |
+| Meta Cloud API | Official WhatsApp | `META_ACCESS_TOKEN`, `META_PHONE_NUMBER_ID`, `META_WABA_ID` | No |
 | Twilio | WhatsApp legacy/fallback | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | No |
-| MercadoPago | Pagos LATAM | `MP_ACCESS_TOKEN` | No (solo para cobros) |
-| Google OAuth | Login social | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No |
-| Apple Sign-In | Login social | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | No |
-| Web Push VAPID | Notificaciones | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | No |
-| Groq | IA (principal) | `GROQ_API_KEY` | No |
-| Anthropic | IA (Claude) | `ANTHROPIC_API_KEY` | No |
-| OpenAI | IA (GPT) | `OPENAI_API_KEY` | No |
+| MercadoPago | LATAM payments | `MP_ACCESS_TOKEN` | No (only for charges) |
+| Google OAuth | Social login | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No |
+| Apple Sign-In | Social login | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | No |
+| Web Push VAPID | Notifications | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | No |
+| Groq | AI (primary) | `GROQ_API_KEY` | No |
+| Anthropic | AI (Claude) | `ANTHROPIC_API_KEY` | No |
+| OpenAI | AI (GPT) | `OPENAI_API_KEY` | No |
 
-**Ninguna integración es obligatoria para arrancar el servidor.** El sistema detecta automáticamente cuáles están configuradas y habilita las funciones correspondientes. Las que faltan simplemente muestran una advertencia en el panel de Configuración.
+**No integration is required to start the server.** The system automatically detects which ones are configured and enables the corresponding features. Missing ones simply show a warning in the Settings panel.
 
 ---
 
-## Dónde configurarlas
+## Where to configure them
 
-**Opción A — Archivo `.env`:**
+**Option A — `.env` file:**
 ```
 backend/.env   ←  copiar de backend/.env.example y completar
 ```
 
-**Opción B — Panel de administración:**
-Ir a `/configuracion` en la app → sección "Integraciones". Los cambios se aplican en caliente sin reiniciar el servidor.
+**Option B — Admin panel:**
+Go to `/configuracion` in the app → "Integrations" section. Changes are applied hot without restarting the server.

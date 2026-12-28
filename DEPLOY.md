@@ -1,51 +1,51 @@
-# Deploy — Render y Fly.io (ambas opciones preparadas)
+# Deploy — Render and Fly.io (both options prepared)
 
-El repo puede deployarse en **Render** (hoy: servicio `church-system-s7hp`,
-plan free, ver `render.yaml`) o en **Fly.io** (`Dockerfile` + `fly.toml`,
-preparado y **todavía no deployado**). Las dos configs conviven sin pisarse:
-solo una debe recibir tráfico/DNS a la vez. Ojo: los cron jobs internos del
-backend corren en cada instancia — si ambas están activas contra la misma
-base, duplicarían tareas (expiración de trials, emails programados, etc.).
-Flujo sano: probar la nueva en su subdominio (`*.fly.dev` / `*.onrender.com`),
-y al cortar, apagar o dejar en cero la anterior.
+The repo can be deployed on **Render** (currently: service `church-system-s7hp`,
+free plan, see `render.yaml`) or on **Fly.io** (`Dockerfile` + `fly.toml`,
+prepared and **not deployed yet**). The two configs coexist without stepping on
+each other: only one should receive traffic/DNS at a time. Note: the backend's
+internal cron jobs run on every instance — if both are active against the same
+database, they would duplicate tasks (trial expiration, scheduled emails, etc.).
+Healthy flow: test the new one on its subdomain (`*.fly.dev` / `*.onrender.com`),
+and when you cut over, shut down or scale the previous one to zero.
 
-## Render (actual)
+## Render (current)
 
-- Blueprint `render.yaml`, plan free, región ohio, health check `/health`.
-- Hostname real del servicio: `church-system-s7hp.onrender.com` (el viejo
-  `church-system.onrender.com` era incorrecto; ya corregido en config/scripts).
-- Limitaciones del free: spin-down a los 15 min sin tráfico (~1 min de
-  arranque), filesystem efímero (los uploads se pierden en redeploy/reinicio),
-  750 h/mes por workspace. Documentación oficial: no recomendado para
-  producción; sirve como origen alternativo mientras la web pública depende
-  del túnel local de Cloudflare.
+- `render.yaml` Blueprint, free plan, ohio region, health check `/health`.
+- Real service hostname: `church-system-s7hp.onrender.com` (the old
+  `church-system.onrender.com` was incorrect; already fixed in config/scripts).
+- Free plan limitations: spin-down after 15 min without traffic (~1 min to
+  start up), ephemeral filesystem (uploads are lost on redeploy/restart),
+  750 h/month per workspace. Official documentation: not recommended for
+  production; it serves as an alternative origin while the public website depends
+  on the local Cloudflare tunnel.
 
-## Fly.io (preparado, no deployado) — sin Docker local
+## Fly.io (prepared, not deployed) — no local Docker
 
-El build se hace en los builders remotos de Fly (`fly deploy --remote-only`)
-o en GitHub Actions: **no hace falta instalar Docker en tu Mac**.
+The build happens on Fly's remote builders (`fly deploy --remote-only`)
+or in GitHub Actions: **you don't need to install Docker on your Mac**.
 
-Pasos para activarlo (una sola vez):
+Steps to activate it (one time only):
 
-1. Crear cuenta en <https://fly.io/> y sumar tarjeta (plan Free: $5/mes de
-   uso incluidos; la máquina `shared-cpu-2x` 512MB en `iad` cuesta ~$4,39/mes).
-2. Crear la app (si `church-system-arg` está ocupado, elegir otro nombre y
-   actualizar `app =` en `fly.toml` y `ALLOWED_ORIGINS`):
+1. Create an account at <https://fly.io/> and add a card (Free plan: $5/month of
+   usage included; the `shared-cpu-2x` 512MB machine in `iad` costs ~$4.39/month).
+2. Create the app (if `church-system-arg` is taken, choose another name and
+   update `app =` in `fly.toml` and `ALLOWED_ORIGINS`):
    `fly apps create church-system-arg`
-3. Crear el volumen de uploads: `fly volumes create church_uploads --region iad --size 1`
-4. Cargar secretos (los mismos `sync:false` de `render.yaml`):
+3. Create the uploads volume: `fly volumes create church_uploads --region iad --size 1`
+4. Load secrets (the same `sync:false` ones from `render.yaml`):
    `fly secrets set DATABASE_URL=… JWT_SECRET=… QR_SECRET=… RESEND_API_KEY=…`
-   (Postgres sigue en Neon; no hace falta Fly Postgres).
-5. Deploy: botón manual en GitHub Actions (*Deploy Fly.io (manual)*, requiere
-   el secreto `FLY_API_TOKEN`) o `fly deploy --remote-only` desde una máquina
-   con `flyctl`.
-6. Probar `https://church-system-arg.fly.dev/health` → `{"status":"ok"}`.
-7. Corte de dominio: `fly certs add churchsystem.com.ar` y editar DNS recién
-   al final (CNAME según indique Fly; primero DNS-only, después proxy si se
-   quiere). Verificar con `pnpm verify:prod` / smoke de módulos antes de dar
-   por cerrado el cambio de origen.
+   (Postgres stays on Neon; no Fly Postgres needed).
+5. Deploy: manual button in GitHub Actions (*Deploy Fly.io (manual)*, requires
+   the `FLY_API_TOKEN` secret) or `fly deploy --remote-only` from a machine
+   with `flyctl`.
+6. Test `https://church-system-arg.fly.dev/health` → `{"status":"ok"}`.
+7. Domain cutover: `fly certs add churchsystem.com.ar` and edit DNS only
+   at the end (CNAME as Fly indicates; first DNS-only, then proxy if you
+   want). Verify with `pnpm verify:prod` / module smoke tests before considering
+   the origin switch done.
 
-Notas de costo/límites: si el uso supera los $5 incluidos, Fly pasa a
-*Pay As You Go* y factura el excedente — poner alertas de gasto. Región
-`gru` (São Paulo) = ~$7,09/mes para la misma máquina: más cerca, pero fuera
-del crédito free.
+Cost/limit notes: if usage exceeds the included $5, Fly switches to
+*Pay As You Go* and bills the overage — set up spending alerts. Region
+`gru` (São Paulo) = ~$7.09/month for the same machine: closer, but outside
+the free credit.

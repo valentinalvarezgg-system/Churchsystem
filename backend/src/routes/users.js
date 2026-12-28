@@ -43,8 +43,8 @@ router.post('/', requireAuth, ADMIN, async (req, res) => {
   )
   if (exists) return res.status(409).json({ error: 'Email ya registrado' })
 
-  const { plan: tierEfectivo } = await effectivePlanDetail(req.user.iglesiaId, req.user.plan)
-  const seatsLimit = getSeatsLimit(req.user.plan, tierEfectivo)
+  const { commercialPlan } = await effectivePlanDetail(req.user.iglesiaId, req.user.plan)
+  const seatsLimit = getSeatsLimit(commercialPlan)
   if (seatsLimit !== null) {
     const cuenta = await pgOne('SELECT COUNT(*)::int AS n FROM "User" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL', [req.user.iglesiaId])
     if ((cuenta?.n || 0) >= seatsLimit) {

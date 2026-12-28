@@ -1,34 +1,34 @@
 # BRANDING RULES — Church System
 
-> **Versión vigente:** última de Tahoe — *Rediseño visual global Tahoe (2026-12-12)*,
-> con el piloto de Login/Registro como referencia visual.
-> **Fuente de verdad:** `BITACORA.md` (secciones «Piloto visual macOS Tahoe en Login y Registro»
-> y «Rediseño visual global Tahoe») + tokens en `frontend/src/index.css` y
+> **Current version:** latest Tahoe — *Tahoe global visual redesign (2026-12-12)*,
+> with the Login/Registration pilot as the visual reference.
+> **Source of truth:** `BITACORA.md` (sections "macOS Tahoe visual pilot on Login and Registration"
+> and "Tahoe global visual redesign") + tokens in `frontend/src/index.css` and
 > `frontend/src/theme.css`.
-> **Regla de oro:** un solo sistema visual compartido. Ninguna página define su propia
-> paleta, radios u sombras: todo sale de las variables CSS de `index.css`/`theme.css`.
+> **Golden rule:** one single shared visual system. No page defines its own
+> palette, radii, or shadows: everything comes from the CSS variables in `index.css`/`theme.css`.
 
 ---
 
-## 1. Principio general (Tahoe global)
+## 1. General principle (global Tahoe)
 
-- El diseño Tahoe se aplica de forma **consistente en todo el frontend** sin modificar
-  la lógica ni las rutas (`BITACORA.md`, «Rediseño visual global Tahoe»).
-- Los tokens compartidos (radio, sombras, superficie, transiciones) se propagan a
-  **todas las páginas**: sidebar, card, botón y modal.
-- Los estilos viven en dos archivos (`AGENTS.md`):
-  - `frontend/src/index.css` — base, colores, tokens Tahoe.
-  - `frontend/src/theme.css` — spacing, escala de texto y utilidades móvil.
-- **Prohibido** hardcodear colores/radios/sombras en componentes o páginas nuevas:
-  usar siempre `var(--…)`. Si falta un token, se agrega primero a `index.css`.
-- Un cambio visual **no** toca rutas, autenticación, OAuth ni backend.
+- The Tahoe design is applied **consistently across the entire frontend** without modifying
+  logic or routes (`BITACORA.md`, "Tahoe global visual redesign").
+- Shared tokens (radius, shadows, surface, transitions) propagate to
+  **all pages**: sidebar, card, button, and modal.
+- Styles live in two files (`AGENTS.md`):
+  - `frontend/src/index.css` — base, colors, Tahoe tokens.
+  - `frontend/src/theme.css` — spacing, text scale, and mobile utilities.
+- **Forbidden** to hardcode colors/radii/shadows in new components or pages:
+  always use `var(--…)`. If a token is missing, add it to `index.css` first.
+- A visual change **does not** touch routes, authentication, OAuth, or the backend.
 
-## 2. Color — paleta violeta de marca
+## 2. Color — brand violet palette
 
-Encabezado del sistema (`index.css`, líneas 1–16): *«Paleta violeta · Geist ·
-Radios premium · Aire visual»*.
+System header (`index.css`, lines 1–16): *"Violet palette · Geist ·
+Premium radii · Visual air"*.
 
-### Primario
+### Primary
 
 | Token | Light | Dark (`[data-theme="dark"]`) |
 |---|---|---|
@@ -40,7 +40,7 @@ Radios premium · Aire visual»*.
 | `--primary-glow` | `rgba(109,74,255,0.2)` | `rgba(139,124,255,0.25)` |
 | `--gradient` | `linear-gradient(135deg, #6D4AFF 0%, #5A3AEF 100%)` | — |
 
-### Fondos, superficies, bordes y texto
+### Backgrounds, surfaces, borders, and text
 
 | Token | Light | Dark |
 |---|---|---|
@@ -51,9 +51,9 @@ Radios premium · Aire visual»*.
 | `--text` / `--text-2` | `#111827` / `#4B5563` | `#F9FAFB` / `#D5D9E3` |
 | `--text-muted` / `--text-faint` | `#6B7280` / `#9CA3AF` | `#A6AFBF` / `#7A8396` |
 
-### Semánticos (texto / fondo / borde)
+### Semantic (text / background / border)
 
-| Semántico | Light | Dark |
+| Semantic | Light | Dark |
 |---|---|---|
 | `--c-success` | `#166534` / `#DFF5E7` / `rgba(34,197,94,0.25)` | `#22C55E` / `#123322` / `rgba(34,197,94,0.2)` |
 | `--c-warning` | `#92400E` / `#FCEFD3` / `rgba(245,158,11,0.25)` | `#F59E0B` / `#3A2910` / `rgba(245,158,11,0.2)` |
@@ -61,98 +61,98 @@ Radios premium · Aire visual»*.
 | `--c-info` | `#1D4ED8` / `#DCE8FD` / `rgba(59,130,246,0.25)` | `#60A5FA` / `#12233F` / `rgba(59,130,246,0.2)` |
 | `--c-purple` | `#6D4AFF` / `#E3DFFF` / `rgba(109,74,255,0.25)` | `#A78BFA` / `#241D45` / `rgba(167,139,250,0.2)` |
 | `--c-muted` | `#6B7280` | `#7C8494` |
-| Nav activa | bg `#E1DCFF`, texto `#5A3AEF`, icono `#6D4AFF` | bg `#241D45`, texto `#F9FAFB`, icono `#8B7CFF` |
+| Active nav | bg `#E1DCFF`, text `#5A3AEF`, icon `#6D4AFF` | bg `#241D45`, text `#F9FAFB`, icon `#8B7CFF` |
 
-- **Fills con texto blanco:** `--c-success-fill` `#166534` · `--c-warning-fill` `#92400E` · `--c-danger-fill` `#B91C1C`, iguales en ambos temas (en light coinciden con el texto semántico; en dark son el paso oscuro del par, para texto blanco ≥4.9:1).
+- **Fills with white text:** `--c-success-fill` `#166534` · `--c-warning-fill` `#92400E` · `--c-danger-fill` `#B91C1C`, the same in both themes (in light they match the semantic text; in dark they are the dark step of the pair, for white text ≥4.9:1).
 
-## 3. Forma Tahoe — radios, sombras y transiciones
+## 3. Tahoe shape — radii, shadows, and transitions
 
-Definidas en `index.css` («Forma y transición — Tahoe inspired», bloque global Tahoe):
+Defined in `index.css` ("Shape and transition — Tahoe inspired", global Tahoe block):
 
-- **Radios:** `--r: 14px` · `--r-sm: 8px` · `--r-input: 14px` · `--r-lg: 18px` ·
+- **Radii:** `--r: 14px` · `--r-sm: 8px` · `--r-input: 14px` · `--r-lg: 18px` ·
   `--r-xl: 20px` · `--r-2xl: 28px`.
-- **Transiciones:** `--t: all 0.15s cubic-bezier(.4,0,.2,1)` y, en el bloque global
-  Tahoe, `--transition-base: all 0.12s cubic-bezier(.4,0,.2,1)`.
-- **Sombras light:** `--shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03),
+- **Transitions:** `--t: all 0.15s cubic-bezier(.4,0,.2,1)` and, in the global
+  Tahoe block, `--transition-base: all 0.12s cubic-bezier(.4,0,.2,1)`.
+- **Light shadows:** `--shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03),
   inset 0 1px 0 rgba(255,255,255,.025)`; hover `0 8px 24px rgba(0,0,0,0.08)`;
-  botón `--shadow-btn: 0 6px 20px rgba(109,74,255,0.25)`.
-- **Sombras dark:** card `0 1px 3px rgba(0,0,0,0.4)`; hover `0 8px 24px rgba(0,0,0,0.5)`.
+  button `--shadow-btn: 0 6px 20px rgba(109,74,255,0.25)`.
+- **Dark shadows:** card `0 1px 3px rgba(0,0,0,0.4)`; hover `0 8px 24px rgba(0,0,0,0.5)`.
 
-### Aplicación por componente (bloque «Tahoe global» de `index.css`)
+### Application per component ("Tahoe global" block of `index.css`)
 
-- **Sidebar:** transición `--transition-base` (se desliza en móvil, clase `.open`).
-- **Card:** `transition: box-shadow var(--t), transform var(--t)`; fondo `--surface`.
-- **Botón:** transición base + borde/sombra; hover con `--shadow-card-hover`;
-  foco visible con `outline: 2px solid var(--primary); outline-offset: 2px`.
-- **Modal:** `border-radius: var(--r-xl)` y `box-shadow: var(--shadow-card)`;
-  header/footer con borde `--border`.
+- **Sidebar:** `--transition-base` transition (slides in on mobile, class `.open`).
+- **Card:** `transition: box-shadow var(--t), transform var(--t)`; background `--surface`.
+- **Button:** base transition + border/shadow; hover with `--shadow-card-hover`;
+  visible focus with `outline: 2px solid var(--primary); outline-offset: 2px`.
+- **Modal:** `border-radius: var(--r-xl)` and `box-shadow: var(--shadow-card)`;
+  header/footer with `--border` border.
 
-## 4. Tipografía y espaciado
+## 4. Typography and spacing
 
-- **Fuentes:** `--font: 'Geist', …` para texto; `--font-title: 'Geist', …`
-  para títulos.
-- **Escala de texto** (`theme.css`): `--text-xs: 11px` · `label: 12px` · `sm: 13px` · `md: 14px` ·
+- **Fonts:** `--font: 'Geist', …` for text; `--font-title: 'Geist', …`
+  for titles.
+- **Text scale** (`theme.css`): `--text-xs: 11px` · `label: 12px` · `sm: 13px` · `md: 14px` ·
   `lg: 16px` · `xl: 20px` · `2xl: 28px`.
-- **Pesos** (`theme.css`): `--fw-medium: 500` · `semibold: 600` · `bold: 700` ·
+- **Weights** (`theme.css`): `--fw-medium: 500` · `semibold: 600` · `bold: 700` ·
   `extrabold: 800`.
-- **Espaciado** (`theme.css`): `--space-1: 4px` a `--space-12: 48px` en pasos de 4 px
+- **Spacing** (`theme.css`): `--space-1: 4px` to `--space-12: 48px` in 4 px steps
   (4, 8, 12, 16, 20, 24, 32, 40, 48).
 
-## 5. Referencia visual — piloto Login / Registro
+## 5. Visual reference — Login / Registration pilot
 
-Es el piloto del que nace Tahoe; toda pantalla nueva debe alinearse a él
-(`BITACORA.md`, «Piloto visual macOS Tahoe en Login y Registro»):
+It is the pilot from which Tahoe was born; every new screen must align with it
+(`BITACORA.md`, "macOS Tahoe visual pilot on Login and Registration"):
 
-- Fondo con **gradientes profundos** y card **translúcida**.
-- **Misma paleta, profundidad y bordes** del piloto en Registro y en toda página nueva.
-- Inputs de **48 px**; botón primario con **microinteracciones**.
-- **Animación de entrada** en móvil.
-- **Excepción antislop registrada (2026-12-15):** el gradiente violeta y el blur translúcido de esta sección son identidad de marca deliberada; se mantienen solo en el piloto Login/Registro, la landing y superficies overlay puntuales (nav, modal), no como decoración en pantallas internas. Diales: ENERGY 2 / RHYTHM 1 / MOTION 1.
+- Background with **deep gradients** and a **translucent** card.
+- **Same palette, depth, and borders** as the pilot in Registration and on every new page.
+- **48 px** inputs; primary button with **microinteractions**.
+- **Entrance animation** on mobile.
+- **Registered antislop exception (2026-12-15):** the violet gradient and translucent blur in this section are deliberate brand identity; they are kept only in the Login/Registration pilot, the landing page, and specific overlay surfaces (nav, modal), not as decoration on internal screens. Dials: ENERGY 2 / RHYTHM 1 / MOTION 1.
 
-## 6. Mobile-first (obligatorio, 90 % de usuarios)
+## 6. Mobile-first (mandatory, 90% of users)
 
-De `AGENTS.md`, válido también para branding:
+From `AGENTS.md`, also valid for branding:
 
-- Inputs ≥ 44 px (48 px en Login/Registro), botones ≥ 40 px.
-- Tablas → cards en móvil (`.mobile-list` + `.mobile-person-card`).
-- Modales → bottom-sheet en `@media (max-width: 767px)`.
-- **No** `alert()` / `confirm()` nativos: rompen la UX en iOS/Android.
+- Inputs ≥ 44 px (48 px in Login/Registration), buttons ≥ 40 px.
+- Tables → cards on mobile (`.mobile-list` + `.mobile-person-card`).
+- Modals → bottom-sheet at `@media (max-width: 767px)`.
+- **No** native `alert()` / `confirm()`: they break UX on iOS/Android.
 
-## 7. Checklist antes de publicar un cambio visual
+## 7. Checklist before publishing a visual change
 
-1. Sin hex/radios/sombras hardcodeados fuera de los tokens de `index.css`/`theme.css`.
-2. Light y dark coherentes (todo token nuevo se define en ambos temas).
+1. No hex/radii/shadows hardcoded outside the tokens in `index.css`/`theme.css`.
+2. Light and dark consistent (every new token is defined in both themes).
 3. `pnpm --dir frontend build` → OK.
-4. Revisión visual de `/app/login` y `/app/registro` (piloto Tahoe).
-5. Registrar el cambio en `BITACORA.md` (mover de Pendientes → Estado actual y
-   agregar entrada con fecha), como indican `AGENTS.md`/`CLAUDE.md`.
+4. Visual review of `/app/login` and `/app/registro` (Tahoe pilot).
+5. Record the change in `BITACORA.md` (move from Pending → Current status and
+   add an entry with a date), as indicated by `AGENTS.md`/`CLAUDE.md`.
 
-## 8. Logo oficial — «Nodo-C» (2026-12-13)
+## 8. Official logo — "Nodo-C" (2026-12-13)
 
-Pictograma vigente en app, landing y desktop. Reemplazó al antiguo tile
-blanco/oscuro con gradiente azul-violeta.
+Current pictogram in the app, landing, and desktop. It replaced the old
+white/dark tile with a blue-violet gradient.
 
-- **Forma:** la C de Church abierta como anillo/órbita (stroke blanco,
-  `stroke-dasharray="63.5 18.2"`, `stroke-dashoffset="-9.1"`, línea redondeada)
-  con nodo central blanco (círculo r=5), sobre tile de 40×40 con radio 14
-  en lienzo 48×48 — el radio coincide con el token `--r`.
-- **Color del tile:** token `--primary` (`#6D4AFF` en light). No se agregó
-  ningún hex nuevo al sistema: anillo y nodo son `#FFFFFF` fijos.
-- **En la app React** se usa un único componente, `BrandLogo.jsx`
-  (`BrandMark`), igual en claro y oscuro: **no** usar los SVG estáticos
-  light/dark en header/sidebar. El wordmark se compone con variables CSS:
-  «Church» en Geist 800 (`var(--font-title)` / `var(--text)`) y «System» en
-  Geist 400 (`var(--font)` / `var(--text-2)`), así se adapta solo al tema.
-  En pantallas siempre oscuras (piloto Tahoe de Login/Registro) se pasan
-  colores explícitos por props (`textColor`/`subtitleColor`).
-- **Archivos fuente** (`frontend/public/`): `church-system-icon.svg`
-  (pictograma solo; es también `favicon.svg` e `icon.svg`),
-  `church-system-logo-light.svg` y `church-system-logo-dark.svg`
-  (lockup icono + wordmark para usos sin variables CSS: email, social, PDF,
-  slides). `logo-light.svg`/`logo-dark.svg` conservan esos lockups por los
-  enlaces ya existentes. Versiones sin metadata C2PA (limpias, ~0,6 KB).
-- **Desktop:** el `.icns` de Electron (`local-edition/desktop/build/`) y las
-  PNG de `icon-192/512.png` se regeneran desde `church-system-icon.svg`;
-  la `dist/` del frontend se sincroniza a `template/` y a los tres payloads.
-- **Prohibido** volver al gradiente `#4931FF/#5A3AEF` anterior o dibujar
-  variantes del pictograma fuera de `BrandLogo.jsx`.
+- **Shape:** the C of Church opened as a ring/orbit (white stroke,
+  `stroke-dasharray="63.5 18.2"`, `stroke-dashoffset="-9.1"`, rounded line)
+  with a white central node (circle r=5), on a 40×40 tile with radius 14
+  on a 48×48 canvas — the radius matches the `--r` token.
+- **Tile color:** `--primary` token (`#6D4AFF` in light). No new hex was added
+  to the system: the ring and node are fixed `#FFFFFF`.
+- **In the React app** a single component is used, `BrandLogo.jsx`
+  (`BrandMark`), the same in light and dark: **do not** use the static
+  light/dark SVGs in the header/sidebar. The wordmark is composed with CSS variables:
+  "Church" in Geist 800 (`var(--font-title)` / `var(--text)`) and "System" in
+  Geist 400 (`var(--font)` / `var(--text-2)`), so it adapts to the theme on its own.
+  On always-dark screens (Tahoe Login/Registration pilot) explicit
+  colors are passed via props (`textColor`/`subtitleColor`).
+- **Source files** (`frontend/public/`): `church-system-icon.svg`
+  (pictogram only; it is also `favicon.svg` and `icon.svg`),
+  `church-system-logo-light.svg` and `church-system-logo-dark.svg`
+  (icon + wordmark lockup for uses without CSS variables: email, social, PDF,
+  slides). `logo-light.svg`/`logo-dark.svg` keep those lockups for the
+  already-existing links. Versions without C2PA metadata (clean, ~0.6 KB).
+- **Desktop:** Electron's `.icns` (`local-edition/desktop/build/`) and the
+  `icon-192/512.png` PNGs are regenerated from `church-system-icon.svg`;
+  the frontend's `dist/` is synced to `template/` and to the three payloads.
+- **Forbidden** to go back to the previous `#4931FF/#5A3AEF` gradient or to draw
+  variants of the pictogram outside `BrandLogo.jsx`.

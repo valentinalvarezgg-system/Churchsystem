@@ -1,9 +1,9 @@
 # Church System — Deploy & Setup
 
-## Arquitectura
+## Architecture
 
 ```
-GitHub (master)
+GitHub (main)
     │
     └─► GitHub Actions (build + deploy)
               │
@@ -20,9 +20,9 @@ PM2 gestiona el proceso Node
 
 ---
 
-## Primer setup (solo una vez)
+## First setup (only once)
 
-### 1 — Desde tu Mac: generar clave SSH de deploy
+### 1 — From your Mac: generate the deploy SSH key
 
 ```bash
 chmod +x scripts/setup-ssh-mac.sh
@@ -30,37 +30,37 @@ chmod +x scripts/setup-ssh-mac.sh
 ./scripts/setup-ssh-mac.sh
 ```
 
-El script:
-- Genera `~/.ssh/church-system-deploy` (ed25519)
-- La copia al servidor vía `ssh-copy-id`
-- Imprime la clave privada para pegar en GitHub Secrets
+The script:
+- Generates `~/.ssh/church-system-deploy` (ed25519)
+- Copies it to the server via `ssh-copy-id`
+- Prints the private key to paste into GitHub Secrets
 
-### 2 — En el servidor: provisionar
+### 2 — On the server: provision
 
 ```bash
 # Conectate al servidor
 ssh Valentin@TU_IP
 
 # Descargar y ejecutar el script de setup
-curl -fsSL https://raw.githubusercontent.com/valentinalvarezgg-system/churchsystem/master/scripts/setup-server.sh | bash
+curl -fsSL https://raw.githubusercontent.com/valentinalvarezgg-system/churchsystem/main/scripts/setup-server.sh | bash
 ```
 
-El script instala: `git`, `Node 20`, `pnpm`, `pm2`, `nginx`, clona el repo, hace el primer build y levanta el proceso.
+The script installs: `git`, `Node 20`, `pnpm`, `pm2`, `nginx`, clones the repo, runs the first build, and starts the process.
 
 ### 3 — GitHub Secrets
 
-Ir a `Settings → Secrets and variables → Actions → New repository secret`:
+Go to `Settings → Secrets and variables → Actions → New repository secret`:
 
-| Secret | Valor |
+| Secret | Value |
 |--------|-------|
-| `SSH_HOST` | IP o dominio del servidor |
+| `SSH_HOST` | Server IP or domain |
 | `SSH_USER` | `Valentin` |
-| `SSH_PORT` | `22` (o el puerto SSH que uses) |
-| `SSH_PRIVATE_KEY` | Contenido de `~/.ssh/church-deploy` (impreso por `setup-ssh-mac.sh`) |
+| `SSH_PORT` | `22` (or the SSH port you use) |
+| `SSH_PRIVATE_KEY` | Contents of `~/.ssh/church-deploy` (printed by `setup-ssh-mac.sh`) |
 
-### 4 — Variables de entorno en el servidor
+### 4 — Environment variables on the server
 
-Editá `/var/www/church-system/backend/.env`:
+Edit `/var/www/church-system/backend/.env`:
 
 ```env
 NODE_ENV=production
@@ -107,12 +107,12 @@ QR_SECRET=<generar con: openssl rand -hex 32>
 FRONTEND_URL=https://tudominio.com
 ```
 
-Después de editarlo:
+After editing it:
 ```bash
 pm2 restart church-system --update-env
 ```
 
-### 5 — SSL con Let's Encrypt
+### 5 — SSL with Let's Encrypt
 
 ```bash
 # Reemplazá tudominio.com con tu dominio real
@@ -121,21 +121,21 @@ certbot --nginx -d tudominio.com -d www.tudominio.com
 
 ---
 
-## Deploy automático (flujo normal)
+## Automatic deploy (normal flow)
 
-Cada `git push origin master` dispara GitHub Actions automáticamente:
+Every `git push origin main` triggers GitHub Actions automatically:
 
-1. **Build job**: instala deps + `pnpm build` del frontend en Ubuntu runner
-2. **Deploy job**: SSH al servidor → `git pull` → instala deps → `pm2 restart`
+1. **Build job**: installs deps + `pnpm build` for the frontend on an Ubuntu runner
+2. **Deploy job**: SSH to the server → `git pull` → installs deps → `pm2 restart`
 
-El `frontend/dist/` también está commiteado en git por seguridad (Render lo sirve directamente), así que el deploy funciona aunque Actions falle.
+`frontend/dist/` is also committed to git for safety (Render serves it directly), so the deploy works even if Actions fails.
 
-### Forzar deploy manual desde el servidor
+### Force a manual deploy from the server
 
 ```bash
 ssh root@TU_IP
 cd /var/www/church-system
-git pull origin master
+git pull origin main
 cd backend && pnpm install
 cd ../frontend && pnpm install && pnpm build
 pm2 restart church-system
@@ -143,7 +143,7 @@ pm2 restart church-system
 
 ---
 
-## Diagnóstico
+## Diagnostics
 
 ```bash
 # Estado completo
@@ -175,18 +175,18 @@ git checkout <hash-del-commit>
 pm2 restart church-system
 
 # Para volver al estado normal:
-git checkout master
-git pull origin master
+git checkout main
+git pull origin main
 pm2 restart church-system
 ```
 
 ---
 
-## Estructura del deploy.yml
+## Structure of deploy.yml
 
 ```
 .github/workflows/deploy.yml
-├── on: push to master
+├── on: push to main
 ├── job: build
 │   ├── checkout
 │   ├── setup Node 20
@@ -197,7 +197,7 @@ pm2 restart church-system
     ├── download artifact (frontend/dist)
     └── SSH action → servidor
         ├── cd /var/www/church-system
-        ├── git pull origin master
+        ├── git pull origin main
         ├── cd frontend && pnpm install && pnpm build
         ├── cd ../backend && pnpm install
         └── pm2 restart church-system || pm2 start ...
@@ -205,14 +205,14 @@ pm2 restart church-system
 
 ---
 
-## Troubleshooting común
+## Common troubleshooting
 
-| Problema | Causa probable | Fix |
+| Problem | Probable cause | Fix |
 |----------|---------------|-----|
-| Deploy falla con "Permission denied (publickey)" | SSH_PRIVATE_KEY mal copiado | Copiar el contenido completo incluyendo `-----BEGIN/END-----` |
-| App no arranca tras deploy | .env faltante o incompleto | `cat /var/www/church-system/backend/.env` |
-| Frontend no actualiza | dist/ no commiteado | `cd frontend && pnpm build && cd .. && git add frontend/dist/ && git commit` |
-| Puerto 4000 no responde | PM2 caído | `pm2 list` → `pm2 restart church-system` |
-| Error 502 en nginx | App no está en :4000 | `pm2 logs church-system` para ver el error |
-| Base de datos no conecta | DATABASE_URL incorrecta | Verificar con `psql $DATABASE_URL` |
-| Stripe webhooks no llegan | STRIPE_WEBHOOK_SECRET mal | Verificar en Stripe Dashboard → Webhooks |
+| Deploy fails with "Permission denied (publickey)" | SSH_PRIVATE_KEY copied incorrectly | Copy the full contents including `-----BEGIN/END-----` |
+| App doesn't start after deploy | .env missing or incomplete | `cat /var/www/church-system/backend/.env` |
+| Frontend doesn't update | dist/ not committed | `cd frontend && pnpm build && cd .. && git add frontend/dist/ && git commit` |
+| Port 4000 doesn't respond | PM2 down | `pm2 list` → `pm2 restart church-system` |
+| 502 error in nginx | App is not on :4000 | `pm2 logs church-system` to see the error |
+| Database doesn't connect | DATABASE_URL incorrect | Verify with `psql $DATABASE_URL` |
+| Stripe webhooks don't arrive | STRIPE_WEBHOOK_SECRET wrong | Verify in Stripe Dashboard → Webhooks |

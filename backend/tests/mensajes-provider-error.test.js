@@ -41,3 +41,9 @@ test('fallo de red genérico → genérico sin detalles crudos', () => {
   assert.equal(m, 'El proveedor no respondió. Intentá de nuevo en unos minutos.')
   assert.ok(!m.includes('<'))
 })
+
+test('límite de WhatsApp del plan → mensaje propio, no genérico', () => {
+  const msg = 'Alcanzaste el límite mensual de WhatsApp de tu plan (100 mensajes). Mejorá tu plan para seguir enviando.'
+  const err = Object.assign(new Error(msg), { code: 'WHATSAPP_QUOTA' })
+  assert.equal(mensajeErrorProveedor(err, 'WHATSAPP'), msg)
+})

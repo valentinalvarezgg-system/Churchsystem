@@ -3,76 +3,76 @@
 ## [2.6.0] - 2026-05-28
 
 ### ✨ Added
-- **Sistema de Planes** — LIDER / CULTO / CONSOLIDACION / ADMINISTRACION / GENERAL
-- **UpgradeGate** — pantalla de upgrade cuando el módulo no está en el plan
-- **usePlan hook** — detecta módulos disponibles desde el backend
-- **Tokens de Iglesia** — formato `IGL-XXXX-XXXX`, compartible por el pastor
-- **TokenIglesiaAdmin** — panel en Configuración para ver/copiar/regenerar token
-- **TokenIglesiaInput** — campo en Registro y Mi Perfil para unirse/cambiar iglesia
-- **Verificación de email** — código 6 dígitos con inputs individuales y auto-submit
-- **Email código** — template HTML oscuro con dígitos grandes (Resend)
-- **Email bienvenida** — template con botón de ingreso tras verificación
-- **6 perfiles de prueba** — 2 iglesias con tokens fijos para testing
-- **GitHub Actions CI/CD** — deploy automático en cada push a master
+- **Plans System** — LIDER / CULTO / CONSOLIDACION / ADMINISTRACION / GENERAL
+- **UpgradeGate** — upgrade screen when the module is not in the plan
+- **usePlan hook** — detects available modules from the backend
+- **Church Tokens** — format `IGL-XXXX-XXXX`, shareable by the pastor
+- **TokenIglesiaAdmin** — panel in Settings to view/copy/regenerate the token
+- **TokenIglesiaInput** — field in Registration and My Profile to join/change church
+- **Email verification** — 6-digit code with individual inputs and auto-submit
+- **Code email** — dark HTML template with large digits (Resend)
+- **Welcome email** — template with a sign-in button after verification
+- **6 test profiles** — 2 churches with fixed tokens for testing
+- **GitHub Actions CI/CD** — automatic deploy on every push to main
 
 ### 🎨 Improved
-- **Bottom nav mobile** — íconos 24px, texto 14px, centrado, altura 68px
-- **Safari iOS** — fix crash por `Notification` API no disponible
-- **Vista Ejecutiva** — gráficos de barras, feed de actividad reciente, saludo personalizado
+- **Bottom nav mobile** — 24px icons, 14px text, centered, 68px height
+- **Safari iOS** — crash fix due to `Notification` API not being available
+- **Executive View** — bar charts, recent activity feed, personalized greeting
 
 ### 🐛 Fixed
-- `Can't find variable: Notification` en Safari iOS
-- Bottom nav descentrado en mobile
-- Íconos pequeños en menú mobile
+- `Can't find variable: Notification` in Safari iOS
+- Bottom nav off-center on mobile
+- Small icons in the mobile menu
 
 ## [Pre-Release Beta 2.5] - 2026-05-26
 
 ### ✨ Added
-- **Toast Notification System** — Global toast con auto-cierre 4s, pause on hover, dismiss button
-- **Modal System** — Modal reutilizable + ConfirmModal, Escape key, overlay blur
-- **Bug Reporter** — Botón flotante "?" con modal y envío email via Resend
-- **Dashboard Premium** — Vista ejecutiva `/premium` con 5 KPI cards para PASTOR_GENERAL
-- **Promo Codes Admin** — CRUD completo en `/promo-codes` para gestionar códigos promocionales
-- **OAuth Skeleton** — Endpoints Google/Apple (pendiente integración completa)
-- **Layout Component** — Component reutilizable para páginas admin
-- **Banner Notificaciones** — Overlay flotante con glass effect, no empuja contenido
+- **Toast Notification System** — Global toast with 4s auto-close, pause on hover, dismiss button
+- **Modal System** — Reusable modal + ConfirmModal, Escape key, overlay blur
+- **Bug Reporter** — Floating "?" button with modal and email sending via Resend
+- **Premium Dashboard** — Executive view `/premium` with 5 KPI cards for PASTOR_GENERAL
+- **Promo Codes Admin** — Full CRUD at `/promo-codes` to manage promo codes
+- **OAuth Skeleton** — Google/Apple endpoints (full integration pending)
+- **Layout Component** — Reusable component for admin pages
+- **Notifications Banner** — Floating overlay with glass effect, doesn't push content
 
 ### 🎨 Improved
-- **CSS System** — +500 líneas: `.btn-danger`, `.btn-ghost`, `.spinner-xs`, `.empty-state`, `.skeleton`, `.table-responsive`, `.kpi-grid`
-- **Responsive Design** — Grids colapsan, sidebar overlay, landscape adaptativo
-- **Dark Mode** — Compatible con nuevos componentes
-- **Mobile UX** — Banner notificaciones, modales y toasts optimizados mobile
+- **CSS System** — +500 lines: `.btn-danger`, `.btn-ghost`, `.spinner-xs`, `.empty-state`, `.skeleton`, `.table-responsive`, `.kpi-grid`
+- **Responsive Design** — Grids collapse, sidebar overlay, adaptive landscape
+- **Dark Mode** — Compatible with new components
+- **Mobile UX** — Notifications banner, modals, and toasts optimized for mobile
 
 ### 🐛 Fixed
-- Dashboard.jsx style duplicado (línea 91)
-- Link `/premium` agregado al menú sidebar
-- Banner notificaciones ya no empuja contenido (position fixed)
-- Build warnings eliminados
+- Dashboard.jsx duplicate style (line 91)
+- `/premium` link added to the sidebar menu
+- Notifications banner no longer pushes content (position fixed)
+- Build warnings removed
 
 ### 🔧 Backend
-- Endpoints `/stats/*` con queries SQL reales (no mock)
-- Tabla `promo_codes` creada en DB
-- Route `/bug-report` con Resend email
-- Route `/promo-codes` para CRUD admin
-- Route `/oauth` skeleton Google/Apple
+- `/stats/*` endpoints with real SQL queries (not mock)
+- `promo_codes` table created in the DB
+- `/bug-report` route with Resend email
+- `/promo-codes` route for admin CRUD
+- `/oauth` skeleton Google/Apple
 
 ### 📦 Dependencies
-- Added: `resend@6.12.4` para email
+- Added: `resend@6.12.4` for email
 
 ---
 
 ## [Beta 2.4.1] - 2026-05-25
 
-### Features anteriores
-- Sistema de personas y grupos
-- Control de asistencia QR
-- Dashboard con stats
-- Mensajería y alertas
-- Calendario y eventos
-- Reportes y finanzas
-- Multi-tenancy básico
+### Previous features
+- People and groups system
+- QR attendance control
+- Dashboard with stats
+- Messaging and alerts
+- Calendar and events
+- Reports and finances
+- Basic multi-tenancy
 
 ---
 
-**Formato:** [Semantic Versioning](https://semver.org/)  
-**Tipos:** Added, Changed, Deprecated, Removed, Fixed, Security
+**Format:** [Semantic Versioning](https://semver.org/)  
+**Types:** Added, Changed, Deprecated, Removed, Fixed, Security

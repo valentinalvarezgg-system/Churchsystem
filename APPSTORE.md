@@ -1,38 +1,38 @@
-# Guía App Store — Church System
+# App Store Guide — Church System
 
-> Proceso completo para publicar en Apple App Store.
-> Último update: 2026-05-30
+> Complete process to publish to the Apple App Store.
+> Last update: 2026-05-30
 
 ---
 
-## Estado actual del código
+## Current code status
 
-| Requisito App Store | Estado |
+| App Store requirement | Status |
 |---|---|
-| `capacitor.config.ts` configurado | ✅ listo |
-| `manifest.json` con `start_url: "/app/"` | ✅ listo |
-| Eliminación de cuenta en-app (guideline 5.1.1) | ✅ listo |
-| Escaneo QR nativo con cámara (guideline 4.2.2) | ✅ listo |
-| `NSCameraUsageDescription` en Info.plist | ⚠️ configurar en Xcode |
-| Icono 1024×1024 sin transparencia | ⚠️ pendiente (ver paso 4) |
-| Privacy Policy URL | ⚠️ pendiente |
+| `capacitor.config.ts` configured | ✅ ready |
+| `manifest.json` with `start_url: "/app/"` | ✅ ready |
+| In-app account deletion (guideline 5.1.1) | ✅ ready |
+| Native QR scanning with camera (guideline 4.2.2) | ✅ ready |
+| `NSCameraUsageDescription` in Info.plist | ⚠️ configure in Xcode |
+| 1024×1024 icon without transparency | ⚠️ pending (see step 4) |
+| Privacy Policy URL | ⚠️ pending |
 
 ---
 
-## Paso 1 — Registrarse como Apple Developer
+## Step 1 — Register as an Apple Developer
 
-1. Ir a https://developer.apple.com/programs/enroll/
-2. Iniciar sesión con tu Apple ID
-3. Elegir **Individual** (no empresa) → pago de **USD 99/año**
-4. Esperar aprobación por email: **24–48 horas hábiles**
+1. Go to https://developer.apple.com/programs/enroll/
+2. Sign in with your Apple ID
+3. Choose **Individual** (not company) → pay **USD 99/year**
+4. Wait for approval by email: **24–48 business hours**
 
-> No podés generar certificados ni subir a App Store hasta que la cuenta esté aprobada.
+> You can't generate certificates or upload to the App Store until the account is approved.
 
 ---
 
-## Paso 2 — Instalar herramientas locales
+## Step 2 — Install local tools
 
-Estas dependencias **solo se necesitan en tu Mac**. El código ya está listo en el repo.
+These dependencies **are only needed on your Mac**. The code is already ready in the repo.
 
 ```bash
 # 1. Instalar Xcode desde la Mac App Store (gratuito, ~7 GB)
@@ -50,7 +50,7 @@ npm install -g pnpm
 
 ---
 
-## Paso 3 — Preparar el proyecto Capacitor en tu Mac
+## Step 3 — Prepare the Capacitor project on your Mac
 
 ```bash
 # Clonar el repo en tu Mac
@@ -78,51 +78,51 @@ npx cap open ios
 
 ---
 
-## Paso 4 — Configurar Xcode
+## Step 4 — Configure Xcode
 
-### 4.1 Firma de código (Signing)
+### 4.1 Code signing (Signing)
 
-1. En Xcode: seleccionar el target **App**
-2. Pestaña **Signing & Capabilities**
-3. Marcar **Automatically manage signing**
-4. Team: seleccionar tu Apple Developer account
+1. In Xcode: select the **App** target
+2. **Signing & Capabilities** tab
+3. Check **Automatically manage signing**
+4. Team: select your Apple Developer account
 5. Bundle Identifier: `ar.com.churchsystem.app`
 
-### 4.2 Icono de la app
+### 4.2 App icon
 
-Apple requiere un icono **1024×1024 px**, formato PNG, **sin transparencia** (fondo sólido).
+Apple requires a **1024×1024 px** icon, PNG format, **without transparency** (solid background).
 
-- Usar el mismo diseño del logo de Church System
-- Herramienta para generar todos los tamaños: https://appicon.co
-- Arrastrar los iconos generados a `ios/App/App/Assets.xcassets/AppIcon.appiconset/`
+- Use the same Church System logo design
+- Tool to generate all sizes: https://appicon.co
+- Drag the generated icons into `ios/App/App/Assets.xcassets/AppIcon.appiconset/`
 
-### 4.3 Permisos de cámara (Info.plist)
+### 4.3 Camera permissions (Info.plist)
 
-La app usa la cámara para escanear QR de check-in. Apple requiere una descripción:
+The app uses the camera to scan check-in QR codes. Apple requires a description:
 
-1. En Xcode, abrir `ios/App/App/Info.plist`
-2. Agregar la clave:
+1. In Xcode, open `ios/App/App/Info.plist`
+2. Add the key:
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>Church System usa la cámara para escanear códigos QR de registro de asistencia.</string>
 ```
 
-3. También agregar para el plugin MLKit:
+3. Also add for the MLKit plugin:
 
 ```xml
 <key>NSPhotoLibraryUsageDescription</key>
 <string>Acceso a fotos para el perfil de usuario.</string>
 ```
 
-### 4.4 Orientación
+### 4.4 Orientation
 
-Ya configurado en `capacitor.config.ts`:
-- `orientation: any` (soporta portrait y landscape)
+Already configured in `capacitor.config.ts`:
+- `orientation: any` (supports portrait and landscape)
 
 ---
 
-## Paso 5 — TestFlight (prueba antes de publicar)
+## Step 5 — TestFlight (test before publishing)
 
 ```bash
 # Asegurarse de que el build web esté actualizado
@@ -134,34 +134,34 @@ npx cap sync ios
 npx cap open ios
 ```
 
-En Xcode:
-1. Seleccionar **Any iOS Device (arm64)** como destino
+In Xcode:
+1. Select **Any iOS Device (arm64)** as the destination
 2. **Product → Archive**
-3. Ventana **Organizer** → seleccionar el archive → **Distribute App**
-4. Elegir **App Store Connect**
-5. Seguir el wizard → subir
+3. **Organizer** window → select the archive → **Distribute App**
+4. Choose **App Store Connect**
+5. Follow the wizard → upload
 
-En App Store Connect (https://appstoreconnect.apple.com):
-1. Build aparece en **TestFlight** tab en ~15 minutos
-2. Agregar testers internos (hasta 25 Apple IDs)
-3. Testers descargan la app desde la app TestFlight en su iPhone
+In App Store Connect (https://appstoreconnect.apple.com):
+1. Build appears in the **TestFlight** tab in ~15 minutes
+2. Add internal testers (up to 25 Apple IDs)
+3. Testers download the app from the TestFlight app on their iPhone
 
 ---
 
-## Paso 6 — Información para App Store Connect
+## Step 6 — Information for App Store Connect
 
-### Datos obligatorios
+### Required data
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
 | Name | Church System |
-| Subtitle | Gestión pastoral para iglesias |
+| Subtitle | Pastoral management for churches |
 | Bundle ID | ar.com.churchsystem.app |
 | Category | Productivity |
 | Language | Spanish |
 | Age Rating | 4+ |
 
-### Descripción (en español)
+### Description (in Spanish)
 
 ```
 Church System es la plataforma de gestión pastoral diseñada para iglesias.
@@ -188,25 +188,25 @@ iglesia, pastor, congregación, asistencia, check-in, discipulado, QR, grupos, m
 
 ### Privacy Policy URL
 
-Crear una página de política de privacidad antes de publicar. Apple la exige.
-Servicio gratuito: https://www.privacypolicygenerator.info
+Create a privacy policy page before publishing. Apple requires it.
+Free service: https://www.privacypolicygenerator.info
 
 ---
 
-## Paso 7 — Capturas de pantalla
+## Step 7 — Screenshots
 
-Apple requiere capturas para:
+Apple requires screenshots for:
 - iPhone 6.9" (iPhone 16 Pro Max): 1320×2868 px
 - iPhone 6.7" (iPhone 14 Plus): 1242×2778 px
 
-Usá un iPhone real o el simulador de Xcode:
-1. Xcode → Simulador → elegir iPhone 16 Pro Max
-2. Correr la app → hacer capturas con `Cmd+S`
-3. Las capturas se guardan en el escritorio
+Use a real iPhone or the Xcode simulator:
+1. Xcode → Simulator → choose iPhone 16 Pro Max
+2. Run the app → take screenshots with `Cmd+S`
+3. Screenshots are saved to the desktop
 
 ---
 
-## Comandos rápidos de referencia
+## Quick reference commands
 
 ```bash
 # Actualizar la app tras cambios en el código
@@ -223,33 +223,33 @@ pnpm run ios
 
 ## Versioning
 
-| Versión | Build Number | Notas |
+| Version | Build Number | Notes |
 |---|---|---|
-| 1.0.0 | 1 | Primera versión App Store |
+| 1.0.0 | 1 | First App Store version |
 
-Incrementar el **Build Number** en Xcode cada vez que se sube un nuevo build a App Store Connect.
+Increment the **Build Number** in Xcode every time you upload a new build to App Store Connect.
 
 ---
 
-## Contacto de soporte (requerido por Apple)
+## Support contact (required by Apple)
 
-Apple pide un email de soporte visible en la App Store:
+Apple requires a support email visible on the App Store:
 
 - **Email**: soporte@churchsystem.com.ar
-- **URL de soporte**: https://churchsystem.com.ar
+- **Support URL**: https://churchsystem.com.ar
 
 ---
 
-## Checklist final antes de enviar a revisión
+## Final checklist before submitting for review
 
-- [ ] Cuenta Apple Developer aprobada
-- [ ] Bundle ID `ar.com.churchsystem.app` creado en Certificates, Identifiers & Profiles
-- [ ] App ID con capability **Push Notifications** habilitada
-- [ ] Icono 1024×1024 sin transparencia cargado
-- [ ] `NSCameraUsageDescription` en Info.plist
-- [ ] Privacy Policy URL activa
-- [ ] TestFlight probado en iPhone real
-- [ ] Capturas de pantalla cargadas en App Store Connect
-- [ ] Descripción, keywords y categoría completados
-- [ ] Funcionalidad de eliminación de cuenta verificada (Mi Perfil → Zona de peligro)
-- [ ] QR scanner nativo probado en iPhone real (no en simulador)
+- [ ] Apple Developer account approved
+- [ ] Bundle ID `ar.com.churchsystem.app` created in Certificates, Identifiers & Profiles
+- [ ] App ID with **Push Notifications** capability enabled
+- [ ] 1024×1024 icon without transparency uploaded
+- [ ] `NSCameraUsageDescription` in Info.plist
+- [ ] Privacy Policy URL live
+- [ ] TestFlight tested on a real iPhone
+- [ ] Screenshots uploaded to App Store Connect
+- [ ] Description, keywords, and category completed
+- [ ] Account deletion functionality verified (My Profile → Danger Zone)
+- [ ] Native QR scanner tested on a real iPhone (not on the simulator)
