@@ -137,3 +137,14 @@ jobs:
           echo "✅ Build and checks passed."
           echo "Server: Render (auto-deploy on push to main)"
           echo "URL: https://churchsystem.com.ar"
+
+  # ⛔️ Workers Builds – Disabled
+  # Questo job è disabilitato perché il progetto Church System non utilizza
+  # Cloudflare Workers (è un'app Node/Express + React). Se in futuro si vorrà
+  # re-introdurre il deployment Workers, è necessario aggiungere un file
+  # "wrangler.jsonc" e specificare il punto di ingresso o la cartella assets.
+  workers-deploy:
+    name: Workers Builds
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "⚠️ Job disabilitato: Church System non usa Cloudflare Workers."
