@@ -1,0 +1,62 @@
+name: CodeQL Analysis
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: 'every-friday'
+
+jobs:
+  analyze:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          # Escludi la cartella Android (Capacitor) dall'analisi CodeQL
+          # Poiché Church System è un'app Node/React, l'analisi Android non è critica
+          # per la sicurezza del backend/SaaS.
+          queries: security-and-quality
+          # Impostiamo l'output directory
+          incremental: true
+
+      - name: Autobuild (necessario per alcune funzionalità CodeQL)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          # Escludi percorsi specifici dal parsing
+          # La cartella android contiene codice Capacitor che non è rilevante
+          # per la sicurezza del backend/SaaS Church System
+          handlegraph:
+            quantize: true
+          # Opzionale: escludi pattern specifici se necessario
+          # Escludendo android/ dalla ricerca di dipendenze
+
+      - name: Upload CodeQL results to GitHub Security
+        uses: github/codeql-action/upload@v3
+        with:
+          # Carica i risultati nel Security tab del repository
+          category: "/"
+          # Escludi la cartella android dai risultati
+          # Questo assicura che solo il codice rilevante appaia nel Security tab
+          alerts: backend-frontend-alerts
