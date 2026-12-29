@@ -26,5 +26,9 @@
     "verify:qa-access": "node scripts/verify-qa-access.mjs",
     "verify:prod": "node scripts/verify-prod.mjs",
     "verify:prod:render": "node scripts/verify-prod.mjs --require-render"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
   }
 }

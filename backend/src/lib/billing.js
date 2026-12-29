@@ -119,15 +119,16 @@ export const COMMERCIAL_PLANS = {
   },
   CHURCH_100: {
     key: 'CHURCH_100',
-    accessTier: 'PRO',
+    accessTier: 'MAX',
     audience: 'church',
     featured: false,
     free: false,
     ads: false,
     brandingRequired: false,
     personas: 100,
-    includedWhatsApp: 1200,
+    includedWhatsApp: 3000,
     includedSms: 100,
+    includedEmail: 1000,
     seatsLimit: null,
     labels: { es: 'Church 100', pt: 'Church 100', en: 'Church 100' },
     descriptions: {
@@ -135,7 +136,7 @@ export const COMMERCIAL_PLANS = {
       pt: 'Igrejas pequenas com operação e comunicação ativa.',
       en: 'Small churches with active operations and communication.',
     },
-    prices: { USD: 59, ARS: 70800, BRL: 295, CLP: 54100, COP: 241000, MXN: 1131, PEN: 221, UYU: 2409 },
+    prices: { USD: 75, ARS: 90000, BRL: 375, CLP: 68775, COP: 306250, MXN: 1438, PEN: 281, UYU: 3062 },
   },
   CHURCH_500: {
     key: 'CHURCH_500',
@@ -146,8 +147,9 @@ export const COMMERCIAL_PLANS = {
     ads: false,
     brandingRequired: false,
     personas: 500,
-    includedWhatsApp: 4000,
+    includedWhatsApp: 15000,
     includedSms: 300,
+    includedEmail: 5000,
     seatsLimit: null,
     labels: { es: 'Church 500', pt: 'Church 500', en: 'Church 500' },
     descriptions: {
@@ -155,7 +157,7 @@ export const COMMERCIAL_PLANS = {
       pt: 'Igrejas médias com acompanhamento, relatórios e comunicação forte.',
       en: 'Medium churches with follow-up, reporting, and strong communication.',
     },
-    prices: { USD: 149, ARS: 178800, BRL: 745, CLP: 136600, COP: 608400, MXN: 2856, PEN: 559, UYU: 6084 },
+    prices: { USD: 275, ARS: 330000, BRL: 1375, CLP: 251600, COP: 1122900, MXN: 5272, PEN: 1031, UYU: 11228 },
   },
   CHURCH_1000: {
     key: 'CHURCH_1000',
@@ -166,8 +168,9 @@ export const COMMERCIAL_PLANS = {
     ads: false,
     brandingRequired: false,
     personas: 1000,
-    includedWhatsApp: 8000,
+    includedWhatsApp: 30000,
     includedSms: 800,
+    includedEmail: 10000,
     seatsLimit: null,
     labels: { es: 'Church 1000+', pt: 'Church 1000+', en: 'Church 1000+' },
     descriptions: {
@@ -175,7 +178,7 @@ export const COMMERCIAL_PLANS = {
       pt: 'Igrejas grandes ou multisite com operação integral.',
       en: 'Large or multi-campus churches with full operations.',
     },
-    prices: { USD: 299, ARS: 358800, BRL: 1495, CLP: 274100, COP: 1221000, MXN: 5731, PEN: 1121, UYU: 12209 },
+    prices: { USD: 500, ARS: 600000, BRL: 2500, CLP: 458500, COP: 2041700, MXN: 9585, PEN: 1875, UYU: 20415 },
   },
 }
 
@@ -285,6 +288,7 @@ export function getPlanCatalog({ country = 'AR', language } = {}) {
       personas: plan.personas,
       includedWhatsApp: plan.includedWhatsApp,
       includedSms: plan.includedSms,
+      includedEmail: plan.includedEmail,
       seatsLimit: plan.seatsLimit ?? null,
       precio: price.amount,
       currency: price.currency,

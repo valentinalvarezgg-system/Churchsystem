@@ -141,6 +141,9 @@ export function errorHandler(err, req, res, _next) {
   if (err.code === 'WHATSAPP_QUOTA') {
     return res.status(403).json({ error: err.message, code: err.code, limit: err.limit, plan: err.plan })
   }
+  if (err.code === 'EMAIL_QUOTA') {
+    return res.status(403).json({ error: err.message, code: err.code, limit: err.limit, plan: err.plan })
+  }
   // Navegaciones del navegador: pantalla brandizada según el tipo de error.
   // Las APIs (Accept no-HTML) siguen recibiendo el JSON de abajo.
   if (wantsHtml(req)) {

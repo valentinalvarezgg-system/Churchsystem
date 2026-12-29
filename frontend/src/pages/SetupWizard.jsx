@@ -117,11 +117,11 @@ export default function SetupWizard({ onCompleto }) {
       toast.error('Completá el nombre de la iglesia para continuar.')
       return false
     }
-    if (paso === 1 && requiresBillingConfirmation && String(config.onboarding_billing_confirmed || '0') !== '1') {
+    if (paso === 2 && requiresBillingConfirmation && String(config.onboarding_billing_confirmed || '0') !== '1') {
       toast.error('Confirmá el plan y el próximo paso de facturación para continuar.')
       return false
     }
-    if (paso === 4 && !materiales.some(m => m.label.trim())) {
+    if (paso === 5 && !materiales.some(m => m.label.trim())) {
       toast.error('Dejá al menos un requisito de discipulado con nombre.')
       return false
     }

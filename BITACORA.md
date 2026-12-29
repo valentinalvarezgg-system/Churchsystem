@@ -4,6 +4,16 @@
 
 ---
 
+## Plan pricing redesign: Church 100 $75 / Church 500 $275 / Church 1000 $500 — 2026-12-29
+
+**Estado actual:** implemented new church plan pricing with ~46–50% gross margin, replacing $59/$149/$299. Church 100 = $75/mo (accessTier MAX), Church 500 = $275/mo, Church 1000 = $500/mo. All church plans now `accessTier: 'MAX'`; differences are only messaging/email quotas and personas. `includedWhatsApp`: 3000/15000/30000; `includedEmail`: 1000/5000/10000. Derived currencies updated (ARS×1200, BRL×5, CLP×917 rounded, COP×4083.33 rounded, MXN×19.17 rounded, PEN×3.75 rounded, UYU×40.83 rounded). Price jumps: +$200 (100→500), +$225 (500→1000); Church 500 positioned as recommended "best value". Email quota enforcement added in `backend/src/routes/mensajes.js` + `backend/src/middlewares/security.js`. `tutorial_desactivado` added to `backend/src/routes/config.js` `ALLOWED`. SetupWizard off-by-one validation fixed (paso 2 billing, paso 5 materiales). `tutorialDesactivato` removed from `frontend/src/App.jsx` showWizard gate.
+
+**Precios derivados no USD (patrones del catálogo):** ARS×1200 exact; BRL×5 exact; CLP×917 redondeado a nearest 100; COP×4083.33 rounded; MXN×19.17 rounded; PEN×3.75 rounded; UYU×40.83 rounded. Valores esperados para 75/275/500: ARS 90000/330000/600000; BRL 375/1375/2500; CLP 68775→68800/251600/458500; COP 306250/1122900/2041700; MXN 1438/5272/9585; PEN 281/1031/1875; UYU 3062/11228/20415.
+
+**Pendiente:** enforcer email quota en routes/mensajes.js counts `"Mensaje"` rows `tipo='EMAIL'` y `enviado=true` en mes actual; tests aún por añadir para precios nuevos y quotas/email.
+
+---
+
 ## Landing: brand palette reverted from Bosco green to pre-rebrand violet — 2026-12-22
 
 **Estado actual:** Valentín reported the landing pages still green after the Bosco rebrand (`7f86a34`). Reverted the brand colors in all 7 landing pages (`index`, `asistencia`, `descargar`, `finanzas`, `miembros`, `registro`, `whatsapp`) to the exact pre-rebrand violet tokens: `--primary:#8B7CFF`, `--primary-d:#5A3AEF`, `--primary-fill:#6D4AFF`, gradient `#6D4AFF→#5A3AEF`, `--purple:#A78BFA`, dark bgs `#0E0A1A`/`#171127`, surface `#251E3B`/`#1B152B`. Also restored the subpage hero `em` gradient (`#8C72FF→#4C66FF`, changed to green by `6b81325`) and the green-tinted borders/radials (`rgba(199,203,184,.14)`→`rgba(255,255,255,.08)`, `rgba(181,204,122,.14)`→`rgba(139,124,255,.14)`). The frontend app was left untouched (stays Bosco green, per user's explicit choice — landing only).
