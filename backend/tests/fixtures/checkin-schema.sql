@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS public."Asistencia";
 --
 -- PostgreSQL database dump
 --

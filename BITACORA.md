@@ -99,4 +99,11 @@ Before any force-push or push to `origin/main`, confirm the user that:
 **No changes should be committed/pushed without explicit approval** from the project owner.
 
 ---
+
+## Operational incident (2026-12-29)
+
+- Production returned 502: local backend down (`com.churchsystem.backend` exit 126, `Operation not permitted`). Launchd plist was missing and the loaded definition pointed at `Desktop/ChurchSystem/scripts/run-backend-launchd.sh` (TCC blocks launchd access to Desktop).
+- Recreated `~/Library/LaunchAgents/com.churchsystem.backend.plist` to run the production copy via `~/.local/bin/church-backend-runner.sh` (`~/.local/church-system`). Bootstrapped launchd; `/health` returns 200 locally and on `https://churchsystem.com.ar`.
+
+---
 *End of BITÁCORA. Next steps: complete BITACORA.md translation, remove/align Menu.tsx, confirm push.*
