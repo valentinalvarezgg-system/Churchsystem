@@ -203,6 +203,10 @@ export default function App() {
           <Route path="/calendario"    element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="calendario"><Calendario /></UpgradeGate>} />} />
           <Route path="/eventos"       element={<Navigate to="/calendario?vista=lista" replace />} />
           <Route path="/app/eventos"   element={<Navigate to="/calendario?vista=lista" replace />} />
+          <Route path="/seguimiento"   element={<Navigate to="/personas" replace />} />
+          <Route path="/multi-iglesia" element={<Navigate to="/organizacion" replace />} />
+          <Route path="/tokens"        element={<Navigate to="/organizacion" replace />} />
+          <Route path="/vista-ejecutiva-ia" element={<Navigate to="/analytics" replace />} />
           <Route path="/mensajes"      element={<ProtectedRoute roles={MANAGEMENT_ROLES}   element={<UpgradeGate modulo="mensajes"><Mensajes /></UpgradeGate>} />} />
           <Route path="/alertas"       element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="alertas"><Alertas /></UpgradeGate>} />} />
           <Route path="/reportes"      element={<ProtectedRoute roles={AUDIT_ROLES} element={<UpgradeGate modulo="reportes"><Reportes /></UpgradeGate>} />} />

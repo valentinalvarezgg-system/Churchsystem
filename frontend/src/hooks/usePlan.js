@@ -22,36 +22,30 @@ const FALLBACK = {
     'users','permisos','excel-ia','asistente-ia','backup','premium',
   ],
 }
-let _cache = null
-
 export function usePlan() {
   const user = getUser()
   const rawPlan = user?.plan || 'STARTER'
   const commercialPlan = normalizeCommercialPlan(rawPlan) || 'STARTER'
   const planKey = resolveAccessTier(rawPlan)
-  const [plan, setPlan] = useState(
-    _cache || {
+  const [plan, setPlan] = useState({
       plan: planKey,
       commercialPlan,
       modulos: FALLBACK[planKey] || FALLBACK.STARTER,
       loading: true,
-    }
-  )
+    })
 
   useEffect(() => {
-    if (_cache) { setPlan({..._cache, loading:false}); return }
     apiFetch('/plan/me').then(res => {
       const resolvedCommercialPlan = normalizeCommercialPlan(res.commercialMeta?.key || res.commercialPlan || rawPlan) || commercialPlan
       const normalizedPlan = resolveAccessTier(res.plan || resolvedCommercialPlan)
       const mods = res.modulos?.length ? res.modulos : (FALLBACK[normalizedPlan] || FALLBACK.STARTER)
-      _cache = {
+      setPlan({
         ...res,
         plan: normalizedPlan,
         commercialPlan: resolvedCommercialPlan,
         modulos: mods,
         loading: false,
-      }
-      setPlan(_cache)
+      })
     }).catch(() => {
       const fb = {
         plan: planKey,
@@ -59,7 +53,6 @@ export function usePlan() {
         modulos: FALLBACK[planKey] || FALLBACK.STARTER,
         loading: false,
       }
-      _cache = fb
       setPlan(fb)
     })
   }, [commercialPlan, planKey, rawPlan])

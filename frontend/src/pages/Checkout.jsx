@@ -235,6 +235,11 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
+            {metodos && methodOptions.every(m => !m.configured) && (
+              <p style={{ fontSize: 13, color: 'var(--c-danger)', marginTop: 14 }}>
+                {L('No hay ningún método de pago disponible para este checkout. Probá nuevamente después de configurar un método sandbox o contactá al administrador.', 'Nenhum método de pagamento está disponível para este checkout. Tente novamente após configurar um método sandbox ou contate o administrador.', 'No payment method is available for this checkout. Try again after configuring a sandbox method or contact the administrator.')}
+              </p>
+            )}
 
             <div style={{ marginTop: 16 }}>
               <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>

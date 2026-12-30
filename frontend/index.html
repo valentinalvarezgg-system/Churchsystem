@@ -24,9 +24,85 @@
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" aria-label="Palette Church System" />
 
     <title>Church System</title>
+    <style>
+      #boot-error {
+        display: none;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #08090d;
+        color: #f7f7f8;
+        font-family: Arial, sans-serif;
+        text-align: center;
+      }
+      #boot-error[data-visible="true"] {
+        display: flex;
+      }
+      #boot-error .boot-card {
+        max-width: 480px;
+        padding: 32px;
+        border: 1px solid #31343b;
+        border-radius: 18px;
+        background: #14161b;
+      }
+      #boot-error h1 {
+        margin: 0 0 12px;
+        font-size: 24px;
+      }
+      #boot-error p {
+        margin: 0 0 24px;
+        line-height: 1.5;
+        color: #c5c7cc;
+      }
+      #boot-error button {
+        min-height: 48px;
+        padding: 12px 22px;
+        border: 0;
+        border-radius: 12px;
+        background: #6d4aff;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+    <script>
+      (() => {
+        const showError = (force = false) => {
+          const root = document.getElementById('root')
+          if (!force && root?.childElementCount > 0) return
+          const errorPanel = document.getElementById('boot-error')
+          if (errorPanel) errorPanel.dataset.visible = 'true'
+        }
+        const bootTimeout = window.setTimeout(showError, 12000)
+        document.addEventListener('DOMContentLoaded', () => {
+          const root = document.getElementById('root')
+          const observer = root && new MutationObserver(() => {
+            if (root.childElementCount > 0) {
+              window.clearTimeout(bootTimeout)
+              observer.disconnect()
+            }
+          })
+          observer?.observe(root, { childList: true })
+        })
+        window.addEventListener('error', event => {
+          const target = event.target
+          if (target?.tagName === 'SCRIPT' && target.type === 'module') showError(true)
+        }, true)
+        window.addEventListener('unhandledrejection', showError)
+        window.__churchShowBootError = showError
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-error" role="alert" aria-live="assertive">
+      <div class="boot-card">
+        <h1>No se pudo cargar Church System</h1>
+        <p>La aplicación no respondió. Volvé a intentarlo; si el problema continúa, contactá al administrador de tu iglesia.</p>
+        <button type="button" onclick="window.location.reload()">Reintentar</button>
+      </div>
+    </div>
     <div id="toast-container"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>

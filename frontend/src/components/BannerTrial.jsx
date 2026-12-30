@@ -67,7 +67,7 @@ export default function BannerTrial() {
       }}>
         <Icons.CheckCircle size={15} color={color} />
         <span style={{ fontSize: 13, color: 'var(--text)', flex: 1 }}>
-          Trial PRO activo · <strong style={{ color }}>{diasTrial} día{diasTrial !== 1 ? 's' : ''}</strong> restantes
+          Trial {efectivePlan || 'PRO'} activo · <strong style={{ color }}>{diasTrial} día{diasTrial !== 1 ? 's' : ''}</strong> restantes
           {trialFin ? ` (hasta ${trialFin})` : ''}
         </span>
         <button className="btn btn-ghost btn-sm" onClick={() => navigate('/billing')}>Ver planes</button>

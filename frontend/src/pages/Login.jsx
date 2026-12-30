@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken, setRefreshToken } from '../services/api.js'
+import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken, setRefreshToken, notifyAuthChanged } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import { authCopy } from '../utils/i18n-auth.js'
 import { APP_VERSION_LABEL } from '../version.js'
@@ -209,6 +209,7 @@ export default function Login() {
       setAuthToken(res.token); setRefreshToken(res.refreshToken)
       localStorage.setItem('user', JSON.stringify(res.user))
       syncContextFromUser(res.user)
+      notifyAuthChanged({ action: 'login', userId: res.user?.id || null })
       await touchSesion()
       navigate('/')
     } catch(err) {
