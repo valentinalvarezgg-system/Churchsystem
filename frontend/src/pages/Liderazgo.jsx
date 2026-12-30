@@ -177,10 +177,12 @@ export function LiderazgoContenido() {
     <>
         <div className="page-header">
           <div>
-            <h1 className="page-title"><Icons.TrendingUp size={22} /> {t('title')}</h1>
-            <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>{t('sub')}</p>
+            <h1 className="page-title"><Icons.TrendingUp /> {t('title')}</h1>
+            <p className="page-subtitle">{t('sub')}</p>
           </div>
-          <button className="btn btn-primary" onClick={() => setModal(true)}>{t('agregar')}</button>
+          <div className="page-actions">
+            <button className="btn btn-primary" onClick={() => setModal(true)}>{t('agregar')}</button>
+          </div>
         </div>
 
         {/* Kanban header */}

@@ -62,7 +62,9 @@ export default function Users() {
       <main className="main">
         <div className="page-header">
           <h1 className="page-title">{t('title')}</h1>
-          <button className="btn btn-primary" onClick={()=>openModal()}>{t('nuevo')}</button>
+          <div className="page-actions">
+            <button className="btn btn-primary" onClick={()=>openModal()}>{t('nuevo')}</button>
+          </div>
         </div>
         <TokenIglesiaAdmin />
         <div className="card" style={{padding:0, overflowX:'auto'}}>

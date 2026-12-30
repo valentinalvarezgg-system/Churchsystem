@@ -468,7 +468,9 @@ export function DiscipuladoContenido({ title }) {
     <>
         <div className="page-header">
           <h1 className="page-title">{title || t('title')}</h1>
-          <button className="btn btn-primary btn-sm" onClick={()=>setModalRelacion(true)}>{t('addRelation')}</button>
+          <div className="page-actions">
+            <button className="btn btn-primary" onClick={()=>setModalRelacion(true)}>{t('addRelation')}</button>
+          </div>
         </div>
 
         {/* ── TAB LISTA ── */}

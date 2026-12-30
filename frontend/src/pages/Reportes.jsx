@@ -242,32 +242,39 @@ export default function Reportes() {
     <div className="layout"><Menu />
       <main className="main">
         {isPhone ? (
-          <div style={{marginBottom:16}}>
-            <h1 className="page-title" style={{marginBottom:6}}><Icons.Reports /> {t('title')}</h1>
-            <div style={{overflowX:'auto',display:'flex',gap:6,paddingBottom:4,scrollbarWidth:'none'}}>
-              {[['semanal','week'],['mensual','monthly'],['general','general']].map(([k,l]) => (
-                <button key={k} onClick={() => setTipo(k)}
-                  style={{flexShrink:0,padding:'7px 14px',borderRadius:20,border:'none',cursor:'pointer',fontSize:13,fontWeight:tipo===k?700:500,
-                    background:tipo===k?'var(--primary-fill)':'var(--bg-2)',color:tipo===k?'#fff':'var(--text)'}}>
-                  {t(l)}
-                </button>
-              ))}
-              {tipo === 'mensual' && <input name="mes" type="month" className="input" value={mes} onChange={e=>setMes(e.target.value)} style={{width:160,flexShrink:0}}/>}
-              {tipo === 'general' && <select className="input" value={periodo} onChange={e=>setPeriodo(e.target.value)} style={{width:130,flexShrink:0}}>{PERIODOS.map(([k,label])=><option key={k} value={k}>{t(label)}</option>)}</select>}
-              {r && <button className="btn btn-ghost btn-sm" style={{flexShrink:0}} onClick={exportarExcel}><Icons.Reports /> {t('excel')}</button>}
+          <div>
+            <div className="page-header">
+              <div>
+                <h1 className="page-title"><Icons.Reports /> {t('title')}</h1>
+                <p className="page-subtitle">
+                  {tipo === 'mensual'
+                    ? new Date(mes + '-02T00:00:00').toLocaleDateString(lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en-US' : 'es-AR', { month: 'long', year: 'numeric' })
+                    : `${r?.periodo?.label || (tipo === 'general' ? t('periodo') : t('week'))} ${r?.periodo?.desde || '...'} → ${r?.periodo?.hasta || '...'}`}
+                </p>
+              </div>
+              <div className="page-actions">
+                {[['semanal','week'],['mensual','monthly'],['general','general']].map(([k,l]) => (
+                  <button key={k} type="button" className="btn btn-ghost" aria-pressed={tipo===k} onClick={() => setTipo(k)}>
+                    {t(l)}
+                  </button>
+                ))}
+                {tipo === 'mensual' && <input name="mes" type="month" className="input" value={mes} onChange={e=>setMes(e.target.value)} style={{width:160}}/>}
+                {tipo === 'general' && <select className="input" value={periodo} onChange={e=>setPeriodo(e.target.value)} style={{width:130}}>{PERIODOS.map(([k,label])=><option key={k} value={k}>{t(label)}</option>)}</select>}
+                {r && <button className="btn btn-ghost" onClick={exportarExcel}><Icons.Reports /> {t('excel')}</button>}
+              </div>
             </div>
           </div>
         ) : (
           <div className="page-header">
             <div>
               <h1 className="page-title"><Icons.Reports /> {t('title')}</h1>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
+              <p className="page-subtitle">
                 {tipo === 'mensual'
                   ? new Date(mes + '-02T00:00:00').toLocaleDateString(lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en-US' : 'es-AR', { month: 'long', year: 'numeric' })
                   : `${r?.periodo?.label || (tipo === 'general' ? t('periodo') : t('week'))} ${r?.periodo?.desde || '...'} → ${r?.periodo?.hasta || '...'}`}
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <div className="page-actions">
               {tipo === 'mensual' && (
                 <input name="mes" type="month" className="input" value={mes} onChange={e => setMes(e.target.value)} style={{ width: 175 }} />
               )}
@@ -276,15 +283,13 @@ export default function Reportes() {
                   {PERIODOS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
                 </select>
               )}
-              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {[['semanal', 'thisWeek'], ['mensual', 'monthly'], ['general', 'general']].map(([k, l]) => (
-                  <button key={k} onClick={() => setTipo(k)} className={tipo === k ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'}>{t(l)}</button>
-                ))}
-              </div>
+              {[['semanal', 'thisWeek'], ['mensual', 'monthly'], ['general', 'general']].map(([k, l]) => (
+                <button key={k} type="button" className="btn btn-ghost" aria-pressed={tipo === k} onClick={() => setTipo(k)}>{t(l)}</button>
+              ))}
               {r && <>
-                <button className="btn btn-ghost btn-sm" data-tip={t('printReport')} onClick={imprimirReporte}> {t('imprimir')}</button>
-                <button className="btn btn-ghost btn-sm" data-tip={t('exportExcel')} onClick={exportarExcel}><Icons.Reports /> {t('excel')}</button>
-                {tipo !== 'general' && <button className="btn btn-ghost btn-sm" data-tip={t('viewPdf')} onClick={exportarPDF}> {t('pdf')}</button>}
+                <button className="btn btn-ghost" data-tip={t('printReport')} onClick={imprimirReporte}>{t('imprimir')}</button>
+                <button className="btn btn-ghost" data-tip={t('exportExcel')} onClick={exportarExcel}><Icons.Reports /> {t('excel')}</button>
+                {tipo !== 'general' && <button className="btn btn-ghost" data-tip={t('viewPdf')} onClick={exportarPDF}>{t('pdf')}</button>}
               </>}
             </div>
           </div>

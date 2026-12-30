@@ -360,7 +360,6 @@
 [data-device="phone"] .btn {
   touch-action:              manipulation;
   -webkit-tap-highlight-color: transparent;
-  min-height:                40px;
 }
 
 [data-device="phone"] .nav-item,

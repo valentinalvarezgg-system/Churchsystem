@@ -151,7 +151,7 @@ export default function Oracion() {
     <Layout>
       <TerminosGate modulo="oracion" onAceptado={() => cargar()}>
       <div className="page-shell">
-        <div className="page-header" style={{ marginBottom: 4 }}>
+        <div className="page-header">
           <div>
             <h1 className="page-title">{t('title')}</h1>
             <p className="page-subtitle">{t('subtitle')}</p>

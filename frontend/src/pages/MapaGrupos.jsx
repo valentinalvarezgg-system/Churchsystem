@@ -440,13 +440,10 @@ export function MapaGruposContenido({ onAbrirGrupo }) {
 
   return (
     <>
-        <div className="page-header" style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <h1 className="page-title">
-              <span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 8 }}><Icons.Users size={22} /></span>
-              {t('title')}
-            </h1>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
+        <div className="page-header">
+          <div>
+            <h1 className="page-title"><Icons.Users /> {t('title')}</h1>
+            <p className="page-subtitle">
               {loading
                 ? t('cargando')
                 : vista === 'red' && redData

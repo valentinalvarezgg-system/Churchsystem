@@ -130,11 +130,13 @@ export default function ExcelIA() {
     <div className="layout">
       <Menu />
       <main className="main">
-        <div className="page-header"><h1 className="page-title"><Icons.Reports /> {t('title')}</h1></div>
-        <div style={{display:'flex',gap:4,marginBottom:20}}>
-          {['importar','exportar'].map((k)=>(
-            <button key={k} onClick={()=>{setTab(k);setMsg(null)}} className={tab===k?'btn btn-primary':'btn btn-ghost'}>{t(k)}</button>
-          ))}
+        <div className="page-header">
+          <h1 className="page-title"><Icons.Reports /> {t('title')}</h1>
+          <div className="page-actions">
+            {['importar','exportar'].map((k)=>(
+              <button key={k} type="button" aria-pressed={tab===k} onClick={()=>{setTab(k);setMsg(null)}} className="btn btn-ghost">{t(k)}</button>
+            ))}
+          </div>
         </div>
         {msg&&<div className={`alert alert-${msg.type}`} style={{marginBottom:16}}>{msg.text}</div>}
 

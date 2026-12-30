@@ -52,7 +52,7 @@ export default function Historial() {
       <Menu />
       <main className="main">
         <div className="page-header">
-          <h1 className="page-title"><Icons.History /> {t('title')} <span style={{fontSize:15,fontWeight:400,color:'var(--text-muted)'}}>({total})</span></h1>
+          <h1 className="page-title"><Icons.History /> {t('title')} <span className="page-title-count">({total})</span></h1>
         </div>
         <div className="toolbar">
           <select name="d" className="input" value={entidad} onChange={e=>{setEntidad(e.target.value);setPage(1)}}>

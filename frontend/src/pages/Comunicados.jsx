@@ -163,11 +163,11 @@ export default function Comunicados() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.Comunicados /> {t('title')}</h1>
-            <p style={{fontSize:13,color:'var(--text-muted)',marginTop:3}}>{t('subtitle')}</p>
+            <p className="page-subtitle">{t('subtitle')}</p>
           </div>
-          <div style={{display:'flex',gap:8,alignItems:'center'}}>
+          <div className="page-actions">
             {canCreate && programados.length > 0 && (
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowProgramados(v => !v)}
+              <button className="btn btn-ghost" aria-pressed={showProgramados} onClick={() => setShowProgramados(v => !v)}
                 style={{position:'relative'}}>
                 {t('scheduled')}
                 <span style={{position:'absolute',top:-6,right:-6,background:'var(--c-warning)',color:'#fff',borderRadius:20,fontSize:11,padding:'1px 5px',fontWeight:700}}>

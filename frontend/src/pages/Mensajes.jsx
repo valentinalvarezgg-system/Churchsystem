@@ -492,7 +492,7 @@ export default function Mensajes() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.Messages /> {t('title')}</h1>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3, display: 'flex', gap: 10 }}>
+            <p className="page-subtitle" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <span style={{ ...badgeColor(waOk), padding: '2px 9px', borderRadius: 10, fontSize: 11, fontWeight: 600 }}>
                 WhatsApp {waOk ? 'OK' : `Advertencia ${t('notConfigured')}`}
               </span>

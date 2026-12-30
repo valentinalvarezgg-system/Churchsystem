@@ -441,7 +441,7 @@ export default function CheckInAdmin() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.CheckIn /> Check-in QR</h1>
-            <p style={{fontSize:14, color:'var(--text-2)', marginTop:3}}>
+            <p className="page-subtitle">
               Los miembros escanean el QR y se registran solos desde su celular
             </p>
           </div>

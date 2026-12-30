@@ -372,26 +372,18 @@ export default function Calendario() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.Calendar /> {t('title')}</h1>
-            <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>
+            <p className="page-subtitle">
               {view === 'lista'
                 ? contarEventos('eventsInList', listaEventos.length)
                 : contarEventos('eventsThisMonth', eventos.length)}
             </p>
           </div>
-          <div style={{ display:'flex', gap:8 }}>
-            <div style={{ display:'flex', background:'var(--bg)', borderRadius:'var(--r)', border:'1px solid var(--border)', overflowX:'auto' }}>
-              {[['mes',t('monthBtn')],['lista',t('listBtn')]].map(([k,ic]) => (
-                <button key={k} onClick={() => setView(k)}
-                  style={{
-                    padding:'7px 14px', border:'none', cursor:'pointer', fontSize:13, fontWeight:600,
-                    background: view===k ? 'var(--primary-fill)' : 'transparent',
-                    color: view===k ? '#fff' : 'var(--text-muted)',
-                    transition:'all .15s',
-                  }}>
-                  {ic}
-                </button>
-              ))}
-            </div>
+          <div className="page-actions">
+            {[['mes',t('monthBtn')],['lista',t('listBtn')]].map(([k,ic]) => (
+              <button key={k} type="button" className="btn btn-ghost" aria-pressed={view===k} onClick={() => setView(k)}>
+                {ic}
+              </button>
+            ))}
             <button className="btn btn-ghost" data-tip={t('subscribeTip')}
               onClick={abrirFeed}>
               <Icons.Calendar size={15} /> {t('subscribe')}

@@ -185,12 +185,14 @@ export default function Finanzas() {
     <Layout>
       <TerminosGate modulo="finanzas" onAceptado={() => cargar()}>
       <div className="page-shell">
-        <div className="page-header" style={{ marginBottom: 4 }}>
+        <div className="page-header">
           <div>
             <h1 className="page-title">{t('title')}</h1>
             <p className="page-subtitle">{t('subtitle')}</p>
           </div>
-          <button type="button" className="btn btn-ghost" onClick={exportar}><Icons.Reports size={16} /> {t('exportExcel')}</button>
+          <div className="page-actions">
+            <button type="button" className="btn btn-ghost" onClick={exportar}><Icons.Reports size={16} /> {t('exportExcel')}</button>
+          </div>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}

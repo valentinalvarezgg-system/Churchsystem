@@ -389,14 +389,15 @@ export default function Grupos({ initialTab }) {
       <main className="main">
         {tabHub==='grupos' && (
           <div className="page-header">
-            <h1 className="page-title"><Icons.Groups /> {t('title')} <span style={{fontSize:15,fontWeight:400,color:'var(--text-muted)'}}>({grupos.length})</span></h1>
-            <button className="btn btn-primary" onClick={()=>openModal()}>{t('newGroup')}</button>
+            <h1 className="page-title"><Icons.Groups /> {t('title')} <span className="page-title-count">({grupos.length})</span></h1>
+            <div className="page-actions">
+              <button className="btn btn-primary" onClick={()=>openModal()}>{t('newGroup')}</button>
+            </div>
           </div>
         )}
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:20}}>
           {[['grupos',Icons.Groups,t('tabGrupos')],['discipulado',Icons.Heart,t('tabDiscipulado')],['arbol',Icons.Users,t('tabArbol')],['liderazgo',Icons.TrendingUp,t('tabLiderazgo')]].map(([id,Ic,lbl])=>(
-            <button key={id} type="button" onClick={()=>{setTabHub(id); hapticTap()}}
-              style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 16px',borderRadius:20,fontSize:13,fontWeight:700,cursor:'pointer',minHeight:38,border:`1px solid ${tabHub===id?'var(--primary)':'var(--border)'}`,background:tabHub===id?'var(--primary-soft)':'transparent',color:tabHub===id?'var(--primary)':'var(--text-2)'}}>
+            <button key={id} type="button" className="btn btn-ghost" aria-pressed={tabHub===id} onClick={()=>{setTabHub(id); hapticTap()}}>
               <Ic size={16} />{lbl}
             </button>
           ))}

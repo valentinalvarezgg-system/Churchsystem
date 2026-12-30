@@ -73,7 +73,7 @@ export default function GestionPermisos() {
       <Menu />
       <main className="main">
         <div className="page-header">
-          <div><h1 className="page-title"><Icons.Shield /> Gestión de permisos</h1><p style={{fontSize:13,color:'var(--text-muted)',marginTop:2}}>Asigná qué puede ver y editar cada integrante</p></div>
+          <div><h1 className="page-title"><Icons.Shield /> Gestión de permisos</h1><p className="page-subtitle">Asigná qué puede ver y editar cada integrante</p></div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:16,alignItems:'start'}}>
           <div className="card" style={{padding:0, overflowX:'auto'}}>

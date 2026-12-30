@@ -177,9 +177,7 @@ export default function Alertas() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.Comunicados /> {t('title')}</h1>
-            <p style={{fontSize:13,color:'var(--text-muted)',marginTop:3}}>
-              {t('subtitle')}
-            </p>
+            <p className="page-subtitle">{t('subtitle')}</p>
           </div>
           <div className="page-actions">
             {criticas > 0 && (

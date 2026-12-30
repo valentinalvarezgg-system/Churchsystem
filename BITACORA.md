@@ -159,3 +159,11 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Versión 3.3.4 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing.
 - Estado real de producción: no hay API key de IA guardada en `Configuracion` ni `GROQ_API_KEY`/`OPENAI_API_KEY`/`ANTHROPIC_API_KEY` en `.env`; el asistente queda inactivo hasta cargar una key desde Configuración → IA (solo superadmin).
 - Desplegado en `~/.local/church-system` y verificado en vivo: `/app/` sirve `index-t3e26FPZ.js` y versión `3.3.4`; chunk del asistente incluye el aviso de alcance; `/ia/chat` sin token responde 401. No se pudo probar la llamada real al clasificador porque no hay API key de IA configurada.
+
+## Unificación de botones y esquema de página (2026-12-31)
+
+- Sistema de botones único en `frontend/src/theme.css`: base `.btn` + `.btn-primary` (gradiente), `.btn-secondary`/`.btn-ghost` (mismo estilo secundario), `.btn-danger` (relleno), `.btn-sm`, `.btn-xs`, `.btn-icon`; estado `aria-pressed` para tabs/filtros. Eliminadas las definiciones duplicadas/conflictivas de `index.css` (bloque legacy de botones, `.btn-ghost`/`.btn-danger` duplicados, sombra global en hover y overrides responsive de tamaños).
+- Esquema de página canónico: `.page-shell`, `.page-header` (título + `.page-subtitle` a la izquierda, `.page-actions` a la derecha), `.page-title` con icono alineado por CSS (24px, color primario) y contador `.page-title-count`. Alturas táctiles: `.btn` ≥44px en mobile/tablet (incluidos `.btn-sm`/`.btn-xs`), `.btn-icon` 44px.
+- Normalizados encabezados en Alertas, Asistencia, AsistenteIA, Calendario, CheckIn, Comunicados, Configuracion, Discipulado, Documentos, ExcelIA, Finanzas, GestionPermisos, GodMode, Grupos, Historial, Liderazgo, MapaGrupos, Mensajes, Oracion, Personas, Reportes y Users; `Layout.jsx` solo renderiza `.page-header` si hay título/subtítulo/acciones.
+- `BannerTrial` y `AsistenteIA` pasan a clases `.btn` estándar; tabs de Calendario/Reportes/ExcelIA/Asistencia/Grupos usan `.btn-ghost` + `aria-pressed`.
+- Versión 3.3.5 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing. `frontend/dist` reconstruido.

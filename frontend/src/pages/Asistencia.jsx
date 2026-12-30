@@ -248,9 +248,8 @@ export default function Asistencia() {
       <main className="main">
         <div className="page-header">
           <h1 className="page-title">{t('title')}</h1>
-          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-            <button className="btn btn-ghost btn-sm" onClick={() => { if (!showStats && !stats) loadStats(); setShowStats(s => !s) }}
-              style={{fontWeight: showStats ? 700 : 400}}>
+          <div className="page-actions">
+            <button className="btn btn-ghost" aria-pressed={showStats} onClick={() => { if (!showStats && !stats) loadStats(); setShowStats(s => !s) }}>
               {t('showStats')}
             </button>
             {canManage && <button className="btn btn-primary" data-tip="Crear un nuevo registro de culto" onClick={()=>{setModal(true); setHoraAbierta(false)}}>{t('newService')}</button>}

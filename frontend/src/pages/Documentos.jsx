@@ -124,9 +124,9 @@ export default function Documentos() {
         <div className="page-header">
           <div>
             <h1 className="page-title">{t('title')}</h1>
-            <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:3 }}>{t('subtitle')}</p>
+            <p className="page-subtitle">{t('subtitle')}</p>
           </div>
-          {canEdit && <button className="btn btn-primary" onClick={() => openModal()}>{t('nuevo')}</button>}
+          {canEdit && <div className="page-actions"><button className="btn btn-primary" onClick={() => openModal()}>{t('nuevo')}</button></div>}
         </div>
 
         {alertas > 0 && (

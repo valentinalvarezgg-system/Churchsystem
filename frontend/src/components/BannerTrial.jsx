@@ -47,7 +47,7 @@ export default function BannerTrial() {
         <span style={{ fontSize: 13, color: 'var(--c-danger)', flex: 1, fontWeight: 600 }}>
           Problema con tu pago: {diasGracia} día{diasGracia !== 1 ? 's' : ''} de gracia restantes
         </span>
-        <button className="btn btn-sm" style={{ background: 'var(--c-danger)', color: '#fff', border: 'none' }}
+        <button className="btn btn-danger btn-sm"
           onClick={() => navigate('/billing')}>
           Actualizar pago
         </button>
@@ -71,9 +71,9 @@ export default function BannerTrial() {
           {trialFin ? ` (hasta ${trialFin})` : ''}
         </span>
         <button className="btn btn-ghost btn-sm" onClick={() => navigate('/billing')}>Ver planes</button>
-        <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', lineHeight: 1, padding: 4 }}
+        <button className="btn btn-ghost btn-sm btn-icon"
           onClick={() => setDismissed(true)} aria-label="Cerrar">
-          <Icons.X size={14} />
+          <Icons.X size={16} />
         </button>
       </div>
     )

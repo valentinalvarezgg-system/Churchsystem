@@ -176,8 +176,6 @@ button, [role="button"] { cursor: pointer; }
 [data-theme="dark"] .modal         { background: var(--surface-raised); border-color: var(--border-med); }
 [data-theme="dark"] .modal-header,
 [data-theme="dark"] .modal-footer  { border-color: var(--border); }
-[data-theme="dark"] .btn-ghost     { border-color: var(--border-med); color: var(--text-2); }
-[data-theme="dark"] .btn-ghost:hover { background: var(--nav-hover-bg); color: var(--text); }
 [data-theme="dark"] .pag-btn       { background: var(--surface); border-color: var(--border-med); color: var(--text-2); }
 [data-theme="dark"] .toolbar       { border-color: var(--border); }
 [data-theme="dark"] .nav-section   { color: var(--text-muted); }
@@ -570,67 +568,6 @@ body::after {
   font-size: 11px; color: var(--text-muted);
   margin-top: 2px;
 }
-
-/* ── Page header ────────────────────────────────────────────── */
-.page-header {
-  display: flex; align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 28px; gap: 16px;
-}
-.page-title {
-  font-family: var(--font-title);
-  font-size: 24px; font-weight: 700;
-  color: var(--text); letter-spacing: -0.7px; line-height: 1.1;
-}
-.page-subtitle {
-  font-size: 13px; color: var(--text-muted);
-  margin-top: 4px; font-weight: 400;
-}
-
-/* ── Botones ────────────────────────────────────────────────── */
-.btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 9px 18px;
-  border-radius: var(--r);
-  font-size: 13.5px; font-weight: 600;
-  cursor: pointer; transition: var(--t);
-  border: 1px solid transparent;
-  white-space: nowrap; text-decoration: none;
-  letter-spacing: -0.1px; font-family: var(--font);
-  line-height: 1;
-}
-.btn-primary {
-  background: var(--gradient);
-  color: white;
-  border-color: transparent;
-  box-shadow: var(--shadow-btn);
-}
-.btn-primary:hover {
-  opacity: 0.92;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary-fill) 35%, transparent);
-}
-.btn-ghost {
-  background: transparent;
-  color: var(--text-2);
-  border-color: var(--border-med);
-}
-.btn-ghost:hover {
-  background: var(--nav-hover-bg);
-  color: var(--text);
-  border-color: var(--border-med);
-}
-.btn-danger {
-  background: transparent;
-  color: var(--c-danger);
-  border-color: var(--c-danger-brd);
-}
-.btn-danger:hover {
-  background: var(--c-danger-bg);
-}
-.btn-sm { padding: 6px 12px; font-size: 12px; }
-.btn-xs { padding: 4px 9px; font-size: 11px; }
-.btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
 
 /* ── Inputs ─────────────────────────────────────────────────── */
 .input, .form-input {
@@ -1088,12 +1025,6 @@ tbody tr:last-child td { border-bottom: none; }
   .form-grid { grid-template-columns: 1fr; }
   .form-group.full { grid-column: 1; }
 
-  /* Page header: stack vertical */
-  .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .page-header > div:last-child { width: 100%; }
-  .page-header > div:last-child .btn { flex: 1; justify-content: center; }
-  .page-title { font-size: 18px; }
-
   /* Toolbar: scroll horizontal */
   .toolbar { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .toolbar::-webkit-scrollbar { height: 2px; }
@@ -1110,8 +1041,6 @@ tbody tr:last-child td { border-bottom: none; }
   /* Cards internas: padding reducido */
   .card { padding: 14px; }
 
-  /* Botones SM en mobile se ven más grandes */
-  .btn-sm { padding: 7px 12px; font-size: 12.5px; }
 }
 
 @media (max-width: 479px) {
@@ -1140,10 +1069,6 @@ tbody tr:last-child td { border-bottom: none; }
   }
   select.input, select.form-input { font-size: 16px; }
   textarea.form-input { font-size: 16px; }
-
-  /* Botones más altos */
-  .btn { padding: 10px 18px; font-size: 14px; min-height: 44px; }
-  .btn-sm { padding: 8px 13px; font-size: 13px; }
 
   /* Links de tabla: más fácil de tocar */
   td { padding: 12px 14px; }
@@ -1303,9 +1228,6 @@ tbody tr:last-child td { border-bottom: none; }
   .stats-grid                    { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
   .form-grid                     { grid-template-columns: 1fr !important; }
   .form-group.full               { grid-column: 1 !important; }
-  .page-header                   { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .page-title                    { font-size: 18px; }
-
   /* Tablas con scroll */
   .card                          { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
@@ -1320,7 +1242,6 @@ tbody tr:last-child td { border-bottom: none; }
     font-size: 16px !important; /* evita zoom en iOS */
     -webkit-text-size-adjust: 100%;
   }
-  .btn                           { padding: 10px 16px; font-size: 14px; min-height: 44px; }
   td                             { padding: 11px 12px; }
 
   /* Toolbar: scroll horizontal */
@@ -1433,8 +1354,6 @@ tbody tr:last-child td { border-bottom: none; }
   .stats-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; }
   .form-grid  { grid-template-columns: 1fr 1fr !important; }
   .form-group.full { grid-column: 1 / -1 !important; }
-  .page-title { font-size: 15px; }
-  .page-header { margin-bottom: 10px; }
 
   /* Modales centrados en landscape */
   .modal-overlay  { align-items: center !important; padding: 10px !important; }
@@ -1448,7 +1367,6 @@ tbody tr:last-child td { border-bottom: none; }
 
   /* Inputs compactos */
   .input, .form-input { padding: 8px 11px !important; font-size: 14px !important; }
-  .btn { padding: 7px 12px; font-size: 13px; min-height: 44px; }
 
   /* Tablas con scroll */
   .card                          { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -1622,20 +1540,6 @@ tbody tr:last-child td { border-bottom: none; }
     grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)) !important;
   }
 
-  /* ── Flex rows: permitir wrap vertical ──────────────────── */
-  /* Headers de página con botones */
-  .page-header {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 10px !important;
-  }
-  .page-header > * { width: 100% !important; }
-  .page-header .btn,
-  .page-header button {
-    width: 100% !important;
-    justify-content: center !important;
-  }
-
   /* Toolbars: scroll horizontal controlado */
   .toolbar {
     display: flex !important;
@@ -1655,9 +1559,6 @@ tbody tr:last-child td { border-bottom: none; }
   .main div[style*='display:"flex"'][style*="gap:"] {
     flex-wrap: wrap !important;
   }
-
-  /* Botones inline en tablas y cards: más grandes para el dedo */
-  .btn-xs { padding: 6px 10px !important; font-size: 12px !important; }
 
   /* ── Calendario: semana en 7 cols (fijo, correcto) ──────── */
   /* El calendario de 7 días NO se colapsa */
@@ -1772,8 +1673,6 @@ tbody tr:last-child td { border-bottom: none; }
   }
   .stats-grid { grid-template-columns: repeat(4, 1fr) !important; }
   .form-grid  { grid-template-columns: 1fr 1fr !important; }
-  .page-header { flex-direction: row !important; align-items: center !important; }
-  .page-header > * { width: auto !important; }
 }
 
 /* ── Tablet portrait: 2 cols para grids de 3-4 ─────────── */
@@ -1789,50 +1688,6 @@ tbody tr:last-child td { border-bottom: none; }
 /* ═══════════════════════════════════════════════════════════════════════════
    CHURCH SYSTEM — Pre-Release Beta 2.5 (Sesión 2 + 4)
    ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── A. Botón peligroso ───────────────────────────────────────────────────── */
-.btn-danger {
-  background: var(--c-danger-fill);
-  color:        #FFFFFF;
-  border:       1px solid transparent;
-  border-radius: var(--r, 12px);
-  padding:      9px 18px;
-  font-size:    14px;
-  font-weight:  600;
-  font-family:  var(--font);
-  cursor:       pointer;
-  transition:   var(--t);
-  display:      inline-flex;
-  align-items:  center;
-  gap:          6px;
-  white-space:  nowrap;
-}
-.btn-danger:hover:not(:disabled) { background: #DC2626; box-shadow: 0 4px 12px rgba(239,68,68,.3); }
-.btn-danger:active:not(:disabled){ background: #B91C1C; transform: translateY(1px); }
-.btn-danger:disabled { opacity: .5; cursor: not-allowed; }
-
-.btn-ghost {
-  background:   transparent;
-  color:        var(--text-2);
-  border:       1px solid var(--border);
-  border-radius: var(--r, 12px);
-  padding:      9px 18px;
-  font-size:    14px;
-  font-weight:  500;
-  font-family:  var(--font);
-  cursor:       pointer;
-  transition:   var(--t);
-  display:      inline-flex;
-  align-items:  center;
-  gap:          6px;
-  white-space:  nowrap;
-}
-.btn-ghost:hover:not(:disabled) {
-  background: var(--bg-2, #F0F2F5);
-  border-color: var(--border-med);
-  color: var(--text);
-}
-.btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ── B. Spinner xs ────────────────────────────────────────────────────────── */
 @keyframes cs-spin { to { transform: rotate(360deg); } }
@@ -2622,13 +2477,6 @@ img, video, iframe { max-width: 100%; }
 .card {
   transition: box-shadow var(--t), transform var(--t);
 }
-
-/* Bottoni globali */
-.btn {
-  transition: var(--transition-base), border-color var(--t), box-shadow var(--t);
-}
-.btn:hover { box-shadow: var(--shadow-card-hover); }
-.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Modali globali */
 .modal {

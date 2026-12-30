@@ -1342,7 +1342,7 @@ export default function Configuracion() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.Settings /> {t('configuracion')}</h1>
-            <p style={{fontSize:13,color:'var(--text-muted)',marginTop:3}}>{catActiva?.label}{secActiva?.label && secActiva.label !== catActiva?.label ? ` · ${secActiva.label}` : ''}</p>
+            <p className="page-subtitle">{catActiva?.label}{secActiva?.label && secActiva.label !== catActiva?.label ? ` · ${secActiva.label}` : ''}</p>
           </div>
         </div>
         {/* ── PHONE: tabs horizontales scrollables ───────────────── */}

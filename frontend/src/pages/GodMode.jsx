@@ -290,7 +290,7 @@ export default function GodMode() {
             <h1 className="page-title">GodMode</h1>
             <p className="page-subtitle">Control global de iglesias, usuarios, cobros, correo y actividad de todo el sistema.</p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="page-actions">
             <button type="button" className="btn btn-secondary btn-sm" onClick={loadAll} disabled={busy}>Actualizar</button>
           </div>
         </div>
