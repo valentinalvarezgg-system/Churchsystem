@@ -690,7 +690,7 @@ export const TERMINOS = {
             'Prayers are conserved while the account is active or until their author or the Pastor General deletes them. Deletion is logical in the base (soft-delete) and data exit from backups according to technical rotation periods complying with GDPR storage limitation principle (Art. 5.1.e).',
             'Any person may request the church the deletion of a prayer that mentions him/her complying with GDPR right to erasure (Art. 17). Any person may exercise the right to data portability complying with GDPR Art. 20.',
             'Any person may request the church the deletion of a prayer that mentions him/her; the church must attend the request without unjustifiable delays.',
-          },
+          ],
         },
         {
           titulo: '6. Updates of these Terms',
