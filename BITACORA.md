@@ -131,3 +131,7 @@ Before any force-push or push to `origin/main`, confirm the user that:
 ## Versión 3.3.0 unificada (2026-12-30)
 
 - `package.json` (raíz, backend, frontend), `README.md` y `SALE_DECK.md` actualizados de `3.3.1` a `3.3.0`, alineados con `frontend/src/version.js`, `desktop/package.json`, `COMPANY-BRAIN.md` y `landing/descargar.html`.
+
+## Versión 3.3.2 (2026-12-30)
+
+- Versión actualizada a `3.3.2` en `frontend/src/version.js`, `package.json` (raíz, backend, frontend, desktop), `README.md`, `SALE_DECK.md`, `COMPANY-BRAIN.md` y `landing/descargar.html`, para verificar el redeploy.
