@@ -31,7 +31,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
 })
 
 test('/mp/planes responde 200 con precios válidos y sin caché', async () => {

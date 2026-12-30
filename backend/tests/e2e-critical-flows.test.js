@@ -68,7 +68,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg) {
     try {
       await pg.pgExec(`DELETE FROM "User" WHERE email LIKE 'e2e-${ts}-%@test.local'`)

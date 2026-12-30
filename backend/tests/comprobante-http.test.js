@@ -101,7 +101,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg) {
     const ids = [pastorA?.id, pastorB?.id].filter(Boolean)
     if (ids.length) await pg.pgExec(`DELETE FROM "User" WHERE id = ANY($1::int[])`, [ids]).catch(() => {})

@@ -113,7 +113,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg) {
     const ids = [owner?.id, normal?.id].filter(Boolean)
     if (ids.length) {
