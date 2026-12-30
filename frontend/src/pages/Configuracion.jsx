@@ -66,6 +66,7 @@ const I18N = {
     datosTransferencia:'Datos para transferencia',
     banco:'Banco:', titular:'Titular:', cbu:'CBU:', alias:'Alias:', cuit:'CUIT:', monto:'Monto:',
     diagComercial:'Diagnóstico comercial',
+    diagTecnico:'Diagnóstico técnico',
     pendiente:'Pendiente',
     readiness:'Readiness de lanzamiento',
     estado:'Estado:', listoPublicar:'Listo para publicar', faltanAjustes:'Faltan ajustes',
@@ -312,6 +313,7 @@ const I18N = {
     datosTransferencia:'Dados para transferência',
     banco:'Banco:', titular:'Titular:', cbu:'CBU:', alias:'Alias:', cuit:'CUIT:', monto:'Valor:',
     diagComercial:'Diagnóstico comercial',
+    diagTecnico:'Diagnóstico técnico',
     pendiente:'Pendente',
     readiness:'Readiness de lançamento',
     estado:'Estado:', listoPublicar:'Pronto para publicar', faltanAjustes:'Faltam ajustes',
@@ -545,6 +547,7 @@ const I18N = {
     datosTransferencia:'Bank transfer details',
     banco:'Bank:', titular:'Holder:', cbu:'CBU:', alias:'Alias:', cuit:'CUIT:', monto:'Amount:',
     diagComercial:'Commercial diagnostics',
+    diagTecnico:'Technical diagnostics',
     pendiente:'Pending',
     readiness:'Launch readiness',
     estado:'Status:', listoPublicar:'Ready to publish', faltanAjustes:'Missing settings',
@@ -912,16 +915,15 @@ function SuscripcionTab() {
   if (!estado) return <div className="empty"><div className="empty-icon">{t('pago')}</div><p>{t('cargando')}</p></div>
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
+    <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
       {msg && <div className={`alert alert-${msg.type}`}>{msg.text}</div>}
 
       {/* Estado actual */}
       <div className="card" style={{ padding:'20px 24px' }}>
-        <h3 style={{ fontSize:14, fontWeight:700, marginBottom:16 }}>{t('estadoSuscripcion')}</h3>
         <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
-          <div style={{ flex:1, minWidth:160, padding:'14px 16px', borderRadius:'var(--r-lg)', background: estado.activo ? 'var(--c-success-bg)' : 'var(--c-warning-bg)', border: `1px solid ${estado.activo ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}` }}>
-            <div style={{ marginBottom:4, display:'flex', color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>{estado.activo ? <Icons.CheckCircle size={26} /> : <Icons.AlertTriangle size={26} />}</div>
-            <div style={{ fontSize:14, fontWeight:700, color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>
+          <div style={{ flex:1, minWidth:200, padding:'16px 18px', borderRadius:'var(--r-lg)', background: estado.activo ? 'var(--c-success-bg)' : 'var(--c-warning-bg)', border: `1px solid ${estado.activo ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}` }}>
+            <div style={{ marginBottom:6, display:'flex', color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>{estado.activo ? <Icons.CheckCircle size={24} /> : <Icons.AlertTriangle size={24} />}</div>
+            <div style={{ fontSize:15, fontWeight:700, color: estado.activo ? 'var(--c-success)' : 'var(--c-warning)' }}>
               {estado.suscActiva ? t('suscripcionActiva') : estado.enTrial ? t('trialDias').replace('{dias}', estado.diasTrial) : t('sinSuscripcion')}
             </div>
             <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
@@ -933,9 +935,9 @@ function SuscripcionTab() {
               </div>
             )}
           </div>
-          <div style={{ flex:1, minWidth:160, padding:'14px 16px', borderRadius:'var(--r-lg)', background:'var(--primary-soft)', border:'1px solid var(--border)' }}>
-            <div style={{ marginBottom:4, display:'flex', color:'var(--primary)' }}><Icons.Premium size={26} /></div>
-            <div style={{ fontSize:14, fontWeight:700, color:'var(--primary)' }}>{t('planLabel').replace('{label}', estado.planLabel)}</div>
+          <div style={{ flex:1, minWidth:200, padding:'16px 18px', borderRadius:'var(--r-lg)', background:'var(--primary-soft)', border:'1px solid var(--border)' }}>
+            <div style={{ marginBottom:6, display:'flex', color:'var(--primary)' }}><Icons.Premium size={24} /></div>
+            <div style={{ fontSize:15, fontWeight:700, color:'var(--primary)' }}>{t('planLabel').replace('{label}', estado.planLabel)}</div>
             <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>
               {estado.personasMax === 99999 ? t('personasIlimitadas') : t('hastaPersonas').replace('{n}', estado.personasMax)}
               {!!estado.ultimoPago && (
@@ -948,16 +950,127 @@ function SuscripcionTab() {
         </div>
       </div>
 
+      {/* Planes + medio de pago */}
+      <div className="card" style={{ padding:'20px 24px' }}>
+        <div style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between', gap:12, flexWrap:'wrap', marginBottom:16 }}>
+          <h3 style={{ fontSize:15, fontWeight:700, margin:0 }}>{t('planesDisponibles')}</h3>
+          <span style={{ fontSize:12, color:'var(--text-muted)' }}>
+            {t('pagandoCon').replace('{label}', metodosPago.find(m => m.key === metodo)?.label)}
+            {metodo === 'paypal' ? ' (USD)' : metodo === 'stripe' ? ' (USD)' : ` (${billingCtx.currency || 'ARS'})`}
+          </span>
+        </div>
+
+        <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.5, color:'var(--text-muted)', marginBottom:8 }}>{t('medioPago')}</div>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:8, marginBottom:20 }}>
+          {metodosPago.map(m => {
+            const activo = metodo === m.key
+            return (
+              <button key={m.key} type="button" onClick={() => setMetodo(m.key)} aria-pressed={activo} style={{
+                display:'flex', alignItems:'flex-start', gap:10, textAlign:'left', padding:'11px 12px',
+                borderRadius:'var(--r-lg)',
+                border: activo ? '2px solid var(--primary)' : '1px solid var(--border)',
+                background: activo ? 'var(--primary-soft)' : 'var(--surface)',
+                cursor:'pointer',
+              }}>
+                <span style={{ marginTop:1, display:'inline-flex', alignItems:'center', justifyContent:'center', width:18, height:18, borderRadius:'50%', border:`2px solid ${activo ? 'var(--primary)' : 'var(--border-strong)'}`, flexShrink:0 }}>
+                  {activo && <span style={{ width:8, height:8, borderRadius:'50%', background:'var(--primary)' }} />}
+                </span>
+                <span style={{ minWidth:0 }}>
+                  <span style={{ display:'block', fontSize:13, fontWeight:700, color: activo ? 'var(--primary)' : 'var(--text)' }}>{m.label}</span>
+                  <span style={{ display:'block', fontSize:11, color:'var(--text-muted)', marginTop:2, lineHeight:1.35 }}>{m.desc}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))', gap:12 }}>
+          {planes.map(p => {
+            const actual = p.id === estado.plan
+            return (
+              <div key={p.id} style={{
+                padding:'18px 16px', borderRadius:'var(--r-lg)', display:'flex', flexDirection:'column',
+                border: actual ? '2px solid var(--primary)' : '1px solid var(--border)',
+                background: actual ? 'var(--primary-soft)' : 'var(--surface)',
+              }}>
+                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:6, marginBottom:8 }}>
+                  <span style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:.5 }}>{p.label}</span>
+                  {actual && (
+                    <span style={{ fontSize:10, fontWeight:700, color:'var(--primary)', border:'1px solid var(--primary)', borderRadius:999, padding:'2px 8px', whiteSpace:'nowrap' }}>
+                      {t('planActualBtn')}
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize:24, fontWeight:800, lineHeight:1.15, marginBottom:4, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
+                  <span style={{ fontSize:13, fontWeight:600, color:'var(--text-muted)', marginRight:4 }}>{p.currency || 'ARS'}</span>
+                  {Number(p.precio || 0).toLocaleString('es-AR')}
+                  <span style={{ fontSize:12, fontWeight:400, color:'var(--text-muted)' }}>{t('porMes')}</span>
+                </div>
+                <div style={{ fontSize:12, color:'var(--text-muted)', marginBottom:14, flex:1 }}>
+                  {p.personas === 99999 ? t('ilimitadas') : `${t('hastaPersonas').replace('{n}', p.personas)}`}
+                </div>
+                {p.id === 'FREE' && confirmBajaFree && estado.plan !== 'FREE' ? (
+                  <div>
+                    <p style={{ fontSize:12, color:'var(--c-warning)', margin:'0 0 8px' }}>{t('bajaConsecuencia').replace('{fecha}', estado.suscVence || '—')}</p>
+                    <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%', marginBottom:6 }}
+                      onClick={bajarFree} disabled={loading}>
+                      {t('confirmarBaja')}
+                    </button>
+                    <button type="button" className="btn btn-secondary btn-sm" style={{ width:'100%' }}
+                      onClick={() => setConfirmBajaFree(false)}>
+                      {t('cancelarBaja')}
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%' }}
+                    onClick={() => p.id === 'FREE' ? setConfirmBajaFree(true) : pagar(p.id)}
+                    disabled={loading || p.id === estado.plan}>
+                    {p.id === estado.plan
+                      ? t('planActualBtn')
+                      : p.id === 'FREE'
+                        ? t('bajarFree')
+                        : metodo === 'transferencia'
+                          ? t('solicitar')
+                          : (precioActual != null && Number(p.precio) < Number(precioActual) ? t('bajarPlan') : t('mejorarPlan'))}
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Datos bancarios (transferencia) */}
+      {datosTransf?.datos && (
+        <div className="card" style={{ padding:'20px 24px', border:'1px solid var(--c-info-brd)', background:'var(--c-info-bg)' }}>
+          <h3 style={{ fontSize:14, fontWeight:700, marginBottom:12 }}>{t('datosTransferencia')}</h3>
+          <div style={{ display:'flex', flexDirection:'column', gap:6, fontSize:13 }}>
+            {datosTransf.datos.banco   && <div><b>{t('banco')}</b> {datosTransf.datos.banco}</div>}
+            {datosTransf.datos.titular && <div><b>{t('titular')}</b> {datosTransf.datos.titular}</div>}
+            {datosTransf.datos.cbu     && <div><b>{t('cbu')}</b> {datosTransf.datos.cbu}</div>}
+            {datosTransf.datos.alias   && <div><b>{t('alias')}</b> {datosTransf.datos.alias}</div>}
+            {datosTransf.datos.cuit    && <div><b>{t('cuit')}</b> {datosTransf.datos.cuit}</div>}
+            {datosTransf.monto         && <div><b>{t('monto')}</b> {datosTransf.monto}</div>}
+            {datosTransf.datos.nota    && <div style={{ marginTop:6, color:'var(--c-info)', fontStyle:'italic' }}>{datosTransf.datos.nota}</div>}
+          </div>
+        </div>
+      )}
+
       {/* Historial de compras */}
       <div className="card" style={{ padding:'20px 24px' }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:8, marginBottom:12 }}>
-          <h3 style={{ fontSize:14, fontWeight:700, margin:0 }}>{t('historial')}</h3>
+          <h3 style={{ fontSize:15, fontWeight:700, margin:0 }}>{t('historial')}</h3>
           {historialCompras.length > 0 && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/comprobante')}>{t('verComprobante')}</button>
           )}
         </div>
         {historialCompras.length === 0 ? (
-          <p style={{ fontSize:13, color:'var(--text-muted)' }}>{t('sinHistorial')}</p>
+          <div style={{ display:'flex', alignItems:'center', gap:12, padding:'14px 16px', borderRadius:'var(--r)', background:'var(--bg)', border:'1px dashed var(--border-strong)' }}>
+            <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:34, height:34, borderRadius:'50%', background:'var(--bg-2)', color:'var(--text-muted)', flexShrink:0 }}>
+              <Icons.History size={16} />
+            </span>
+            <span style={{ fontSize:13, color:'var(--text-muted)' }}>{t('sinHistorial')}</span>
+          </div>
         ) : (
           <div className="table-wrap"><table>
             <thead><tr>
@@ -978,133 +1091,48 @@ function SuscripcionTab() {
         )}
       </div>
 
-      {/* Selector de medio de pago */}
-      <div className="card" style={{ padding:'20px 24px' }}>
-        <h3 style={{ fontSize:14, fontWeight:700, marginBottom:14 }}>{t('medioPago')}</h3>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:8 }}>
-          {metodosPago.map(m => (
-            <button key={m.key} type="button" onClick={() => setMetodo(m.key)} style={{
-              padding:'12px 14px',
-              borderRadius:'var(--r-lg)',
-              border: metodo === m.key ? '2px solid var(--primary)' : '1px solid var(--border)',
-              background: metodo === m.key ? 'var(--primary-soft)' : 'var(--surface)',
-              cursor:'pointer',
-              textAlign:'left',
-            }}>
-              <div style={{ fontSize:20, marginBottom:4 }}>{m.icon}</div>
-              <div style={{ fontSize:13, fontWeight:700, color: metodo === m.key ? 'var(--primary)' : 'var(--text)' }}>{m.label}</div>
-              <div style={{ fontSize:11, color:'var(--text-muted)', marginTop:2, lineHeight:1.3 }}>{m.desc}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Datos bancarios (transferencia) */}
-      {datosTransf?.datos && (
-        <div className="card" style={{ padding:'20px 24px', border:'1px solid var(--c-info-brd)', background:'var(--c-info-bg)' }}>
-          <h3 style={{ fontSize:14, fontWeight:700, marginBottom:12 }}>{t('datosTransferencia')}</h3>
-          <div style={{ display:'flex', flexDirection:'column', gap:6, fontSize:13 }}>
-            {datosTransf.datos.banco   && <div><b>{t('banco')}</b> {datosTransf.datos.banco}</div>}
-            {datosTransf.datos.titular && <div><b>{t('titular')}</b> {datosTransf.datos.titular}</div>}
-            {datosTransf.datos.cbu     && <div><b>{t('cbu')}</b> {datosTransf.datos.cbu}</div>}
-            {datosTransf.datos.alias   && <div><b>{t('alias')}</b> {datosTransf.datos.alias}</div>}
-            {datosTransf.datos.cuit    && <div><b>{t('cuit')}</b> {datosTransf.datos.cuit}</div>}
-            {datosTransf.monto         && <div><b>{t('monto')}</b> {datosTransf.monto}</div>}
-            {datosTransf.datos.nota    && <div style={{ marginTop:6, color:'var(--c-info)', fontStyle:'italic' }}>{datosTransf.datos.nota}</div>}
-          </div>
-        </div>
-      )}
-
-      {/* Diagnóstico comercial */}
-      {diag && (
-        <div className="card" style={{ padding:'20px 24px' }}>
-          <h3 style={{ fontSize:14, fontWeight:700, marginBottom:14 }}>{t('diagComercial')}</h3>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:10 }}>
-            {(diag.checks || []).map(c => (
-              <div key={c.key} style={{
-                padding:'10px 12px', borderRadius:'var(--r)',
-                border:`1px solid ${c.ok ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}`,
-                background: c.ok ? 'var(--c-success-bg)' : 'var(--c-warning-bg)',
-              }}>
-                <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)' }}>{c.key}</div>
-                <div style={{ fontSize:13, fontWeight:700, color:c.ok ? 'var(--c-success)' : 'var(--c-warning)' }}>{c.ok ? t('ok') : t('pendiente')}</div>
-                <div style={{ fontSize:12, color:'var(--text-2)', marginTop:2 }}>{c.detail}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {readiness && (
-        <div className="card" style={{ padding:'20px 24px' }}>
-          <h3 style={{ fontSize:14, fontWeight:700, marginBottom:8 }}>{t('readiness')}</h3>
-          <div style={{ fontSize:13, color:'var(--text-2)', marginBottom:12 }}>
-            {t('estado')} <b style={{ color: readiness.ok ? 'var(--c-success)' : 'var(--c-warning)' }}>{readiness.ok ? t('listoPublicar') : t('faltanAjustes')}</b> · {t('score').replace('{score}', readiness.score)}
-          </div>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))', gap:10 }}>
-            {(readiness.checks || []).map(c => (
-              <div key={c.key} style={{ padding:'10px 12px', borderRadius:'var(--r)', border:`1px solid ${c.ok ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}`, background: c.ok ? 'var(--c-success-bg)' : 'var(--c-warning-bg)' }}>
-                <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', color:'var(--text-muted)' }}>{c.key}</div>
-                <div style={{ fontSize:12, color:'var(--text-2)', marginTop:2 }}>{c.detail}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Planes */}
-      <div className="card" style={{ padding:'20px 24px' }}>
-        <h3 style={{ fontSize:14, fontWeight:700, marginBottom:6 }}>{t('planesDisponibles')}</h3>
-        <p style={{ fontSize:12, color:'var(--text-muted)', marginBottom:16 }}>
-          {t('pagandoCon').replace('{label}', metodosPago.find(m => m.key === metodo)?.label)}
-          {metodo === 'paypal' ? ' (USD)' : metodo === 'stripe' ? ' (USD)' : ` (${billingCtx.currency || 'ARS'})`}
-        </p>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12 }}>
-          {planes.map(p => (
-            <div key={p.id} style={{
-              padding:'16px', borderRadius:'var(--r-lg)',
-              border: p.id === estado.plan ? '2px solid var(--primary)' : '1px solid var(--border)',
-              background: p.id === estado.plan ? 'var(--primary-soft)' : 'var(--surface)',
-            }}>
-              <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:.5, marginBottom:6 }}>
-                {p.label} {p.id === estado.plan && t('okActual')}
-              </div>
-              <div style={{ fontSize:20, fontWeight:800, marginBottom:4, whiteSpace:'nowrap', overflow:'hidden' }}>
-                {p.currency || 'ARS'} {Number(p.precio || 0).toLocaleString('es-AR')}
-                <span style={{ fontSize:12, fontWeight:400, color:'var(--text-muted)' }}>{t('porMes')}</span>
-              </div>
-              <div style={{ fontSize:12, color:'var(--text-muted)', marginBottom:12 }}>
-                {p.personas === 99999 ? t('ilimitadas') : `${t('hastaPersonas').replace('{n}', p.personas)}`}
-              </div>
-              {p.id === 'FREE' && confirmBajaFree && estado.plan !== 'FREE' ? (
-                <div>
-                  <p style={{ fontSize:12, color:'var(--c-warning)', margin:'0 0 8px' }}>{t('bajaConsecuencia').replace('{fecha}', estado.suscVence || '—')}</p>
-                  <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%', marginBottom:6 }}
-                    onClick={bajarFree} disabled={loading}>
-                    {t('confirmarBaja')}
-                  </button>
-                  <button type="button" className="btn btn-secondary btn-sm" style={{ width:'100%' }}
-                    onClick={() => setConfirmBajaFree(false)}>
-                    {t('cancelarBaja')}
-                  </button>
+      {/* Diagnóstico técnico (colapsado) */}
+      {(diag || readiness) && (
+        <details className="card" style={{ padding:'16px 24px' }}>
+          <summary style={{ cursor:'pointer', fontSize:14, fontWeight:700, color:'var(--text-2)' }}>{t('diagTecnico')}</summary>
+          <div style={{ display:'flex', flexDirection:'column', gap:16, marginTop:16 }}>
+            {diag && (
+              <div>
+                <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:8 }}>{t('diagComercial')}</div>
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:10 }}>
+                  {(diag.checks || []).map(c => (
+                    <div key={c.key} style={{
+                      padding:'10px 12px', borderRadius:'var(--r)',
+                      border:`1px solid ${c.ok ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}`,
+                      background: c.ok ? 'var(--c-success-bg)' : 'var(--c-warning-bg)',
+                    }}>
+                      <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)' }}>{c.key}</div>
+                      <div style={{ fontSize:13, fontWeight:700, color:c.ok ? 'var(--c-success)' : 'var(--c-warning)' }}>{c.ok ? t('ok') : t('pendiente')}</div>
+                      <div style={{ fontSize:12, color:'var(--text-2)', marginTop:2 }}>{c.detail}</div>
+                    </div>
+                  ))}
                 </div>
-              ) : (
-                <button type="button" className="btn btn-primary btn-sm" style={{ width:'100%' }}
-                  onClick={() => p.id === 'FREE' ? setConfirmBajaFree(true) : pagar(p.id)}
-                  disabled={loading || p.id === estado.plan}>
-                  {p.id === estado.plan
-                    ? t('planActualBtn')
-                    : p.id === 'FREE'
-                      ? t('bajarFree')
-                      : metodo === 'transferencia'
-                        ? t('solicitar')
-                        : (precioActual != null && Number(p.precio) < Number(precioActual) ? t('bajarPlan') : t('mejorarPlan'))}
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+              </div>
+            )}
+            {readiness && (
+              <div>
+                <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:.4, color:'var(--text-muted)', marginBottom:8 }}>{t('readiness')}</div>
+                <div style={{ fontSize:13, color:'var(--text-2)', marginBottom:10 }}>
+                  {t('estado')} <b style={{ color: readiness.ok ? 'var(--c-success)' : 'var(--c-warning)' }}>{readiness.ok ? t('listoPublicar') : t('faltanAjustes')}</b> · {t('score').replace('{score}', readiness.score)}
+                </div>
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))', gap:10 }}>
+                  {(readiness.checks || []).map(c => (
+                    <div key={c.key} style={{ padding:'10px 12px', borderRadius:'var(--r)', border:`1px solid ${c.ok ? 'var(--c-success-brd)' : 'var(--c-warning-brd)'}`, background: c.ok ? 'var(--c-success-bg)' : 'var(--c-warning-bg)' }}>
+                      <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', color:'var(--text-muted)' }}>{c.key}</div>
+                      <div style={{ fontSize:12, color:'var(--text-2)', marginTop:2 }}>{c.detail}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
     </div>
   )
 }
@@ -1299,7 +1327,7 @@ export default function Configuracion() {
         <div className="page-header">
           <div>
             <h1 className="page-title"><Icons.Settings /> {t('configuracion')}</h1>
-            <p style={{fontSize:13,color:'var(--text-muted)',marginTop:3}}>{catActiva?.label} · {secActiva?.label}</p>
+            <p style={{fontSize:13,color:'var(--text-muted)',marginTop:3}}>{catActiva?.label}{secActiva?.label && secActiva.label !== catActiva?.label ? ` · ${secActiva.label}` : ''}</p>
           </div>
         </div>
         {/* ── PHONE: tabs horizontales scrollables ───────────────── */}
@@ -1756,7 +1784,7 @@ export default function Configuracion() {
                 </div>
               </>}
 
-              {sec!=='backup' && (
+              {sec!=='backup' && sec!=='suscripcion' && (
                 <div style={{marginTop:24,paddingTop:16,borderTop:'1px solid var(--border)',display:'flex',alignItems:'center',gap:12}}>
                   <button type="submit" className="btn btn-primary" disabled={saving}>{saving?t('guardando'):t('guardarCambios')}</button>
                   {msg?.type==='success'&&<span style={{fontSize:13,color:'var(--c-success)'}}>{msg.text}</span>}

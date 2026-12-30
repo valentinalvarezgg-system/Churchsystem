@@ -107,3 +107,13 @@ Before any force-push or push to `origin/main`, confirm the user that:
 
 ---
 *End of BITÁCORA. Next steps: complete BITACORA.md translation, remove/align Menu.tsx, confirm push.*
+
+---
+
+## UI/UX Configuración · Suscripción (2026-12-30)
+
+- `frontend/src/pages/Configuracion.jsx`: reordenada pestaña Suscripción (estado → planes + medio de pago → datos transferencia → historial → diagnóstico técnico colapsado en `<details>`).
+- Eliminada duplicación de títulos (`Suscripción · Suscripción`, encabezado interno repetido).
+- Tarjetas de plan con precio destacado y badge "Plan actual"; selector de medio de pago con radio visual y `aria-pressed`.
+- Estado vacío del historial con estilo propio; oculto botón "Guardar cambios" en pestaña Suscripción (no aplica).
+- `frontend/dist` reconstruido y agregado al repo (había sido eliminado en `f96cf61`).
