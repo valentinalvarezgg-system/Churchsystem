@@ -158,3 +158,4 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Test puro `backend/tests/ia-guard.test.js` (6 casos) en verde.
 - Versión 3.3.4 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing.
 - Estado real de producción: no hay API key de IA guardada en `Configuracion` ni `GROQ_API_KEY`/`OPENAI_API_KEY`/`ANTHROPIC_API_KEY` en `.env`; el asistente queda inactivo hasta cargar una key desde Configuración → IA (solo superadmin).
+- Desplegado en `~/.local/church-system` y verificado en vivo: `/app/` sirve `index-t3e26FPZ.js` y versión `3.3.4`; chunk del asistente incluye el aviso de alcance; `/ia/chat` sin token responde 401. No se pudo probar la llamada real al clasificador porque no hay API key de IA configurada.
