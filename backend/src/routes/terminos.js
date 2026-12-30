@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { pgExec } from '../lib/pg.js'
 import { requireAuth, requireRol } from '../middlewares/auth.js'
-import { TERMINOS } from '../lib/terminos.js'
+import { TERMINOS, getTerminosDef } from '../lib/terminos.js'
 import { ensureTerminosSchema, terminosAceptados } from '../middlewares/terminos.js'
 
 const router = Router()
@@ -20,8 +20,8 @@ function moduloValido(req, res) {
 router.get('/estado', requireAuth, wrap(async (req, res) => {
   const modulo = moduloValido(req, res)
   if (!modulo) return
-  const def = TERMINOS[modulo]
-  const aceptado = await terminosAceptados(Number(req.user.iglesiaId), modulo)
+  const def = getTerminosDef(modulo, req.user.pais)
+  const aceptado = await terminosAceptados(Number(req.user.iglesiaId), modulo, req.user.pais)
   return res.json({ modulo, version: def.version, titulo: def.titulo, secciones: def.secciones, aceptado })
 }))
 
@@ -29,7 +29,7 @@ router.get('/estado', requireAuth, wrap(async (req, res) => {
 router.post('/aceptar', requireAuth, requireRol('PASTOR_GENERAL'), wrap(async (req, res) => {
   const modulo = moduloValido(req, res)
   if (!modulo) return
-  const def = TERMINOS[modulo]
+  const def = getTerminosDef(modulo, req.user.pais)
   await ensureTerminosSchema()
   await pgExec(
     `INSERT INTO aceptacion_terminos ("iglesiaId", modulo, version, "userId", ip, "createdAt")

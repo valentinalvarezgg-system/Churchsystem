@@ -758,3 +758,29 @@ export const TERMINOS = {
     },
   },
 }
+
+const EU_COUNTRY_CODES = new Set([
+  'AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT',
+  'LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE',
+])
+const LATAM_COUNTRY_CODES = new Set([
+  'BR','CL','CO','MX','PE','UY','PY','BO','EC','VE','GY','SR','PA','CR','NI',
+  'HN','SV','GT','BZ','CU','DO','HT','JM','TT','BS','BB','AG','DM','GD','LC',
+  'VC','KN','PR',
+])
+
+export function resolveTerminosJurisdiccion(pais = 'AR') {
+  const code = String(pais || 'AR').trim().toUpperCase()
+  if (code === 'US') return 'us'
+  if (code === 'AR') return 'ar'
+  if (EU_COUNTRY_CODES.has(code)) return 'eu'
+  if (LATAM_COUNTRY_CODES.has(code)) return 'la'
+  return 'ar'
+}
+
+export function getTerminosDef(modulo, pais = 'AR') {
+  const moduloDef = TERMINOS[modulo]
+  if (!moduloDef) return null
+  const jurisdiccion = resolveTerminosJurisdiccion(pais)
+  return moduloDef[jurisdiccion] || moduloDef.ar || null
+}
