@@ -81,9 +81,9 @@ export default function PoliticaPrivacidad() {
           ley de cada país):</p>
           <ul style={{paddingLeft:20, margin:0}}>
             <Li><strong>Gestión administrativa:</strong> creación y mantenimiento de cuentas, iglesias, usuarios y roles.</Li>
-            <Li><strong>Gestión del módulo de Finanzas:</registro y control de movimientos, reportes y estadísticas financieras.</Li>
+            <Li><strong>Gestión del módulo de Finanzas:</strong> registro y control de movimientos, reportes y estadísticas financieras.</Li>
             <Li><strong>Módulo de Oración:</strong> registro y apoyo de pedidos de oración y apoyos entre miembros de la iglesia.</Li>
-            <Li><strong>Comunicación:</envío de notificaciones, alertas, correos electrónicos y comunicados de la plataforma.</Li>
+            <Li><strong>Comunicación:</strong> envío de notificaciones, alertas, correos electrónicos y comunicados de la plataforma.</Li>
             <Li><strong>Facturación y suscripciones:</strong> procesamiento de pagos, renovación de planes, emisión de comprobantes.</Li>
             <Li><strong>Mejora del servicio:</strong> análisis de uso, estadísticas, pruebas A/B y desarrollo de nuevas funcionalidades.</Li>
             <Li><strong>Cumplimiento legal:</strong> respuesta a solicitudes de autoridades, cumplimiento de obligaciones legales y regulatorias.</Li>
@@ -96,14 +96,14 @@ export default function PoliticaPrivacidad() {
             <Li><strong>Consentimiento del interesado:</strong> el usuario ha prestado su consentimiento libre, específico e informado para una o más finalidades específicas. El consentimiento se puede retirar en cualquier momento.</Li>
             <Li><strong>Ejecución de un contrato:</strong> el tratamiento es necesario para la ejecución del contrato de servicio suscripto entre Church System S.A.S. y la organización usuaria.</Li>
             <Li><strong>Cumplimiento de obligación legal:</strong> el tratamiento es necesario para cumplir con una obligación a la que Church System S.A.S. está sometida en virtud de la normativa aplicable.</Li>
-            <Li><interés legítimo>: el tratamiento es necesario para los intereses legítimos perseguidos por Church System S.A.S., siempre que no prevalezcan los intereses o derechos fundamentales del interesado.</Li>
+            <Li><strong>Interés legítimo:</strong> el tratamiento es necesario para los intereses legítimos perseguidos por Church System S.A.S., siempre que no prevalezcan los intereses o derechos fundamentales del interesado.</Li>
           </ul>
-          <p style={{fontSize:12, color:c.muted, marginTop:10}}:
-            {/Bienvenido/a a Church System! Al registrarse y aceptar estos términos, usted consiente el tratamiento de sus datos personales según lo descrito en esta Política de Privacidad./}
-          {/Ao se registrar e aceitar estes termos, você consente o tratamento de seus dados pessoais conforme descrito nesta Política de Privacidade./}
-          {/Welcome to Church System! By registering and accepting these terms, you consent to the processing of your personal data as described in this Privacy Policy./}
-          {/¡Bienvenido/a a Church System! Al registrarse y aceptar estos términos, usted consiente el tratamiento de sus datos personales conforme lo descrito en esta Política de Privacidad./}
-        </p>
+          <p style={{fontSize:12, color:c.muted, marginTop:10}}>
+            Bienvenido/a a Church System! Al registrarse y aceptar estos términos, usted consiente el tratamiento de sus datos personales según lo descrito en esta Política de Privacidad.<br/>
+            Ao se registrar e aceitar estes termos, você consente o tratamento de seus dados pessoais conforme descrito nesta Política de Privacidade.<br/>
+            Welcome to Church System! By registering and accepting these terms, you consent to the processing of your personal data as described in this Privacy Policy.<br/>
+            ¡Bienvenido/a a Church System! Al registrarse y aceptar estos términos, usted consiente el tratamiento de sus datos personales conforme lo descrito en esta Política de Privacidad.
+          </p>
         </Section>
 
         <Section title="5. Destinatarios de las comunicaciones">
@@ -140,19 +140,19 @@ export default function PoliticaPrivacidad() {
             <Li><strong>Derecho a la portabilidad de los datos:</strong> recibir sus datos en un formato estructurado y de uso común, y transmitirlos a otro responsable, cuando tecnicamente sea posible.</Li>
             <Li><strong>Derecho de oposición:</strong> oponerse al tratamiento de sus datos personales en cualquier momento, basándose en su situación particular.</Li>
           </ul>
-          <p style={{fontSize:12, color:c.muted, marginTop:10}}:
-            {/Para ejercer cualquiera de estos derechos, el usuario puede escribir a legal@churchsystem.com.ar./}
-            {/Para ejercer cualquiera desses direitos, o usuário pode escrever para legal@churchsystem.com.ar./}
-            {/To exercise any of these rights, the user can write to legal@churchsystem.com.ar./}
+          <p style={{fontSize:12, color:c.muted, marginTop:10}}>
+            Para ejercer cualquiera de estos derechos, el usuario puede escribir a legal@churchsystem.com.ar.<br/>
+            Para exercer quaisquer desses direitos, o usuário pode escrever para legal@churchsystem.com.ar.<br/>
+            To exercise any of these rights, the user can write to legal@churchsystem.com.ar.
           </p>
         </Section>
 
         <Section title="8. Cookies">
           <p>Church System utiliza cookies y tecnologías similares para mejorar la experiencia del usuario, diagnosticar problemas y servir contenido publicitario. Puedes informarte sobre qué cookies utilizamos y cómo gestionarlas en nuestra sección de configuración de cookies. Al utilizar Church System, el usuario consiente el uso de cookies de acuerdo con la política descrita.</p>
-          <p style={{fontSize:12, color:c.muted, marginTop:10}}:
-            {/Más información en: /politica-cookies./}
-            {/Mais informações em: /politica-de-cookies./}
-            {/More information at: /cookies-policy./}
+          <p style={{fontSize:12, color:c.muted, marginTop:10}}>
+            Más información en: /politica-cookies.<br/>
+            Mais informações em: /politica-de-cookies.<br/>
+            More information at: /cookies-policy.
           </p>
         </Section>
 
@@ -172,7 +172,7 @@ export default function PoliticaPrivacidad() {
           <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:12}}>
             {[['Legal / DPD', EMAILS.legal],['Soporte', EMAILS.soporte],['Administración', EMAILS.admin]].map(([l,e])=>(
               <div style={{padding:'12px 14px', background:'rgba(255,255,255,0.03)',
-                borderRadius:10, border:`1px solid ${c.border}`}>
+                borderRadius:10, border:`1px solid ${c.border}`}}>
                 <div style={{fontSize:11, fontWeight:700, color:c.muted, textTransform:'uppercase',
                   letterSpacing:1, marginBottom:4}}>{l}</div>
                 <a href={`mailto:${e}`} style={{fontSize:13, color:c.pri,
