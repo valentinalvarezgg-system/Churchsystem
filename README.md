@@ -1,9 +1,9 @@
-# Church System — v3.3.3
+# Church System — v3.3.4
 
 **Enterprise-grade multi-tenant SaaS for pastoral management.**  
 Church System is a complete platform for churches and ministries to manage people, attendance, groups, discipleship, communications, finances, and events — all under a single secure tenant isolation model.
 
-[![Version 3.3.3](https://img.shields.io/badge/version-3.3.3-blue)](https://github.com/valentinalvarezgg-system/Churchsystem)
+[![Version 3.3.4](https://img.shields.io/badge/version-3.3.4-blue)](https://github.com/valentinalvarezgg-system/Churchsystem)
 [![License: Private](https://img.shields.io/badge/license-Private-red)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-20+-green)](https://nodejs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-blue)](https://neon.tech/)
@@ -224,7 +224,7 @@ Churchsystem/
 │   ├── API.md                     # Complete API documentation
 │   ├── BACKUP-DISASTER-RECOVERY.md
 │   └── OPERATIONS-RUNBOOK.md
-├── package.json                   # Root (version 3.3.3)
+├── package.json                   # Root (version 3.3.4)
 ├── .env.example                   # Environment template
 ├── CLAUDE.md                      # AI agent instructions
 └── BITACORA.md                    # Project change log (source of truth)
@@ -262,4 +262,4 @@ Private — All rights reserved
 
 ---
 
-*Church System v3.3.3 — Built for churches, designed for scale.*
+*Church System v3.3.4 — Built for churches, designed for scale.*

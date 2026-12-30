@@ -149,3 +149,12 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - `backend/src/routes/auth.js`: lectura de cookies desde `req.headers.cookie` (refresh y oauth_bridge) y `clearCookie` con mismas opciones (secure/sameSite/path).
 - Versión 3.3.3 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing.
 - Desplegado en `~/.local/church-system` y verificado en vivo: `/app/` sirve `index-Dq5hUTPV.js` con versión `3.3.3`; `/auth/oauth-bridge` con cookie inválida responde 401 `AUTH_OAUTH_BRIDGE_INVALID` (antes 400 por cookie no leída).
+
+## Restricción temática del Asistente IA (2026-12-31)
+
+- Nuevo `backend/src/lib/ia-guard.js`: reglas de alcance estricto (solo temas bíblicos, cristianos, pastorales y de gestión eclesiástica), frase de rechazo, detección de intentos de inyección de prompt, saneamiento de historial (solo `user`/`assistant`, máx. 6 mensajes y 1200 caracteres) y límite de pregunta (2000 caracteres).
+- `/ia/chat` ahora valida la consulta con un clasificador previo (misma API configurada) antes de responder; si está fuera de alcance devuelve rechazo sin llamar al modelo principal. El prompt del sistema incluye defensas anti-inyección, excepción de seguridad para crisis emocionales y derivación a profesionales.
+- `frontend/src/pages/AsistenteIA.jsx`: subtítulo aclara el alcance y el textarea limita a 2000 caracteres.
+- Test puro `backend/tests/ia-guard.test.js` (6 casos) en verde.
+- Versión 3.3.4 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing.
+- Estado real de producción: no hay API key de IA guardada en `Configuracion` ni `GROQ_API_KEY`/`OPENAI_API_KEY`/`ANTHROPIC_API_KEY` en `.env`; el asistente queda inactivo hasta cargar una key desde Configuración → IA (solo superadmin).

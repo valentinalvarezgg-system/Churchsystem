@@ -12,17 +12,17 @@ const SUGERENCIAS = [
 ]
 
 const IA_I18N = {
-  es: { title:'Asistente Pastoral IA', sub:'Preguntame sobre tu congregación', activa:'Activa', sinKey:'Sin API key', nueva:'Nueva conversación',
+  es: { title:'Asistente Pastoral IA', sub:'Preguntame sobre tu congregación · solo temas bíblicos y pastorales', activa:'Activa', sinKey:'Sin API key', nueva:'Nueva conversación',
     warn:'Advertencia', warnTxt:'IA no configurada. Andá a Configuración → IA para activarla. Groq es gratis y no necesita tarjeta.',
     ayuda:'¿En qué te puedo ayudar?', acceso:'Tengo acceso a los datos reales de tu congregación.', pensando:'Pensando...',
     cfgPlaceholder:'Configurá un proveedor de IA en Configuración para usar el asistente', inputPlaceholder:'Preguntá... (Enter para enviar)',
     enviar:'Enviar' },
-  pt: { title:'Assistente Pastoral IA', sub:'Pergunte sobre sua congregação', activa:'Ativa', sinKey:'Sem API key', nova:'Nova conversa',
+  pt: { title:'Assistente Pastoral IA', sub:'Pergunte sobre sua congregação · apenas temas bíblicos e pastorais', activa:'Ativa', sinKey:'Sem API key', nova:'Nova conversa',
     warn:'Aviso', warnTxt:'IA não configurada. Vá em Configuração → IA para ativar. O Groq é grátis e não precisa de cartão.',
     ajuda:'Em que posso ajudar?', acesso:'Tenho acesso aos dados reais da sua congregação.', pensando:'Pensando...',
     cfgPlaceholder:'Configure um provedor de IA nas Configurações para usar o assistente', inputPlaceholder:'Pergunte... (Enter para enviar)',
     enviar:'Enviar' },
-  en: { title:'Pastoral AI Assistant', sub:'Ask me about your congregation', activa:'Active', sinKey:'No API key', nueva:'New conversation',
+  en: { title:'Pastoral AI Assistant', sub:'Ask me about your congregation · biblical and pastoral topics only', activa:'Active', sinKey:'No API key', nueva:'New conversation',
     warn:'Warning', warnTxt:'AI not configured. Go to Settings → AI to activate it. Groq is free and needs no card.',
     ajuda:'How can I help?', acesso:'I have access to your congregation\'s real data.', pensando:'Thinking...',
     cfgPlaceholder:'Configure an AI provider in Settings to use the assistant', inputPlaceholder:'Ask... (Enter to send)',
@@ -110,7 +110,7 @@ export default function AsistenteIA() {
         <div style={{padding:'16px 24px',borderTop:'1px solid var(--border)',background:'var(--surface)',flexShrink:0}}>
           <div style={{display:'flex',gap:10,alignItems:'flex-end',maxWidth:800,margin:'0 auto'}}>
             <textarea name="t" ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar()}}} placeholder={sinKey ? t('cfgPlaceholder') : t('inputPlaceholder')} disabled={loading||!!sinKey}
-              style={{flex:1,padding:'12px 14px',border:'1px solid var(--border)',borderRadius:10,fontSize:14,resize:'none',minHeight:46,maxHeight:120,outline:'none',fontFamily:'inherit',color:'var(--text)',background:'var(--surface)'}} rows={1}/>
+              style={{flex:1,padding:'12px 14px',border:'1px solid var(--border)',borderRadius:10,fontSize:14,resize:'none',minHeight:46,maxHeight:120,outline:'none',fontFamily:'inherit',color:'var(--text)',background:'var(--surface)'}} rows={1} maxLength={2000}/>
             <button onClick={()=>enviar()} disabled={!input.trim()||loading||!!sinKey}
               style={{display:'inline-flex',alignItems:'center',justifyContent:'center',padding:'12px 20px',background:input.trim()&&!loading&&!sinKey?'var(--primary-fill)':'var(--bg-2)',color:input.trim()&&!loading&&!sinKey?'#fff':'var(--text-muted)',border:'none',borderRadius:10,cursor:input.trim()&&!loading&&!sinKey?'pointer':'not-allowed',fontSize:14,fontWeight:600,height:46,flexShrink:0}}>
               <Icons.ArrowUp size={18} />

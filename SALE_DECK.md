@@ -76,4 +76,4 @@ If you want to increase the valuation (or give the buyer a running start), you c
 
 ---
 
-*Prepared 28 Aug 2025 – the project is at version **3.3.3** and the `main` branch contains all the fixes and features described above.*
+*Prepared 28 Aug 2025 – the project is at version **3.3.4** and the `main` branch contains all the fixes and features described above.*

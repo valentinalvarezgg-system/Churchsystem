@@ -5,6 +5,17 @@
 import { Router } from 'express'
 import { pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
+import {
+  MAX_QUESTION_CHARS,
+  REFUSAL_TEXT,
+  IA_CLASSIFIER_PROMPT,
+  sanitizeQuestion,
+  sanitizeHistory,
+  looksLikePromptInjection,
+  buildClassifierInput,
+  parseScopeDecision,
+  buildSystemPrompt,
+} from '../lib/ia-guard.js'
 
 const router = Router()
 
@@ -125,7 +136,7 @@ function resolveProveedor(config) {
 }
 
 // ── Llamar al proveedor correcto ──────────────────────────────────────────────
-async function llamarIA(proveedor, config, system, messages) {
+async function llamarIA(proveedor, config, system, messages, maxTokens = 1024) {
 
   // ── Anthropic ──────────────────────────────────────────────────────────────
   if (proveedor === 'anthropic') {
@@ -139,7 +150,7 @@ async function llamarIA(proveedor, config, system, messages) {
       },
       body: JSON.stringify({
         model:      config.modelo_anthropic,
-        max_tokens: 1024,
+        max_tokens: maxTokens,
         system,
         messages,
       }),
@@ -160,7 +171,7 @@ async function llamarIA(proveedor, config, system, messages) {
       },
       body: JSON.stringify({
         model:       config.modelo_openai,
-        max_tokens:  1024,
+        max_tokens:  maxTokens,
         messages:    [{ role: 'system', content: system }, ...messages],
       }),
     })
@@ -180,7 +191,7 @@ async function llamarIA(proveedor, config, system, messages) {
       },
       body: JSON.stringify({
         model:      config.modelo_groq,
-        max_tokens: 1024,
+        max_tokens: maxTokens,
         messages:   [{ role: 'system', content: system }, ...messages],
       }),
     })
@@ -192,10 +203,31 @@ async function llamarIA(proveedor, config, system, messages) {
   throw new Error(`Proveedor desconocido: ${proveedor}`)
 }
 
+async function clasificarAlcance(proveedor, config, pregunta, historial) {
+  if (looksLikePromptInjection(pregunta) || historial.some(m => looksLikePromptInjection(m.content))) {
+    return false
+  }
+  const raw = await llamarIA(
+    proveedor,
+    config,
+    IA_CLASSIFIER_PROMPT,
+    [{ role: 'user', content: buildClassifierInput(historial, pregunta) }],
+    1024
+  )
+  return parseScopeDecision(raw) === true
+}
+
 // ── POST /ia/chat ─────────────────────────────────────────────────────────────
 router.post('/chat', requireAuth, async (req, res) => {
-  const { pregunta, historial = [] } = req.body || {}
-  if (!pregunta?.trim()) return res.status(400).json({ error: 'pregunta requerida' })
+  const { pregunta: rawPregunta, historial: rawHistorial } = req.body || {}
+  if (typeof rawPregunta !== 'string' || !rawPregunta.trim()) {
+    return res.status(400).json({ error: 'pregunta requerida' })
+  }
+  if (rawPregunta.length > MAX_QUESTION_CHARS) {
+    return res.status(400).json({ error: `pregunta demasiado larga (máx. ${MAX_QUESTION_CHARS} caracteres)` })
+  }
+  const pregunta  = sanitizeQuestion(rawPregunta)
+  const historial = sanitizeHistory(rawHistorial)
 
   const config    = await getIAConfig(req.user.iglesiaId)
   const proveedor = resolveProveedor(config)
@@ -210,24 +242,17 @@ router.post('/chat', requireAuth, async (req, res) => {
   }
 
   const ctx    = await getCtx(req.user.iglesiaId)
-  const system = `Sos el asistente pastoral de Church System. Fecha: ${new Date().toISOString().slice(0,10)}.
-Datos de la congregación:
-- Total personas: ${ctx.totales.personas} (${ctx.totales.activos} activos, ${ctx.totales.visitantes} visitantes, ${ctx.totales.nuevos} nuevos)
-- Grupos: ${ctx.totales.grupos}
-- Sin seguimiento: ${ctx.totales.sinSeguimiento}
-- Peticiones de oración activas: ${ctx.totales.oracionActiva}
-- Últimos cultos: ${ctx.ultimosCultos.map(c=>`${c.nombre}(${c.fecha}):${c.presentes}/${c.total}`).join(', ')||'ninguno'}
-- Grupos principales: ${ctx.gruposTop.map(g=>`${g.nombre}:${g.total}`).join(', ')||'ninguno'}
-- Visitantes y nuevos recientes: ${ctx.proximasAlertas.map(p=>`${p.nombre} ${p.apellido} (${p.estado})`).join(', ')||'ninguno'}
-- Seguimientos recientes: ${ctx.seguimientosRecientes.map(s=>`${s.nombre} ${s.apellido} — ${s.tipo} (${String(s.createdAt).slice(0,10)})`).join(', ')||'ninguno'}
-Respondé en español rioplatense, de forma cálida y pastoral. Sé concreto y útil.`
-
+  const system = buildSystemPrompt(ctx)
   const messages = [
-    ...historial.slice(-6).map(m => ({ role: m.role, content: m.content })),
+    ...historial,
     { role: 'user', content: pregunta },
   ]
 
   try {
+    const permitido = await clasificarAlcance(proveedor, config, pregunta, historial)
+    if (!permitido) {
+      return res.json({ respuesta: REFUSAL_TEXT, proveedor, bloqueado: true })
+    }
     const respuesta = await llamarIA(proveedor, config, system, messages)
     res.json({ respuesta, proveedor })
   } catch (e) {
