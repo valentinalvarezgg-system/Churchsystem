@@ -117,7 +117,7 @@ test('sin aceptación: 403 TERMINOS_PENDIENTES y estado refleja el texto vigente
 
   const est = await (await fetch(`${baseUrl}/terminos/estado?modulo=finanzas`, { headers: H(tokPgA) })).json()
   assert.equal(est.aceptado, false)
-  assert.equal(est.version, '1.0')
+  assert.equal(est.version, '2.1')
   assert.ok(Array.isArray(est.secciones) && est.secciones.length >= 5)
 })
 

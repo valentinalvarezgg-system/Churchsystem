@@ -1,5 +1,5 @@
 import { pgExec, pgOne } from '../lib/pg.js'
-import { TERMINOS } from '../lib/terminos.js'
+import { getTerminosDef } from '../lib/terminos.js'
 
 let schemaPromise = null
 export function ensureTerminosSchema() {
@@ -20,8 +20,8 @@ export function ensureTerminosSchema() {
   return schemaPromise
 }
 
-export async function terminosAceptados(iglesiaId, modulo) {
-  const def = TERMINOS[modulo]
+export async function terminosAceptados(iglesiaId, modulo, pais = 'AR') {
+  const def = getTerminosDef(modulo, pais)
   if (!def) return false
   await ensureTerminosSchema()
   const row = await pgOne(
@@ -38,12 +38,13 @@ export function requireTerminos(modulo) {
     try {
       const iglesiaId = Number(req.user?.iglesiaId || 0)
       if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
-      if (!(await terminosAceptados(iglesiaId, modulo))) {
+      const def = getTerminosDef(modulo, req.user?.pais)
+      if (!def || !(await terminosAceptados(iglesiaId, modulo, req.user?.pais))) {
         return res.status(403).json({
           error: 'Términos del módulo no aceptados',
           code: 'TERMINOS_PENDIENTES',
           modulo,
-          version: TERMINOS[modulo].version,
+          version: def?.version,
         })
       }
       next()
