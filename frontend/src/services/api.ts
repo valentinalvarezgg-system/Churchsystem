@@ -1,4 +1,4 @@
-import { isNativeApp } from '../lib/native.js'
+import { isNativeApp } from '../lib/native.ts'
 
 export interface User {
   id: string
@@ -54,6 +54,9 @@ const getApiBase = (): string => {
 }
 
 const API = getApiBase()
+const authChannel = typeof BroadcastChannel !== 'undefined'
+  ? new BroadcastChannel('church-system-auth')
+  : null
 
 // Token de acceso: en web vive solo en memoria (nada persistente legible
 // por un XSS); al recargar se renueva desde la cookie httpOnly de refresh.
@@ -74,6 +77,16 @@ export function setAuthToken(t: string | null) {
   }
 }
 export function clearAuthToken() { setAuthToken(null) }
+
+export function notifyAuthChanged(detail: Record<string, unknown> = {}) {
+  authChannel?.postMessage({ ...detail, at: Date.now() })
+}
+
+if (authChannel) {
+  authChannel.onmessage = () => {
+    window.location.reload()
+  }
+}
 
 // Refresh token: en web la cookie httpOnly alcanza; en nativo se guarda
 // junto al access (mismo nivel de exposición actual) para renovar sin

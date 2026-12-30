@@ -141,3 +141,10 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Detectado que producción (`https://churchsystem.com.ar`) se sirve desde la copia local `~/.local/church-system` (launchd), que seguía en el build del 25/12.
 - Sincronizados `backend/src`, `backend/public`, `frontend/dist`, `landing` y `package.json` hacia `~/.local/church-system` (con backups `*.bak-*`), y reiniciado `com.churchsystem.backend`.
 - Verificado en vivo: `/health` 200 (degraded por WhatsApp opcional sin configurar), `/app/` 200 con asset `version-BTxzxAPU.js` = `3.3.2`, login/landing 200, `/config/commercial-diagnostics` 401 sin sesión. Git sincronizado con `origin/main` (`623a724`).
+
+## Hotfix OAuth/login y módulos duplicados (2026-12-31)
+
+- Causa del error "La sesión OAuth expiró": el bundle incluía dos copias del cliente API (`api.ts` para `App.tsx`/`Login.tsx` y `api.js` para `ProtectedRoute.jsx`/páginas), con `tokenMemoria` y `bootSession` separados; además `/auth/oauth-bridge` leía `req.cookies` sin `cookie-parser` (siempre 400).
+- `frontend/src/services/api.js`, `lib/native.js`, `lib/access.js`, `lib/commercialPlans.js` ahora reexportan sus versiones `.ts` (una sola copia); `notifyAuthChanged` movido a `api.ts`.
+- `backend/src/routes/auth.js`: lectura de cookies desde `req.headers.cookie` (refresh y oauth_bridge) y `clearCookie` con mismas opciones (secure/sameSite/path).
+- Versión 3.3.3 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing.

@@ -11,11 +11,14 @@ import { authLimiter, loginLimiter } from '../middlewares/rateLimiters.js'
 const router = Router()
 const failed = new Map()
 
-function extractRefreshToken(req) {
+function readCookie(req, name) {
   const cookie = req.headers.cookie || ''
-  const match = cookie.match(/(?:^|;\s*)church_refresh=([^;]+)/)
-  if (match?.[1]) return decodeURIComponent(match[1])
-  return null
+  const match = cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))
+  return match?.[1] ? decodeURIComponent(match[1]) : null
+}
+
+function extractRefreshToken(req) {
+  return readCookie(req, 'church_refresh')
 }
 
 function handleError(res, err) {
@@ -105,13 +108,14 @@ router.post('/refresh', async (req, res) => {
 
 // ── POST /auth/oauth-bridge ──────────────────────────────────────────────────
 router.post('/oauth-bridge', async (req, res) => {
-  const bridge = String(req.cookies?.church_oauth_bridge || '').trim()
+  const bridge = String(readCookie(req, 'church_oauth_bridge') || '').trim()
   if (!bridge) {
     return res.status(400).json({ code: 'AUTH_OAUTH_BRIDGE_REQUIRED', error: 'Bridge OAuth requerido' })
   }
   try {
     const result = await oauthBridge(bridge, req.headers['user-agent'] || '', req.ip || '')
-    res.clearCookie('church_oauth_bridge', { path: '/' })
+    const isProd = process.env.NODE_ENV === 'production'
+    res.clearCookie('church_oauth_bridge', { path: '/', httpOnly: true, secure: isProd, sameSite: isProd ? 'none' : 'lax' })
     return res.json({ token: result.token, refreshToken: result.refreshToken, expiresIn: result.expiresIn, user: result.user })
   } catch (err) {
     if (err instanceof AuthError) return res.status(err.status).json({ code: err.code, error: err.error })
