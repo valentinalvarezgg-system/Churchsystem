@@ -70,15 +70,23 @@ export async function effectivePlanDetail(iglesiaId, userPlan) {
     const rows = await pgMany(
       `SELECT "clave","valor" FROM "Configuracion"
         WHERE "iglesiaId"=$1
-          AND "clave" IN ('trial_fin','suscripcion_activa','plan','suscripcion_vence')`,
+          AND "clave" IN ('trial_fin','suscripcion_activa','plan','suscripcion_vence','onboarding_plan')`,
       [iglesiaId]
     )
     const cfg = Object.fromEntries(rows.map(r => [r.clave, r.valor]))
     const hoy = new Date().toISOString().slice(0, 10)
 
-    // Trial activo → acceso PRO completo
+    // Trial activo → acceso al plan elegido al registrarse.
+    // Las iglesias antiguas sin onboarding_plan conservan el trial PRO histórico.
     if (cfg.trial_fin && hoy <= cfg.trial_fin) {
-      return { plan: 'PRO', commercialPlan: 'PRO', enTrial: true, trialFin: cfg.trial_fin, source: 'trial' }
+      const commercialPlan = storedCommercialPlan(cfg.onboarding_plan, 'PRO')
+      return {
+        plan: resolveAccessTier(commercialPlan),
+        commercialPlan,
+        enTrial: true,
+        trialFin: cfg.trial_fin,
+        source: 'trial',
+      }
     }
 
     // Suscripción paga vigente

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken, getRefreshToken } from '../services/api.js'
+import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken, getRefreshToken, notifyAuthChanged } from '../services/api.js'
 import { syncNativeChrome, hapticTap } from '../lib/native.js'
 import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
@@ -278,6 +278,7 @@ export default function Menu() {
     // boot-refresh resucitaría la sesión al recargar.
     try { await apiFetch('/auth/logout', { method: 'POST', skipAuthRedirect: true, body: JSON.stringify({ refreshToken: getRefreshToken() || undefined }) }) } catch {}
     clearAuthToken()
+    notifyAuthChanged({ action: 'logout' })
     localStorage.removeItem('user')
     syncNativeChrome(true) // login siempre oscuro
     navigate('/login')

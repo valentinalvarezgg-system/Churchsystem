@@ -1,7 +1,7 @@
 import { TEXTOS, EMAILS } from '../utils/legal.js'
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken, setRefreshToken } from '../services/api.js'
+import { apiFetch, getApiUrl, getStoredContext, syncContextFromUser, setAuthToken, setRefreshToken, clearAuthToken, notifyAuthChanged } from '../services/api.js'
 import { toast } from '../components/Toast.jsx'
 import EmailVerificacion from '../components/EmailVerificacion.jsx'
 import { TokenIglesiaInput } from '../components/TokenIglesia.jsx'
@@ -459,6 +459,15 @@ export default function Registro() {
     }
     setLoading(true)
     try {
+      try {
+        await apiFetch('/auth/logout', {
+          method: 'POST',
+          skipAuthRedirect: true,
+          body: JSON.stringify({}),
+        })
+      } catch {}
+      clearAuthToken()
+      localStorage.removeItem('user')
       const res = await apiFetch('/registro/crear', { method:'POST', body:JSON.stringify({
         nombre: form.nombre,
         apellido: form.apellido,
@@ -477,6 +486,7 @@ export default function Registro() {
         setAuthToken(res.token); setRefreshToken(res.refreshToken)
         localStorage.setItem('user', JSON.stringify(res.user))
         if (res.user) syncContextFromUser(res.user)
+        notifyAuthChanged({ action: 'register', userId: res.user?.id || null })
       }
       setEmailReg(email)
       setNombreReg(form.nombre)

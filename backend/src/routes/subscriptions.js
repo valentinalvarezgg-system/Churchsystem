@@ -378,7 +378,7 @@ export async function getBillingEstadoSummary(iglesiaId) {
   const rows = await pgMany(
     `SELECT "clave","valor" FROM "Configuracion"
       WHERE "iglesiaId"=$1
-        AND "clave" IN ('trial_inicio','trial_fin','suscripcion_activa','plan','suscripcion_vence','plan_pendiente','checkout_reference')`,
+        AND "clave" IN ('trial_inicio','trial_fin','suscripcion_activa','plan','suscripcion_vence','plan_pendiente','checkout_reference','onboarding_plan')`,
     [iglesiaId]
   )
   const cfg  = Object.fromEntries(rows.map(r => [r.clave, r.valor]))
@@ -429,7 +429,7 @@ export async function getBillingEstadoSummary(iglesiaId) {
   const pendingPlan = pendingSus?.plan || cfg.plan_pendiente || null
 
   let efectivePlan = 'FREE'
-  if (enTrial) efectivePlan = 'PRO'
+  if (enTrial) efectivePlan = normalizePlan(cfg.onboarding_plan || cfg.plan || 'PRO')
   else if (suscActiva) efectivePlan = paidPlan || 'FREE'
   else if (enGracia) efectivePlan = gracePlan || 'FREE'
 
@@ -537,9 +537,6 @@ router.post('/subscriptions/create', requireAuth, requireRol('PASTOR_GENERAL'), 
 
     if (platform === 'mercadopago') {
       if (!MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Falta MP_ACCESS_TOKEN.' })
-      if (MP_ACCESS_TOKEN.startsWith('TEST-')) {
-        return res.status(503).json({ error: 'MercadoPago está en modo de prueba (credenciales TEST): no se puede cobrar. Cargá las credenciales de producción (MP_ACCESS_TOKEN / MP_PUBLIC_KEY) en el servidor.' })
-      }
       const payerEmail = String(req.user?.email || '').trim()
       if (!payerEmail) {
         return res.status(400).json({ error: 'Falta email del usuario para crear la suscripción en Mercado Pago.' })
@@ -1145,7 +1142,7 @@ router.get('/subscriptions/metodos', requireAuth, async (req, res) => {
     },
     stripe: {
       configured: !!process.env.STRIPE_SECRET_KEY,
-      testMode: false,
+      testMode: String(process.env.STRIPE_SECRET_KEY || '').startsWith('sk_test_'),
     },
     transferencia: { configured: true, testMode: false },
   })
