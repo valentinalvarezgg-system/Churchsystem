@@ -148,3 +148,4 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - `frontend/src/services/api.js`, `lib/native.js`, `lib/access.js`, `lib/commercialPlans.js` ahora reexportan sus versiones `.ts` (una sola copia); `notifyAuthChanged` movido a `api.ts`.
 - `backend/src/routes/auth.js`: lectura de cookies desde `req.headers.cookie` (refresh y oauth_bridge) y `clearCookie` con mismas opciones (secure/sameSite/path).
 - Versión 3.3.3 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing.
+- Desplegado en `~/.local/church-system` y verificado en vivo: `/app/` sirve `index-Dq5hUTPV.js` con versión `3.3.3`; `/auth/oauth-bridge` con cookie inválida responde 401 `AUTH_OAUTH_BRIDGE_INVALID` (antes 400 por cookie no leída).
