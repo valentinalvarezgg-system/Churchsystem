@@ -135,3 +135,9 @@ Before any force-push or push to `origin/main`, confirm the user that:
 ## Versión 3.3.2 (2026-12-30)
 
 - Versión actualizada a `3.3.2` en `frontend/src/version.js`, `package.json` (raíz, backend, frontend, desktop), `README.md`, `SALE_DECK.md`, `COMPANY-BRAIN.md` y `landing/descargar.html`, para verificar el redeploy.
+
+## Verificación de despliegue 3.3.2 (2026-12-31)
+
+- Detectado que producción (`https://churchsystem.com.ar`) se sirve desde la copia local `~/.local/church-system` (launchd), que seguía en el build del 25/12.
+- Sincronizados `backend/src`, `backend/public`, `frontend/dist`, `landing` y `package.json` hacia `~/.local/church-system` (con backups `*.bak-*`), y reiniciado `com.churchsystem.backend`.
+- Verificado en vivo: `/health` 200 (degraded por WhatsApp opcional sin configurar), `/app/` 200 con asset `version-BTxzxAPU.js` = `3.3.2`, login/landing 200, `/config/commercial-diagnostics` 401 sin sesión. Git sincronizado con `origin/main` (`623a724`).
