@@ -94,7 +94,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg && iglesiaIds.length) {
     for (const ig of iglesiaIds) {
       for (const tabla of ['MinisterioCobertura', 'MinisterioRecurso', 'MinisterioEvaluacion', 'MinisterioTurno', 'MinisterioOnboarding']) {

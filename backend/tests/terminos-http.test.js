@@ -91,7 +91,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg && iglesiaIds.length) {
     await pg.pgExec(`DELETE FROM aceptacion_terminos WHERE "iglesiaId" = ANY($1::int[])`, [iglesiaIds]).catch(() => {})
     for (const uid of userIds) {

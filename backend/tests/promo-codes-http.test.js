@@ -85,7 +85,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg) {
     if (promoCode) await pg.pgExec(`DELETE FROM promo_codes WHERE code=$1`, [promoCode]).catch(() => {})
     const ids = [owner?.id, normal?.id].filter(Boolean)

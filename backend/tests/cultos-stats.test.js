@@ -152,7 +152,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg && iglesiaIds.length) {
     for (const ig of iglesiaIds) {
       await pg.pgExec(`DELETE FROM "Asistencia" WHERE "iglesiaId"=$1`, [ig]).catch(() => {})

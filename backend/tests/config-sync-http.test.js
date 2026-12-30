@@ -136,7 +136,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg && iglesiaIds.length) {
     for (const uid of userIds) {
       await pg.pgExec(`DELETE FROM sesiones_auth WHERE usuario_id=$1`, [uid]).catch(() => {})

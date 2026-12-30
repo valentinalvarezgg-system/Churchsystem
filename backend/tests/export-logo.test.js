@@ -129,7 +129,10 @@ before(async () => {
 })
 
 after(async () => {
-  if (server) await new Promise(r => server.close(r))
+  if (server) {
+    server.closeAllConnections?.()
+    await new Promise(r => server.close(r))
+  }
   if (pg && iglesiaId) {
     await pg.pgExec(`DELETE FROM "Configuracion" WHERE "iglesiaId"=$1`, [iglesiaId]).catch(() => {})
     if (personaId) await pg.pgExec(`DELETE FROM "Persona" WHERE id=$1`, [personaId]).catch(() => {})
