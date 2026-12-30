@@ -127,3 +127,7 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - `frontend/src/pages/Configuracion.jsx` → Apariencia: nueva tarjeta "Apariencia de la interfaz" con toggle claro/oscuro y grilla de 10 paletas; se eliminó el antiguo campo "Tema por defecto" (no aplicado).
 - `frontend/src/main.jsx`: aplica `data-theme` y `data-palette` antes del primer render.
 - `frontend/dist` reconstruido y actualizado.
+
+## Versión 3.3.0 unificada (2026-12-30)
+
+- `package.json` (raíz, backend, frontend), `README.md` y `SALE_DECK.md` actualizados de `3.3.1` a `3.3.0`, alineados con `frontend/src/version.js`, `desktop/package.json`, `COMPANY-BRAIN.md` y `landing/descargar.html`.
