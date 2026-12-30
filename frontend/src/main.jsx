@@ -31,7 +31,8 @@ initDB().catch(err => console.warn('IndexedDB init failed:', err))
   }
   const p = localStorage.getItem('palette') || 'viola'
   if (p === 'bosco') document.documentElement.removeAttribute('data-palette')
-  else document.documentElement.dataset.palette = p }
+  else document.documentElement.dataset.palette = p
+  document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'dark' ? 'dark' : 'light') }
 
 // Retorno OAuth nativo: churchsystem://auth?code=<bridge monouso>.
 // Se canjea por la sesión y se guarda igual que el login web.

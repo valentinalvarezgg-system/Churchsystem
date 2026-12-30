@@ -117,3 +117,13 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Tarjetas de plan con precio destacado y badge "Plan actual"; selector de medio de pago con radio visual y `aria-pressed`.
 - Estado vacío del historial con estilo propio; oculto botón "Guardar cambios" en pestaña Suscripción (no aplica).
 - `frontend/dist` reconstruido y agregado al repo (había sido eliminado en `f96cf61`).
+
+---
+
+## Apariencia personal movida a Configuración (2026-12-30)
+
+- `frontend/src/lib/theme.js`: centraliza `PALETTES`, `getTheme`, `getPalette`, `applyTheme`, `applyPalette` (incluye `syncNativeChrome`).
+- `frontend/src/components/Menu.jsx`: eliminados del header mobile y sidebar el selector de paleta y el toggle claro/oscuro.
+- `frontend/src/pages/Configuracion.jsx` → Apariencia: nueva tarjeta "Apariencia de la interfaz" con toggle claro/oscuro y grilla de 10 paletas; se eliminó el antiguo campo "Tema por defecto" (no aplicado).
+- `frontend/src/main.jsx`: aplica `data-theme` y `data-palette` antes del primer render.
+- `frontend/dist` reconstruido y actualizado.

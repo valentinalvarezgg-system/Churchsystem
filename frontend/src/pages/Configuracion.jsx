@@ -10,6 +10,8 @@ import { toast } from '../components/Toast.jsx'
 import { CONTACT_CHANNELS, EMAILS } from '../utils/legal.js'
 import { APP_VERSION } from '../version.js'
 import { makeI18n } from '../lib/i18n.js'
+import { PALETTES, paletteBar, getTheme, getPalette, applyTheme, applyPalette } from '../lib/theme.js'
+import { Moon, Sun } from 'lucide-react'
 import { EditorMateriales, MATERIALES_DEFAULT, materialesDesdeConfig } from './Discipulado.jsx'
 
 const I18N = {
@@ -119,6 +121,10 @@ const I18N = {
     placeholderUrl:'https://...',
     temaDefault:'Tema por defecto',
     claro:'Claro', oscuro:'Oscuro',
+    aparienciaInterfaz:'Apariencia de la interfaz',
+    aparienciaInterfazDesc:'Se guarda en este dispositivo y se aplica al instante.',
+    temaInterfaz:'Tema',
+    paletaColores:'Paleta de colores',
     churchSystem:'Church System',
     pastor:'Pastor',
     boton:'Botón',
@@ -362,6 +368,10 @@ const I18N = {
     placeholderUrl:'https://...',
     temaDefault:'Tema padrão',
     claro:'Claro', oscuro:'Escuro',
+    aparienciaInterfaz:'Aparência da interface',
+    aparienciaInterfazDesc:'Salva neste dispositivo e aplicada na hora.',
+    temaInterfaz:'Tema',
+    paletaColores:'Paleta de cores',
     churchSystem:'Church System',
     pastor:'Pastor',
     boton:'Botão',
@@ -596,6 +606,10 @@ const I18N = {
     placeholderUrl:'https://...',
     temaDefault:'Default theme',
     claro:'Light', oscuro:'Dark',
+    aparienciaInterfaz:'Interface appearance',
+    aparienciaInterfazDesc:'Saved on this device and applied instantly.',
+    temaInterfaz:'Theme',
+    paletaColores:'Color palette',
     churchSystem:'Church System',
     pastor:'Pastor',
     boton:'Button',
@@ -738,7 +752,7 @@ const I18N = {
 const CAMPOS = {
   general:     ['nombre_iglesia','direccion','telefono_iglesia','email_iglesia','pastor_nombre','sitio_web'],
   cultos:      ['cultos_dias','cultos_turnos','culto_duracion','culto_capacidad'],
-  apariencia:  ['color_primario','logo_url','modo_oscuro_default'],
+  apariencia:  ['color_primario','logo_url'],
   whatsapp:    ['wa_phone_number_id','wa_business_account_id','wa_display_phone_number','wa_verified_name'],
   ia:          ['ia_proveedor'],
   email:       ['resend_key','email_from','email_nombre'],
@@ -1160,6 +1174,8 @@ export default function Configuracion() {
   const [smokeRunning, setSmokeRunning] = useState('')
   const [loadError, setLoadError] = useState(null)
   const [driveConnecting, setDriveConnecting] = useState(false)
+  const [darkMode, setDarkMode] = useState(getTheme)
+  const [palette, setPalette] = useState(getPalette)
   const publicOrigin = window.location.origin.replace('/app', '')
 
   useEffect(() => {
@@ -1182,9 +1198,8 @@ export default function Configuracion() {
         cultos_turnos:     cfg.cultos_turnos     || '1',
         culto_duracion:    cfg.culto_duracion    || '90',
         culto_capacidad:   cfg.culto_capacidad   || '',
-        color_primario:    cfg.color_primario    || '#2563EB',
+        color_primario:    cfg.color_primario    || '#6D4AFF',
         logo_url:          cfg.logo_url          || '',
-        modo_oscuro_default: cfg.modo_oscuro_default || '0',
         twilio_sid:        cfg.twilio_sid        || '',
         twilio_token:      '',
         resend_key:        '',
@@ -1437,6 +1452,52 @@ export default function Configuracion() {
 
               {/* APARIENCIA */}
               {sec==='apariencia' && <>
+                <div style={{padding:'16px 18px',borderRadius:'var(--r-lg)',border:'1px solid var(--border)',background:'var(--bg)',marginBottom:20}}>
+                  <div style={{display:'flex',alignItems:'flex-start',gap:12,marginBottom:16}}>
+                    <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:36,height:36,borderRadius:'var(--r)',background:'var(--primary-soft)',color:'var(--primary)',flexShrink:0}}>
+                      {darkMode ? <Moon size={17} /> : <Sun size={17} />}
+                    </span>
+                    <div>
+                      <div style={{fontSize:14,fontWeight:700}}>{t('aparienciaInterfaz')}</div>
+                      <div style={{fontSize:12,color:'var(--text-muted)',marginTop:2}}>{t('aparienciaInterfazDesc')}</div>
+                    </div>
+                  </div>
+                  <div style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:.5,color:'var(--text-muted)',marginBottom:8}}>{t('temaInterfaz')}</div>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,marginBottom:18}}>
+                    {[[false,'claro',Sun],[true,'oscuro',Moon]].map(([val,key,Icon])=>{
+                      const activo = darkMode === val
+                      return (
+                        <button key={key} type="button" onClick={()=>{setDarkMode(val);applyTheme(val)}} aria-pressed={activo} style={{
+                          display:'flex',alignItems:'center',justifyContent:'center',gap:8,padding:'11px 12px',minHeight:44,
+                          borderRadius:'var(--r)',cursor:'pointer',
+                          border:activo?'2px solid var(--primary)':'1px solid var(--border)',
+                          background:activo?'var(--primary-soft)':'var(--surface)',
+                          color:activo?'var(--primary)':'var(--text)',
+                          fontSize:13,fontWeight:activo?700:500,
+                        }}>
+                          <Icon size={16} /> {t(key)}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <div style={{fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:.5,color:'var(--text-muted)',marginBottom:8}}>{t('paletaColores')}</div>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))',gap:8}}>
+                    {PALETTES.map(p=>{
+                      const activo = palette === p.id
+                      return (
+                        <button key={p.id} type="button" className="palette-item" onClick={()=>{setPalette(p.id);applyPalette(p.id)}} aria-pressed={activo} style={{
+                          minHeight:44,padding:'9px 10px',
+                          border:activo?'2px solid var(--primary)':'1px solid var(--border)',
+                          background:activo?'var(--primary-soft)':'var(--surface)',
+                        }}>
+                          <span className="palette-bar" style={{background:paletteBar(p),width:30,height:20}} />
+                          <span className="palette-name">{p.name}</span>
+                          {activo && <Icons.Check style={{width:14,height:14,marginLeft:'auto',flexShrink:0}} />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
                 <div className="form-grid">
                   <div className="form-group">
                     <label>{t('colorPrincipal')}</label>
@@ -1446,15 +1507,6 @@ export default function Configuracion() {
                     </div>
                   </div>
                   <div className="form-group"><label>{t('urlLogo')}</label><input name="logo_url" className="form-input" value={form.logo_url} onChange={e=>f('logo_url',e.target.value)} placeholder={t('placeholderUrl')}/></div>
-                  <div className="form-group full"><label>{t('temaDefault')}</label>
-                    <div style={{display:'flex',gap:10}}>
-                      {[['0',t('claro')],['1',t('oscuro')]].map(([val,lbl])=>(
-                        <label key={val} style={{display:'flex',gap:8,alignItems:'center',padding:'8px 16px',border:`1px solid ${form.modo_oscuro_default===val?'var(--primary)':'var(--border)'}`,borderRadius:'var(--r)',cursor:'pointer',background:form.modo_oscuro_default===val?'var(--primary-soft)':'transparent',fontSize:13,fontWeight:form.modo_oscuro_default===val?600:400}}>
-                          <input type="radio" name="modo" value={val} checked={form.modo_oscuro_default===val} onChange={()=>f('modo_oscuro_default',val)} style={{accentColor:'var(--primary)'}}/>{lbl}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
                 </div>
                 <div style={{marginTop:16,padding:16,background:'var(--bg)',borderRadius:'var(--r)',border:'1px solid var(--border)'}}>
                   <p style={{fontSize:11,fontWeight:600,marginBottom:10,textTransform:'uppercase',letterSpacing:.4,color:'var(--text-muted)'}}>{t('vistaPrevia')}</p>

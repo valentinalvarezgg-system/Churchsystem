@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { getUser, apiFetch, getStoredContext, setStoredContext, clearAuthToken, getRefreshToken, notifyAuthChanged } from '../services/api.js'
-import { syncNativeChrome, hapticTap } from '../lib/native.js'
+import { syncNativeChrome } from '../lib/native.js'
 import BusquedaGlobal from './BusquedaGlobal.jsx'
 import BrandLogo from './BrandLogo.jsx'
 import { useNotificaciones } from '../hooks/useNotificaciones.js'
 import Icons from './Icons.jsx'
-import { Moon, Sun } from 'lucide-react'
 import { resolveAccessTier } from '../lib/commercialPlans.js'
 import { usePlan } from '../hooks/usePlan.js'
 
@@ -151,23 +150,6 @@ const I18N = {
   },
 }
 
-// 10 palettes: Violeta (default) + 9 from palette_colori.txt.
-// Light/dark stays data-theme; palette is data-palette (theme.css remaps tokens).
-const PALETTES = [
-  { id: 'viola',    name: 'Violeta',              colors: ['#0B0D18', '#161A2E', '#4845D2', '#6B5CFF', '#8C72FF', '#F2F3FA'] },
-  { id: 'neutral',  name: 'Modern Neutral Luxury', colors: ['#111827', '#374151', '#6B7280', '#D1D5DB', '#E5E7EB', '#F9FAFB'] },
-  { id: 'bosco',    name: 'Palette Verde',         colors: ['#0F1F17', '#1E3A2E', '#3E5A3F', '#6B7F67', '#C7CBB8', '#3D4337'] },
-  { id: 'champagne',name: 'Champagne Gold',        colors: ['#2E1A05', '#5C3311', '#A66B2E', '#D1A450', '#F2D7A4', '#FFF5E1'] },
-  { id: 'cherry',   name: 'Cherry Cola',          colors: ['#2B010B', '#540012', '#8F001A', '#D4193C', '#FF6B7A', '#FFE7EA'] },
-  { id: 'glacier',  name: 'Glacier Blue',         colors: ['#0A1F44', '#0D3E7C', '#1579E6', '#5BAFF9', '#B9DEFF', '#EAF6FF'] },
-  { id: 'aqua',     name: 'Tropical Aqua',        colors: ['#004D4D', '#007E7A', '#00B3A6', '#34DCC7', '#A6F4EA', '#E8FFFB'] },
-  { id: 'ruby',     name: 'Ruby Red',             colors: ['#5B0A14', '#8F0417', '#E11D3A', '#FF4757', '#FFA3AE', '#FFE8EB'] },
-  { id: 'desert',   name: 'Desert Sand',          colors: ['#3E2A1F', '#6B4426', '#A0673A', '#D9A870', '#F4D9B6', '#FFF6E8'] },
-  { id: 'peach',    name: 'Peach Sorbet',         colors: ['#7A2E1E', '#C24D33', '#FF7A59', '#FFA98A', '#FFD6C2', '#FFF4EF'] },
-]
-const paletteBg = p => `conic-gradient(${p.colors.map((c, i) => `${c} ${i * 100 / p.colors.length}% ${(i + 1) * 100 / p.colors.length}%`).join(', ')})`
-const paletteBar = p => `linear-gradient(90deg, ${p.colors.join(', ')})`
-
 export default function Menu() {
   const navigate   = useNavigate()
   const location   = useLocation()
@@ -178,9 +160,6 @@ export default function Menu() {
   const [busqueda, setBusqueda]   = useState(false)
   const { suscrito, suscribir, permiso, soportado } = useNotificaciones()
   const [alertCount, setAlertCount] = useState(0)
-  const [dark, setDark]           = useState(() => localStorage.getItem('theme') === 'dark')
-  const [palette, setPalette]     = useState(() => localStorage.getItem('palette') || 'viola')
-  const [palOpen, setPalOpen]     = useState(false)
   const [expandedSections, setExpandedSections] = useState({})
   const [ctx, setCtx] = useState(getStoredContext())
   const lang = (ctx.lang || localStorage.getItem('church_lang') || user?.idioma || 'es').slice(0, 2)
@@ -226,20 +205,6 @@ export default function Menu() {
     const t = setInterval(load, 60000)
     return () => clearInterval(t)
   }, [rol])
-
-  // Tema
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
-    localStorage.setItem('theme', dark ? 'dark' : 'light')
-    syncNativeChrome(dark)
-  }, [dark])
-
-  // Paleta de color (independiente de claro/oscuro)
-  useEffect(() => {
-    if (palette === 'bosco') document.documentElement.removeAttribute('data-palette')
-    else document.documentElement.setAttribute('data-palette', palette)
-    localStorage.setItem('palette', palette)
-  }, [palette])
 
   // Bloquear scroll del body cuando sidebar está abierta
   useEffect(() => {
@@ -319,28 +284,6 @@ export default function Menu() {
     setExpandedSections(current => ({ ...current, [titleKey]: !currentlyExpanded }))
   }
 
-  // Botón de paleta (círculo multicolor) + panel lista con las 10 opciones.
-  // Se usa junto al toggle claro/oscuro en header mobile y en la sidebar.
-  const palettePicker = btnClass => (
-    <span style={{ position: 'relative', display: 'flex', flexShrink: 0 }}>
-      <button className={btnClass} onClick={() => { setPalOpen(o => !o); hapticTap() }}
-        aria-label={tt('palette')} aria-expanded={palOpen} title={tt('palette')}>
-        <span className="palette-circle" style={{ background: paletteBg(PALETTES.find(p => p.id === palette) || PALETTES[0]) }} />
-      </button>
-      {palOpen && (
-        <span className="palette-panel" role="group" aria-label={tt('palette')} style={{ position: 'absolute' }}>
-          {PALETTES.map(p => (
-            <button key={p.id} className="palette-item" aria-pressed={palette === p.id}
-              onClick={() => { setPalette(p.id); setPalOpen(false); hapticTap() }}>
-              <span className="palette-bar" style={{ background: paletteBar(p) }} />
-              <span className="palette-name">{p.name}</span>
-            </button>
-          ))}
-        </span>
-      )}
-    </span>
-  )
-
   // Nombre de la página actual para el header mobile
   const PAGE_NAMES = {
     '/': tt('dashboard'), '/personas': tt('people'), '/grupos': tt('groups'),
@@ -381,10 +324,6 @@ export default function Menu() {
             <Icons.Comunicados />
           </button>
         )}
-        {palettePicker('mobile-menu-btn')}
-        <button className="mobile-menu-btn" onClick={() => { setDark(d => !d); hapticTap() }} aria-label={dark ? tt('lightMode') : tt('darkMode')} style={{ minWidth: 44, minHeight: 44 }}>
-          <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
-        </button>
       </header>
 
       <div className={`sidebar-overlay${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={tt('openMenu')} onClick={() => setOpen(false)} />
@@ -392,18 +331,13 @@ export default function Menu() {
       <aside className={`sidebar${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menú principal">
         <div className="sidebar-logo">
           <a href="/" onClick={e => { e.preventDefault(); navigate('/') }} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, textDecoration: 'none', color: 'inherit' }} aria-label="Church System">
-          <BrandLogo variant={dark ? 'dark' : 'light'} size={40} wordmark={false} />
+          <BrandLogo size={40} wordmark={false} />
           <div className="sidebar-logo-text">
             Church{' '}
             <span style={{ display: 'inline', fontFamily: 'var(--font)', fontWeight: 400, color: 'var(--text-2)' }}>System</span>
             <span>{tt('smart')}</span>
           </div>
           </a>
-          {palettePicker('sidebar-theme-btn')}
-          <button className="sidebar-theme-btn" onClick={() => { setDark(d => !d); hapticTap() }}
-            title={dark ? tt('lightMode') : tt('darkMode')}>
-            <span style={{ display:'flex', alignItems:'center', justifyContent:'center' }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</span>
-          </button>
         </div>
 
         <button className="search-trigger" aria-label={tt('search')} onClick={() => setBusqueda(true)}>
