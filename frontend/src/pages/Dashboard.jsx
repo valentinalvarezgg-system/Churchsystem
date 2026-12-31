@@ -254,6 +254,8 @@ export default function Dashboard({ initialTab }) {
   )
 
   const t   = overview?.totales ?? {}
+  const cumpleanos = overview?.cumpleanos || []
+  const proximosContactos = overview?.proximosContactos || []
   const pct = t.pctAsistencia || 0
   const pctColor = pct >= 70 ? 'var(--c-success)' : pct >= 45 ? 'var(--c-warning)' : 'var(--c-danger)'
 

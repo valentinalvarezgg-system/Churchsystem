@@ -189,3 +189,9 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Agregado `CSRF_SECRET` (64 hex) en `~/.local/church-system/backend/.env` (backup `.env.bak-20261231-133010`), requerido por la validación de entorno de `main`.
 - Reiniciado `com.churchsystem.backend` (pid 34532). Verificado en vivo: `/health` 200 (degraded solo por WhatsApp opcional sin configurar), `/app/` sirve `index-DbrbC7Ud.js` y `version-DmeYzRRt.js` = 3.3.5, landing y app coinciden con el repo, `/acceso-sensible/verificar/finanzas`, `/stats/mi-area` y `/config/commercial-diagnostics` responden 401 sin token.
 - Fix: `backend/src/server.js` importa `pool` para cerrar PostgreSQL en `shutdown` (antes logueaba `pool is not defined`).
+
+## Fix: error 500 en Dashboard por listas sin definir (2026-12-31)
+
+- Causa raíz: `frontend/src/pages/Dashboard.jsx` (introducido en el merge de la home por rol) usaba `cumpleanos` y `proximosContactos` sin declararlas; con enfoque `PASTOR` o `SECRETARIA` lanzaba `ReferenceError` y el `ErrorBoundary` mostraba "500 Algo salió mal". El backend respondía 200.
+- Fix: `const cumpleanos = overview?.cumpleanos || []` y `const proximosContactos = overview?.proximosContactos || []` derivadas de `/stats/overview`.
+- `frontend/dist` reconstruido (`tsc --noEmit` + `pnpm build` OK).
