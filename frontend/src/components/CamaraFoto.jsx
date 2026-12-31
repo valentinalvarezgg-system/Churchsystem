@@ -188,7 +188,7 @@ export default function CamaraFoto({ onFoto, onCerrar, nombre = '' }) {
                 <button onClick={capturar} disabled={!camaraActiva || countdown !== null}
                   style={{
                     flex: 1, padding: '13px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                    background: 'linear-gradient(135deg,#2563EB,#7C3AED)',
+                    background: 'var(--gradient)',
                     color: 'var(--surface)', fontSize: 15, fontWeight: 700,
                     opacity: !camaraActiva || countdown !== null ? 0.5 : 1,
                   }}>

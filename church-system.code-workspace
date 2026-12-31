@@ -54,7 +54,6 @@
     "prettier.semi": false,
     "prettier.trailingComma": "es5",
     "prettier.printWidth": 100,
-    "docker.defaultRegistryPath": "ghcr.io",
     "thunder-client.workspaceRelativePath": ".vscode/thunder-tests"
   },
   "extensions": {
@@ -156,30 +155,6 @@
         "command": "node scripts/audit.mjs",
         "options": { "cwd": "${workspaceFolder:🏠 Raíz}" },
         "group": "test",
-        "problemMatcher": [],
-        "presentation": { "reveal": "always", "panel": "shared" }
-      },
-      {
-        "label": "🐳 docker: dev up",
-        "type": "shell",
-        "command": "docker compose --profile dev up -d",
-        "options": { "cwd": "${workspaceFolder:🏠 Raíz}" },
-        "problemMatcher": [],
-        "presentation": { "reveal": "always", "panel": "shared" }
-      },
-      {
-        "label": "🐳 docker: dev down",
-        "type": "shell",
-        "command": "docker compose down",
-        "options": { "cwd": "${workspaceFolder:🏠 Raíz}" },
-        "problemMatcher": [],
-        "presentation": { "reveal": "always", "panel": "shared" }
-      },
-      {
-        "label": "🐳 docker: prod build & up",
-        "type": "shell",
-        "command": "docker compose --profile prod up -d --build",
-        "options": { "cwd": "${workspaceFolder:🏠 Raíz}" },
         "problemMatcher": [],
         "presentation": { "reveal": "always", "panel": "shared" }
       },

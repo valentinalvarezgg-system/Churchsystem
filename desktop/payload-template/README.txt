@@ -2,7 +2,7 @@ CHURCH SYSTEM — EDICIÓN LOCAL
 =============================
 
 Esta carpeta contiene todo lo necesario para usar Church System en esta computadora.
-No necesita instalar Node.js, Docker ni PostgreSQL.
+No necesita instalar Node.js ni PostgreSQL.
 
 PRIMERA VEZ
 1. Abra la aplicación (o haga doble clic en start.command / start.bat).

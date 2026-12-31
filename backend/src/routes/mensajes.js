@@ -3,6 +3,8 @@ import { pgExec, pgMany, pgOne } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { registrar } from '../utils/auditoria.js'
 import { resolveWhatsAppConnection, sendWhatsAppText } from '../services/whatsapp.js'
+import { getCommercialPlan } from '../lib/billing.js'
+import { effectivePlanDetail } from '../middlewares/plan.js'
 import logger from '../lib/logger.js'
 
 const router = Router()
@@ -14,6 +16,7 @@ export function mensajeErrorProveedor(e, tipo) {
   const raw = String(e?.message || e || '')
   logger.warn({ tipo, err: raw.slice(0, 500) }, 'Mensajes: error de proveedor')
   if (e?.code === 'WHATSAPP_QUOTA') return raw
+  if (e?.code === 'EMAIL_QUOTA') return e.limit > 0 ? `Llegaste al límite de emails de tu plan (${e.limit}). Mejorá tu plan para seguir enviando.` : 'Llegaste al límite de emails de tu plan. Mejorá tu plan para seguir enviando.'
   if (/no configurado|not configured|missing/i.test(raw)) {
     return tipo === 'EMAIL'
       ? 'El email no está configurado. Revisalo en Configuración.'
@@ -186,6 +189,9 @@ router.post('/enviar', requireAuth, wrap(async (req, res) => {
   if (!destino) return res.status(400).json({ error: `La persona no tiene ${String(tipo).toLowerCase()} registrado` })
 
   const cfg = await getCfg(req.user.iglesiaId)
+  const commercialPlan = getCommercialPlan(await effectivePlanDetail(req.user.iglesiaId, req.user?.plan || 'STARTER'))
+  const emailLimit = Number(commercialPlan?.includedEmail || 0)
+
   let enviado = false
   let error = null
   let demo = false
@@ -196,6 +202,19 @@ router.post('/enviar', requireAuth, wrap(async (req, res) => {
       await enviarWhatsApp(cfg, destino, texto)
       enviado = true
     } else if (tipo === 'EMAIL') {
+      const emailCount = await pgOne(
+        `SELECT COUNT(*)::int AS n FROM "Mensaje" WHERE "iglesiaId"=$1 AND "tipo"='EMAIL' AND "enviado"=true AND "createdAt" >= date_trunc('month', CURRENT_TIMESTAMP)`,
+        [req.user.iglesiaId]
+      )
+      const currentEmailSent = Number(emailCount?.n || 0)
+      if (currentEmailSent >= emailLimit && emailLimit > 0) {
+        const err = new Error(`Llegaste al límite de emails de tu plan (${emailLimit}). Mejorá tu plan para seguir enviando.`)
+        err.code = 'EMAIL_QUOTA'
+        err.status = 403
+        err.limit = emailLimit
+        err.plan = commercialPlan?.key || 'CHURCH_100'
+        throw err
+      }
       const texto = String(mensaje).replace('{nombre}', persona.nombre || '').replace('{apellido}', persona.apellido || '')
       const html = buildEmailHTML(cfg, persona.nombre || 'Miembro', texto)
       const result = await enviarEmail(cfg, destino, asunto, html, texto)

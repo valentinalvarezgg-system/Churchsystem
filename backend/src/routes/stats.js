@@ -456,6 +456,37 @@ router.get('/', requireAuth, async (req, res) => {
   res.json(await dashboardStats(iglesiaId))
 })
 
+router.get('/mi-area', requireAuth, async (req, res) => {
+  if (!req.user.iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })
+  const iglesiaId = Number(req.user.iglesiaId)
+  const grupos = await pgMany(
+    `SELECT g."id", g."nombre", COALESCE(g."cultoDia",'') AS "cultoDia", COALESCE(g."cultoTurno",0) AS "cultoTurno",
+            (SELECT COUNT(*)::int FROM "Persona" p WHERE p."grupoId"=g."id" AND p."iglesiaId"=g."iglesiaId" AND p."deletedAt" IS NULL) AS "totalMiembros"
+       FROM "Grupo" g
+      WHERE g."iglesiaId"=$1 AND g."deletedAt" IS NULL AND g."liderId"=$2
+      ORDER BY g."id" DESC`,
+    [iglesiaId, Number(req.user.id)]
+  )
+  const grupo = grupos[0] || null
+  if (!grupo) return res.json({ grupo: null, miembros: [], proximosCumples: [] })
+  const miembros = await pgMany(
+    `SELECT "id","nombre","apellido","telefono","estado"
+       FROM "Persona"
+      WHERE "iglesiaId"=$1 AND "grupoId"=$2 AND "deletedAt" IS NULL
+      ORDER BY "nombre" ASC, "apellido" ASC
+      LIMIT 200`,
+    [iglesiaId, Number(grupo.id)]
+  )
+  const proximosCumples = await pgMany(
+    `SELECT "id","nombre","apellido","fechaNacimiento"
+       FROM "Persona"
+      WHERE "iglesiaId"=$1 AND "grupoId"=$2 AND "deletedAt" IS NULL AND "fechaNacimiento" IS NOT NULL AND "fechaNacimiento" != ''
+       LIMIT 50`,
+    [iglesiaId, Number(grupo.id)]
+  )
+  res.json({ grupo, miembros, proximosCumples })
+})
+
 router.get('/overview', requireAuth, async (req, res) => {
   const iglesiaId = Number(req.user.iglesiaId || 0)
   if (!iglesiaId) return res.status(400).json({ error: 'Tenant inválido' })

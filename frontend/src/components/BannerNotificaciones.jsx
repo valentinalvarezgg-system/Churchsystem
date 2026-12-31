@@ -85,13 +85,13 @@ export default function BannerNotificaciones() {
             onClick={handleActivar}
             disabled={activando}
             style={{
-              background: activando ? '#8B7FE8' : '#6D5DFB',
+              background: activando ? 'color-mix(in srgb, var(--primary) 80%, #fff)' : 'var(--primary)',
               border: 'none',
               borderRadius: 8,
               padding: '6px 16px',
               fontSize: 13,
               fontWeight: 600,
-              color: '#fff',
+              color: 'var(--surface-raised)',
               cursor: activando ? 'wait' : 'pointer',
               transition: 'all 0.15s',
               display: 'flex',

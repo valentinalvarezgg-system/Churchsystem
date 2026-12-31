@@ -27,7 +27,7 @@ export const COMMERCIAL_TO_ACCESS: Record<string, CommercialPlanKey | string> = 
   STARTER: 'STARTER',
   PRO: 'PRO',
   MAX: 'MAX',
-  CHURCH_100: 'PRO',
+  CHURCH_100: 'MAX',
   CHURCH_500: 'MAX',
   CHURCH_1000: 'MAX',
   LIDER: 'STARTER',
@@ -135,9 +135,9 @@ export const COMMERCIAL_PLAN_UI: Record<CommercialPlanKey, CommercialPlanUI> = {
       en: 'Small churches with active operations and communication.',
     },
     features: {
-      es: ['Hasta 100 personas', 'Todo Pro', '1.200 WhatsApp', '100 SMS fallback'],
-      pt: ['Até 100 pessoas', 'Tudo do Pro', '1.200 WhatsApp', '100 SMS fallback'],
-      en: ['Up to 100 people', 'Everything in Pro', '1,200 WhatsApp', '100 SMS fallback'],
+      es: ['Hasta 100 personas', 'Todo Max', '3.000 WhatsApp', '1.000 email', '100 SMS fallback'],
+      pt: ['Até 100 pessoas', 'Tudo do Max', '3.000 WhatsApp', '1.000 email', '100 SMS fallback'],
+      en: ['Up to 100 people', 'Everything in Max', '3,000 WhatsApp', '1,000 email', '100 SMS fallback'],
     },
   },
   CHURCH_500: {
@@ -150,9 +150,9 @@ export const COMMERCIAL_PLAN_UI: Record<CommercialPlanKey, CommercialPlanUI> = {
       en: 'Medium churches with follow-up, reporting, and strong communication.',
     },
     features: {
-      es: ['Hasta 500 personas', 'Todo Max', '4.000 WhatsApp', '300 SMS fallback'],
-      pt: ['Até 500 pessoas', 'Tudo do Max', '4.000 WhatsApp', '300 SMS fallback'],
-      en: ['Up to 500 people', 'Everything in Max', '4,000 WhatsApp', '300 SMS fallback'],
+      es: ['Hasta 500 personas', 'Todo Max', '15.000 WhatsApp', '5.000 email', '300 SMS fallback'],
+      pt: ['Até 500 pessoas', 'Tudo do Max', '15.000 WhatsApp', '5.000 email', '300 SMS fallback'],
+      en: ['Up to 500 people', 'Everything in Max', '15,000 WhatsApp', '5,000 email', '300 SMS fallback'],
     },
   },
   CHURCH_1000: {
@@ -164,9 +164,9 @@ export const COMMERCIAL_PLAN_UI: Record<CommercialPlanKey, CommercialPlanUI> = {
       en: 'Large or multi-campus churches with full operations.',
     },
     features: {
-      es: ['Hasta 1.000+ personas', 'Todo Max', '8.000 WhatsApp', '800 SMS fallback'],
-      pt: ['Até 1.000+ pessoas', 'Tudo do Max', '8.000 WhatsApp', '800 SMS fallback'],
-      en: ['Up to 1,000+ people', 'Everything in Max', '8,000 WhatsApp', '800 SMS fallback'],
+      es: ['Hasta 1.000+ personas', 'Todo Max', '30.000 WhatsApp', '10.000 email', '800 SMS fallback'],
+      pt: ['Até 1.000+ pessoas', 'Tudo do Max', '30.000 WhatsApp', '10.000 email', '800 SMS fallback'],
+      en: ['Up to 1,000+ people', 'Everything in Max', '30,000 WhatsApp', '10,000 email', '800 SMS fallback'],
     },
   },
 }

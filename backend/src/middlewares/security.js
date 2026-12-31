@@ -226,7 +226,7 @@ export function errorHandler(err, req, res, _next) {
   if (err.code === 'CORS_ORIGIN_REJECTED') {
     return res.status(403).json({ error: 'Origen no permitido por CORS' })
   }
-  if (err.code === 'WHATSAPP_QUOTA') {
+  if (err.code === 'WHATSAPP_QUOTA' || err.code === 'EMAIL_QUOTA') {
     return res.status(403).json({ error: err.message, code: err.code, limit: err.limit, plan: err.plan })
   }
   if (wantsHtml(req)) {

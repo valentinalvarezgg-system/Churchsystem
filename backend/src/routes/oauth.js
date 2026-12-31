@@ -151,7 +151,10 @@ function readOAuthState(raw = '') {
 }
 
 function randomIglesiaToken() {
-  return `IGL-${crypto.randomBytes(5).toString('hex').toUpperCase()}`
+  // Same format as routes/iglesia.js: IGL-XXXX-XXXX from an unambiguous alphabet.
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const seg = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('')
+  return `IGL-${seg()}-${seg()}`
 }
 
 async function requiresSetupForUser(user) {
@@ -421,22 +424,6 @@ router.get('/google/callback', async (req, res) => {
   } catch(err) {
     logger.error({ err: err?.message }, 'OAuth Google error')
     res.redirect(`${front}/app/login?error=oauth_failed`)
-  }
-})
-
-// ── Canje para app nativa ─────────────────────────────────────────────────────
-// POST /oauth/app-exchange {code}: code = bridge token monouso recibido por
-// el deeplink churchsystem://auth. Misma respuesta que /auth/oauth-bridge,
-// para que la webview guarde token+user igual que en web.
-router.post('/app-exchange', async (req, res) => {
-  const code = String(req.body?.code || '').trim()
-  if (!code) return res.status(400).json({ error: 'code requerido' })
-  try {
-    const session = await consumeOAuthBridge(code, req, null)
-    return res.json({ token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user })
-  } catch (err) {
-    logger.error({ err: err?.message }, 'OAuth app-exchange error')
-    return res.status(401).json({ error: 'Código inválido o expirado' })
   }
 })
 

@@ -110,12 +110,12 @@ export default function GestionPermisos() {
                     const nivelInfo   = NIVELES[nivelActual]
                     const cambiado    = permisos[m.key]!==original[m.key]
                     return (
-                      <div key={m.key} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 14px',borderRadius:10,border:`1px solid ${cambiado?'var(--primary)':'var(--border)'}`,background:cambiado?'#f0f6ff':'transparent'}}>
+                      <div key={m.key} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 14px',borderRadius:10,border:`1px solid ${cambiado?'var(--primary)':'var(--border)'}`,background:cambiado?'color-mix(in srgb, var(--primary) 12%, transparent)':'transparent'}}>
                         <div style={{flex:1}}><div style={{fontSize:14,fontWeight:600}}>{m.label}</div><div style={{fontSize:11,color:'var(--text-muted)'}}>{m.desc}</div></div>
                         <div style={{display:'flex',gap:4}}>
                           {NIVELES.map(n=>(
                             <button key={n.val} onClick={()=>setNivel(m.key,n.val)} title={n.label}
-                              style={{width:32,height:32,borderRadius:8,border:'none',cursor:'pointer',fontSize:14,background:nivelActual===n.val?n.color:'#f1f5f9',color:nivelActual===n.val?'var(--surface)':'var(--text-muted)',transform:nivelActual===n.val?'scale(1.1)':'scale(1)',transition:'all .15s'}}>
+                              style={{width:32,height:32,borderRadius:8,border:'none',cursor:'pointer',fontSize:14,background:nivelActual===n.val?n.color:'var(--bg-2)',color:nivelActual===n.val?'var(--surface)':'var(--text-muted)',transform:nivelActual===n.val?'scale(1.1)':'scale(1)',transition:'all .15s'}}>
                               {n.icon}
                             </button>
                           ))}

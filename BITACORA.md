@@ -167,3 +167,10 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Normalizados encabezados en Alertas, Asistencia, AsistenteIA, Calendario, CheckIn, Comunicados, Configuracion, Discipulado, Documentos, ExcelIA, Finanzas, GestionPermisos, GodMode, Grupos, Historial, Liderazgo, MapaGrupos, Mensajes, Oracion, Personas, Reportes y Users; `Layout.jsx` solo renderiza `.page-header` si hay título/subtítulo/acciones.
 - `BannerTrial` y `AsistenteIA` pasan a clases `.btn` estándar; tabs de Calendario/Reportes/ExcelIA/Asistencia/Grupos usan `.btn-ghost` + `aria-pressed`.
 - Versión 3.3.5 en packages, `version.js`, README, SALE_DECK, COMPANY-BRAIN y landing. `frontend/dist` reconstruido.
+
+## Reparación de `main` tras merge roto 95e3da7 (2026-12-31)
+
+- Rehecho el merge `5cd6b1e` + `08e34c4` (PR #6) resolviendo conflictos a favor de `main` en refactors ya superados (auth, seguridad/CSRF, theme/paletas, landing `_common.css`, dist) y preservando lo nuevo de develop: precios Church US$75/275/500, cuotas WhatsApp 3.000/15.000/30.000 y email 1.000/5.000/10.000, `CHURCH_100` con acceso `MAX`, enforcement `EMAIL_QUOTA`, flujo de rol/enfoque y validaciones del SetupWizard, `oauth.js` sin ruta duplicada.
+- Landing (index, registro, descargar, whatsapp) alineada a precios y cuotas nuevos; Church 100 marcado con `Todo Max`.
+- Eliminados artefactos Docker y `deploy-fly.yml` (política sin Docker).
+- Verificado: `node --check` backend OK, `node --test backend/tests/*.test.js` 0 fallos, `pnpm build` OK, sin marcadores de conflicto.

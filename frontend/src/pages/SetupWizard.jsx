@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useId } from 'react'
+import { useState, useEffect, useRef, useId, cloneElement } from 'react'
 import Icons from '../components/Icons.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import { useNavigate } from 'react-router-dom'
@@ -7,14 +7,16 @@ import { toast } from '../components/Toast.jsx'
 import { EMAILS } from '../utils/legal.js'
 import { COMMERCIAL_PLAN_ORDER, getCommercialPlanUi, normalizeCommercialPlan } from '../lib/commercialPlans.js'
 import { EditorMateriales, MATERIALES_DEFAULT, materialesDesdeConfig } from './Discipulado.jsx'
+import { ENFOQUES, getEnfoque, setEnfoque } from '../lib/enfoque.js'
 
 const PASOS = [
   { id: 'iglesia',      icon: '1', tituloKey: 'stepIglesia',      subKey: 'stepIglesiaSub' },
-  { id: 'facturacion',  icon: '2', tituloKey: 'stepFacturacion',  subKey: 'stepFacturacionSub' },
-  { id: 'apariencia',   icon: '3', tituloKey: 'stepApariencia',   subKey: 'stepAparienciaSub' },
-  { id: 'integraciones',icon: '4', tituloKey: 'stepIntegraciones',subKey: 'stepIntegracionesSub' },
-  { id: 'discipulado',  icon: '5', tituloKey: 'stepDiscipulado',  subKey: 'stepDiscipuladoSub' },
-  { id: 'listo',        icon: '6', tituloKey: 'stepListo',        subKey: 'stepListoSub' },
+  { id: 'enfoque',      icon: '2', tituloKey: 'stepEnfoque',      subKey: 'stepEnfoqueSub' },
+  { id: 'facturacion',  icon: '3', tituloKey: 'stepFacturacion',  subKey: 'stepFacturacionSub' },
+  { id: 'apariencia',   icon: '4', tituloKey: 'stepApariencia',   subKey: 'stepAparienciaSub' },
+  { id: 'integraciones',icon: '5', tituloKey: 'stepIntegraciones',subKey: 'stepIntegracionesSub' },
+  { id: 'discipulado',  icon: '6', tituloKey: 'stepDiscipulado',  subKey: 'stepDiscipuladoSub' },
+  { id: 'listo',        icon: '7', tituloKey: 'stepListo',        subKey: 'stepListoSub' },
 ]
 
 const COLORES = [
@@ -33,6 +35,11 @@ const WIZ_I18N = {
     headerSubtitle: 'Configuración inicial',
     language: 'Idioma',
     stepIglesia: 'Tu iglesia', stepIglesiaSub: 'Nombre, dirección y pastor',
+    stepEnfoque: 'Tu rol', stepEnfoqueSub: 'Para mostrarte lo que más usás',
+    enfoqueIntro: 'Elegí tu rol para mostrarte primero lo que más usás. Podés cambiarlo después en Configuración.',
+    enfoqueSecretaria: 'Secretaría / Administración', enfoqueSecretariaDesc: 'Personas, asistencia, seguimiento y comunicación del día a día.',
+    enfoquePastor: 'Pastor', enfoquePastorDesc: 'Panorama de la iglesia, quién necesita cuidado y reportes.',
+    enfoqueLider: 'Líder de área o ministerio', enfoqueLiderDesc: 'Tu grupo o ministerio: miembros, asistencia y mensajes.',
     stepFacturacion: 'Facturación', stepFacturacionSub: 'Plan, trial y próximo paso comercial',
     stepApariencia: 'Apariencia', stepAparienciaSub: 'Color y logo (opcional)',
     stepIntegraciones: 'Integraciones', stepIntegracionesSub: 'WhatsApp y email',
@@ -89,6 +96,11 @@ const WIZ_I18N = {
     headerSubtitle: 'Configuração inicial',
     language: 'Idioma',
     stepIglesia: 'Sua igreja', stepIglesiaSub: 'Nome, endereço e pastor',
+    stepEnfoque: 'Seu papel', stepEnfoqueSub: 'Para mostrar primeiro o que você mais usa',
+    enfoqueIntro: 'Escolha seu papel para mostrar primeiro o que você mais usa. Você pode mudar depois em Configurações.',
+    enfoqueSecretaria: 'Secretaria / Administração', enfoqueSecretariaDesc: 'Pessoas, presença, acompanhamento e comunicação do dia a dia.',
+    enfoquePastor: 'Pastor', enfoquePastorDesc: 'Panorama da igreja, quem precisa de cuidado e relatórios.',
+    enfoqueLider: 'Líder de área ou ministério', enfoqueLiderDesc: 'Seu grupo ou ministério: membros, presença e mensagens.',
     stepFacturacion: 'Faturamento', stepFacturacionSub: 'Plano, teste e próximo passo comercial',
     stepApariencia: 'Aparência', stepAparienciaSub: 'Cor e logo (opcional)',
     stepIntegraciones: 'Integrações', stepIntegracionesSub: 'WhatsApp e email',
@@ -145,6 +157,11 @@ const WIZ_I18N = {
     headerSubtitle: 'Initial setup',
     language: 'Language',
     stepIglesia: 'Your church', stepIglesiaSub: 'Name, address, and pastor',
+    stepEnfoque: 'Your role', stepEnfoqueSub: 'To show you what you use most first',
+    enfoqueIntro: 'Choose your role so we show what you use most first. You can change it later in Settings.',
+    enfoqueSecretaria: 'Secretary / Administration', enfoqueSecretariaDesc: 'People, attendance, follow-up, and day-to-day communication.',
+    enfoquePastor: 'Pastor', enfoquePastorDesc: 'Church overview, who needs care, and reports.',
+    enfoqueLider: 'Area or ministry leader', enfoqueLiderDesc: 'Your group or ministry: members, attendance, and messages.',
     stepFacturacion: 'Billing', stepFacturacionSub: 'Plan, trial, and next commercial step',
     stepApariencia: 'Appearance', stepAparienciaSub: 'Color and logo (optional)',
     stepIntegraciones: 'Integrations', stepIntegracionesSub: 'WhatsApp and email',
@@ -218,6 +235,7 @@ export default function SetupWizard({ onCompleto }) {
   const [materiales, setMateriales] = useState(MATERIALES_DEFAULT)
   const [billing, setBilling] = useState(null)
   const [plans, setPlans] = useState([])
+  const [enfoque, setEnfoqueState] = useState(() => getEnfoque(user))
   const [config, setConfig] = useState({
     nombre_iglesia:  '',
     pastor_nombre:   user?.nombre || '',
@@ -320,11 +338,11 @@ export default function SetupWizard({ onCompleto }) {
       toast.error(t('nameRequired'))
       return false
     }
-    if (paso === 1 && requiresBillingConfirmation && String(config.onboarding_billing_confirmed || '0') !== '1') {
+    if (paso === 2 && requiresBillingConfirmation && String(config.onboarding_billing_confirmed || '0') !== '1') {
       toast.error(t('confirmBillingRequired'))
       return false
     }
-    if (paso === 4 && !materiales.some(m => m.label.trim())) {
+    if (paso === 5 && !materiales.some(m => m.label.trim())) {
       toast.error(t('discipleRequired'))
       return false
     }
@@ -337,6 +355,7 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', { method: 'PUT', body: JSON.stringify({
         ...config,
+        enfoque_app: enfoque,
         materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))),
       }) })
       return true
@@ -359,7 +378,7 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', {
         method: 'PUT',
-        body: JSON.stringify({ ...config, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) }),
+        body: JSON.stringify({ ...config, enfoque_app: enfoque, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) }),
       })
     } catch { /* al saltar no bloqueamos la salida */ }
   }
@@ -375,8 +394,9 @@ export default function SetupWizard({ onCompleto }) {
     try {
       await apiFetch('/config', {
         method: 'PUT',
-        body: JSON.stringify({ ...config, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) })
+        body: JSON.stringify({ ...config, enfoque_app: enfoque, setup_completado: '1', materiales_discipulado: JSON.stringify(materiales.filter(m => m.label.trim()).map(m => ({ id: m.id, label: m.label.trim() }))) })
       })
+      setEnfoque(enfoque)
       toast.success(t('saveDone'))
       onCompleto?.()
       navigate(shouldRouteToBilling ? '/billing?onboarding=1' : '/')
@@ -532,8 +552,39 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 2: Facturación ─────────────────────────── */}
+            {/* ── PASO 2: Tu rol ──────────────────────────────── */}
             {paso === 1 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+                  {t('enfoqueIntro')}
+                </p>
+                {[
+                  { id: 'SECRETARIA', icon: '📋', titleKey: 'enfoqueSecretaria', descKey: 'enfoqueSecretariaDesc' },
+                  { id: 'PASTOR',     icon: '🕊️', titleKey: 'enfoquePastor',     descKey: 'enfoquePastorDesc' },
+                  { id: 'LIDER',      icon: '👥', titleKey: 'enfoqueLider',      descKey: 'enfoqueLiderDesc' },
+                ].filter(opt => ENFOQUES.includes(opt.id)).map(opt => {
+                  const selected = enfoque === opt.id
+                  return (
+                    <button key={opt.id} type="button" onClick={() => setEnfoqueState(opt.id)} style={{
+                      textAlign: 'left', padding: '14px 16px', borderRadius: 12, cursor: 'pointer',
+                      display: 'flex', gap: 12, alignItems: 'flex-start',
+                      background: selected ? 'color-mix(in srgb, var(--primary) 20%, transparent)' : 'color-mix(in srgb, #fff 4%, transparent)',
+                      border: selected ? '1px solid color-mix(in srgb, var(--primary) 75%, transparent)' : '1px solid color-mix(in srgb, #fff 8%, transparent)',
+                      color: 'white',
+                    }}>
+                      <span style={{ fontSize: 22, lineHeight: 1 }} aria-hidden="true">{opt.icon}</span>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 3, color: selected ? '#fff' : 'rgba(255,255,255,0.9)' }}>{t(opt.titleKey)}</div>
+                        <div style={{ fontSize: 12, color: selected ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>{t(opt.descKey)}</div>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* ── PASO 3: Facturación ─────────────────────────── */}
+            {paso === 2 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
                   padding: '14px 16px', borderRadius: 12,
@@ -638,8 +689,8 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 3: Apariencia ──────────────────────────── */}
-            {paso === 2 && (
+            {/* ── PASO 4: Apariencia ──────────────────────────── */}
+            {paso === 3 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <Field label={t('colorPrimary')}>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
@@ -695,8 +746,8 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 4: Integraciones ───────────────────────── */}
-            {paso === 3 && (
+            {/* ── PASO 5: Integraciones ───────────────────────── */}
+            {paso === 4 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{
                   padding: '12px 14px', borderRadius: 10,
@@ -743,8 +794,8 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 5: Requisitos de discipulado ───────────── */}
-            {paso === 4 && (
+            {/* ── PASO 6: Requisitos de discipulado ───────────── */}
+            {paso === 5 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
                   {t('discipuladoIntro')}
@@ -754,8 +805,8 @@ export default function SetupWizard({ onCompleto }) {
               </div>
             )}
 
-            {/* ── PASO 6: Listo ───────────────────────────────── */}
-            {paso === 5 && (
+            {/* ── PASO 7: Listo ───────────────────────────────── */}
+            {paso === 6 && (
               <div style={{ textAlign: 'center', padding: '8px 0' }}>
                 <div style={{ fontSize: 64, marginBottom: 16 }}><Icons.Premium /></div>
                 <h3 style={{ color: 'white', fontSize: 20, fontWeight: 800, marginBottom: 10 }}>
@@ -894,7 +945,7 @@ function Field({ label, children, required }) {
       }}>
         {label}{required && <span style={{ color: '#EF4444', marginLeft: 3 }}>*</span>}
       </label>
-      {React.cloneElement(children, { id: `field-${fieldId}` })}
+      {cloneElement(children, { id: `field-${fieldId}` })}
     </div>
   )
 }
