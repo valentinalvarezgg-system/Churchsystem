@@ -23,10 +23,48 @@
   --fw-bold: 700;
   --fw-extrabold: 800;
 
-  /* ── Stati semantici (coerenti light/dark) ─────────────────── */
-  --state-loading: #6B7280;
-  --state-empty:   #6B7280;
-  --state-error:   #EF4444;
+  /* ── Colori principali (palette viola, coerenti light/dark) ───── */
+  --primary: color-mix(in srgb, var(--pa) 72%, var(--p1));
+  --primary-hover: color-mix(in srgb, var(--pa) 80%, var(--p1));
+  --primary-fill: color-mix(in srgb, var(--pf) 88%, var(--p1));
+  --primary-soft: color-mix(in srgb, var(--p5) 30%, var(--p6));
+  --primary-glow: color-mix(in srgb, var(--pa) 18%, transparent);
+
+  --c-purple: color-mix(in srgb, var(--pa) 72%, var(--p1));
+  --c-purple-bg: var(--primary-soft);
+  --c-info: color-mix(in srgb, var(--pa) 72%, var(--p1));
+  --c-info-bg: var(--primary-soft);
+
+  /* ── Gradienti ──────────────────────────────────────────────── */
+  --gradient: linear-gradient(135deg, var(--primary-fill), var(--primary-hover));
+
+  /* ── Ombre ──────────────────────────────────────────────────── */
+  --shadow-btn: 0 6px 20px color-mix(in srgb, var(--pa) 22%, transparent);
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--pa) 12%, transparent),
+                 0 1px 0 color-mix(in srgb, var(--pa) 12%, transparent);
+  --shadow-card-hover: 0 4px 12px color-mix(in srgb, var(--pa) 18%, transparent);
+  --shadow-xs: 0 1px 1px color-mix(in srgb, var(--pa) 10%, transparent);
+
+  /* ── Sfondo & superficie ────────────────────────────────────── */
+  --bg: var(--p6);
+  --bg-2: color-mix(in srgb, var(--p5) 20%, var(--p6));
+  --surface: color-mix(in srgb, #fff 88%, var(--p6));
+  --surface-raised: #fff;
+  --border: color-mix(in srgb, var(--pa) 18%, var(--p6));
+  --border-med: color-mix(in srgb, var(--pa) 30%, var(--p6));
+  --border-strong: color-mix(in srgb, var(--pa) 52%, var(--p6));
+
+  /* ── Testo ──────────────────────────────────────────────────── */
+  --text: var(--p1);
+  --text-2: color-mix(in srgb, var(--p1) 88%, var(--pa));
+  --text-muted: color-mix(in srgb, var(--p1) 80%, var(--p6));
+  --text-faint: color-mix(in srgb, var(--p1) 72%, var(--p6));
+
+  /* ── Nav ────────────────────────────────────────────────────── */
+  --nav-active-bg: color-mix(in srgb, var(--pa) 13%, var(--p6));
+  --nav-active-text: color-mix(in srgb, var(--pah) 88%, var(--p1));
+  --nav-active-icon: var(--primary);
+  --nav-hover-bg: color-mix(in srgb, var(--pa) 7%, var(--p6));
 }
 
 .page-shell {
@@ -90,11 +128,37 @@
   border-radius: var(--r);
   box-shadow: var(--shadow-card);
   padding: var(--space-6);
+  transition: box-shadow var(--t) ease, transform var(--t) ease 0s;
 }
 
 .section-card:hover {
   box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
 }
+
+.section-card:focus-within {
+  outline: 2px solid var(--primary-soft);
+  outline-offset: 2px;
+}
+
+/* Card con header title + subtitle */
+.page-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Spacing utility classes */
+.mb-xs { margin-bottom: var(--space-1) !important; }
+.mb-sm { margin-bottom: var(--space-2) !important; }
+.mb-md { margin-bottom: var(--space-3) !important; }
+.mb-lg { margin-bottom: var(--space-4) !important; }
+.mb-xl { margin-bottom: var(--space-5) !important; }
+.gap-xs { gap: var(--space-1) !important; }
+.gap-sm { gap: var(--space-2) !important; }
+.gap-md { gap: var(--space-3) !important; }
+.gap-lg { gap: var(--space-4) !important; }
 
 /* Mobile priority update */
 html {
@@ -113,6 +177,41 @@ td {
   letter-spacing: 0;
 }
 
+/* Input base: consistent padding, borders, font across all form controls */
+.input,
+.form-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-family: var(--font);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  transition: border-color var(--t) ease, box-shadow var(--t) ease;
+}
+
+.input:focus,
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* Disabled state */
+.input:disabled,
+.form-input:disabled {
+  background: var(--bg);
+  color: var(--text-muted);
+  border-color: var(--border-med);
+}
+
+/::placeholder { /* Safari fallback */
+  color: var(--text-muted);
+}
+
 .page-actions {
   display: flex;
   align-items: center;
@@ -127,7 +226,7 @@ td {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;   /* touch target ≥44px mobile-first */
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--r);
@@ -142,7 +241,7 @@ td {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: var(--t);
+  transition: background var(--t) ease, transform var(--t) ease, box-shadow var(--t) ease;
   max-width: 100%;
 }
 
@@ -160,9 +259,13 @@ td {
 }
 
 .btn-primary:hover:not(:disabled) {
-  opacity: 0.92;
-  transform: translateY(-1px);
+  opacity: 0.94;
+  transform: translateY(-1px) scale(1.02);
   box-shadow: 0 8px 28px color-mix(in srgb, var(--primary-fill) 35%, transparent);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
 }
 
 .btn-secondary,
@@ -195,8 +298,14 @@ td {
   box-shadow: none;
 }
 
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn:focus-visible {

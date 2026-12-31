@@ -195,3 +195,11 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Causa raíz: `frontend/src/pages/Dashboard.jsx` (introducido en el merge de la home por rol) usaba `cumpleanos` y `proximosContactos` sin declararlas; con enfoque `PASTOR` o `SECRETARIA` lanzaba `ReferenceError` y el `ErrorBoundary` mostraba "500 Algo salió mal". El backend respondía 200.
 - Fix: `const cumpleanos = overview?.cumpleanos || []` y `const proximosContactos = overview?.proximosContactos || []` derivadas de `/stats/overview`.
 - `frontend/dist` reconstruido (`tsc --noEmit` + `pnpm build` OK).
+
+## Miglioramenti UI / Branding (2026-12-31)
+
+- `frontend/src/theme.css`: rivisto il layer di token CSS — gradienti primari, ombre button/card, stati focus-visible, colori `c-purple` e `c-info` coerenti light/dark, input base `.input`/`.form-input` con focus-ring primario, `var(--r)` radius uniforme, utility spacing `.mb-*`/`.gap-*`. Build `tsc --noEmit` + `pnpm build` OK; `frontend/dist` ricostruito e sincronizzato in produzione.
+- Bottoni `.btn`: min-height 44px touch‑first, `:focus-visible` outline primario, transizioni su hover/active, `:disabled` stato opaco.
+- Card `.section-card`: hover solleva (`translateY(-1px)`) e anima l'ombra.
+- Utility spacing `.mb-*`/`.gap-*` aggiunte per un uso coerente nei componenti.
+- `frontend/dist` aggiornato su `~/.local/church-system` (backup `.bak-20261231-142511`) e deploy live; `/health` 200, `/app/` serve versione 3.3.5 coerente con il repo.
