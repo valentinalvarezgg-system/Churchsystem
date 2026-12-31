@@ -182,3 +182,10 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - `backend/src/routes/acceso-sensible.js`: `/verificar/:modulo` devuelve `needsRenewal` si venció; `/aprobadas` muestra solo vigentes con `fechaExpiracion`; `/solicitar` permite renovar cuando la aprobación anterior venció.
 - `backend/tests/acceso-sensible.test.js`: nuevo caso de vencimiento a 30 días, bloqueo y renovación.
 - `AGENTS.md` actualizado: la aprobación vence a los 30 días y requiere renovación.
+
+## Despliegue de versión 3.3.5 en producción (2026-12-31)
+
+- Sincronizados `backend/src`, `backend/public`, `frontend/dist`, `landing`, `package.json`, `backend/package.json`, `frontend/package.json` y `frontend/src/version.js` hacia `~/.local/church-system` (backups `*.bak-20261231-133010`).
+- Agregado `CSRF_SECRET` (64 hex) en `~/.local/church-system/backend/.env` (backup `.env.bak-20261231-133010`), requerido por la validación de entorno de `main`.
+- Reiniciado `com.churchsystem.backend` (pid 34532). Verificado en vivo: `/health` 200 (degraded solo por WhatsApp opcional sin configurar), `/app/` sirve `index-DbrbC7Ud.js` y `version-DmeYzRRt.js` = 3.3.5, landing y app coinciden con el repo, `/acceso-sensible/verificar/finanzas`, `/stats/mi-area` y `/config/commercial-diagnostics` responden 401 sin token.
+- Fix: `backend/src/server.js` importa `pool` para cerrar PostgreSQL en `shutdown` (antes logueaba `pool is not defined`).
