@@ -3,6 +3,7 @@ import logger from '../lib/logger.js'
 import { pgOne } from '../lib/pg.js'
 import { sendBrandedError, wantsHtml } from '../lib/error-page.js'
 import { validateJwtSecret } from '../lib/sessions.js'
+import { ACCESO_SENSIBLE_DIAS, esAprobadorSensible } from '../lib/accesoSensible.js'
 
 function sanitizeVal(v) {
   if (typeof v !== 'string') return v
@@ -141,8 +142,6 @@ export function enforceTenantWrite(req, res, next) {
 
 // ── Acceso a módulos sensibles ──────────────────────────────────────────────
 // Los roles no aprobadores necesitan una solicitud aprobada para el módulo.
-const APROBADORES_SENSIBLES = ['PASTOR_GENERAL', 'SECRETARIO', 'CONSOLIDACION']
-
 function moduloSensible(path) {
   if (path === '/finanzas' || path.startsWith('/finanzas/')) return 'finanzas'
   if (path === '/reportes' || path.startsWith('/reportes/')) return 'reportes'
@@ -160,12 +159,13 @@ export function verificarAccesoSensible(req, res, next) {
   if (!modulo) return next()
   const u = req.user
   if (!u) return res.status(401).json({ error: 'Token requerido' })
-  if (APROBADORES_SENSIBLES.includes(u.rol)) return next()
+  if (esAprobadorSensible(u)) return next()
   pgOne(
     `SELECT 1 FROM "SolicitudAccesoSensible"
      WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"='aprobado'
+       AND "fechaAprobacion" >= NOW() - ($4::int * INTERVAL '1 day')
      LIMIT 1`,
-    [u.iglesiaId, u.id, modulo]
+    [u.iglesiaId, u.id, modulo, ACCESO_SENSIBLE_DIAS]
   ).then(row => {
     if (row) return next()
     return res.status(403).json({

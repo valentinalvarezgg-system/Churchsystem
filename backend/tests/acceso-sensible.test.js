@@ -204,3 +204,29 @@ test('rechazar deja la solicitud procesada sin conceder acceso', async (t) => {
   assert.equal(rechazo.status, 200)
   assert.equal((await req('/finanzas/listado', { token: liderToken })).status, 403)
 })
+
+test('la aprobación vence a los 30 días y se puede renovar', async (t) => {
+  if (!hasDb) return t.skip('DATABASE_URL no configurada')
+  const old = await pg.pgOne(
+    `INSERT INTO "SolicitudAccesoSensible"
+       ("iglesiaId","solicitanteId","modulo","aceptaResponsabilidad","estado","aprobadorId","fechaAprobacion")
+     VALUES ($1,$2,'reportes',true,'aprobado',$3,NOW() - INTERVAL '31 days') RETURNING id`,
+    [iglesiaId, liderId, pastorId]
+  )
+
+  const bloqueado = await req('/reportes/semanal', { token: liderToken })
+  assert.equal(bloqueado.status, 403)
+  assert.equal((await bloqueado.json()).codigo, 'ACCESO_SENSIBLE_REQUERIDO')
+
+  const verificar = await (await req('/acceso-sensible/verificar/reportes', { token: liderToken })).json()
+  assert.equal(verificar.acceso, false)
+  assert.equal(verificar.needsRenewal, true)
+
+  const aprobadas = await (await req('/acceso-sensible/aprobadas', { token: pastorToken })).json()
+  assert.equal(aprobadas.solicitudes.some(s => s.id === old.id), false)
+
+  const renovar = await req('/acceso-sensible/solicitar', {
+    token: liderToken, method: 'POST', body: { modulo: 'reportes', aceptaResponsabilidad: true },
+  })
+  assert.equal(renovar.status, 200)
+})

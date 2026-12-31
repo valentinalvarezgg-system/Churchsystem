@@ -2,15 +2,12 @@ import { Router } from 'express'
 import { pgExec, pgOne, pgMany } from '../lib/pg.js'
 import { requireAuth } from '../middlewares/auth.js'
 import { sendSystemEmail, buildSystemEmail } from '../lib/email.js'
+import { ACCESO_SENSIBLE_DIAS, esAprobadorSensible } from '../lib/accesoSensible.js'
 
 const router = Router()
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
 
 const MODULI_SENSIBILI = ['finanzas', 'reportes', 'export-personas']
-
-function esAprobador(u) {
-  return ['PASTOR_GENERAL', 'SECRETARIO', 'CONSOLIDACION'].includes(u.rol)
-}
 
 // POST /acceso-sensible/solicitar — pide acceso a un módulo sensible
 router.post('/solicitar', requireAuth, wrap(async (req, res) => {
@@ -19,15 +16,18 @@ router.post('/solicitar', requireAuth, wrap(async (req, res) => {
   if (!MODULI_SENSIBILI.includes(modulo)) {
     return res.status(400).json({ error: 'Modulo no valido' })
   }
-  if (esAprobador(user)) {
+  if (esAprobadorSensible(user)) {
     return res.status(400).json({ error: 'Los aprobadores no necesitan solicitar acceso' })
   }
   if (aceptaResponsabilidad !== true) {
     return res.status(400).json({ error: 'Debe aceptar la responsabilidad de acceso a datos sensibles' })
   }
   const existente = await pgOne(
-    'SELECT id FROM "SolicitudAccesoSensible" WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado" IN ($4,$5) LIMIT 1',
-    [user.iglesiaId, user.id, modulo, 'pendiente', 'aprobado']
+    `SELECT id FROM "SolicitudAccesoSensible"
+     WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3
+       AND ("estado"='pendiente' OR ("estado"='aprobado' AND "fechaAprobacion" >= NOW() - ($4::int * INTERVAL '1 day')))
+     LIMIT 1`,
+    [user.iglesiaId, user.id, modulo, ACCESO_SENSIBLE_DIAS]
   )
   if (existente) {
     return res.status(400).json({ error: 'Ya tienes una solicitud pendiente o aprobada para este modulo' })
@@ -78,7 +78,7 @@ router.get('/mis-solicitudes', requireAuth, wrap(async (req, res) => {
 
 // GET /acceso-sensible/pendientes — pendientes del tenant (aprobadores)
 router.get('/pendientes', requireAuth, wrap(async (req, res) => {
-  if (!esAprobador(req.user)) {
+  if (!esAprobadorSensible(req.user)) {
     return res.status(403).json({ error: 'Solo aprobadores pueden ver solicitudes pendientes' })
   }
   const rows = await pgMany(
@@ -94,23 +94,25 @@ router.get('/pendientes', requireAuth, wrap(async (req, res) => {
 
 // GET /acceso-sensible/aprobadas — accesos activos del tenant (aprobadores)
 router.get('/aprobadas', requireAuth, wrap(async (req, res) => {
-  if (!esAprobador(req.user)) {
+  if (!esAprobadorSensible(req.user)) {
     return res.status(403).json({ error: 'Solo aprobadores pueden ver accesos aprobados' })
   }
   const rows = await pgMany(
-    `SELECT s.*, u."nombre" as "solicitanteNombre", u."email" as "solicitanteEmail"
+    `SELECT s.*, u."nombre" as "solicitanteNombre", u."email" as "solicitanteEmail",
+            (s."fechaAprobacion" + ($2::int * INTERVAL '1 day')) as "fechaExpiracion"
      FROM "SolicitudAccesoSensible" s
      JOIN "User" u ON u."id"=s."solicitanteId"
      WHERE s."iglesiaId"=$1 AND s."estado"='aprobado'
+       AND s."fechaAprobacion" >= NOW() - ($2::int * INTERVAL '1 day')
      ORDER BY s."fechaAprobacion" DESC`,
-    [req.user.iglesiaId]
+    [req.user.iglesiaId, ACCESO_SENSIBLE_DIAS]
   )
   return res.json({ ok: true, solicitudes: rows })
 }))
 
 // POST /acceso-sensible/:id/aprobar
 router.post('/:id/aprobar', requireAuth, wrap(async (req, res) => {
-  if (!esAprobador(req.user)) {
+  if (!esAprobadorSensible(req.user)) {
     return res.status(403).json({ error: 'Solo aprobadores pueden aprobar' })
   }
   const solicitud = await pgOne(
@@ -129,7 +131,7 @@ router.post('/:id/aprobar', requireAuth, wrap(async (req, res) => {
 
 // POST /acceso-sensible/:id/rechazar
 router.post('/:id/rechazar', requireAuth, wrap(async (req, res) => {
-  if (!esAprobador(req.user)) {
+  if (!esAprobadorSensible(req.user)) {
     return res.status(403).json({ error: 'Solo aprobadores pueden rechazar' })
   }
   const { motivoRechazo } = req.body || {}
@@ -149,7 +151,7 @@ router.post('/:id/rechazar', requireAuth, wrap(async (req, res) => {
 
 // POST /acceso-sensible/:id/revocar
 router.post('/:id/revocar', requireAuth, wrap(async (req, res) => {
-  if (!esAprobador(req.user)) {
+  if (!esAprobadorSensible(req.user)) {
     return res.status(403).json({ error: 'Solo aprobadores pueden revocar' })
   }
   const solicitud = await pgOne(
@@ -166,38 +168,43 @@ router.post('/:id/revocar', requireAuth, wrap(async (req, res) => {
   return res.json({ ok: true, mensaje: 'Acceso revocado' })
 }))
 
-// GET /acceso-sensible/verificar/:modulo — indica se el usuario tiene acceso activo
-// Incluye regla de los 30 días desde la última aprobación (item pendiente de BITACORA).
+// GET /acceso-sensible/verificar/:modulo — indicates whether the user has active access.
+// Approvals expire after ACCESO_SENSIBLE_DIAS (30 days) and must be renewed.
 router.get('/verificar/:modulo', requireAuth, wrap(async (req, res) => {
   const { modulo } = req.params
   const user = req.user
-  if (esAprobador(user)) {
+  if (esAprobadorSensible(user)) {
     return res.json({ ok: true, acceso: true, rol: user.rol })
   }
-  const solicitudAprobado = await pgOne(
-    'SELECT * FROM "SolicitudAccesoSensible" WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"=$4',
-    [user.iglesiaId, user.id, modulo, 'aprobado']
+  const activa = await pgOne(
+    `SELECT *, ("fechaAprobacion" + ($4::int * INTERVAL '1 day')) AS "fechaExpiracion"
+     FROM "SolicitudAccesoSensible"
+     WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"='aprobado'
+       AND "fechaAprobacion" >= NOW() - ($4::int * INTERVAL '1 day')
+     ORDER BY "fechaAprobacion" DESC LIMIT 1`,
+    [user.iglesiaId, user.id, modulo, ACCESO_SENSIBLE_DIAS]
   )
-  // Si hay una aprobación, verificamos si tiene menos de 30 días
-  if (solicitudAprobado && solicitudAprobado.fechaAprobacion) {
-    const diffDays = (new Date() - new Date(solicitudAprobado.fechaAprobacion)) / (1000 * 60 * 60 * 24)
-    if (diffDays <= 30) {
-      // Aún válido
-      return res.json({ ok: true, acceso: true, solicitud: solicitudAprobado })
-    }
-    // Vencido a 30 días: acceso bloqueado, pero renovable
-    return res.json({ ok: true, acceso: false, needsRenewal: true, solicitud: solicitudAprobado })
+  if (activa) {
+    return res.json({ ok: true, acceso: true, solicitud: activa })
   }
-  // Sin aprobación activa: mirar si hay una pendiente
   const pendiente = await pgOne(
-    'SELECT * FROM "SolicitudAccesoSensible" WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"=$4 ORDER BY "createdAt" DESC LIMIT 1',
-    [user.iglesiaId, user.id, modulo, 'pendiente']
+    `SELECT * FROM "SolicitudAccesoSensible"
+     WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"='pendiente'
+     ORDER BY "createdAt" DESC LIMIT 1`,
+    [user.iglesiaId, user.id, modulo]
   )
   if (pendiente) {
-    // Hay solicitud pendiente, acceso aún no concedido
-    return res.json({ ok: true, acceso: false, solicitud: pendiente })
+    return res.json({ ok: true, acceso: false, needsRenewal: false, solicitud: pendiente })
   }
-  // Sin nada: acceso denied
+  const vencida = await pgOne(
+    `SELECT * FROM "SolicitudAccesoSensible"
+     WHERE "iglesiaId"=$1 AND "solicitanteId"=$2 AND "modulo"=$3 AND "estado"='aprobado'
+     ORDER BY "fechaAprobacion" DESC LIMIT 1`,
+    [user.iglesiaId, user.id, modulo]
+  )
+  if (vencida) {
+    return res.json({ ok: true, acceso: false, needsRenewal: true, solicitud: vencida })
+  }
   return res.json({ ok: true, acceso: false, needsRenewal: false, solicitud: null })
 }))
 

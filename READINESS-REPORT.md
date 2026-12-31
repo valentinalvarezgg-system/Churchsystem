@@ -80,7 +80,7 @@ The Church System application is **functional and ready for SaaS launch** with 8
 
 | ID | Description | Action | Impact |
 |----|-------------|--------|--------|
-| 1 | 30-day pastor verification for sensitive access | Implement `fechaAprobacion + 30 days` check on `SolicitudAccesoSensible` | Low — feature gap from prototype; access remains permanent until revoked manually |
+| 1 | 30-day pastor verification for sensitive access | Implemented 2026-12-31: approvals expire 30 days after `fechaAprobacion`; enforcement and renewal covered by tests | Done |
 | 2 | Full BITACORA audit | Review translated English version for consistency | Medium — documentation hygiene |
 | 3 | Menu remnant check | `Menu.tsx` already removed; verify no dead code remains | Low — completed (Menu.tsx deleted) |
 | 4 | Develop-only work migration | Evaluate `enfoco`/`ProfileSummaryCard`/`AppFooter` from `develop` | Low — optional enhancements |

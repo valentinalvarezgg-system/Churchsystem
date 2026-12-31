@@ -65,7 +65,7 @@
 | 1 | Translate `BITACORA.md` completely to English (16.7k words, 913 lines) | Medium | In progress (subagent hit limit) |
 | 2 | Fix `master` → `main` references in remaining docs (`THREAT-MODEL.md`, `AUDIT.md`, `BRANDING-RULES.md`, `CHANGELOG.md`, `BACKEND-MAP.md`) | Medium | Partial (headings translated, code fences preserved) |
 | 3 | Verify `Menu.tsx` vs `Menu.jsx` duplication — `Menu.tsx` is dead code (no imports use it), remove or align | Low | To verify (no import uses `Menu.tsx`) |
-| 4 | Implement 30-day pastor verification for sensitive access (not yet in code) | Medium | Pending (prototype fix pending) |
+| 4 | Implement 30-day pastor verification for sensitive access | Medium | Done (2026-12-31) |
 | 5 | Selective migration of `develop`-only work (quotas, tests, `enfoco`/frontend features, stash inspection) | Medium | Partial (quotas and tests integrated; `enfoco`/`ProfileSummaryCard`/`AppFooter` to evaluate) |
 | 6 | Logical local commits on Desktop `main` (no commits without explicit user approval) | Low | Awaiting user confirmation |
 | 7 | Force-push to `origin/main` (requires explicit user approval, leaks secrets) | High | Blocked — pending user approval |
@@ -82,7 +82,7 @@
 
 - **GitHub secrets leak:** `origin/main` commit `112bf77` contained public `backend/.env` with `DATABASE_URL`/`JWT_SECRET`/`CSRF_SECRET`/`PORT`. New `main` `213c4c5` does NOT include these files (`.gitignore` ignores them). **Rotate `JWT_SECRET` and `CSRF_SECRET`** as a precaution if exposed.
 - **No secrets in new repo:** `.env` files are in `.gitignore`, `frontend/.env` has mode `600`, `backend/.env` gitignored. Verified with `git ls-files -o --exclude-standard | grep -i "env\|secret\|key\|password"` → nothing.
-- **Sensitive module approvers:** `PASTOR_GENERAL`/`SECRETARIO`/`CONSOLIDACION` have direct access; other roles require request via `/acceso-sensible` with mandatory responsibility checkbox. Access is permanent until revoked. Lack of 30-day pastor verification (pending, see item 4).
+- **Sensitive module approvers:** `PASTOR_GENERAL`/`SECRETARIO`/`CONSOLIDACION` have direct access; other roles require request via `/acceso-sensible` with mandatory responsibility checkbox. Approvals expire 30 days after grant and must be renewed.
 
 ---
 
@@ -174,3 +174,11 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Landing (index, registro, descargar, whatsapp) alineada a precios y cuotas nuevos; Church 100 marcado con `Todo Max`.
 - Eliminados artefactos Docker y `deploy-fly.yml` (política sin Docker).
 - Verificado: `node --check` backend OK, `node --test backend/tests/*.test.js` 0 fallos, `pnpm build` OK, sin marcadores de conflicto.
+
+## Acceso sensible con vencimiento a 30 días (2026-12-31)
+
+- Reglas compartidas en `backend/src/lib/accesoSensible.js` (`ACCESO_SENSIBLE_DIAS`, `esAprobadorSensible`).
+- `backend/src/middlewares/security.js`: `verificarAccesoSensible` solo acepta aprobaciones vigentes (últimos 30 días).
+- `backend/src/routes/acceso-sensible.js`: `/verificar/:modulo` devuelve `needsRenewal` si venció; `/aprobadas` muestra solo vigentes con `fechaExpiracion`; `/solicitar` permite renovar cuando la aprobación anterior venció.
+- `backend/tests/acceso-sensible.test.js`: nuevo caso de vencimiento a 30 días, bloqueo y renovación.
+- `AGENTS.md` actualizado: la aprobación vence a los 30 días y requiere renovación.

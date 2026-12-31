@@ -60,7 +60,8 @@ SELECT * FROM "Persona" WHERE "iglesiaId"=$1 AND "deletedAt" IS NULL
 `/export/excel/personas`, `/export/pdf/membresia`) require approval:
 `PASTOR_GENERAL`, `SECRETARIO` and `CONSOLIDACION` have direct access; other
 roles request access via `/acceso-sensible` (responsibility checkbox required)
-and an approver grants or revokes it per module. Access is permanent until revoked.
+and an approver grants or revokes it per module. Approvals expire 30 days after
+grant and must be renewed.
 
 ### Mobile-first (90% of users)
 - Inputs ≥ 44px, buttons ≥ 40px.
