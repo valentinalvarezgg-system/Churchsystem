@@ -203,3 +203,10 @@ Before any force-push or push to `origin/main`, confirm the user that:
 - Card `.section-card`: hover solleva (`translateY(-1px)`) e anima l'ombra.
 - Utility spacing `.mb-*`/`.gap-*` aggiunte per un uso coerente nei componenti.
 - `frontend/dist` aggiornato su `~/.local/church-system` (backup `.bak-20261231-142511`) e deploy live; `/health` 200, `/app/` serve versione 3.3.5 coerente con il repo.
+
+## Fix layout tab Segmentar en Mensajes (2027-01-02)
+
+- `SegmentadorAvanzado` in `frontend/src/pages/Mensajes.jsx`: removed `maxWidth: 980` / `margin: 0 auto` centering and the always-rendered empty result column. Filters card now spans full page width; result/send column (320px) appears only when there are results, matching the `Enviar` tab grid and collapsing to 1 column on mobile.
+- Filter groups arranged in a 2-column grid on desktop (1 column on mobile), chips/tri-toggles/checkboxes enlarged to ≥40px touch targets with consistent typography and active borders.
+- Fixed invalid `/::placeholder` selector in `frontend/src/theme.css` to `.input::placeholder, .form-input::placeholder`.
+- `tsc --noEmit` + `pnpm build` OK; `frontend/dist` rebuilt and synced to production (`~/.local/church-system/frontend/dist`); live `index-DuSk6YqK.js`.

@@ -159,9 +159,9 @@ function SegmentadorAvanzado({ grupos }) {
 
   const ChipBtn = ({ label, active, onClick }) => (
     <button type="button" onClick={onClick}
-      style={{ padding:'4px 12px', borderRadius:20, fontSize:12, cursor:'pointer', fontWeight:active?700:400,
+      style={{ display:'inline-flex', alignItems:'center', minHeight:40, padding:'6px 14px', borderRadius:20, fontSize:13, cursor:'pointer', fontWeight:600,
         background: active ? 'var(--primary-fill)' : 'var(--bg-2)',
-        color: active ? '#fff' : 'var(--text)', border: active ? 'none' : '1px solid var(--border)' }}>
+        color: active ? '#fff' : 'var(--text)', border: active ? '1px solid var(--primary-fill)' : '1px solid var(--border)' }}>
       {label}
     </button>
   )
@@ -169,17 +169,17 @@ function SegmentadorAvanzado({ grupos }) {
   const TriToggle = ({ label, campo }) => {
     const val = filtros[campo]
     return (
-      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
-        <span style={{ fontSize:12, color:'var(--text-muted)', minWidth:120 }}>{label}</span>
-        <div style={{ display:'flex', gap:4 }}>
+      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:8, flexWrap:'wrap' }}>
+        <span style={{ fontSize:13, color:'var(--text-2)', minWidth:140 }}>{label}</span>
+        <div style={{ display:'flex', gap:6 }}>
           {[null,'Sí','No'].map((v, i) => {
             const boolVal = v === 'Sí' ? true : v === 'No' ? false : null
             const active = filtros[campo] === boolVal
             return (
               <button key={i} type="button" onClick={() => setFiltros(f=>({...f,[campo]:boolVal}))}
-                style={{ padding:'3px 10px', borderRadius:20, fontSize:11, cursor:'pointer', fontWeight:active?700:400,
+                style={{ display:'inline-flex', alignItems:'center', minHeight:40, padding:'6px 14px', borderRadius:20, fontSize:13, cursor:'pointer', fontWeight:600,
                   background: active ? (boolVal===true?'var(--c-success-fill)':boolVal===false?'var(--c-danger-fill)':'var(--primary-fill)') : 'var(--bg-2)',
-                  color: active ? '#fff' : 'var(--text)', border: active ? 'none' : '1px solid var(--border)' }}>
+                  color: active ? '#fff' : 'var(--text)', border: active ? '1px solid transparent' : '1px solid var(--border)' }}>
                 {v ?? 'Indiferente'}
               </button>
             )
@@ -189,8 +189,10 @@ function SegmentadorAvanzado({ grupos }) {
     )
   }
 
+  const hasResultado = !!(resultado || resultado2)
+
   return (
-    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:16, alignItems:'start', maxWidth: 980, margin: '0 auto' }}>
+    <div className="messages-compose-grid" style={{ display:'grid', gridTemplateColumns: hasResultado ? 'minmax(0,1fr) 320px' : '1fr', gap:16, alignItems:'start' }}>
       <ConfirmModal
         open={confirmEnvio}
         onClose={() => setConfirmEnvio(false)}
@@ -202,24 +204,34 @@ function SegmentadorAvanzado({ grupos }) {
       />
       {/* Panel de filtros */}
       <div className="card">
-        <h3 style={{ fontSize:15, fontWeight:700, marginBottom:16 }}>Segmentación avanzada</h3>
-        <p style={{ fontSize:12, color:'var(--text-muted)', marginBottom:16 }}>Combiná filtros para definir exactamente quién recibe el mensaje.</p>
+        <h3 style={{ fontSize:15, fontWeight:700, marginBottom:4 }}>Segmentación avanzada</h3>
+        <p style={{ fontSize:13, color:'var(--text-muted)', marginBottom:20 }}>Combiná filtros para definir exactamente quién recibe el mensaje.</p>
 
-        <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(2,minmax(0,1fr))', gap:16 }}>
           {/* Estado */}
           <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:6 }}>Estado</div>
-            <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:8 }}>Estado</div>
+            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {['ACTIVO','VISITANTE','INACTIVO'].map(e => (
                 <ChipBtn key={e} label={e} active={filtros.estados.includes(e)} onClick={() => toggleArr('estados', e)} />
               ))}
             </div>
           </div>
 
-          {/* Grupos */}
+          {/* Género */}
           <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:6 }}>Grupos</div>
-            <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:8 }}>Género</div>
+            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+              {[['', 'Todos'], ['M', 'Masculino'], ['F', 'Femenino']].map(([v, l]) => (
+                <ChipBtn key={v} label={l} active={filtros.genero === v} onClick={() => setFiltros(f=>({...f,genero:v}))} />
+              ))}
+            </div>
+          </div>
+
+          {/* Grupos */}
+          <div style={{ gridColumn:'1 / -1' }}>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:8 }}>Grupos</div>
+            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {(grupos||[]).map(g => (
                 <ChipBtn key={g.id} label={g.nombre} active={filtros.grupos.includes(g.id)} onClick={() => toggleArr('grupos', g.id)} />
               ))}
@@ -227,9 +239,9 @@ function SegmentadorAvanzado({ grupos }) {
           </div>
 
           {/* Etapa espiritual */}
-          <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:6 }}>Etapa espiritual</div>
-            <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+          <div style={{ gridColumn:'1 / -1' }}>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:8 }}>Etapa espiritual</div>
+            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {ETAPAS_ESPIRITALES.map(e => (
                 <ChipBtn key={e} label={e.replace(/_/g,' ')} active={filtros.etapas.includes(e)} onClick={() => toggleArr('etapas', e)} />
               ))}
@@ -237,26 +249,16 @@ function SegmentadorAvanzado({ grupos }) {
           </div>
 
           {/* Booleans */}
-          <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:8 }}>Indicadores espirituales</div>
+          <div style={{ gridColumn:'1 / -1' }}>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:10 }}>Indicadores espirituales</div>
             <TriToggle label="Bautizado en agua" campo="bautizadoAgua" />
             <TriToggle label="Bautizado espíritu" campo="bautizadoEspiritu" />
             <TriToggle label="Discipulado completo" campo="discipuladoCompletado" />
           </div>
 
-          {/* Género */}
-          <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:6 }}>Género</div>
-            <div style={{ display:'flex', gap:6 }}>
-              {[['', 'Todos'], ['M', 'Masculino'], ['F', 'Femenino']].map(([v, l]) => (
-                <ChipBtn key={v} label={l} active={filtros.genero === v} onClick={() => setFiltros(f=>({...f,genero:v}))} />
-              ))}
-            </div>
-          </div>
-
           {/* Inactividad */}
           <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:6 }}>Sin asistir hace más de</div>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:8 }}>Sin asistir hace más de</div>
             <div style={{ display:'flex', gap:8, alignItems:'center' }}>
               <input type="number" min="1" max="52" className="form-input" style={{ width:80 }}
                 placeholder="Sem." value={filtros.inactivoDesde} onChange={e => setFiltros(f=>({...f,inactivoDesde:e.target.value}))} />
@@ -266,14 +268,14 @@ function SegmentadorAvanzado({ grupos }) {
 
           {/* Canal requerido */}
           <div>
-            <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', marginBottom:6 }}>Requerir contacto</div>
-            <div style={{ display:'flex', gap:12 }}>
-              <label style={{ display:'flex', gap:6, alignItems:'center', fontSize:12, cursor:'pointer' }}>
-                <input type="checkbox" checked={filtros.soloConTelefono} onChange={e => setFiltros(f=>({...f,soloConTelefono:e.target.checked}))} style={{ accentColor:'var(--primary)' }} />
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.4px', marginBottom:8 }}>Requerir contacto</div>
+            <div style={{ display:'flex', gap:16, flexWrap:'wrap', minHeight:40, alignItems:'center' }}>
+              <label style={{ display:'flex', gap:8, alignItems:'center', minHeight:40, fontSize:13, cursor:'pointer' }}>
+                <input type="checkbox" checked={filtros.soloConTelefono} onChange={e => setFiltros(f=>({...f,soloConTelefono:e.target.checked}))} style={{ accentColor:'var(--primary)', width:16, height:16 }} />
                 Solo con teléfono
               </label>
-              <label style={{ display:'flex', gap:6, alignItems:'center', fontSize:12, cursor:'pointer' }}>
-                <input type="checkbox" checked={filtros.soloConEmail} onChange={e => setFiltros(f=>({...f,soloConEmail:e.target.checked}))} style={{ accentColor:'var(--primary)' }} />
+              <label style={{ display:'flex', gap:8, alignItems:'center', minHeight:40, fontSize:13, cursor:'pointer' }}>
+                <input type="checkbox" checked={filtros.soloConEmail} onChange={e => setFiltros(f=>({...f,soloConEmail:e.target.checked}))} style={{ accentColor:'var(--primary)', width:16, height:16 }} />
                 Solo con email
               </label>
             </div>
@@ -286,6 +288,7 @@ function SegmentadorAvanzado({ grupos }) {
       </div>
 
       {/* Panel de resultado y envío */}
+      {hasResultado && (
       <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
         {resultado && (
           <div className="card">
@@ -341,6 +344,7 @@ function SegmentadorAvanzado({ grupos }) {
           </div>
         )}
       </div>
+      )}
     </div>
   )
 }

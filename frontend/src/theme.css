@@ -208,7 +208,8 @@ td {
   border-color: var(--border-med);
 }
 
-/::placeholder { /* Safari fallback */
+.input::placeholder,
+.form-input::placeholder {
   color: var(--text-muted);
 }
 
